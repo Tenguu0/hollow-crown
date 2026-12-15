@@ -1,0 +1,110 @@
+{
+ "audio_cues": [
+  {
+   "duration_ms": 80,
+   "freq_end": 660,
+   "freq_start": 880,
+   "gain": 0.3,
+   "name": "ui_click",
+   "type": "sine"
+  },
+  {
+   "duration_ms": 180,
+   "freq_end": 55,
+   "freq_start": 220,
+   "gain": 0.4,
+   "name": "hit",
+   "type": "triangle"
+  }
+ ],
+ "character": {
+  "id": "kael-sprite-anime-front-side",
+  "palette_locks": [
+   "#0d0718",
+   "#241640",
+   "#d4af37",
+   "#f0c75e",
+   "#f5e9c8"
+  ],
+  "sheet_dimensions": {
+   "height": 1024,
+   "width": 1024
+  },
+  "turnaround_views": [
+   "front",
+   "three_quarter",
+   "profile",
+   "back"
+  ]
+ },
+ "engine": "canvas2d",
+ "game_id": "hollow-crown",
+ "showcase_card": {
+  "contrast_ratio": 7.2,
+  "theme_accent": "#d4af37"
+ },
+ "sprites": [
+  {
+   "action": "sit_front",
+   "fps": 12,
+   "frames": 1,
+   "tile_size": [
+    520,
+    760
+   ]
+  },
+  {
+   "action": "front",
+   "fps": 12,
+   "frames": 1,
+   "tile_size": [
+    520,
+    760
+   ]
+  },
+  {
+   "action": "idle_side",
+   "fps": 12,
+   "frames": 1,
+   "tile_size": [
+    520,
+    760
+   ]
+  },
+  {
+   "action": "attack",
+   "fps": 12,
+   "frames": 1,
+   "tile_size": [
+    520,
+    760
+   ]
+  },
+  {
+   "action": "cast",
+   "fps": 12,
+   "frames": 1,
+   "tile_size": [
+    520,
+    760
+   ]
+  },
+  {
+   "action": "hit",
+   "fps": 12,
+   "frames": 1,
+   "tile_size": [
+    520,
+    760
+   ]
+  }
+ ],
+ "title": "Hollow Crown \u2014 Eldoria's Last Light v4.0",
+ "version": "4.0.0",
+ "viewport": {
+  "aspect_ratio": "390:844",
+  "canvas_id": "game",
+  "height": 844,
+  "width": 390
+ }
+}

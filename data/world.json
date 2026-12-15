@@ -1,0 +1,17 @@
+{
+ "factions": {
+  "Penjaga Gerbang": "Ordo penjaga gerbang Eldoria; sumpahnya lebih tua dari takhta.",
+  "Dawn Archive": "Arsip Akademi Fajar; menyimpan ramalan Hollow King dan rahasia halaman terakhirnya.",
+  "Kuil Fajar": "Pendeta lilin penjaga api kecil di tiap desa; diam-diam menyembunyikan Dawn Shard.",
+  "Thorn Court": "Istana bayangan Hollow King: mata-mata, pencuri, pengutuk, ksatria thornbound.",
+  "Guild Fajar": "Serikat orang-orang kecil Eldoria: kurir, pande, penjaga sumur, pengantar surat.",
+  "Legiun Eldoria": "Pasukan Takhta Kosong; terbelah antara kubu Takhta dan kubu Senja.",
+  "Penjaga Eldoria": "Penjaga kota Eldoria; desanya dikorbankan perjanjian dewan dengan Thorn Court."
+ },
+ "chapters": {
+  "1": "Thornwood: kultus senja membakar lilin Kuil Fajar.",
+  "2": "Bukit Bara: dewan dan Thorn Court berebut tambang Cinder King.",
+  "3": "Frostmere: Frost Queen menjaga halaman terakhir ramalan.",
+  "final": "The Hollow: Hollow King menawarkan harga fajar."
+ }
+}

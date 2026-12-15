@@ -1,0 +1,237 @@
+{
+ "_meta": {
+  "model": "Ikatan (Bond Rank) v3.6 C — pendalaman Pair Affinity (affinity.json) + Bond scenes (heroes.json). Tiap dari 13 pasangan affinity punya Ikatan rank 1-10; poin dari bertarung bersama + Momen Ikatan harian. Hadiah fungsional di rank 3/5/7/10. Tingkat C/B/A di dalam rank; A (Sumpah) hanya 1 partner per hero. Bonus stat ditentukan kombinasi elemen kedua hero (tabel elementBonus) — BUKAN chart damage baru: elemMult (damage) dan tabel reaksi Resonansi tidak disentuh.",
+  "source": "Ikatan — data baru rebuild v3, 10 Des 2026 (Build C)",
+  "note": "Semua angka + aturan lengkap ada di data/CONTENT-NOTES.md §24. Fallback BOND_FALLBACK di main.js memakai angka yang sama dengan file ini."
+ },
+ "points": {
+  "win": 10,
+  "loss": 4,
+  "moment": 15,
+  "note_id": "Menang bersama +10, kalah bersama +4 (menang berbobot lebih besar). Poin HANYA dari battle yang dimainkan (bukan sweep) — kedua hero harus ada di party battle yang sama. Momen Ikatan +15 (maks 2/hari).",
+  "note_en": "Win together +10, lose together +4 (wins weigh more). Points ONLY from played battles (not sweeps) — both heroes must be in the battle party. Bond Moment +15 (max 2/day)."
+ },
+ "thresholds": [
+  0,
+  20,
+  50,
+  90,
+  140,
+  200,
+  270,
+  350,
+  440,
+  540
+ ],
+ "thresholds_note_id": "Poin kumulatif untuk mencapai rank itu (rank 1 = 0). Rank 3 setelah 5 menang, rank 5 setelah 14 menang, rank 7 setelah 27 menang, rank 10 setelah 54 menang (tanpa Momen; 2 Momen/hari = +30 poin/hari mempercepat).",
+ "tiers": {
+  "C": {
+   "ranks": [
+    1,
+    3
+   ],
+   "name_id": "Kenal",
+   "name_en": "Acquainted"
+  },
+  "B": {
+   "ranks": [
+    4,
+    7
+   ],
+   "name_id": "Akrab",
+   "name_en": "Close"
+  },
+  "A": {
+   "ranks": [
+    8,
+    10
+   ],
+   "name_id": "Sumpah",
+   "name_en": "Oathbound"
+  }
+ },
+ "tiers_note_id": "A (Sumpah) hanya untuk 1 partner per hero: pasangan pertama yang mencapai rank 8 menjadi partner Sumpah hero itu (tercatat di save.bondA, tidak pernah berubah). Pasangan lain tetap bisa naik sampai rank 10 dan mendapat SEMUA hadiah rank — tapi tingkatnya mentok di B (Akrab). Keputusan ini dipilih supaya progres tidak ada yang hilang/terkunci.",
+ "rewards": {
+  "3": {
+   "id": "exp",
+   "name_id": "EXP Bersama +5%",
+   "name_en": "Shared EXP +5%",
+   "desc_id": "Bila keduanya di party battle, masing-masing mendapat +5% XP dari kemenangan.",
+   "desc_en": "When both are in the battle party, each gains +5% XP from a victory."
+  },
+  "5": {
+   "id": "inherited-skill",
+   "name_id": "Skill Warisan",
+   "name_en": "Inherited Skill",
+   "desc_id": "Hero boleh memakai skill PERTAMA pasangannya di battle (tombol skill ketiga; MP + cooldown skill itu; tanpa bonus Skill Enhancement). SEKALI per battle per hero (penyetelan balance 10 Des 2026, §24.9). Satu hero hanya mewarisi 1 skill per battle (pasangan prioritas tertinggi); bila dua hero mewarisi skill yang sama, hanya hero yang lebih dulu di party yang memakainya.",
+   "desc_en": "A hero may use their partner's FIRST skill in battle (third skill button; that skill's MP + cooldown; no Skill Enhancement bonus). ONCE per battle per hero (balance tuning 10 Dec 2026, §24.9). One hero inherits at most 1 skill per battle (highest-priority pair); if two heroes would inherit the same skill, only the earlier hero in party order gets it."
+  },
+  "7": {
+   "id": "drop",
+   "name_id": "Panen Ikatan +10% / +1 Material",
+   "name_en": "Bond Harvest +10% / +1 Material",
+   "desc_id": "Menang bersama: peluang gear drop +10% (0,6 → 0,7; boss tetap 1,0) dan +1 material chapter stage itu.",
+   "desc_en": "Win together: gear drop chance +10% (0.6 → 0.7; boss stays 1.0) and +1 chapter material of that stage."
+  },
+  "10": {
+   "id": "passive",
+   "name_id": "Pasif Pasangan",
+   "name_en": "Partner Passive",
+   "desc_id": "Sekali per battle — hanya SATU pasangan yang membantu per battle (penyetelan balance 10 Des 2026, §24.9). Saat salah satu HP <25%, pasangannya memberi bantuan (jenis per pasangan, lihat pairPassive): Perisai Fajar (perisai 30), Pulih Embun (sembuh 15% HP maks), Nyala Balas (ATK +20% 2 giliran), atau Langkah Bayang (evasion +25% 2 giliran).",
+   "desc_en": "Once per battle — only ONE pair helps per battle (balance tuning 10 Dec 2026, §24.9). When one partner's HP drops below 25%, the other helps (kind per pair, see pairPassive): Dawn Shield (shield 30), Dew Mend (heal 15% max HP), Vengeful Flame (ATK +20% for 2 turns), or Shadow Step (evasion +25% for 2 turns)."
+  }
+ },
+ "elementBonus": {
+  "earth+earth": {
+   "stat": "def"
+  },
+  "earth+fire": {
+   "stat": "def"
+  },
+  "earth+light": {
+   "stat": "def"
+  },
+  "earth+shadow": {
+   "stat": "def"
+  },
+  "earth+void": {
+   "stat": "hp"
+  },
+  "earth+water": {
+   "stat": "hp"
+  },
+  "earth+wind": {
+   "stat": "def"
+  },
+  "fire+fire": {
+   "stat": "atk"
+  },
+  "fire+light": {
+   "stat": "atk"
+  },
+  "fire+shadow": {
+   "stat": "spd"
+  },
+  "fire+void": {
+   "stat": "atk"
+  },
+  "fire+water": {
+   "stat": "hp"
+  },
+  "fire+wind": {
+   "stat": "atk"
+  },
+  "light+light": {
+   "stat": "hp"
+  },
+  "light+shadow": {
+   "stat": "def"
+  },
+  "light+void": {
+   "stat": "atk"
+  },
+  "light+water": {
+   "stat": "hp"
+  },
+  "light+wind": {
+   "stat": "spd"
+  },
+  "shadow+shadow": {
+   "stat": "spd"
+  },
+  "shadow+void": {
+   "stat": "spd"
+  },
+  "shadow+water": {
+   "stat": "spd"
+  },
+  "shadow+wind": {
+   "stat": "spd"
+  },
+  "void+void": {
+   "stat": "atk"
+  },
+  "void+water": {
+   "stat": "hp"
+  },
+  "void+wind": {
+   "stat": "atk"
+  },
+  "water+water": {
+   "stat": "hp"
+  },
+  "water+wind": {
+   "stat": "spd"
+  },
+  "wind+wind": {
+   "stat": "spd"
+  }
+ },
+ "elementBonus_note_id": "STAT bonus Ikatan ditentukan kombinasi elemen kedua hero (bukan bonus affinity.json — itu tetap apa adanya). Besarnya menurut tingkat: B (Akrab) +2% stat itu (SPD +1 flat), A (Sumpah) +4% (SPD +2 flat); C (Kenal) +0 — hanya bonus affinity dasar. Diterapkan di affinityStats() di atas bonus affinity, hanya bila pasangan itu AKTIF (greedy matching §15.3).",
+ "elementBonusPct": {
+  "B": 0.02,
+  "A": 0.04
+ },
+ "elementBonusSpd": {
+  "B": 1,
+  "A": 2
+ },
+ "moments": {
+  "per_day": 2,
+  "points": 15,
+  "note_id": "Momen Ikatan = interaksi singkat di Detail Hero (tab Affinity → ketuk pasangan). Dialog 1-2 baris reuse bond_dialogue kedua hero. Cap 2/hari, tanggal UTC (sama seperti questDayKey). Setelah 2 momen, tombol nonaktif dengan penjelasan.",
+  "note_en": "Bond Moment = a short interaction in Hero Detail (Affinity tab → tap a pair). 1-2 dialogue lines reused from both heroes' bond_dialogue. Cap 2/day, UTC date (same as questDayKey). After 2 moments, the button is disabled with an explanation."
+ },
+ "passives": {
+  "perisai-fajar": {
+   "name_id": "Perisai Fajar",
+   "name_en": "Dawn Shield",
+   "desc_id": "Pasangan mendapat perisai 30 (menyerap damage).",
+   "desc_en": "Partner gains a shield of 30 (absorbs damage)."
+  },
+  "pulih-embun": {
+   "name_id": "Pulih Embun",
+   "name_en": "Dew Mend",
+   "desc_id": "Pasangan pulih 15% HP maks.",
+   "desc_en": "Partner recovers 15% max HP."
+  },
+  "nyala-balas": {
+   "name_id": "Nyala Balas",
+   "name_en": "Vengeful Flame",
+   "desc_id": "Pasangan ATK +20% selama 2 giliran.",
+   "desc_en": "Partner ATK +20% for 2 turns."
+  },
+  "langkah-bayang": {
+   "name_id": "Langkah Bayang",
+   "name_en": "Shadow Step",
+   "desc_id": "Pasangan evasion +25% selama 2 giliran.",
+   "desc_en": "Partner evasion +25% for 2 turns."
+  }
+ },
+ "pairPassive": {
+  "oath-prophecy": "nyala-balas",
+  "candle-sword": "perisai-fajar",
+  "guard-defector": "langkah-bayang",
+  "page-light": "pulih-embun",
+  "storm-shadow": "langkah-bayang",
+  "candle-shadow": "perisai-fajar",
+  "blood-thorn": "nyala-balas",
+  "two-oaths": "perisai-fajar",
+  "last-ember": "nyala-balas",
+  "two-candles": "pulih-embun",
+  "two-healers": "pulih-embun",
+  "two-thieves": "langkah-bayang",
+  "forge-apprentice": "nyala-balas"
+ },
+ "pairPassive_note_id": "Hanya 4 jenis pasif untuk 13 pasangan (reuse mekanik yang sudah ada: shield, heal, buff ATK, evasion) — bukan 13 mekanik berbeda.",
+ "momentFallback": {
+  "id": [
+   "Sejenak mereka berbagi cerita di Tavern — dan ikatan mereka menguat.",
+   "Tidak banyak kata. Kadang diam bersama sudah cukup."
+  ],
+  "en": [
+   "For a moment they share stories at the Tavern — and their bond grows stronger.",
+   "Not many words. Sometimes sitting together in silence is enough."
+  ]
+ }
+}

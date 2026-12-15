@@ -1,0 +1,316 @@
+{
+  "_meta": {
+    "source": "new_data_for_rebuild_v3",
+    "written_on": "2026-12-09",
+    "note": "Cerita & bond baru untuk rebuild v3. Prolog konsisten dengan backstory Kael di heroes.json (Elara menjadi ksatria thornbound Thorn Court; Hollow King merebut mahkota fajar Eldoria). Bond scenes mengembangkan bond_dialogue yang sudah ada di heroes.json — heroes.json TIDAK diubah. Semua teks dwibahasa EN + ID. Nama/cerita orisinal Hollow Crown.",
+    "file": "story.json"
+  },
+  "prologue": [
+    {
+      "who": "narr",
+      "en": "Night, the last night before the road. Eldoria sleeps under a sky with no dawn in it — the Hollow King has taken the crown of dawn, and the light has not returned since.",
+      "id": "Malam, malam terakhir sebelum perjalanan. Eldoria tidur di bawah langit tanpa fajar — Hollow King telah merebut mahkota fajar, dan cahaya tak pernah kembali sejak itu."
+    },
+    {
+      "who": "hollowking",
+      "en": "A crown is not worn. It is kept. And I keep what the dawn could not hold.",
+      "id": "Mahkota bukan untuk dipakai. Mahkota untuk disimpan. Dan aku menyimpan apa yang tak sanggup dijaga fajar."
+    },
+    {
+      "who": "narr",
+      "en": "In the tavern at the edge of Thornwood, four chairs are pulled to one table. A swordsman who lost his village. A scholar who read a burning book. A healer whose light never went out. And a thief who stole a crown — and put it back.",
+      "id": "Di tavern di tepi Thornwood, empat kursi ditarik ke satu meja. Seorang pendekar yang kehilangan desanya. Seorang cendekiawan yang membaca buku yang terbakar. Seorang penyembuh yang cahayanya tak pernah padam. Dan seorang pencuri yang mencuri mahkota — lalu mengembalikannya."
+    },
+    {
+      "who": "kael",
+      "en": "Tomorrow we walk into Thornwood. The Thorn Court holds the first Dawn Shard, and my sister stands guard over it. Elara is still in there. I know it.",
+      "id": "Besok kita masuk Thornwood. Thorn Court memegang Dawn Shard pertama, dan adikku menjaganya. Elara masih ada di sana. Aku tahu."
+    },
+    {
+      "who": "lyra",
+      "en": "The shards fell where the crown broke: Thornwood, the Ember Dunes, Frostmere — and the Hollow itself. Three shards, then the crown. That is the road. There is no shorter one.",
+      "id": "Shard-shard itu jatuh di tempat mahkota pecah: Thornwood, Bukit Bara, Frostmere — dan Hollow sendiri. Tiga shard, lalu mahkota. Itulah jalannya. Tak ada yang lebih pendek."
+    },
+    {
+      "who": "mira",
+      "en": "Then we walk it together. Someone has to keep the candles lit, and I am very good at candles.",
+      "id": "Kalau begitu kita jalani bersama. Seseorang harus menjaga lilin tetap menyala, dan aku sangat pandai soal lilin."
+    },
+    {
+      "who": "ryn",
+      "en": "(flips a coin, catches it) Heads, I stay. It is heads. It is always heads, when I catch it myself.",
+      "id": "(melempar koin, menangkapnya) Angka, aku tinggal. Ini angka. Selalu angka, kalau kutangkap sendiri."
+    },
+    {
+      "who": "kael",
+      "en": "I am not asking for revenge. I am asking to bring her home. Elara, Thorn Court, Hollow King — all of it ends with her coming home.",
+      "id": "Aku tidak meminta balas dendam. Aku meminta membawanya pulang. Elara, Thorn Court, Hollow King — semuanya berakhir dengan dia pulang."
+    },
+    {
+      "who": "lyra",
+      "en": "The prophecy's last line says the seal demands a dawn. I do not know what that means yet. But I know this: dawns are not taken. They are carried — by people walking into the dark together.",
+      "id": "Baris terakhir ramalan berkata segel itu menuntut sebuah fajar. Aku belum tahu artinya. Tapi aku tahu ini: fajar tidak diambil. Fajar dibawa — oleh orang-orang yang berjalan ke dalam gelap bersama."
+    },
+    {
+      "who": "narr",
+      "en": "Outside, the thorns stir. Somewhere beyond Thornwood, the Ember Dunes burn without fire, and Frostmere sleeps under snow that never melts.",
+      "id": "Di luar, duri-duri bergerak. Di suatu tempat beyond Thornwood, Bukit Bara membara tanpa api, dan Frostmere tidur di bawah salju yang tak pernah mencair."
+    },
+    {
+      "who": "mira",
+      "en": "One last night of warm light, then. Drink up. Tomorrow, we carry the dawn ourselves.",
+      "id": "Satu malam terakhir cahaya hangat, kalau begitu. Minumlah. Besok, kita sendiri yang membawa fajar."
+    },
+    {
+      "who": "narr",
+      "en": "The four raise their cups. The road to the Hollow begins at first light — if any light comes at all. (This cutscene can be skipped.)",
+      "id": "Keempatnya mengangkat cangkir. Jalan menuju Hollow dimulai saat cahaya pertama — jika ada cahaya yang datang. (Cutscene ini bisa di-skip.)"
+    }
+  ],
+  "bond_scenes": [
+    {
+      "hero": "kael",
+      "title_en": "The Guard's Oath",
+      "title_id": "Sumpah Sang Penjaga",
+      "unlock": "clear 1-B",
+      "source": "Expands heroes.json kael.bond_dialogue (the wooden sword in the ash).",
+      "lines": [
+        {
+          "who": "narr",
+          "en": "Night. Kael kneels in the ash of his burned village and pulls a small wooden sword from beneath the rubble — Elara's.",
+          "id": "Malam. Kael berlutut di abu desanya yang terbakar dan menarik pedang kayu kecil dari reruntuhan — milik Elara."
+        },
+        {
+          "who": "kael",
+          "en": "She used to chase me with this. Said she'd guard the village when I got old and slow.",
+          "id": "Dia dulu mengejarku pakai ini. Katanya dia akan menjaga desa saat aku tua dan lambat."
+        },
+        {
+          "who": "mira",
+          "en": "You made an oath to this village, Kael. But oaths are for the living. She is still living.",
+          "id": "Kamu bersumpah pada desa ini, Kael. Tapi sumpah itu untuk yang hidup. Dia masih hidup."
+        },
+        {
+          "who": "kael",
+          "en": "The Thorn Court took her. The Hollow King wears her like a blade wears a sheath. What if there is nothing left to bring home?",
+          "id": "Thorn Court mengambilnya. Hollow King memakainya seperti pedang memakai sarung. Bagaimana kalau tak ada lagi yang tersisa untuk dibawa pulang?"
+        },
+        {
+          "who": "mira",
+          "en": "Then we bring home whatever is left — and we stay until the rest remembers itself. That is what 'home' means, Kael. Not a place. A wait.",
+          "id": "Kalau begitu kita bawa pulang apa pun yang tersisa — dan kita tinggal sampai sisanya mengingat dirinya sendiri. Itulah arti 'pulang', Kael. Bukan tempat. Sebuah penantian."
+        },
+        {
+          "who": "kael",
+          "en": "...Then I keep the oath by bringing her home. Not revenge. Home.",
+          "id": "...Kalau begitu sumpahnya kutepati dengan membawanya pulang. Bukan balas dendam. Pulang."
+        },
+        {
+          "who": "narr",
+          "en": "Kael ties the little wooden sword to his belt, beside his real one. Two swords. One oath.",
+          "id": "Kael mengikat pedang kayu kecil itu di ikat pinggangnya, di samping pedang aslinya. Dua pedang. Satu sumpah."
+        }
+      ],
+      "reward": {
+        "gold": 50,
+        "gems": 0,
+        "note_en": "No permanent stat — bond_stat in heroes.json already grants +5 max HP at Bond Lv2.",
+        "note_id": "Tanpa stat permanen — bond_stat di heroes.json sudah memberi +5 HP maks di Bond Lv2."
+      }
+    },
+    {
+      "hero": "lyra",
+      "title_en": "The Last Page",
+      "title_id": "Halaman Terakhir",
+      "unlock": "bondLv>=2",
+      "source": "Expands heroes.json lyra.bond_dialogue (the prophecy's last line: 'The seal demands a dawn.').",
+      "lines": [
+        {
+          "who": "lyra",
+          "en": "The prophecy's last line. I never told you. 'The seal demands a dawn.'",
+          "id": "Baris terakhir ramalan itu. Belum pernah kuceritakan. 'Segel itu menuntut sebuah fajar.'"
+        },
+        {
+          "who": "kael",
+          "en": "Meaning?",
+          "id": "Maksudnya?"
+        },
+        {
+          "who": "lyra",
+          "en": "Meaning something bright has to be given up to close the Hollow. I don't know what. Or who. That is the part I have been hiding.",
+          "id": "Artinya sesuatu yang terang harus dikorbankan untuk menutup Hollow. Aku tidak tahu apa. Atau siapa. Itu yang selama ini kusembunyikan."
+        },
+        {
+          "who": "kael",
+          "en": "Then we decide together, when we get there. No one gives anything up alone. Not on my watch. Not in this party.",
+          "id": "Kalau begitu kita putuskan bersama, saat sampai di sana. Tak ada yang mengorbankan apa pun sendirian. Tidak saat aku berjaga. Tidak di party ini."
+        },
+        {
+          "who": "lyra",
+          "en": "The book burned itself as I read it, Kael. The only copy. I have carried its last page in my head ever since — and I am tired of carrying it alone.",
+          "id": "Buku itu membakar dirinya sendiri saat kubaca, Kael. Satu-satunya salinan. Sejak itu kubawa halaman terakhirnya di kepalaku — dan aku lelah membawanya sendirian."
+        },
+        {
+          "who": "kael",
+          "en": "Then share the weight. That is what a party is for. Even scholars get to set a book down.",
+          "id": "Kalau begitu berbagi bebannya. Itulah gunanya party. Bahkan cendekiawan boleh meletakkan buku."
+        },
+        {
+          "who": "narr",
+          "en": "Lyra laughs — the first real laugh since the Archive burned. Somewhere, a page turns itself.",
+          "id": "Lyra tertawa — tawa sungguhan pertama sejak Archive terbakar. Di suatu tempat, sebuah halaman membalik sendiri."
+        }
+      ],
+      "reward": {
+        "gold": 0,
+        "gems": 5,
+        "note_en": "No permanent stat — bond_stat in heroes.json already grants +5 max MP at Bond Lv2.",
+        "note_id": "Tanpa stat permanen — bond_stat di heroes.json sudah memberi +5 MP maks di Bond Lv2."
+      }
+    },
+    {
+      "hero": "mira",
+      "title_en": "A Small Light",
+      "title_id": "Cahaya Kecil",
+      "unlock": "bondLv>=2",
+      "source": "Expands heroes.json mira.bond_dialogue (her light flickers out in Thornwood, then returns).",
+      "lines": [
+        {
+          "who": "narr",
+          "en": "A hopeless night in Thornwood. For the first time in her life, Mira's light flickers — and goes out.",
+          "id": "Malam tanpa harapan di Thornwood. Untuk pertama kalinya, cahaya Mira berkedip — lalu padam."
+        },
+        {
+          "who": "mira",
+          "en": "No... no, please. Not now. Not here.",
+          "id": "Tidak... tolong. Jangan sekarang. Jangan di sini."
+        },
+        {
+          "who": "kael",
+          "en": "(shielding the wick with his hand) Then we wait. Candles catch again, Mira. You taught me that.",
+          "id": "(melindungi sumbunya dengan tangan) Kalau begitu kita tunggu. Lilin bisa menyala lagi, Mira. Kamu yang mengajariku."
+        },
+        {
+          "who": "mira",
+          "en": "What if it doesn't? What if this is the night my light finally gives up — and I have nothing left to give you all?",
+          "id": "Bagaimana kalau tidak? Bagaimana kalau ini malam cahayaku akhirnya menyerah — dan aku tak punya lagi yang bisa kuberikan pada kalian?"
+        },
+        {
+          "who": "kael",
+          "en": "Then we sit in the dark together until morning. You kept every candle lit for us, Mira. Let us keep one lit for you.",
+          "id": "Kalau begitu kita duduk dalam gelap bersama sampai pagi. Kamu menjaga setiap lilin tetap menyala untuk kami, Mira. Biarkan kami menjaga satu menyala untukmu."
+        },
+        {
+          "who": "narr",
+          "en": "A minute later, small and stubborn, the flame returns.",
+          "id": "Semenit kemudian, kecil dan keras kepala, apinya kembali."
+        },
+        {
+          "who": "mira",
+          "en": "(smiling) There. See? A candle is never really out. It is only waiting for someone to shield it from the wind.",
+          "id": "(tersenyum) Nah. Lihat? Lilin tidak pernah benar-benar padam. Ia hanya menunggu seseorang melindunginya dari angin."
+        }
+      ],
+      "reward": {
+        "gold": 50,
+        "gems": 0,
+        "note_en": "No permanent stat — bond_stat in heroes.json already grants +5 max HP at Bond Lv2.",
+        "note_id": "Tanpa stat permanen — bond_stat di heroes.json sudah memberi +5 HP maks di Bond Lv2."
+      }
+    },
+    {
+      "hero": "ryn",
+      "title_en": "The Defector's Coin",
+      "title_id": "Koin Sang Pembelot",
+      "unlock": "clear 1-B",
+      "source": "Expands heroes.json ryn.bond_dialogue (the stolen coin: heads she stays, tails she vanishes).",
+      "lines": [
+        {
+          "who": "ryn",
+          "en": "(flips a gold coin) Stole this from the Thorn King's treasury. Heads, I stay. Tails, I vanish.",
+          "id": "(melempar koin emas) Kucuri dari perbendaharaan Thorn King. Angka, aku tinggal. Gambar, aku menghilang."
+        },
+        {
+          "who": "lyra",
+          "en": "And what did it land on, the night you left?",
+          "id": "Lalu hasilnya apa, malam kamu pergi?"
+        },
+        {
+          "who": "ryn",
+          "en": "It never landed. I caught it. First choice I ever made myself. ...Heads, by the way. I stay.",
+          "id": "Tidak pernah jatuh. Kutangkap. Pilihan pertama yang kubuat sendiri. ...Angka, ngomong-ngomong. Aku tinggal."
+        },
+        {
+          "who": "lyra",
+          "en": "The Thorn Court burned your old crew, Ryn. You could have run and never looked back. Why did you come to us instead?",
+          "id": "Thorn Court membakar kru lamamu, Ryn. Kamu bisa lari dan tak pernah menoleh. Kenapa kamu malah datang pada kami?"
+        },
+        {
+          "who": "ryn",
+          "en": "Because running is also a choice — and I was tired of letting a coin make them for me. I stole the Hollow King's crown once, Lyra. I put it back because it whispered my name. I am done being owned by things I stole.",
+          "id": "Karena lari juga sebuah pilihan — dan aku lelah membiarkan koin memilih untukku. Aku pernah mencuri mahkota Hollow King, Lyra. Kuletakkan kembali karena ia membisikkan namaku. Aku selesai dimiliki oleh barang yang kucuri."
+        },
+        {
+          "who": "lyra",
+          "en": "Then stay — not because a coin said so. Because you chose to. That is worth more than any treasury.",
+          "id": "Kalau begitu tinggalah — bukan karena koin berkata begitu. Karena kamu memilih. Itu lebih berharga dari perbendaharaan mana pun."
+        },
+        {
+          "who": "ryn",
+          "en": "(pockets the coin, grinning) Fine. But I am keeping the coin. A defector needs something to flip when the Hollow King starts whispering.",
+          "id": "(memasukkan koin ke saku, menyeringai) Baiklah. Tapi koinnya tetap kusimpan. Seorang pembelot butuh sesuatu untuk dilempar saat Hollow King mulai berbisik."
+        }
+      ],
+      "reward": {
+        "gold": 0,
+        "gems": 5,
+        "note_en": "No permanent stat — bond_stat in heroes.json already grants +3 SPD at Bond Lv2.",
+        "note_id": "Tanpa stat permanen — bond_stat di heroes.json sudah memberi +3 SPD di Bond Lv2."
+      }
+    }
+  ],
+  "daily_rotation": {
+    "rule_en": "Each day, 5 of the 17 daily quests are active. The selection is deterministic from the calendar date so every player sees the same 5 quests on the same day.",
+    "rule_id": "Setiap hari, 5 dari 17 quest harian aktif. Pilihannya deterministik dari tanggal kalender sehingga semua pemain melihat 5 quest yang sama di hari yang sama.",
+    "total_quests": 17,
+    "quests_per_day": 5,
+    "quest_order": [
+      "win3",
+      "skills",
+      "boss",
+      "upgrade",
+      "summon",
+      "heal",
+      "flawless",
+      "spend",
+      "win5",
+      "guard",
+      "items",
+      "crit",
+      "relic",
+      "gold",
+      "summon2",
+      "fullparty",
+      "auto"
+    ],
+    "formula": "seed = YYYYMMDD (e.g. 20261209 for 9 Dec 2026); for i in 0..4: index = (seed + i*7) % 17; the quest at quest_order[index] is active that day. Step 7 is coprime with 17, so the 5 indices are always distinct.",
+    "formula_note": "Quest definitions themselves are NOT changed — they stay exactly as defined in tuning.json daily_quests.definitions. Only the daily selection rule lives here.",
+    "example_date": "2026-12-09",
+    "example_seed": 20261209,
+    "example_indices": [
+      14,
+      4,
+      11,
+      1,
+      8
+    ],
+    "example_quests": [
+      "summon2",
+      "summon",
+      "crit",
+      "skills",
+      "win5"
+    ],
+    "example_check": "(20261209 + 0*7) % 17 = 14; (20261209 + 1*7) % 17 = 4; (20261209 + 2*7) % 17 = 11; (20261209 + 3*7) % 17 = 1; (20261209 + 4*7) % 17 = 8."
+  }
+}

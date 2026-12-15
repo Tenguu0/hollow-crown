@@ -1,0 +1,47 @@
+{
+ "_meta": {
+  "model": "Hard Mode — mode kesulitan kedua untuk 51 stage yang sudah ada (GDD §12 v3, E7 audit #20)",
+  "note": "Stage Hard memakai musuh yang SAMA dengan stat di-scale naik dari stat Normal (angka JSON tuning.json / chapters.json — bukan angka baru per stage). Tidak ada stage/musuh/art baru. Progres Normal dan Hard dicatat terpisah (save.cleared vs save.clearedHard). Stage Hard terkunci sampai stage itu selesai di Normal. Chapter tetap terbuka seperti sebelumnya (syarat buka chapter tidak berubah). Hadiah first-clear Hard hanya sekali; ulangi memberi gold 20% + XP penuh + material normal, tanpa gems. Lihat CONTENT-NOTES.md §13 untuk hitungan lengkap.",
+  "source": "Hard Mode — data baru rebuild v3, 9 Des 2026"
+ },
+ "energy": {
+  "boss_cost": 15,
+  "normal_cost": 8,
+  "note": "Biaya masuk Hard: stage biasa 8 (Normal 5), boss/miniboss 15 (Normal 10). Retry dari layar defeat GRATIS (seperti Normal/Spire). Total biaya 51 stage Hard sekali jalan = 40x8 + 11x15 = 485 energy (vs 310 Normal) — ~1,7 hari regen penuh tanpa refill."
+ },
+ "recommended": {
+  "cp_mul": 1.3,
+  "formula": "Stage biasa Hard: rec_cp = round(rec_cp Normal * 1.3), rec_level = min(10, rec_level Normal + 2). Boss/miniboss Hard: min_cp = round(min_cp Normal * 1.15) (label WAJIB 'Minimal CP'), rec_level = min(10, rec_level + 2). Contoh: F-B min_cp 5200 -> 5980 (UPG10 5.693 di bawah, UPG10+ ~6.050 di atas tipis — peringatan jujur, soft gate: tombol tetap aktif). 1-B min_cp 3600 -> 4140. 2-P rec_cp 3000 -> 3900, rec_level 5 -> 7.",
+  "level_bonus": 2,
+  "min_cp_mul": 1.15
+ },
+ "rewards": {
+  "economy_note": "Perbandingan farming: replay Hard F-3 first-clear 700 gold / 8 energy = 87,5 gold/energy vs replay Normal F-3 350/5 = 70/energy — Hard lebih efisien, tapi hanya sesudah menang Hard (dan ulangi turun ke 20% gold). Replay Normal tetap jalur farming yang stabil.",
+  "first_clear_note": "First-clear Hard: gold x2, XP x2, gems x2 (stage biasa 10 -> 20, boss 1-B/2-B 20 -> 40, boss 3-B/F-B 30 -> 60), material x2. Gear drop TIDAK berubah (60% biasa / 100% boss, tier sama) — supaya ekonomi gear SSR/UR tidak banjir.",
+  "gems_mul": 2,
+  "gold_mul": 2,
+  "material_mul": 2,
+  "repeat_gold_frac": 0.2,
+  "repeat_gold_min": 5,
+  "repeat_note": "Ulangi stage Hard yang sudah first-clear: gold = max(5, round(20% * gold Hard)), gems 0, XP penuh (XP Hard), material x1 (jumlah Normal, bukan x2). Total hadiah first-clear Hard 51 stage: gold ~20.050, gems ~1.140, XP ~29.530 — besar, tapi semuanya TERKUNCI di balik kemenangan Hard (bukan farming gratis).",
+  "xp_mul": 2
+ },
+ "scaling": {
+  "boss_bonus": {
+   "hp": 1.0,
+   "atk": 0.95
+  },
+  "calibration_note": "Dikalibrasi ke model analitik §7.7 (dmg = ATK - DEF/2, DPS auto UPG10 ~345, UPG10+ ~380, heal Mira 44% HP maks) DAN uji Playwright auto-battle party UPG10+ (Lv10, gear SSR +5 set Dawn, relik +3, CP 6.062). v1 boss HP 1.2 / ATK 1.1 (Hollow King Hard 3876/104/30): Hard F-B 0/3 (kalah ronde 16, 37, 48). v2 boss HP 1.1 / ATK 1.0 (Hollow King 3553/95/30): F-B 1/5 (menang 14rd; kalah 32/29/41/20rd), 3-B 0/2 (13/17rd), 3-6 0/2 (19/20rd — Frostwarden AoE 0,7x116 terlalu panas), 2-B 1/1 (12rd), F-4 1/1 (12rd). v3 boss HP 1.0 / ATK 0.95 (total HP x1.7, ATK x1.28; Hollow King 3230/90/30) + miniboss HP 1.1 / ATK 1.0 (total HP x1.87, ATK x1.35; Frostwarden 2151/105/38): target auto UPG10+ ~50% di boss akhir, manual (Guard, Potion, Phoenix Feather, focus fire) jauh lebih tinggi. Auto-Battle adalah batas bawah; pemain manual lebih kuat. Bila v3 masih 0/5 di F-B, langkah berikut: normal.atk 1.35 -> 1.3.",
+  "formula": "Musuh biasa Hard: HP = round(base_hp * 1.7), ATK = round(base_atk * 1.35), DEF = round(base_def * 1.25), SPD tetap. Miniboss/boss Hard: pengali normal DIKALI bonus (miniboss HP 1.7*1.1 = 1.87, ATK 1.35*1.0 = 1.35; boss HP 1.7*1.0 = 1.7, ATK 1.35*0.95 = 1.28, DEF 1.25). Contoh: Hollow King 1900/70/24 -> Hard 3230/90/30; Thorn King 900/52/14 -> Hard 1530/67/18; Cinder King 1400/58/20 -> Hard 2380/74/25; Frost Queen 1800/72/24 -> Hard 3060/92/30; Frostwarden 1150/78/30 -> Hard 2151/105/38; dunewolf 210/52/9 -> Hard 357/70/11.",
+  "miniboss_bonus": {
+   "hp": 1.1,
+   "atk": 1.0
+  },
+  "normal": {
+   "atk": 1.35,
+   "def": 1.25,
+   "hp": 1.7,
+   "spd": 1.0
+  }
+ }
+}

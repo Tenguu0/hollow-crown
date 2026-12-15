@@ -1,0 +1,89 @@
+{
+ "_meta": {
+  "model": "Epic Seven Hunt (Wyvern/Golem/Banshee) — pertarungan boss berulang yang memberi material crafting + gear (E7 audit #27, antrean d — sistem ketujuh setelah Crafting, Relic upgrade, Hollow Spire, Hard Mode, Skill Enhancement, Pair Affinity)",
+  "note": "Empat Hunt bertema, satu per chapter/elemen. Boss dipakai ulang apa adanya dari stage boss chapter itu (stat normal boss, TANPA scaling — angka di tuning.json / chapters.json) + 2 pengiring musuh biasa chapter yang sama, jadi fight Hunt sedikit lebih berat dari stage boss-nya (total HP + pengiring) dengan label Minimal CP yang sama. Tidak ada musuh/art/stage baru. Hadiah per kemenangan = gold + XP stage boss itu + material tier boss (8 material chapter + 3 dawn-ore) + gear drop 100% SSR (tier boss, aturan drop yang sudah ada). Gems HANYA pada kemenangan pertama per Hunt (10, sekali selamanya); ulangi = 0 gems. Batas harian 3 kemenangan per Hunt per hari (tanggal UTC, sama seperti quest harian) — energy + cap harian adalah pembatas ekonomi. Lihat CONTENT-NOTES.md §16 untuk hitungan lengkap + perbandingan vs replay stage.",
+  "source": "Hunt — data baru rebuild v3, 10 Des 2026"
+ },
+ "daily_cap": 3,
+ "energy_cost": 10,
+ "gems_first_clear": 10,
+ "hunts": [
+  {
+   "adds": [
+    "thornarcher",
+    "thornarcher"
+   ],
+   "boss": "thornking",
+   "desc_en": "The Thorn King roars again among the thorns — hunt him down before his crown regrows.",
+   "desc_id": "Raja Duri kembali mengaum di antara duri — buru dia sebelum mahkotanya tumbuh lagi.",
+   "element": "earth",
+   "gold": 150,
+   "id": "thorn",
+   "material": "thornwood",
+   "min_cp": 3500,
+   "name_en": "Thorn Hunt",
+   "name_id": "Perburuan Duri",
+   "rec_level": 7,
+   "unlock_stage": "1-B",
+   "xp": 220
+  },
+  {
+   "adds": [
+    "cinderspawn",
+    "cinderspawn"
+   ],
+   "boss": "cinderking",
+   "desc_en": "The Cinder King's embers never die in the Ember Dunes — put them out with your blade.",
+   "desc_id": "Bara Raja Bara tak pernah padam di Ember Dunes — padamkan dengan pedangmu.",
+   "element": "fire",
+   "gold": 290,
+   "id": "ember",
+   "material": "ember-coal",
+   "min_cp": 3900,
+   "name_en": "Ember Hunt",
+   "name_id": "Perburuan Bara",
+   "rec_level": 9,
+   "unlock_stage": "2-B",
+   "xp": 430
+  },
+  {
+   "adds": [
+    "frostwisp",
+    "frostwisp"
+   ],
+   "boss": "frostqueen",
+   "desc_en": "The Frost Queen sits again on her throne of ice — melt it down.",
+   "desc_id": "Ratu Beku duduk lagi di singgasana esnya — cairkan takhtanya.",
+   "element": "water",
+   "gold": 430,
+   "id": "frost",
+   "material": "frost-crystal",
+   "min_cp": 3900,
+   "name_en": "Frost Hunt",
+   "name_id": "Perburuan Beku",
+   "rec_level": 9,
+   "unlock_stage": "3-B",
+   "xp": 630
+  },
+  {
+   "adds": [
+    "hollowshade",
+    "hollowshade"
+   ],
+   "boss": "hollowking",
+   "desc_en": "The Hollow King whispers again from the dark — silence him.",
+   "desc_id": "Raja Hollow berbisik lagi dari kegelapan — akhiri bisikan itu.",
+   "element": "void",
+   "gold": 585,
+   "id": "void",
+   "material": "void-shard",
+   "min_cp": 4100,
+   "name_en": "Hollow Hunt",
+   "name_id": "Perburuan Hollow",
+   "rec_level": 10,
+   "unlock_stage": "F-B",
+   "xp": 860
+  }
+ ],
+ "material_drop_tier": "boss"
+}

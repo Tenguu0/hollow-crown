@@ -1,0 +1,161 @@
+{
+ "_meta": {
+  "model": "Epic Seven Labyrinth — penjelajahan labirin bercabang: pemain memilih jalur dari node ke node (battle / harta / istirahat / toko / event), makin dalam makin sulit, di ujung ada boss; satu run selesai (menang boss akhir atau kalah) lalu bisa mulai run baru (E7 audit #29, antrean d — sistem kesebelas dan TERAKHIR setelah Crafting, Relic upgrade, Hollow Spire, Hard Mode, Skill Enhancement, Pair Affinity, Hunt, Expedition, Talent Tree, Reforging)",
+  "note": "Run = 3 lantai x 3 langkah (9 pilihan node) + boss akhir. Tiap langkah menawarkan 3 node: SELALU 1 battle + 2 non-battle yang berbeda (harta / istirahat / toko / event; toko maks 1x per run, event maks 2x per run). Peta baru diacak tiap run (seed di save) dan disimpan di save sehingga run bisa dilanjutkan bila game ditutup. HP party PERSIST antar battle dalam satu run (satu-satunya sistem yang menyimpan HP antar battle — audit §2 #29); hero yang tumbang bangkit 30% HP maks setelah battle dimenangkan; MP penuh lagi tiap battle. Hadiah diberikan SEGERA saat node diselesaikan / battle dimenangkan — jadi hadiah yang sudah didapat TETAP dibawa pulang bila kalah di tengah run. Tidak ada musuh/art/stage baru: semua musuh dipakai ulang dari tuning.json / chapters.json. Lihat CONTENT-NOTES.md §20 untuk hitungan lengkap + perbandingan ekonomi vs farming stage/Hunt/Spire.",
+  "source": "Labyrinth — data baru rebuild v3, 10 Des 2026"
+ },
+ "bands": [
+  {
+   "drop_tier": "early",
+   "floor": 1,
+   "material": "ember-coal",
+   "pool": [
+    "dunewolf",
+    "cinderspawn",
+    "ember",
+    "hound"
+   ]
+  },
+  {
+   "drop_tier": "mid",
+   "floor": 2,
+   "material": "frost-crystal",
+   "pool": [
+    "frostwisp",
+    "glacierbone",
+    "cinderspawn",
+    "dunewolf"
+   ]
+  },
+  {
+   "drop_tier": "late",
+   "floor": 3,
+   "material": "void-shard",
+   "pool": [
+    "hollowwisp",
+    "hollowshade",
+    "glacierbone"
+   ]
+  }
+ ],
+ "battle_rewards": {
+  "gold_base": 50,
+  "gold_per_step": 15,
+  "material_qty": 1,
+  "note": "Per battle node: gold 50+15*s (50..170), XP 80+20*s (80..240), material 1x material lantai itu (tanpa dawn-ore — supaya laju material tidak mengalahkan replay stage), gear 60% tier lantai (early/mid/late, aturan drop yang sudah ada).",
+  "xp_base": 80,
+  "xp_per_step": 20
+ },
+ "boss": {
+  "atk_mul": 0.9,
+  "def_mul": 1.0,
+  "gems": 20,
+  "gold": 300,
+  "hp_mul": 0.8,
+  "id": "hollowking",
+  "materials": {
+   "dawn-ore": 2,
+   "void-shard": 5
+  },
+  "note": "Boss akhir = Hollow King SOLO (tanpa pengiring) dengan stat Normal x0,8 HP / x0,9 ATK (1520/63/24/18) — lebih ringan dari F-B (1900/70/24 + party harus tiba dengan HP sisa, karena HP persist). Hadiah boss: 300g + 20 gems + 400 XP + 5 void-shard + 2 dawn-ore + gear SSR 100% (tier boss, aturan drop yang sudah ada).",
+  "xp": 400
+ },
+ "entry": {
+  "boss_min_cp": 3550,
+  "boss_rec_level": 9,
+  "daily_cap": 3,
+  "energy_cost": 15,
+  "rec_cp": 2900,
+  "rec_level": 6,
+  "unlock_stage": "1-B"
+ },
+ "event": {
+  "desc_en": "A dusty chest in the middle of the corridor. Open it, or leave it?",
+  "desc_id": "Sebuah peti berdebu di tengah lorong. Buka, atau tinggalkan?",
+  "id": "mystery-chest",
+  "name_en": "Mysterious Chest",
+  "name_id": "Peti Misterius",
+  "note": "Event HANYA Peti Misterius (satu event, supaya adil dan mudah diverifikasi). Pilihan 'Buka': 60% +80 emas, 40% +2 material lantai itu — kedua hasil positif, tidak ada hasil negatif (acak yang adil). Pilihan 'Tinggalkan': tidak ada apa-apa. Material event memakai material lantai tempat event itu muncul.",
+  "open_outcomes": [
+   {
+    "qty": 80,
+    "type": "gold",
+    "weight": 60
+   },
+   {
+    "qty": 2,
+    "type": "material",
+    "weight": 40
+   }
+  ]
+ },
+ "node_types": [
+  {
+   "icon": "⚔",
+   "name_en": "Battle",
+   "name_id": "Battle",
+   "type": "battle"
+  },
+  {
+   "icon": "💰",
+   "name_en": "Treasure",
+   "name_id": "Harta Karun",
+   "type": "treasure"
+  },
+  {
+   "icon": "🛏",
+   "name_en": "Rest",
+   "name_id": "Istirahat",
+   "type": "rest"
+  },
+  {
+   "icon": "🛒",
+   "name_en": "Wandering Shop",
+   "name_id": "Toko Keliling",
+   "type": "shop"
+  },
+  {
+   "icon": "❓",
+   "name_en": "Mysterious Chest",
+   "name_id": "Peti Misterius",
+   "type": "event"
+  }
+ ],
+ "rest": {
+  "heal_pct": 0.5,
+  "note": "Node istirahat: pulihkan 50% HP maks seluruh party (bukan penuh — istirahat adalah jeda, bukan reset). Dinaikkan 10 Des 2026 (dari 40%) bersama heal pasca-battle — atrisi HP antar battle terbukti terlalu keras di smoke test."
+ },
+ "run_rules": {
+  "fallen_revive_pct": 0.3,
+  "history_max": 10,
+  "hp_persists": true,
+  "mp_refills_each_battle": true,
+  "note": "Aturan run (lihat CONTENT-NOTES.md §20): biaya masuk 15 energy SEKALI di awal run (battle di dalam run gratis); kalah di battle mana pun = run BERAKHIR, hadiah yang sudah didapat tetap; menang boss akhir = run selesai + hadiah boss; tutup game di tengah run = run BISA DILANJUTKAN (peta + HP + hadiah tersimpan di save); tombol 'Akhiri Run' (konfirmasi) mengakhiri run dengan hadiah yang sudah didapat; run baru = peta baru yang diacak. Menang battle node = party pulih +25% HP maks (victory_heal_pct, bukan boss) — penopang utama lawan atrisi HP; hero gugur bangkit 30% dulu lalu ikut heal ini (jadi 55%).",
+  "resume_after_close": true,
+  "rewards_kept_on_defeat": true,
+  "victory_heal_pct": 0.25
+ },
+ "scaling": {
+  "atk_per_step": 0.03,
+  "def_per_step": 0.015,
+  "hp_per_step": 0.04,
+  "note": "Pengali per langkah s (0-8): HP x(1+0,04*s), ATK x(1+0,03*s), DEF x(1+0,015*s). Langkah 8: HP x1,32, ATK x1,24, DEF x1,12. SPD tidak di-scale (seperti Spire/Hard Mode). Dilandaikan 10 Des 2026 (dari 0,05/0,04/0,02) setelah smoke test run 2: party CP 6062 (1,8x rec CP 3400) kalah di langkah 6 jalur battle-terus karena atrisi HP — scaling lama + tanpa heal pasca-battle membuat jalur tersulit praktis tak bisa dimenangkan."
+ },
+ "shop": {
+  "note": "Node toko: beli consumable dengan gold — harga SAMA dengan Shop (tuning.json shop.consumables): Ramuan 20g, Ether 25g, Bulu Phoenix 80g. Tidak ada barang lain."
+ },
+ "structure": {
+  "event_max_per_run": 2,
+  "floors": 3,
+  "options_per_step": 3,
+  "shop_max_per_run": 1,
+  "steps_per_floor": 3,
+  "total_steps": 9
+ },
+ "treasure": {
+  "gold_base": 40,
+  "gold_per_floor": 15,
+  "material_qty": 1,
+  "note": "Per node harta: gold 40+15*floor (55/70/85) + 1x material lantai itu (tanpa dawn-ore)."
+ }
+}

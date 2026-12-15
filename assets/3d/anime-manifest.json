@@ -1,0 +1,101 @@
+{
+ "source": "Broadside2037 CC0 1.0 https://broadside2037.com/free-vrchat-avatars",
+ "models": {
+  "kael": {
+   "bytes": 369484,
+   "tris": 10123,
+   "height": 1.729,
+   "scale": 0.995,
+   "broadsideId": 251,
+   "sourceName": "Yamamoto",
+   "page": "https://broadside2037.com/vrchat-avatars/anime-brown-hair-yamamoto-251"
+  },
+  "lyra": {
+   "bytes": 347868,
+   "tris": 9790,
+   "height": 1.729,
+   "scale": 0.995,
+   "broadsideId": 1589,
+   "sourceName": "Massi",
+   "page": "https://broadside2037.com/vrchat-avatars/anime-blue-hair-massi-1589"
+  },
+  "mira": {
+   "bytes": 339988,
+   "tris": 9790,
+   "height": 1.729,
+   "scale": 0.995,
+   "broadsideId": 2691,
+   "sourceName": "Mattie",
+   "page": "https://broadside2037.com/vrchat-avatars/anime-blonde-hair-mattie-2691"
+  },
+  "ryn": {
+   "bytes": 339156,
+   "tris": 9101,
+   "height": 1.727,
+   "scale": 0.996,
+   "broadsideId": 223,
+   "sourceName": "Torm",
+   "page": "https://broadside2037.com/vrchat-avatars/anime-blue-hair-torm-223"
+  },
+  "enemy1": {
+   "bytes": 386892,
+   "tris": 9897,
+   "height": 1.731,
+   "scale": 0.994,
+   "broadsideId": 46,
+   "sourceName": "Grimm",
+   "page": "https://broadside2037.com/vrchat-avatars/anime-grimm-46"
+  },
+  "enemy2": {
+   "bytes": 355444,
+   "tris": 9525,
+   "height": 1.731,
+   "scale": 0.994,
+   "broadsideId": 14,
+   "sourceName": "Spider",
+   "page": "https://broadside2037.com/vrchat-avatars/anime-spider-14"
+  },
+  "enemy3": {
+   "bytes": 338188,
+   "tris": 9790,
+   "height": 1.729,
+   "scale": 0.995,
+   "broadsideId": 2271,
+   "sourceName": "Cranberry",
+   "page": "https://broadside2037.com/vrchat-avatars/anime-blonde-hair-cranberry-2271"
+  },
+  "enemy4": {
+   "bytes": 319492,
+   "tris": 9082,
+   "height": 1.727,
+   "scale": 0.996,
+   "broadsideId": 18,
+   "sourceName": "Berlin",
+   "page": "https://broadside2037.com/vrchat-avatars/anime-blue-hair-berlin-18"
+  }
+ },
+ "anims": {
+  "bytes": 265072,
+  "clips": [
+   "Dance_Loop",
+   "Death01",
+   "Hit_Chest",
+   "Hit_Head",
+   "Idle_Loop",
+   "Idle_Talking_Loop",
+   "Interact",
+   "Jog_Fwd_Loop",
+   "Pistol_Shoot",
+   "Punch_Cross",
+   "Roll",
+   "Sitting_Idle_Loop",
+   "Sitting_Talking_Loop",
+   "Spell_Simple_Enter",
+   "Spell_Simple_Idle_Loop",
+   "Spell_Simple_Shoot",
+   "Sprint_Loop",
+   "Sword_Attack",
+   "Sword_Idle"
+  ]
+ }
+}

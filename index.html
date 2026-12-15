@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#241812">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%99%9B%3C/text%3E%3C/svg%3E">
+<title>HOLLOW CROWN — Eldoria's Last Light</title>
+<!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
+     art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
+<link rel="preload" as="script" href="assets/lib/phaser.min.js">
+<link rel="preload" as="script" href="main.js?v=57">
+<link rel="preload" as="image" href="assets/cardbg/kael.webp">
+<link rel="preload" as="image" href="assets/bg/logo-lockup.webp">
+<style>
+  @font-face{
+    font-family:'Alegreya Sans';
+    src:url('assets/fonts/AlegreyaSans-Regular.woff2') format('woff2');
+    font-weight:400; font-display:swap;
+  }
+  @font-face{
+    font-family:'Alegreya Sans';
+    src:url('assets/fonts/AlegreyaSans-Bold.woff2') format('woff2');
+    font-weight:700; font-display:swap;
+  }
+  @font-face{
+    font-family:'Cinzel';
+    src:url('assets/fonts/Cinzel-Latin.woff2') format('woff2');
+    font-weight:400 900;
+    font-display:swap;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;height:100%;overflow:hidden;background:#140d09;}
+  body{font-family:'Cinzel',Georgia,serif;-webkit-tap-highlight-color:transparent;
+       -webkit-user-select:none;user-select:none;touch-action:manipulation;}
+  #game{width:100%;height:100%;position:relative;z-index:1;}
+  #game canvas{display:block;margin:0 auto;}
+
+  /* ============ Layar loading RPG (HTML murni, tampil seketika) ============
+     Muncul sebelum Phaser selesai diunduh, jadi di sinyal lambat pun
+     pemain melihat art, tips, dan progres nyata — bukan layar hitam.
+     Progres digerakkan window.__hcLoad dari tahapan unduhan sebenarnya:
+     phaser.min.js -> main.js -> data + art judul (BootScene) -> Title. */
+  #hc-loading{position:fixed;inset:0;z-index:9;overflow:hidden;color:#f5e9c8;
+    background:#140d09;transition:opacity .7s ease;}
+  #hc-loading.done{opacity:0;pointer-events:none;}
+  /* v5.3 poster hero full-screen berganti tiap 5 dtk (kritik Zulfan:
+     poster login lama akademi, judul terpotong, hero menumpuk kanan) */
+  .hc-slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none;}
+  .hc-slide.on{opacity:1;}
+  .hc-slide .hc-sbg{position:absolute;inset:-3%;background-size:cover;background-position:center 30%;
+    filter:brightness(.82) saturate(1.05);animation:hc-drift 26s ease-in-out infinite alternate;}
+  .hc-slide img.hc-hero{position:absolute;right:2%;bottom:148px;height:min(66vh,600px);max-width:88vw;
+    object-fit:contain;filter:drop-shadow(0 18px 34px rgba(0,0,0,.75)) brightness(.96);}
+  .hc-slide.full img.hc-hero{display:none;}
+  .hc-slide.full .hc-sbg{inset:0;filter:brightness(.94);animation:none;background-position:center 18%;}
+  @media (orientation:landscape){
+    .hc-slide img.hc-hero{right:5%;bottom:0;height:96vh;max-width:52vw;}
+    .hc-slide.full .hc-sbg{background-position:center 30%;}
+    .hc-head{padding-top:calc(8px + env(safe-area-inset-top,0px));text-align:left;padding-left:28px;}
+    #hc-logo{width:min(300px,34vw);margin:0;}
+    .hc-bottom{width:min(500px,52vw);margin:0 auto 0 24px;}
+  }
+  /* bingkai emas premium */
+  #hc-loading::after{content:"";position:absolute;inset:10px;border:1px solid rgba(212,175,55,.4);
+    border-radius:14px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), inset 0 0 60px rgba(0,0,0,.35);}
+  @keyframes hc-drift{from{transform:scale(1.02) translateY(0);}to{transform:scale(1.1) translateY(-1.5%);}}
+  .hc-shade{position:absolute;inset:0;background:
+    radial-gradient(120% 90% at 50% 42%, transparent 40%, rgba(20,13,9,.55) 100%),
+    linear-gradient(180deg, rgba(20,13,9,.72) 0%, transparent 30%, transparent 44%,
+      rgba(20,13,9,.82) 74%, #140d09 100%);}
+  .hc-ember{position:absolute;bottom:-12px;left:var(--x);width:5px;height:5px;border-radius:50%;
+    background:#f0c75e;box-shadow:0 0 10px 3px rgba(240,199,94,.65);opacity:0;
+    animation:hc-rise var(--t) linear var(--d) infinite;}
+  @keyframes hc-rise{
+    0%{transform:translate(0,0) scale(1);opacity:0;}
+    12%{opacity:.9;}
+    70%{opacity:.55;}
+    100%{transform:translate(var(--sw),-72vh) scale(.35);opacity:0;}}
+  .hc-head{position:absolute;top:0;left:0;right:0;text-align:center;z-index:3;pointer-events:none;
+    padding:calc(14px + env(safe-area-inset-top,0px)) 20px 0;}
+  .hc-enter{display:inline-block;padding:7px 16px;border-radius:999px;
+    background:rgba(10,6,22,.62);border:1px solid rgba(212,175,55,.55);
+    font-size:11px;letter-spacing:.18em;white-space:nowrap;text-transform:uppercase;color:#f0c75e;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+  .hc-crown{font-size:36px;line-height:1;color:#f0c75e;
+    text-shadow:0 0 18px rgba(240,199,94,.85),0 2px 6px rgba(0,0,0,.8);
+    animation:hc-glow 2.6s ease-in-out infinite;}
+  @keyframes hc-glow{0%,100%{text-shadow:0 0 10px rgba(240,199,94,.5),0 2px 6px rgba(0,0,0,.8);}
+    50%{text-shadow:0 0 26px rgba(240,199,94,1),0 2px 6px rgba(0,0,0,.8);}}
+  #hc-logo{display:block;width:min(248px,60vw);height:auto;margin:0 auto;
+    filter:drop-shadow(0 8px 22px rgba(0,0,0,.85));animation:hc-float 3.4s ease-in-out infinite;}
+  @keyframes hc-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .hc-head p{margin-top:6px;font-size:clamp(13px,3.6vw,17px);font-style:italic;
+    letter-spacing:.14em;color:#e8dcc0;text-shadow:0 2px 8px rgba(0,0,0,.95);}
+  .hc-orn{display:flex;align-items:center;gap:12px;width:min(340px,70vw);margin:16px auto 0;}
+  .hc-orn::before,.hc-orn::after{content:"";flex:1;height:1px;
+    background:linear-gradient(90deg,transparent,#d4af37);}
+  .hc-orn::after{background:linear-gradient(90deg,#d4af37,transparent);}
+  .hc-orn span{color:#d4af37;font-size:11px;text-shadow:0 0 8px rgba(212,175,55,.8);}
+
+  .hc-bottom{position:absolute;left:0;right:0;bottom:0;
+    width:min(560px,calc(100% - 28px));margin:0 auto;z-index:3;
+    padding:12px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(180deg,rgba(16,10,6,.55),rgba(10,8,6,.88));
+    border:1px solid rgba(212,175,55,.35);border-bottom:none;border-radius:16px 16px 0 0;
+    backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    box-shadow:0 -12px 34px rgba(0,0,0,.45);}
+  .hc-tip{padding:0 2px;}
+  .hc-tip b{display:block;font-size:11px;font-weight:700;letter-spacing:.34em;color:#d4af37;}
+  .hc-tip p{margin-top:4px;min-height:34px;font-size:13px;line-height:1.4;font-family:'Alegreya Sans',sans-serif;color:#f5e9c8;
+    transition:opacity .45s ease;}
+  .hc-tip p.fade{opacity:0;}
+  .hc-status{font-family:'Alegreya Sans',sans-serif;display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    margin:10px 2px 7px;font-size:13px;letter-spacing:.06em;color:#d8c3a5;
+    text-shadow:0 1px 6px rgba(0,0,0,.9);}
+  #hc-pct{font-size:14px;font-weight:800;color:#f0c75e;font-variant-numeric:tabular-nums;}
+  .hc-bar{position:relative;height:8px;border:1px solid rgba(212,175,55,.75);border-radius:999px;
+    background:rgba(20,13,9,.85);box-shadow:inset 0 2px 6px rgba(0,0,0,.85),0 0 14px rgba(212,175,55,.25);}
+  #hc-fill{position:relative;height:100%;width:5%;min-width:16px;border-radius:999px;overflow:hidden;
+    background:linear-gradient(90deg,#9a7b1e,#d4af37 45%,#f0c75e 75%,#ffe9a8);
+    box-shadow:0 0 16px rgba(240,199,94,.75);transition:width .55s ease;}
+  #hc-fill::before{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.28) 0 10px,transparent 10px 22px);
+    animation:hc-shimmer 1.1s linear infinite;}
+  @keyframes hc-shimmer{from{transform:translateX(-32px);}to{transform:translateX(0);}}
+  #hc-fill::after{content:"";position:absolute;right:-1px;top:50%;width:11px;height:11px;
+    transform:translateY(-50%) rotate(45deg);background:#ffe9a8;
+    border:1px solid #9a7b1e;box-shadow:0 0 10px rgba(255,233,168,.95);}
+  #hc-slow{display:none;margin-top:14px;font-size:13px;line-height:1.6;color:#d8c3a5;
+    text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.9);}
+  #hc-retry{display:none;margin:16px auto 0;font-family:inherit;font-size:15px;font-weight:700;
+    letter-spacing:.22em;text-indent:.22em;color:#f5e9c8;background:#27304a;
+    border:2px solid #d4af37;border-radius:10px;padding:12px 34px;cursor:pointer;
+    box-shadow:0 6px 22px rgba(0,0,0,.55);}
+  #hc-retry:active{background:#3d2768;}
+  @media (prefers-reduced-motion:reduce){
+    .hc-slide .hc-sbg,.hc-crown,.hc-ember,#hc-fill::before{animation:none;}
+    .hc-ember{display:none;}
+  }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<!-- v4.0 sprite anime: battle3d.js/Three.js tidak dimuat lagi -->
+
+<div id="hc-loading" role="status" aria-label="Loading Hollow Crown">
+  <div class="hc-slide on" data-slide="kael"><div class="hc-sbg" style="background-image:url('assets/cardbg/kael.webp')"></div><img class="hc-hero" src="assets/sprites-v40/dyn-kael.webp" alt=""></div>
+  <div class="hc-slide" data-slide="lyra"><div class="hc-sbg" style="background-image:url('assets/cardbg/lyra.webp')"></div><img class="hc-hero" src="assets/sprites-v40/dyn-lyra.webp" alt=""></div>
+  <div class="hc-slide" data-slide="mira"><div class="hc-sbg" style="background-image:url('assets/cardbg/mira.webp')"></div><img class="hc-hero" src="assets/sprites-v40/dyn-mira.webp" alt=""></div>
+  <div class="hc-slide" data-slide="ryn"><div class="hc-sbg" style="background-image:url('assets/cardbg/ryn.webp')"></div><img class="hc-hero" src="assets/sprites-v40/dyn-ryn.webp" alt=""></div>
+  <div class="hc-slide full" data-slide="elara"><div class="hc-sbg" id="hc-elara-bg"></div><img class="hc-hero" alt=""></div>
+  <div class="hc-shade"></div>
+  <span class="hc-ember" style="--x:8%;--t:9s;--d:0s;--sw:26px"></span>
+  <span class="hc-ember" style="--x:18%;--t:12s;--d:2.4s;--sw:-18px"></span>
+  <span class="hc-ember" style="--x:30%;--t:8s;--d:1.1s;--sw:34px"></span>
+  <span class="hc-ember" style="--x:44%;--t:13s;--d:3.6s;--sw:-28px"></span>
+  <span class="hc-ember" style="--x:56%;--t:9.5s;--d:.6s;--sw:20px"></span>
+  <span class="hc-ember" style="--x:67%;--t:11s;--d:4.4s;--sw:-34px"></span>
+  <span class="hc-ember" style="--x:78%;--t:8.5s;--d:1.8s;--sw:16px"></span>
+  <span class="hc-ember" style="--x:88%;--t:12.5s;--d:5.2s;--sw:-22px"></span>
+  <span class="hc-ember" style="--x:94%;--t:10s;--d:3s;--sw:12px"></span>
+
+  <div class="hc-head">
+    <img id="hc-logo" src="assets/bg/logo-lockup.webp" alt="Hollow Crown">
+  </div>
+
+  <div class="hc-bottom">
+    <div class="hc-tip">
+      <b id="hc-hero-name">KAEL THORNVALE · SSR</b>
+      <p id="hc-tip">“Not revenge. Home. I will bring Elara home.”</p><p id="hc-lore" style="min-height:0;margin-top:2px;font-size:12px;color:#d8c3a5;font-style:italic">Origin: Guard village of Eldoria · Ambition: bring Elara home</p>
+    </div>
+    <div class="hc-status">
+      <span id="hc-status">Preparing Eldoria…</span>
+      <span id="hc-pct">5%</span>
+    </div>
+    <div class="hc-bar"><div id="hc-fill"></div></div>
+    <p id="hc-slow"></p>
+    <button id="hc-retry" type="button">TRY AGAIN</button>
+  </div>
+</div>
+
+<script>
+  // Pengendali layar loading. Dipanggil dari tahapan unduhan sebenarnya:
+  // onload phaser.min.js / main.js di bawah, progres BootScene di main.js,
+  // dan __hcDone() saat TitleScene tampil. Persen tidak pernah mundur.
+  (function(){
+    var root = document.getElementById('hc-loading');
+    var fill = document.getElementById('hc-fill');
+    var pctEl = document.getElementById('hc-pct');
+    var statusEl = document.getElementById('hc-status');
+    var tipEl = document.getElementById('hc-tip');
+    var slowEl = document.getElementById('hc-slow');
+    var retryBtn = document.getElementById('hc-retry');
+    var pct = 5, finished = false;
+
+    // v5.3 bahasa loading mengikuti preferensi tersimpan; instalasi baru
+    // default Inggris (keputusan Zulfan), bukan Indonesia hardcoded.
+    var hcLang = 'en';
+    try {
+      var prefs = JSON.parse(localStorage.getItem('hollow-crown-rebuild-prefs-v1') || '{}');
+      var save = JSON.parse(localStorage.getItem('hollow-crown-rebuild-save-v1') || '{}');
+      hcLang = prefs.lang || save.lang || 'en';
+    } catch(e){}
+    var ID = hcLang === 'id';
+    document.documentElement.lang = ID ? 'id' : 'en';
+    root.setAttribute('aria-label', ID ? 'Memuat Hollow Crown' : 'Loading Hollow Crown');
+    retryBtn.textContent = ID ? 'COBA LAGI' : 'TRY AGAIN';
+    statusEl.textContent = ID ? 'Menyiapkan Eldoria…' : 'Preparing Eldoria…';
+    var elaraBg = document.getElementById('hc-elara-bg');
+    var setElara = function(){
+      elaraBg.style.backgroundImage = "url('assets/sprites-v40/intro-elara-v52-" +
+        (window.innerWidth > window.innerHeight ? 'landscape' : 'portrait') + ".webp')";
+    };
+    setElara(); window.addEventListener('resize', setElara);
+    var slides = [
+      { name:'KAEL THORNVALE · SSR',
+        q: ID ? '“Bukan balas dendam. Pulang. Aku akan membawa Elara pulang.”' : '“Not revenge. Home. I will bring Elara home.”',
+        lore: ID ? 'Asal: Desa penjaga Eldoria · Ambisi: membawa Elara pulang' : 'Origin: Guard village of Eldoria · Ambition: bring Elara home' },
+      { name:'LYRA DAWNARCHIVE · SSR',
+        q: ID ? '“Segel itu menuntut sebuah fajar. Aku belum tahu siapa yang harus membayarnya.”' : '“The seal demands a dawn. I do not yet know who must pay it.”',
+        lore: ID ? 'Asal: Dawn Archive · Ambisi: menulis ulang akhir ramalan' : 'Origin: Dawn Archive · Ambition: rewrite the prophecy’s ending' },
+      { name:'MIRA CANDLEKEEP · SSR',
+        q: ID ? '“Seseorang harus menjaga lilin tetap menyala.”' : '“Someone has to keep the candles lit.”',
+        lore: ID ? 'Asal: Dusun yang hilang dari peta · Ambisi: menjaga lilin Eldoria' : 'Origin: A hamlet erased from maps · Ambition: keep Eldoria’s candles lit' },
+      { name:'RYN THORNCOURT · SSR',
+        q: ID ? '“Koinnya tidak pernah jatuh. Kutangkap. Angka — aku tinggal.”' : '“The coin never landed. I caught it. Heads — I stay.”',
+        lore: ID ? 'Asal: Gang Thorn Court · Ambisi: mencuri mahkota Hollow King lagi' : 'Origin: Thorn Court alleys · Ambition: steal the Hollow King’s crown again' },
+      { name:'ELARA THORNVALE · UR',
+        q: ID ? '“Duri Hollow King memanggil namaku. Aku masih mendengar suara kakakku.”' : '“The Hollow King’s thorns call my name. I still hear my brother.”',
+        lore: ID ? 'Asal: Desa penjaga Eldoria · Ambisi: memutus duri dari dalam' : 'Origin: Guard village of Eldoria · Ambition: break the thorns from within' }
+    ];
+    var slideEls = root.querySelectorAll('.hc-slide');
+    var nameEl = document.getElementById('hc-hero-name');
+    var loreEl = document.getElementById('hc-lore');
+    var slideIdx = 0;
+    var showSlide = function(i){
+      slideEls.forEach(function(el, j){ el.classList.toggle('on', j === i); });
+      nameEl.textContent = slides[i].name;
+      tipEl.textContent = slides[i].q;
+      loreEl.textContent = slides[i].lore;
+    };
+    showSlide(0);
+    var tipTimer = setInterval(function(){
+      slideIdx = (slideIdx + 1) % slides.length;
+      showSlide(slideIdx);
+    }, 5000);
+
+    // v3.6: COBA LAGI hanya muncul bila benar-benar gagal/stuck — BUKAN
+    // timer buta. lastProgressAt diperbarui tiap __hcLoad / script onload;
+    // pemeriksa tiap 5 dtk menampilkan retry hanya bila tidak ada progress
+    // selama 20 dtk, atau bila __hcFail dipanggil. Pesan lambat (12 dtk)
+    // menenangkan dan TIDAK menyarankan reload.
+    var startAt = Date.now();
+    var lastProgressAt = Date.now();
+    var failed = false;
+    var slowShown = false;
+    var slowTimer = setTimeout(function(){
+      if (finished || failed) return;
+      slowShown = true;
+      slowEl.style.display = 'block';
+      updateSlowText();
+    }, 12000);
+    var updateSlowText = function(){
+      if (!slowShown || finished || failed) return;
+      var conn = navigator.connection && navigator.connection.effectiveType;
+      var secs = Math.round((Date.now() - startAt) / 1000);
+      slowEl.textContent = ID
+        ? 'Masih mengunduh… ' + secs + ' dtk' + (conn ? ' (terdeteksi ' + conn.toUpperCase() + ')' : '') + ' — sinyal lambat, tetap tunggu, jangan reload.'
+        : 'Still downloading… ' + secs + 's' + (conn ? ' (' + conn.toUpperCase() + ' detected)' : '') + ' — slow signal, keep waiting, do not reload.';
+    };
+    var stallTimer = setInterval(function(){
+      if (finished || failed){ clearInterval(stallTimer); return; }
+      updateSlowText();
+      if (Date.now() - lastProgressAt > 20000){
+        retryByStall = true;
+        retryBtn.style.display = 'block';
+      }
+    }, 5000);
+    var retryByStall = false;
+
+    retryBtn.addEventListener('click', function(){ location.reload(); });
+
+    window.__hcLoad = function(p, label){
+      if (finished) return;
+      lastProgressAt = Date.now();
+      // progress jalan lagi setelah sempat stall: sembunyikan retry
+      // (tombol itu hanya untuk kondisi stuck, bukan permanen).
+      if (retryByStall && !failed){ retryByStall = false; retryBtn.style.display = 'none'; }
+      pct = Math.max(pct, Math.min(99, Math.round(p)));
+      fill.style.width = pct + '%';
+      pctEl.textContent = pct + '%';
+      if (label) statusEl.textContent = ID ? label : label
+        .replace('Memuat data Eldoria…', 'Loading Eldoria data…')
+        .replace('Membuka gerbang Eldoria…', 'Opening the gates of Eldoria…')
+        .replace(/Mengunduh mesin game… (\d+) KB/, 'Downloading game engine… $1 KB');
+    };
+    window.__hcFail = function(label){
+      if (finished) return;
+      failed = true;
+      clearTimeout(slowTimer); clearInterval(stallTimer);
+      statusEl.textContent = label || (ID ? 'Unduhan terputus. Periksa koneksimu, lalu coba lagi.' : 'Download interrupted. Check your connection, then try again.');
+      slowEl.style.display = 'none';
+      retryBtn.style.display = 'block';
+    };
+    window.__hcDone = function(){
+      if (finished) return;
+      finished = true;
+      clearInterval(tipTimer); clearTimeout(slowTimer); clearInterval(stallTimer);
+      fill.style.width = '100%';
+      pctEl.textContent = '100%';
+      statusEl.textContent = ID ? 'Selamat datang di Eldoria' : 'Welcome to Eldoria';
+      setTimeout(function(){
+        root.classList.add('done');
+        setTimeout(function(){ root.remove(); }, 800);
+      }, 380);
+    };
+    // Watchdog boot (v3.6): exception di BootScene / saat overlay masih
+    // tampil tidak boleh membuat layar diam tanpa pesan — tampilkan pesan
+    // + tombol COBA LAGI. Setelah game jalan (finished), error ditangani
+    // game sendiri, bukan overlay ini.
+    window.addEventListener('error', function(ev){
+      if (finished || failed) return;
+      window.__hcFail((ID ? 'Game gagal dimulai' : 'The game failed to start') + (ev && ev.message ? ' (' + ev.message + ')' : '') + (ID ? '. Periksa koneksimu, lalu coba lagi.' : '. Check your connection, then try again.'));
+    });
+    window.addEventListener('unhandledrejection', function(){
+      if (finished || failed) return;
+      window.__hcFail(ID ? 'Game gagal dimulai. Periksa koneksimu, lalu coba lagi.' : 'The game failed to start. Check your connection, then try again.');
+    });
+  })();
+</script>
+<script>
+  // Unduh phaser.min.js (~1,35 MB) dengan progress byte nyata (v3.6):
+  // fetch + ReadableStream melaporkan loaded/total ke __hcLoad (5%→50%),
+  // lalu script diinjeksikan dari blob URL. Bila fetch/stream tidak
+  // didukung atau gagal, fallback ke <script> biasa. main.js tetap
+  // <script> biasa (batasi risiko) dan dimuat setelah Phaser siap.
+  (function(){
+    var PHASER_URL = 'assets/lib/phaser.min.js';
+    var PHASER_BYTES = 1351849; // ukuran file saat ini; dipakai bila server tak kirim Content-Length
+    function loadPlain(src, ok, bad){
+      var s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = bad;
+      document.head.appendChild(s);
+    }
+    function loadMain(){
+      loadPlain('main.js?v=57',
+        function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…'); },
+        function(){ window.__hcFail && window.__hcFail('Kode game gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
+    }
+    function phaserDone(){
+      window.__hcLoad && window.__hcLoad(50, 'Membuka gerbang Eldoria…');
+      loadMain();
+    }
+    function phaserPlain(){
+      loadPlain(PHASER_URL, phaserDone,
+        function(){ window.__hcFail && window.__hcFail('Mesin game gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
+    }
+    if (!window.fetch || !window.ReadableStream || !window.Blob || !window.URL || !URL.createObjectURL){
+      phaserPlain(); return;
+    }
+    fetch(PHASER_URL).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.body || !res.body.getReader) throw new Error('no-stream');
+      var total = parseInt(res.headers.get('Content-Length') || '', 10);
+      if (!total || !isFinite(total)) total = PHASER_BYTES;
+      var reader = res.body.getReader();
+      var chunks = [], loaded = 0;
+      function pump(){
+        return reader.read().then(function(r){
+          if (r.done){
+            var blob = new Blob(chunks, { type: 'text/javascript' });
+            var url = URL.createObjectURL(blob);
+            var s = document.createElement('script');
+            s.src = url;
+            s.onload = function(){ URL.revokeObjectURL(url); phaserDone(); };
+            s.onerror = function(){ URL.revokeObjectURL(url); phaserPlain(); };
+            document.head.appendChild(s);
+            return;
+          }
+          chunks.push(r.value);
+          loaded += r.value.byteLength;
+          window.__hcLoad && window.__hcLoad(5 + 45 * Math.min(1, loaded / total),
+            'Mengunduh mesin game… ' + Math.round(loaded / 1024) + ' KB');
+          return pump();
+        });
+      }
+      return pump();
+    }).catch(function(){ phaserPlain(); });
+  })();
+</script>
+</body>
+</html>

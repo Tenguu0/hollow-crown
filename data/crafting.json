@@ -1,0 +1,211 @@
+{
+ "_meta": {
+  "note": "Sistem Crafting ala Steel Workshop (E7 audit #17, antrean a). Material didapat sebagai TAMBAHAN di atas gear drop yang sudah ada — tidak menggantikan drop gear, tidak mengubah shop, tidak mengubah tuning musuh/boss. Semua gear hasil craft adalah gear yang sudah ada di tuning.json equipment.items (42 item, art/nama/stat dipakai ulang). Detail ekonomi + tabel drop: data/CONTENT-NOTES.md §10.",
+  "source": "new_data_for_rebuild_v3_crafting",
+  "written_on": "2026-12-09"
+ },
+ "drop_table": {
+  "by_tier": {
+   "boss": {
+    "chapter": 8,
+    "dawn-ore": 3
+   },
+   "early": {
+    "chapter": 2,
+    "dawn-ore": 1
+   },
+   "late": {
+    "chapter": 3,
+    "dawn-ore": 2
+   },
+   "mid": {
+    "chapter": 3,
+    "dawn-ore": 1
+   },
+   "midboss": {
+    "chapter": 5,
+    "dawn-ore": 2
+   }
+  },
+  "note": "Jumlah material per KEMENANGAN stage (deterministik, tanpa RNG). Material chapter = sesuai chapter stage (Ch1 thornwood, Ch2 ember-coal, Ch3 frost-crystal, Final void-shard); dawn-ore selalu ikut. Boss/miniboss memberi lebih. Gear drop lama (60% biasa / 100% boss) TIDAK berubah."
+ },
+ "materials": [
+  {
+   "chapter": "ch1",
+   "chapter_name_en": "Chapter 1 · Thornwood",
+   "chapter_name_id": "Chapter 1 · Thornwood",
+   "desc_en": "Hard thornwood from Chapter 1.",
+   "desc_id": "Kayu duri keras dari Chapter 1.",
+   "icon": "🌿",
+   "id": "thornwood",
+   "name_en": "Thornwood",
+   "name_id": "Kayu Duri"
+  },
+  {
+   "chapter": "ch2",
+   "chapter_name_en": "Chapter 2 · Ember Dunes",
+   "chapter_name_id": "Chapter 2 · Bukit Bara",
+   "desc_en": "Burning coal from Chapter 2.",
+   "desc_id": "Bara menyala dari Chapter 2.",
+   "icon": "🔥",
+   "id": "ember-coal",
+   "name_en": "Ember Coal",
+   "name_id": "Bara Ember"
+  },
+  {
+   "chapter": "ch3",
+   "chapter_name_en": "Chapter 3 · Frostmere",
+   "chapter_name_id": "Chapter 3 · Frostmere",
+   "desc_en": "Ice crystal from Chapter 3.",
+   "desc_id": "Kristal es dari Chapter 3.",
+   "icon": "❄️",
+   "id": "frost-crystal",
+   "name_en": "Frost Crystal",
+   "name_id": "Kristal Beku"
+  },
+  {
+   "chapter": "final",
+   "chapter_name_en": "Final Chapter · The Hollow",
+   "chapter_name_id": "Chapter Final · The Hollow",
+   "desc_en": "A Hollow shard, Final Chapter.",
+   "desc_id": "Pecahan Hollow, Chapter Final.",
+   "icon": "🌑",
+   "id": "void-shard",
+   "name_en": "Void Shard",
+   "name_id": "Pecahan Void"
+  },
+  {
+   "chapter": "all",
+   "chapter_name_en": "All chapters",
+   "chapter_name_id": "Semua chapter",
+   "desc_en": "Common ore, every chapter.",
+   "desc_id": "Bijih umum, semua chapter.",
+   "icon": "⛏️",
+   "id": "dawn-ore",
+   "name_en": "Dawn Ore",
+   "name_id": "Bijih Fajar"
+  }
+ ],
+ "recipes": [
+  {
+   "cost": {
+    "dawn-ore": 4,
+    "thornwood": 6
+   },
+   "gear_id": "iron-helm",
+   "gold": 60,
+   "id": "craft-iron-helm",
+   "note": "R helm — helm paling murah; helm adalah slot paling langka dari drop (1 dari 14 gear R)."
+  },
+  {
+   "cost": {
+    "dawn-ore": 4,
+    "thornwood": 6
+   },
+   "gear_id": "thorn-dagger",
+   "gold": 60,
+   "id": "craft-thorn-dagger",
+   "note": "R weapon (Thorn set)."
+  },
+  {
+   "cost": {
+    "dawn-ore": 4,
+    "thornwood": 6
+   },
+   "gear_id": "dawn-plate",
+   "gold": 60,
+   "id": "craft-dawn-plate",
+   "note": "R armor (Ward set)."
+  },
+  {
+   "cost": {
+    "dawn-ore": 6,
+    "ember-coal": 10
+   },
+   "gear_id": "knight-helm",
+   "gold": 150,
+   "id": "craft-knight-helm",
+   "note": "SR helm (Dawn set) — helm SR hanya 1 dari 8 gear SR di pool drop."
+  },
+  {
+   "cost": {
+    "dawn-ore": 6,
+    "ember-coal": 10
+   },
+   "gear_id": "dawnbrand",
+   "gold": 150,
+   "id": "craft-dawnbrand",
+   "note": "SR weapon (Dawn set)."
+  },
+  {
+   "cost": {
+    "dawn-ore": 6,
+    "frost-crystal": 10
+   },
+   "gear_id": "hollow-aegis",
+   "gold": 150,
+   "id": "craft-hollow-aegis",
+   "note": "SR armor (Ward set)."
+  },
+  {
+   "cost": {
+    "dawn-ore": 6,
+    "frost-crystal": 10
+   },
+   "gear_id": "swift-charm",
+   "gold": 150,
+   "id": "craft-swift-charm",
+   "note": "SR acc (Gale set) — satu-satunya acc SR."
+  },
+  {
+   "cost": {
+    "dawn-ore": 8,
+    "frost-crystal": 14
+   },
+   "gear_id": "crown-helm",
+   "gold": 300,
+   "id": "craft-crown-helm",
+   "note": "SSR helm (Dawn set) — helm SSR hanya 1 dari 6 gear SSR di pool drop; harga shop SSR 450g, craft 300g + material."
+  },
+  {
+   "cost": {
+    "dawn-ore": 8,
+    "ember-coal": 14
+   },
+   "gear_id": "dawnfang",
+   "gold": 300,
+   "id": "craft-dawnfang",
+   "note": "SSR weapon (Dawn set) — senjata referensi party UPG10 (CONTENT-NOTES.md §7.3)."
+  },
+  {
+   "cost": {
+    "dawn-ore": 8,
+    "frost-crystal": 14
+   },
+   "gear_id": "aegis-of-dawn",
+   "gold": 300,
+   "id": "craft-aegis-of-dawn",
+   "note": "SSR armor (Dawn set) — armor referensi party UPG10."
+  },
+  {
+   "cost": {
+    "dawn-ore": 8,
+    "void-shard": 14
+   },
+   "gear_id": "dawn-charm",
+   "gold": 300,
+   "id": "craft-dawn-charm",
+   "note": "SSR acc (Dawn set) — acc referensi party UPG10."
+  },
+  {
+   "cost": {
+    "dawn-ore": 10,
+    "void-shard": 18
+   },
+   "gear_id": "halo-circlet",
+   "gold": 500,
+   "id": "craft-halo-circlet",
+   "note": "UR helm (Dawn set) — satu-satunya helm UR; butuh ~6-9 kemenangan Final (material void hanya dari Final)."
+  }
+ ]
+}

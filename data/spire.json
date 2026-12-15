@@ -1,0 +1,148 @@
+{
+ "_meta": {
+  "model": "AFK Arena King's Tower (GDD §10/§12 v4, E7 audit #19)",
+  "note": "Menara tanpa akhir: lantai 1, 2, 3, ... tanpa batas atas (praktis sampai ~lantai 50 di data ini, lalu lanjut prosedural dengan rumus yang sama). Musuh memakai ulang id musuh yang sudah ada di tuning.json / chapters.json — tidak ada musuh/art baru. Stat di-scale per lantai dari stat dasar musuh itu (lihat scaling). Hadiah pertama HANYA sekali per lantai; ulangi lantai memberi gold kecil + XP + material (tanpa gems, tanpa hadiah pertama). Lihat CONTENT-NOTES.md §12 untuk hitungan lengkap.",
+  "source": "Hollow Spire (endless tower) — data baru rebuild v3, 9 Des 2026"
+ },
+ "bands": [
+  {
+   "drop_tier": "early",
+   "from": 1,
+   "material": "ember-coal",
+   "note": "Lantai 1-9 memakai musuh Ch2 (bukan Ch1): musuh biasa Ch1 (ATK 6-12) memberi damage 1/hit ke party DEF ~25 — lantai 1-4 akan jadi formalitas bila memakai mereka. Ch2 memberi lantai 1 yang winnable tapi tidak gratis (FRESH5 ~2,8 ronde).",
+   "pool": [
+    "dunewolf",
+    "cinderspawn",
+    "ember",
+    "hound"
+   ],
+   "to": 9
+  },
+  {
+   "drop_tier": "mid",
+   "from": 10,
+   "material": "frost-crystal",
+   "pool": [
+    "frostwisp",
+    "glacierbone",
+    "cinderspawn",
+    "dunewolf"
+   ],
+   "to": 14
+  },
+  {
+   "drop_tier": "mid",
+   "from": 15,
+   "material": "frost-crystal",
+   "pool": [
+    "frostwisp",
+    "glacierbone",
+    "hollowwisp"
+   ],
+   "to": 19
+  },
+  {
+   "drop_tier": "mid",
+   "from": 20,
+   "material": "void-shard",
+   "pool": [
+    "hollowwisp",
+    "hollowshade",
+    "glacierbone"
+   ],
+   "to": 29
+  },
+  {
+   "drop_tier": "mid",
+   "from": 30,
+   "material": "void-shard",
+   "note": "Band terakhir terbuka (to: null) — lantai 30+ memakai pool ini selamanya, difficulty lanjut naik lewat rumus scaling saja.",
+   "pool": [
+    "hollowshade",
+    "hollowwisp",
+    "frostwisp",
+    "glacierbone"
+   ],
+   "to": null
+  }
+ ],
+ "boss_bonus": {
+  "atk": 1.15,
+  "hp": 1.15,
+  "note": "Pengali tambahan HANYA untuk lantai boss (tiap kelipatan 10). Lantai miniboss (tiap kelipatan 5, bukan 10) tidak mendapat bonus — stat dasar miniboss sudah besar."
+ },
+ "boss_rotation": [
+  {
+   "from": 1,
+   "id": "cinderking",
+   "note": "Lantai 10: Cinder King. Thorn King (900/52) terlalu lemah untuk boss lantai 10 — dengan bonus boss pun fight-nya 5 ronde untuk UPG10. Cinder King memberi fight ~7 ronde untuk UPG10, ~10 ronde untuk MID8.",
+   "to": 19
+  },
+  {
+   "from": 20,
+   "id": "frostqueen",
+   "to": 29
+  },
+  {
+   "from": 30,
+   "id": "hollowking",
+   "to": null
+  }
+ ],
+ "composition": {
+  "boss_alone": true,
+  "miniboss_adds": 2,
+  "normal_count": 3,
+  "note": "Jumlah musuh normal TETAP 3 di semua lantai (bukan 3-5 seperti stage): tiap musuh tambahan menaikkan damage masuk/ronde secara linear, dan di lantai 20+ lima musuh berarti damage masuk ~430/ronde — tidak ada party yang bertahan cukup lama untuk menghabisi total HP-nya. Tiga musuh kuat lebih seimbang daripada lima musuh sedang.",
+  "pick": "Deterministik (bukan RNG): musuh ke-i lantai f = pool[(f*5 + i*3) % pool.length]; pengiring miniboss = pool[(f*5+3) % len] dan pool[(f*5+6) % len]. Lantai yang sama selalu punya komposisi yang sama — adil untuk retry dan bisa diverifikasi."
+ },
+ "energy": {
+  "note": "Biaya masuk mengikuti stage biasa: lantai biasa 5, lantai miniboss/boss 10 (energyCfg di tuning.json). Retry dari layar defeat GRATIS (seperti stage) — sudah dibayar saat masuk pertama."
+ },
+ "miniboss_rotation": [
+  {
+   "from": 1,
+   "id": "sandscout",
+   "note": "Lantai 5: Sand Scout. Scout Ch1 (200/20) terlalu lemah untuk jadi miniboss Spire; frostwarden terlalu keras (AoE 0,7x ke SEMUA hero tiap giliran — lantai miniboss jadi lebih sulit dari lantai boss). Sand Scout seimbang: ATK besar tapi Vanish membuang 1/3 giliran.",
+   "to": 14
+  },
+  {
+   "from": 15,
+   "id": "hollowknight",
+   "note": "Lantai 15+: Hollow Knight (single-target, Vanish 1/3 giliran). Frostwarden sengaja TIDAK dipakai sebagai miniboss Spire (alasan di atas).",
+   "to": null
+  }
+ ],
+ "recommended": {
+  "boss_label": "Lantai boss/miniboss memakai label 'Minimal CP' (seperti boss stage), lantai biasa 'Disarankan: Lv X · CP Y'. Keduanya soft gate — tombol tetap aktif.",
+  "cp_base": 2550,
+  "cp_formula": "rec_cp(f) = 2900 + 160*(f-1). Kalibrasi: FRESH5 2.927 (lantai 1), MID8 4.529 (lantai ~10), MID9 4.904 (lantai ~13), UPG10 5.693 (lantai ~18), UPG10+ ~6.050 (lantai ~20). Di atas lantai 20, rec_cp melampaui CP maksimal realistis — label tetap tampil sebagai peringatan jujur.",
+  "cp_per_floor": 160,
+  "level_base": 5,
+  "level_formula": "rec_level(f) = min(10, 5 + floor((f-1)/2)). Lantai 1: Lv5 (party baru tamat Ch1), lantai 11+: Lv10."
+ },
+ "rewards": {
+  "economy_note": "Lantai 1-20 (hadiah pertama): total gold 2.880 + gems 62 untuk 120 energy = 24 gold/energy — JAUH di bawah replay stage akhir (F-3: 350 gold / 5 energy = 70/energy). Spire tidak mengalahkan farming stage; ia memberi alasan memakai roster + progresi endgame, bukan mesin gold. Total gems lantai 1-50 (hadiah pertama) = 155, vs 570 gems dari 51 stage.",
+  "gems_boss": 10,
+  "gems_miniboss": 5,
+  "gems_normal": 2,
+  "gold_base": 30,
+  "gold_cap": 300,
+  "gold_formula": "gold_pertama(f) = min(300, 30 + 12*(f-1))",
+  "gold_per_floor": 12,
+  "repeat_formula": "Ulangi lantai yang sudah diklaim: gold = max(5, round(20% * gold_pertama)), gems = 0, XP penuh, material drop penuh (seperti stage biasa). Hadiah pertama (gold penuh + gems) HANYA sekali per lantai.",
+  "repeat_gold_frac": 0.2,
+  "repeat_gold_min": 5,
+  "xp_base": 60,
+  "xp_cap": 600,
+  "xp_formula": "xp(f) = min(600, 60 + 25*(f-1)) — XP penuh juga saat ulangi (seperti replay stage)",
+  "xp_per_floor": 25
+ },
+ "scaling": {
+  "atk_per_floor": 0.018,
+  "def_per_floor": 0.01,
+  "formula": "hp = round(base_hp * 1.015^(f-1)); atk = round(base_atk * 1.018^(f-1)); def = round(base_def * 1.01^(f-1)); SPD tidak di-scale (urutan giliran stabil).",
+  "hp_per_floor": 0.015,
+  "note": "Rate dipilih dari model analitik (replikasi rumus damage §7.7): lantai 1 dimenangkan party fresh tamat Ch1 (FRESH5, margin ~2,7), lantai 5 tembok pertama untuk fresh (MID8 menang, FRESH5 ~1,0), lantai 10 butuh party ter-upgrade (MID8 ~1,2, UPG10 ~2,1), lantai 15 butuh UPG10 (marginal ~1,1, MID9 kalah), lantai 20 boss butuh UPG10+ (gear +5 / relik +3, marginal ~1,1, UPG10 kalah), lantai 25+ tembok untuk semua party (UPG10+ 0,75 di lantai 25, 0,72 di lantai 30). Model != game (Auto-Battle adalah batas bawah; pemain manual lebih kuat), jadi margin ~1,0-1,1 berarti 'bisa menang dengan retry/strategi', bukan 'mustahil'."
+ }
+}

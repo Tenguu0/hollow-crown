@@ -1,0 +1,2641 @@
+{
+ "_meta": {
+  "source": "extracted",
+  "source_file": "hackathons/rpg/hollow-crown-v34-dist/index.html (HOLLOW CROWN v3.4)",
+  "extracted_on": "2026-12-09",
+  "note": "Data literals diekstrak verbatim dari build lama; tidak ada nilai yang dikarang. Field _meta di tiap file menjelaskan sumbernya.",
+  "file": "tuning.json",
+  "notes": [
+   "Summon rates/pity/cost diekstrak dari rollTier()/doSummon()/renderSummon() (index.html ~l.1927-1970).",
+   "Rumus damage diekstrak dari dealDamage() (~l.2532-2555) — ringkasan di combat.damage_formula.",
+   "XP curve: 100*level per level, max level 10 (l.1867, l.2665-2666).",
+   "Element chart diekstrak dari elemMult() (~l.2173-2182).",
+   "Achievement prog functions tidak bisa di-JSON-kan — field prog dihapus, sisanya verbatim.",
+   "Rumus stat/gear/bond ditambahkan dari heroStats()/gearStats()/bondLv() (l.1633-1652) — tetap hasil ekstrak, bukan generate.",
+   "HARDMODE 9 Des 2026: miniboss/boss Ch1 diperkuat (scout 120/13/6 -> 200/20/9, warden 180/14/10 -> 300/24/14, thornking 320/16/8 -> 900/52/14); musuh biasa Ch1 TIDAK diubah. Detail + simulasi: data/CONTENT-NOTES.md seksi HARDMODE REBALANCE.",
+   "CP+Energy 9 Des 2026: seksi combat_power + energy baru; tiap stage Ch1 diberi rec_level/rec_cp (biasa) atau min_cp (boss/miniboss). Detail + kalibrasi: data/CONTENT-NOTES.md §8-§9."
+  ]
+ },
+ "currency": {
+  "gold_start": 100,
+  "gems_start": 30,
+  "gem_name": "Dawn Gems"
+ },
+ "summon": {
+  "cost_single_gems": 30,
+  "cost_x10_gems": 300,
+  "rates": {
+   "UR": 0.02,
+   "SSR": 0.06,
+   "SR": 0.12,
+   "R": 0.3,
+   "N": 0.5
+  },
+  "rates_note": "Per tier, lalu sama rata di dalam tier (summonRates string v3.4).",
+  "pity": {
+   "SR": {
+    "within_pulls": 10,
+    "counter_trigger": "pity.sr >= 9"
+   },
+   "SSR": {
+    "within_pulls": 30,
+    "counter_trigger": "pity.ssr >= 29"
+   },
+   "UR": {
+    "within_pulls": 90,
+    "counter_trigger": "pity.ur >= 89"
+   },
+   "reset_rules": "UR reset semua counter; SSR reset sr+ssr; SR reset sr; selain itu semua counter +1."
+  },
+  "pool_size": 110
+ },
+ "leveling": {
+  "max_level": 10,
+  "xp_to_next_level": "100 * current_level",
+  "growth_applied_per_level": "hero.growth_per_level (lihat heroes.json)",
+  "stat_formula": "stat(level) = base + growth * (level - 1)  [heroStats(), index.html l.1634-1635]",
+  "bond_level": "bondLv = 1 + floor(battles/5) + bondBonus; bondStat hero berlaku bila bondLv >= 2 [l.1633, l.1647]"
+ },
+ "combat": {
+  "party_size": 4,
+  "base_crit_chance": 0.1,
+  "crit_damage_multiplier": 1.5,
+  "damage_formula": "dmg = max(1, round(atkEff * skillMult * elemMult * rand(0.9..1.1) * (crit?1.5:1) - defEff*0.5)); guard membagi 2 (ceil); shield menyerap dulu.",
+  "damage_notes": [
+   "atkEff = atk * (atkUp? 1+buffPct : 1) * (atkDown? 0.8 : 1) * (howl? 1.2 : 1) * (enraged? 1.5 : 1).",
+   "defEff = def * (defUp? 1.2 : 1) * (defDown? 0.8 : 1); ignoreDef mengurangi defEff.",
+   "Relik wisp-lantern: +15% crit vs musuh shadow. Relik thorn-charm: +8 HP saat mengalahkan musuh.",
+   "Evasion: bila def.fx.evasion aktif, serangan miss dengan peluang evasionPct (default 0.25).",
+   "Refleksi Bramble Hound: 5 damage balik saat diserang."
+  ],
+  "element_chart": {
+   "strong_cycle": {
+    "fire": "wind",
+    "wind": "earth",
+    "earth": "water",
+    "water": "fire"
+   },
+   "strong_multiplier": 1.5,
+   "weak_multiplier": 0.75,
+   "special": [
+    "light vs shadow: 1.5 (dua arah)",
+    "light vs void: 1.5",
+    "void vs light: 0.75; void vs elemen lain: 1.25"
+   ],
+   "note": "Elemen void tidak ada di siklus kuat/lemah standar."
+  }
+ },
+ "chapters": {
+  "chapter_1": {
+   "id": "Chapter 1 · Thornwood",
+   "boss_stage": "1-B",
+   "boss_name": "Thorn King",
+   "reward_shard": "Dawn Shard I",
+   "num": 1,
+   "name_en": "Chapter 1 · Thornwood Academy",
+   "name_id": "Chapter 1 · Akademi Thornwood",
+   "desc_en": "Thorn-fire eats the academy gates while the new class watches.",
+   "desc_id": "Api duri melahap gerbang akademi di depan kelas baru.",
+   "intro_dialogue": [
+    {
+     "who": "narr",
+     "en": "Chapter 1 · Thornwood Academy. Thorn-fire eats the academy gates while the new class watches.",
+     "id": "Chapter 1 · Thornwood Academy. Api duri melahap gerbang akademi di depan kelas baru."
+    },
+    {
+     "who": "lyra",
+     "en": "The Thorn Court is not attacking the academy. It is auditioning it.",
+     "id": "Thorn Court tidak menyerang akademi. Ia sedang mengaudisinya."
+    },
+    {
+     "who": "kael",
+     "en": "Then we walk in together. Nobody pays alone.",
+     "id": "Kalau begitu kita masuk bersama. Tidak ada yang membayar sendirian."
+    }
+   ],
+   "outro_dialogue": [
+    {
+     "who": "narr",
+     "en": "The gates stand. In the ash, Lyra finds a council seal that should not be there.",
+     "id": "Gerbang bertahan. Di abu, Lyra menemukan segel dewan yang seharusnya tidak ada di sana."
+    },
+    {
+     "who": "mira",
+     "en": "One candle lit. Keep walking.",
+     "id": "Satu lilin menyala. Terus berjalan."
+    }
+   ],
+   "background": "ch1"
+  },
+  "locked_chapters": [
+   "Chapter 2 · Ember Dunes",
+   "Chapter 3 · Frostmere",
+   "Final Chapter · The Hollow"
+  ]
+ },
+ "stages": [
+  {
+   "id": "P",
+   "enemies": [
+    "shadowwisp",
+    "shadowwisp"
+   ],
+   "xp_reward": 60,
+   "gold_reward": 40,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": true,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "early",
+   "rec_level": 1,
+   "rec_cp": 1900,
+   "chapter": 1,
+   "pre_dialogue": [
+    {
+     "who": "narr",
+     "en": "Chapter 1 · Thornwood Academy. Thorn-fire eats the academy gates while the new class watches.",
+     "id": "Chapter 1 · Thornwood Academy. Api duri melahap gerbang akademi di depan kelas baru."
+    },
+    {
+     "who": "lyra",
+     "en": "The Thorn Court is not attacking the academy. It is auditioning it.",
+     "id": "Thorn Court tidak menyerang akademi. Ia sedang mengaudisinya."
+    },
+    {
+     "who": "kael",
+     "en": "Then we walk in together. Nobody pays alone.",
+     "id": "Kalau begitu kita masuk bersama. Tidak ada yang membayar sendirian."
+    }
+   ],
+   "story_title": "Chapter 1 · Thornwood Academy"
+  },
+  {
+   "id": "1-1",
+   "enemies": [
+    "slime",
+    "slime",
+    "wolf"
+   ],
+   "xp_reward": 80,
+   "gold_reward": 55,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "early",
+   "rec_level": 2,
+   "rec_cp": 2050,
+   "chapter": 1
+  },
+  {
+   "id": "1-2",
+   "enemies": [
+    "goblin",
+    "goblin",
+    "skeleton"
+   ],
+   "xp_reward": 100,
+   "gold_reward": 70,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "early",
+   "rec_level": 2,
+   "rec_cp": 2100,
+   "chapter": 1
+  },
+  {
+   "id": "1-3",
+   "enemies": [
+    "skeleton",
+    "skeleton",
+    "wisp",
+    "wolf"
+   ],
+   "xp_reward": 130,
+   "gold_reward": 90,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "early",
+   "rec_level": 3,
+   "rec_cp": 2200,
+   "chapter": 1
+  },
+  {
+   "id": "1-4",
+   "enemies": [
+    "moss",
+    "moss",
+    "hound"
+   ],
+   "xp_reward": 110,
+   "gold_reward": 80,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "mid",
+   "rec_level": 3,
+   "rec_cp": 2300,
+   "chapter": 1
+  },
+  {
+   "id": "1-5",
+   "enemies": [
+    "scout",
+    "ember",
+    "ember"
+   ],
+   "xp_reward": 120,
+   "gold_reward": 85,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": true,
+   "boss": false,
+   "drop_tier": "midboss",
+   "rec_level": 3,
+   "min_cp": 2400,
+   "chapter": 1,
+   "pre_dialogue": [
+    {
+     "who": "ryn",
+     "en": "Thornbound Scout. The Court sends its punctuation before its sentences.",
+     "id": "Thornbound Scout. Court mengirim tanda bacanya sebelum kalimatnya."
+    },
+    {
+     "who": "Thornbound Scout",
+     "en": "Turn back, guild. Thornwood Academy does not forgive visitors.",
+     "id": "Kembali, guild. Thornwood Academy tidak memaafkan tamu."
+    }
+   ],
+   "story_title": "Thornbound Scout"
+  },
+  {
+   "id": "1-6",
+   "enemies": [
+    "scout",
+    "skeleton",
+    "skeleton"
+   ],
+   "xp_reward": 150,
+   "gold_reward": 100,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "mid",
+   "rec_level": 4,
+   "rec_cp": 2450,
+   "chapter": 1
+  },
+  {
+   "id": "1-7",
+   "enemies": [
+    "cursed",
+    "cursed",
+    "cursed"
+   ],
+   "xp_reward": 120,
+   "gold_reward": 85,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "mid",
+   "rec_level": 4,
+   "rec_cp": 2500,
+   "chapter": 1
+  },
+  {
+   "id": "1-8",
+   "enemies": [
+    "wolf",
+    "wolf",
+    "wolf",
+    "hound"
+   ],
+   "xp_reward": 140,
+   "gold_reward": 95,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "mid",
+   "rec_level": 4,
+   "rec_cp": 2550,
+   "chapter": 1
+  },
+  {
+   "id": "1-9",
+   "enemies": [
+    "wisp",
+    "wisp",
+    "moss",
+    "moss"
+   ],
+   "xp_reward": 140,
+   "gold_reward": 95,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "mid",
+   "rec_level": 5,
+   "rec_cp": 2650,
+   "chapter": 1
+  },
+  {
+   "id": "1-10",
+   "enemies": [
+    "warden",
+    "goblin",
+    "goblin"
+   ],
+   "xp_reward": 150,
+   "gold_reward": 100,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": true,
+   "boss": false,
+   "drop_tier": "midboss",
+   "rec_level": 5,
+   "min_cp": 2750,
+   "chapter": 1,
+   "pre_dialogue": [
+    {
+     "who": "ryn",
+     "en": "Grove Warden. The Court sends its punctuation before its sentences.",
+     "id": "Grove Warden. Court mengirim tanda bacanya sebelum kalimatnya."
+    },
+    {
+     "who": "Grove Warden",
+     "en": "Turn back, guild. Thornwood Academy does not forgive visitors.",
+     "id": "Kembali, guild. Thornwood Academy tidak memaafkan tamu."
+    }
+   ],
+   "story_title": "Grove Warden"
+  },
+  {
+   "id": "1-11",
+   "enemies": [
+    "warden",
+    "slime",
+    "slime"
+   ],
+   "xp_reward": 170,
+   "gold_reward": 110,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "mid",
+   "rec_level": 5,
+   "rec_cp": 2850,
+   "chapter": 1
+  },
+  {
+   "id": "1-12",
+   "enemies": [
+    "cursed",
+    "cursed",
+    "hound",
+    "thornarcher"
+   ],
+   "xp_reward": 160,
+   "gold_reward": 105,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "late",
+   "rec_level": 6,
+   "rec_cp": 2950,
+   "chapter": 1
+  },
+  {
+   "id": "1-13",
+   "enemies": [
+    "thornarcher",
+    "thornarcher",
+    "skeleton",
+    "skeleton",
+    "cursed"
+   ],
+   "xp_reward": 180,
+   "gold_reward": 120,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "late",
+   "rec_level": 6,
+   "rec_cp": 3050,
+   "chapter": 1
+  },
+  {
+   "id": "1-14",
+   "enemies": [
+    "cursed",
+    "thornarcher",
+    "skeleton",
+    "wolf"
+   ],
+   "xp_reward": 468,
+   "gold_reward": 350,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "late",
+   "rec_level": 9,
+   "rec_cp": 3150,
+   "chapter": 1
+  },
+  {
+   "id": "1-15",
+   "enemies": [
+    "warden",
+    "thornarcher",
+    "cursed"
+   ],
+   "xp_reward": 480,
+   "gold_reward": 360,
+   "gems_reward": 16,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": true,
+   "boss": false,
+   "drop_tier": "midboss",
+   "rec_level": 9,
+   "min_cp": 3250,
+   "chapter": 1,
+   "pre_dialogue": [
+    {
+     "who": "ryn",
+     "en": "Grove Warden. The Court sends its punctuation before its sentences.",
+     "id": "Grove Warden. Court mengirim tanda bacanya sebelum kalimatnya."
+    },
+    {
+     "who": "Grove Warden",
+     "en": "Turn back, guild. Thornwood Academy does not forgive visitors.",
+     "id": "Kembali, guild. Thornwood Academy tidak memaafkan tamu."
+    }
+   ],
+   "story_title": "Grove Warden"
+  },
+  {
+   "id": "1-16",
+   "enemies": [
+    "cursed",
+    "thornarcher",
+    "skeleton",
+    "wolf"
+   ],
+   "xp_reward": 492,
+   "gold_reward": 370,
+   "gems_reward": 10,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": false,
+   "drop_tier": "late",
+   "rec_level": 9,
+   "rec_cp": 3350,
+   "chapter": 1
+  },
+  {
+   "id": "1-B",
+   "enemies": [
+    "thornking"
+   ],
+   "xp_reward": 220,
+   "gold_reward": 150,
+   "gems_reward": 20,
+   "background": "ch1",
+   "tutorial": false,
+   "miniboss": false,
+   "boss": true,
+   "drop_tier": "boss",
+   "rec_level": 7,
+   "min_cp": 3500,
+   "chapter": 1,
+   "pre_dialogue": [
+    {
+     "who": "narr",
+     "en": "Thorn King waits where the dusk is thickest.",
+     "id": "Thorn King menunggu di tempat senja paling pekat."
+    },
+    {
+     "who": "Thorn King",
+     "en": "Little guards. The Hollow King already counted your names.",
+     "id": "Penjaga kecil. Hollow King sudah menghitung nama kalian."
+    },
+    {
+     "who": "kael",
+     "en": "We did not come to kneel. We came to collect our people.",
+     "id": "Kami tidak datang berlutut. Kami datang menjemput orang-orang kami."
+    }
+   ],
+   "post_dialogue": [
+    {
+     "who": "narr",
+     "en": "The gates stand. In the ash, Lyra finds a council seal that should not be there.",
+     "id": "Gerbang bertahan. Di abu, Lyra menemukan segel dewan yang seharusnya tidak ada di sana."
+    },
+    {
+     "who": "mira",
+     "en": "One candle lit. Keep walking.",
+     "id": "Satu lilin menyala. Terus berjalan."
+    }
+   ],
+   "story_title": "Thorn King"
+  }
+ ],
+ "enemies": [
+  {
+   "id": "slime",
+   "name_en": "Thorn Slime",
+   "name_id": "Slime Duri",
+   "element": "earth",
+   "hp": 82,
+   "atk": 9,
+   "def": 6,
+   "spd": 4,
+   "image_key": "slime",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Tackle; every 3rd turn Sticky Goo (SPD -30%)",
+   "pattern_id": "Seruduk; tiap giliran ke-3 Lendir Lengket (SPD -30%)",
+   "shield": 3,
+   "weaknesses": [
+    "wind",
+    "water"
+   ],
+   "_v57_base": {
+    "hp": 35,
+    "atk": 8,
+    "def": 5
+   }
+  },
+  {
+   "id": "wolf",
+   "name_en": "Dire Wolf",
+   "name_id": "Serigala Buas",
+   "element": "wind",
+   "hp": 125,
+   "atk": 15,
+   "def": 4,
+   "spd": 12,
+   "image_key": "wolf",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Bite; Howl on turn 1 (next attack +20%)",
+   "pattern_id": "Gigitan; Lolongan di giliran 1 (serangan berikutnya +20%)",
+   "shield": 3,
+   "weaknesses": [
+    "fire",
+    "earth"
+   ],
+   "_v57_base": {
+    "hp": 53,
+    "atk": 13,
+    "def": 3
+   }
+  },
+  {
+   "id": "goblin",
+   "name_en": "Goblin Trickster",
+   "name_id": "Goblin Penipu",
+   "element": "fire",
+   "hp": 110,
+   "atk": 14,
+   "def": 4,
+   "spd": 10,
+   "image_key": "goblin",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Sneak Stab (25% crit) / Throw Rock (random hero)",
+   "pattern_id": "Tikaman Diam-diam (25% kritikal) / Lempar Batu (hero acak)",
+   "shield": 3,
+   "weaknesses": [
+    "water",
+    "wind"
+   ],
+   "_v57_base": {
+    "hp": 47,
+    "atk": 12,
+    "def": 3
+   }
+  },
+  {
+   "id": "skeleton",
+   "name_en": "Skeleton Archer",
+   "name_id": "Pemanah Kerangka",
+   "element": "shadow",
+   "hp": 96,
+   "atk": 17,
+   "def": 3,
+   "spd": 9,
+   "image_key": "skeleton",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Bone Arrow (ignores Guard) / Rattle (DEF -20%)",
+   "pattern_id": "Panah Tulang (abaikan Guard) / Gemeretak (DEF -20%)",
+   "shield": 3,
+   "weaknesses": [
+    "light",
+    "fire"
+   ],
+   "_v57_base": {
+    "hp": 41,
+    "atk": 14,
+    "def": 2
+   }
+  },
+  {
+   "id": "wisp",
+   "name_en": "Thorn Wisp",
+   "name_id": "Wisp Duri",
+   "element": "shadow",
+   "hp": 78,
+   "atk": 12,
+   "def": 3,
+   "spd": 11,
+   "image_key": "wisp",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Drain (heals itself) / Hex (MP -5)",
+   "pattern_id": "Hisap (menyembuhkan diri) / Kutuk (MP -5)",
+   "shield": 3,
+   "weaknesses": [
+    "light",
+    "fire"
+   ],
+   "_v57_base": {
+    "hp": 33,
+    "atk": 10,
+    "def": 2
+   }
+  },
+  {
+   "id": "shadowwisp",
+   "name_en": "Shadow Wisp",
+   "name_id": "Wisp Bayangan",
+   "element": "shadow",
+   "hp": 73,
+   "atk": 11,
+   "def": 3,
+   "spd": 11,
+   "image_key": "shadowwisp",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Drain (heals itself) / Hex (MP -5)",
+   "pattern_id": "Hisap (menyembuhkan diri) / Kutuk (MP -5)",
+   "shield": 3,
+   "weaknesses": [
+    "light",
+    "fire"
+   ],
+   "_v57_base": {
+    "hp": 31,
+    "atk": 9,
+    "def": 2
+   }
+  },
+  {
+   "id": "moss",
+   "name_en": "Moss Slime",
+   "name_id": "Slime Lumut",
+   "element": "water",
+   "hp": 106,
+   "atk": 11,
+   "def": 7,
+   "spd": 3,
+   "image_key": "moss",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Tackle; every 3rd turn Moss Wrap (SPD -20%, DEF -10%)",
+   "pattern_id": "Seruduk; tiap giliran ke-3 Lilitan Lumut (SPD -20%, DEF -10%)",
+   "shield": 4,
+   "weaknesses": [
+    "earth",
+    "wind"
+   ],
+   "_v57_base": {
+    "hp": 45,
+    "atk": 9,
+    "def": 6
+   }
+  },
+  {
+   "id": "hound",
+   "name_en": "Bramble Hound",
+   "name_id": "Anjing Bramble",
+   "element": "earth",
+   "hp": 153,
+   "atk": 17,
+   "def": 7,
+   "spd": 10,
+   "image_key": "hound",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Bite; Bramble Coat (reflects 5 damage when hit)",
+   "pattern_id": "Gigitan; Mantel Bramble (memantulkan 5 damage saat diserang)",
+   "shield": 4,
+   "weaknesses": [
+    "wind",
+    "water"
+   ],
+   "_v57_base": {
+    "hp": 65,
+    "atk": 14,
+    "def": 6
+   }
+  },
+  {
+   "id": "ember",
+   "name_en": "Ember Trickster",
+   "name_id": "Penipu Bara",
+   "element": "fire",
+   "hp": 122,
+   "atk": 15,
+   "def": 4,
+   "spd": 11,
+   "image_key": "ember",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Sneak Stab (25% crit); Fire Rock (random hero + burn)",
+   "pattern_id": "Tikaman Diam-diam (25% kritikal); Batu Api (hero acak + terbakar)",
+   "shield": 3,
+   "weaknesses": [
+    "water",
+    "wind"
+   ],
+   "_v57_base": {
+    "hp": 52,
+    "atk": 13,
+    "def": 3
+   }
+  },
+  {
+   "id": "cursed",
+   "name_en": "Cursed Wisp",
+   "name_id": "Wisp Terkutuk",
+   "element": "shadow",
+   "hp": 94,
+   "atk": 15,
+   "def": 3,
+   "spd": 12,
+   "image_key": "cursed",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Drain (heals itself); Wail (party ATK -10%)",
+   "pattern_id": "Hisap (menyembuhkan diri); Ratapan (ATK party -10%)",
+   "shield": 4,
+   "weaknesses": [
+    "light",
+    "fire"
+   ],
+   "_v57_base": {
+    "hp": 40,
+    "atk": 13,
+    "def": 2
+   }
+  },
+  {
+   "id": "thornarcher",
+   "name_en": "Thorn Archer",
+   "name_id": "Pemanah Duri",
+   "element": "earth",
+   "hp": 106,
+   "atk": 19,
+   "def": 4,
+   "spd": 9,
+   "image_key": "thornarcher",
+   "miniboss": false,
+   "boss": false,
+   "pattern_en": "Thorn Arrow (ignores Guard); Snare (SPD -30%)",
+   "pattern_id": "Panah Duri (abaikan Guard); Jerat (SPD -30%)",
+   "shield": 4,
+   "weaknesses": [
+    "wind",
+    "fire"
+   ],
+   "_v57_base": {
+    "hp": 45,
+    "atk": 16,
+    "def": 3
+   }
+  },
+  {
+   "id": "scout",
+   "name_en": "Thornbound Scout",
+   "name_id": "Pengintai Thornbound",
+   "element": "shadow",
+   "hp": 366,
+   "atk": 29,
+   "def": 11,
+   "spd": 14,
+   "image_key": "scout",
+   "miniboss": true,
+   "boss": false,
+   "pattern_en": "Shadow Slash; Vanish (evasion +40% 1 turn, CD 3)",
+   "pattern_id": "Tebas Bayangan; Menghilang (evasion +40% 1 giliran, CD 3)",
+   "shield": 6,
+   "weaknesses": [
+    "light",
+    "fire"
+   ],
+   "_v57_base": {
+    "hp": 236,
+    "atk": 26,
+    "def": 10
+   }
+  },
+  {
+   "id": "warden",
+   "name_en": "Grove Warden",
+   "name_id": "Penjaga Rumpun",
+   "element": "earth",
+   "hp": 549,
+   "atk": 34,
+   "def": 17,
+   "spd": 7,
+   "image_key": "warden",
+   "miniboss": true,
+   "boss": false,
+   "pattern_en": "Root Slam (AoE 70% ATK); Bark Skin (DEF +30% 2 turns, CD 3)",
+   "pattern_id": "Hantaman Akar (area 70% ATK); Kulit Kayu (DEF +30% 2 giliran, CD 3)",
+   "shield": 6,
+   "weaknesses": [
+    "wind",
+    "fire"
+   ],
+   "_v57_base": {
+    "hp": 354,
+    "atk": 31,
+    "def": 16
+   }
+  },
+  {
+   "id": "thornking",
+   "name_en": "Thorn King",
+   "name_id": "Raja Duri",
+   "element": "earth",
+   "hp": 1434,
+   "atk": 73,
+   "def": 18,
+   "spd": 10,
+   "image_key": "thornking",
+   "miniboss": false,
+   "boss": true,
+   "pattern_en": "Thorn Barrage (AoE) · Root Bind (stun) · Regrow (heal) · Enrage under 30% HP",
+   "pattern_id": "Rentetan Duri (area) · Lilitan Akar (stun) · Tumbuh Lagi (sembuh) · Mengamuk di bawah 30% HP",
+   "shield": 8,
+   "weaknesses": [
+    "wind",
+    "fire",
+    "water"
+   ],
+   "_v57_base": {
+    "hp": 1062,
+    "atk": 68,
+    "def": 16
+   }
+  }
+ ],
+ "relic_sources_by_stage": {
+  "1-6": "thorn-charm",
+  "1-7": "wisp-lantern",
+  "1-8": "wolf-fang",
+  "1-10": "dawn-ember",
+  "1-11": "grove-seed",
+  "1-B": "hollow-coin"
+ },
+ "relics": [
+  {
+   "id": "dawn-ember",
+   "name_en": "Dawn Ember",
+   "name_id": "Bara Fajar",
+   "stat_bonus": {
+    "atk": 6
+   },
+   "effect_en": "Skill damage +10%",
+   "effect_id": "Damage skill +10%",
+   "source_stage": "1-10",
+   "effect_kind": "skill_pct",
+   "effect_value": 10,
+   "max_level": 3,
+   "upgrades": [
+    {
+     "level": 1,
+     "stat_bonus": {
+      "atk": 9
+     },
+     "effect_value": 15,
+     "effect_en": "Skill damage +15%",
+     "effect_id": "Damage skill +15%",
+     "cost": {
+      "gold": 100,
+      "materials": {
+       "thornwood": 4,
+       "dawn-ore": 2
+      }
+     }
+    },
+    {
+     "level": 2,
+     "stat_bonus": {
+      "atk": 12
+     },
+     "effect_value": 20,
+     "effect_en": "Skill damage +20%",
+     "effect_id": "Damage skill +20%",
+     "cost": {
+      "gold": 200,
+      "materials": {
+       "thornwood": 8,
+       "dawn-ore": 4
+      }
+     }
+    },
+    {
+     "level": 3,
+     "stat_bonus": {
+      "atk": 15
+     },
+     "effect_value": 25,
+     "effect_en": "Skill damage +25%",
+     "effect_id": "Damage skill +25%",
+     "cost": {
+      "gold": 350,
+      "materials": {
+       "thornwood": 12,
+       "dawn-ore": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "thorn-charm",
+   "name_en": "Thorn Charm",
+   "name_id": "Jimat Duri",
+   "stat_bonus": {
+    "def": 6
+   },
+   "effect_en": "Heal 8 HP when you defeat an enemy",
+   "effect_id": "Sembuh 8 HP saat mengalahkan musuh",
+   "source_stage": "1-6",
+   "effect_kind": "heal_on_kill",
+   "effect_value": 8,
+   "max_level": 3,
+   "upgrades": [
+    {
+     "level": 1,
+     "stat_bonus": {
+      "def": 9
+     },
+     "effect_value": 12,
+     "effect_en": "Heal 12 HP when you defeat an enemy",
+     "effect_id": "Sembuh 12 HP saat mengalahkan musuh",
+     "cost": {
+      "gold": 100,
+      "materials": {
+       "thornwood": 4,
+       "dawn-ore": 2
+      }
+     }
+    },
+    {
+     "level": 2,
+     "stat_bonus": {
+      "def": 12
+     },
+     "effect_value": 16,
+     "effect_en": "Heal 16 HP when you defeat an enemy",
+     "effect_id": "Sembuh 16 HP saat mengalahkan musuh",
+     "cost": {
+      "gold": 200,
+      "materials": {
+       "thornwood": 8,
+       "dawn-ore": 4
+      }
+     }
+    },
+    {
+     "level": 3,
+     "stat_bonus": {
+      "def": 15
+     },
+     "effect_value": 20,
+     "effect_en": "Heal 20 HP when you defeat an enemy",
+     "effect_id": "Sembuh 20 HP saat mengalahkan musuh",
+     "cost": {
+      "gold": 350,
+      "materials": {
+       "thornwood": 12,
+       "dawn-ore": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "grove-seed",
+   "name_en": "Grove Seed",
+   "name_id": "Benih Rumpun",
+   "stat_bonus": {
+    "hp": 25
+   },
+   "effect_en": "Start each battle with a 15 shield",
+   "effect_id": "Mulai tiap pertarungan dengan perisai 15",
+   "source_stage": "1-11",
+   "effect_kind": "shield_start",
+   "effect_value": 15,
+   "max_level": 3,
+   "upgrades": [
+    {
+     "level": 1,
+     "stat_bonus": {
+      "hp": 38
+     },
+     "effect_value": 23,
+     "effect_en": "Start each battle with a 23 shield",
+     "effect_id": "Mulai tiap pertarungan dengan perisai 23",
+     "cost": {
+      "gold": 100,
+      "materials": {
+       "thornwood": 4,
+       "dawn-ore": 2
+      }
+     }
+    },
+    {
+     "level": 2,
+     "stat_bonus": {
+      "hp": 50
+     },
+     "effect_value": 30,
+     "effect_en": "Start each battle with a 30 shield",
+     "effect_id": "Mulai tiap pertarungan dengan perisai 30",
+     "cost": {
+      "gold": 200,
+      "materials": {
+       "thornwood": 8,
+       "dawn-ore": 4
+      }
+     }
+    },
+    {
+     "level": 3,
+     "stat_bonus": {
+      "hp": 63
+     },
+     "effect_value": 38,
+     "effect_en": "Start each battle with a 38 shield",
+     "effect_id": "Mulai tiap pertarungan dengan perisai 38",
+     "cost": {
+      "gold": 350,
+      "materials": {
+       "thornwood": 12,
+       "dawn-ore": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "wisp-lantern",
+   "name_en": "Wisp Lantern",
+   "name_id": "Lentera Wisp",
+   "stat_bonus": {
+    "spd": 4
+   },
+   "effect_en": "+15% crit chance vs Shadow enemies",
+   "effect_id": "+15% peluang kritikal vs musuh Shadow",
+   "source_stage": "1-7",
+   "effect_kind": "crit_vs_shadow",
+   "effect_value": 15,
+   "max_level": 3,
+   "upgrades": [
+    {
+     "level": 1,
+     "stat_bonus": {
+      "spd": 6
+     },
+     "effect_value": 20,
+     "effect_en": "+20% crit chance vs Shadow enemies",
+     "effect_id": "+20% peluang kritikal vs musuh Shadow",
+     "cost": {
+      "gold": 100,
+      "materials": {
+       "thornwood": 4,
+       "dawn-ore": 2
+      }
+     }
+    },
+    {
+     "level": 2,
+     "stat_bonus": {
+      "spd": 8
+     },
+     "effect_value": 25,
+     "effect_en": "+25% crit chance vs Shadow enemies",
+     "effect_id": "+25% peluang kritikal vs musuh Shadow",
+     "cost": {
+      "gold": 200,
+      "materials": {
+       "thornwood": 8,
+       "dawn-ore": 4
+      }
+     }
+    },
+    {
+     "level": 3,
+     "stat_bonus": {
+      "spd": 10
+     },
+     "effect_value": 30,
+     "effect_en": "+30% crit chance vs Shadow enemies",
+     "effect_id": "+30% peluang kritikal vs musuh Shadow",
+     "cost": {
+      "gold": 350,
+      "materials": {
+       "thornwood": 12,
+       "dawn-ore": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "wolf-fang",
+   "name_en": "Wolf Fang",
+   "name_id": "Taring Serigala",
+   "stat_bonus": {
+    "atk": 4
+   },
+   "effect_en": "Basic attacks restore +2 MP",
+   "effect_id": "Serangan dasar memulihkan +2 MP",
+   "source_stage": "1-8",
+   "effect_kind": "mp_on_basic",
+   "effect_value": 2,
+   "max_level": 3,
+   "upgrades": [
+    {
+     "level": 1,
+     "stat_bonus": {
+      "atk": 6
+     },
+     "effect_value": 3,
+     "effect_en": "Basic attacks restore +3 MP",
+     "effect_id": "Serangan dasar memulihkan +3 MP",
+     "cost": {
+      "gold": 100,
+      "materials": {
+       "thornwood": 4,
+       "dawn-ore": 2
+      }
+     }
+    },
+    {
+     "level": 2,
+     "stat_bonus": {
+      "atk": 8
+     },
+     "effect_value": 4,
+     "effect_en": "Basic attacks restore +4 MP",
+     "effect_id": "Serangan dasar memulihkan +4 MP",
+     "cost": {
+      "gold": 200,
+      "materials": {
+       "thornwood": 8,
+       "dawn-ore": 4
+      }
+     }
+    },
+    {
+     "level": 3,
+     "stat_bonus": {
+      "atk": 10
+     },
+     "effect_value": 5,
+     "effect_en": "Basic attacks restore +5 MP",
+     "effect_id": "Serangan dasar memulihkan +5 MP",
+     "cost": {
+      "gold": 350,
+      "materials": {
+       "thornwood": 12,
+       "dawn-ore": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "hollow-coin",
+   "name_en": "Hollow Coin",
+   "name_id": "Koin Hollow",
+   "stat_bonus": {
+    "mp": 10
+   },
+   "effect_en": "Skills cost 1 less MP (min 1)",
+   "effect_id": "Skill memakai 1 MP lebih sedikit (min 1)",
+   "source_stage": "1-B",
+   "effect_kind": "mp_discount",
+   "effect_value": 1,
+   "max_level": 3,
+   "upgrades": [
+    {
+     "level": 1,
+     "stat_bonus": {
+      "mp": 15
+     },
+     "effect_value": 1,
+     "effect_en": "Skills cost 1 less MP (min 1)",
+     "effect_id": "Skill memakai 1 MP lebih sedikit (min 1)",
+     "cost": {
+      "gold": 100,
+      "materials": {
+       "thornwood": 4,
+       "dawn-ore": 2
+      }
+     }
+    },
+    {
+     "level": 2,
+     "stat_bonus": {
+      "mp": 20
+     },
+     "effect_value": 2,
+     "effect_en": "Skills cost 2 less MP (min 1)",
+     "effect_id": "Skill memakai 2 MP lebih sedikit (min 1)",
+     "cost": {
+      "gold": 200,
+      "materials": {
+       "thornwood": 8,
+       "dawn-ore": 4
+      }
+     }
+    },
+    {
+     "level": 3,
+     "stat_bonus": {
+      "mp": 25
+     },
+     "effect_value": 2,
+     "effect_en": "Skills cost 2 less MP (min 1)",
+     "effect_id": "Skill memakai 2 MP lebih sedikit (min 1)",
+     "cost": {
+      "gold": 350,
+      "materials": {
+       "thornwood": 12,
+       "dawn-ore": 6
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "equipment": {
+  "slots": [
+   "weapon",
+   "armor",
+   "helm",
+   "acc"
+  ],
+  "price_by_rarity": {
+   "N": {
+    "gold": 30
+   },
+   "R": {
+    "gold": 80
+   },
+   "SR": {
+    "gold": 200
+   },
+   "SSR": {
+    "gold": 450
+   },
+   "UR": {
+    "gems": 40
+   }
+  },
+  "upgrade_cost_gold_by_level": [
+   0,
+   20,
+   40,
+   70,
+   110,
+   160
+  ],
+  "upgrade_cost_note": "UPGRADE_COST[level+1] = biaya emas naik ke level berikutnya; index 0 = 0. Max +5 (achievement 'Sharpened').",
+  "sets": [
+   {
+    "id": "dawn",
+    "name": "Dawn Set",
+    "bonus": {
+     "hp": 0.15
+    },
+    "desc_en": "Max HP +15%",
+    "desc_id": "HP maks +15%"
+   },
+   {
+    "id": "ember",
+    "name": "Ember Set",
+    "bonus": {
+     "atk": 0.12
+    },
+    "desc_en": "ATK +12%",
+    "desc_id": "ATK +12%"
+   },
+   {
+    "id": "gale",
+    "name": "Gale Set",
+    "bonus": {
+     "spd": 0.1
+    },
+    "desc_en": "SPD +10%",
+    "desc_id": "SPD +10%"
+   },
+   {
+    "id": "ward",
+    "name": "Ward Set",
+    "bonus": {
+     "def": 0.15
+    },
+    "desc_en": "DEF +15%",
+    "desc_id": "DEF +15%"
+   },
+   {
+    "id": "thorn",
+    "name": "Thorn Set",
+    "bonus": {
+     "crit": 0.1
+    },
+    "desc_en": "Crit chance +10%",
+    "desc_id": "Peluang kritikal +10%"
+   }
+  ],
+  "set_bonus_note": "Bonus set aktif saat 2+ gear dari set yang sama dipakai satu hero (achievement 'Set Dresser').",
+  "items": [
+   {
+    "id": "rusty-sword",
+    "slot": "weapon",
+    "rarity": "N",
+    "name_en": "Rusty Sword",
+    "name_id": "Pedang Berkarat",
+    "set": "dawn",
+    "atk": 3,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/rusty-sword.webp"
+   },
+   {
+    "id": "thorn-dagger",
+    "slot": "weapon",
+    "rarity": "R",
+    "name_en": "Thorn Dagger",
+    "name_id": "Belati Duri",
+    "set": "thorn",
+    "atk": 5,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/thorn-dagger.webp"
+   },
+   {
+    "id": "ember-blade",
+    "slot": "weapon",
+    "rarity": "R",
+    "name_en": "Ember Blade",
+    "name_id": "Pedang Bara",
+    "set": "ember",
+    "atk": 8,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/ember-blade.webp"
+   },
+   {
+    "id": "dawnbrand",
+    "slot": "weapon",
+    "rarity": "SR",
+    "name_en": "Dawnbrand",
+    "name_id": "Dawnbrand",
+    "set": "dawn",
+    "atk": 12,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/dawnbrand.webp"
+   },
+   {
+    "id": "ember-axe",
+    "slot": "weapon",
+    "rarity": "R",
+    "name_en": "Ember Axe",
+    "name_id": "Kapak Bara",
+    "set": "ember",
+    "atk": 9,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/ember-axe.webp"
+   },
+   {
+    "id": "worn-blade",
+    "slot": "weapon",
+    "rarity": "N",
+    "name_en": "Worn Blade",
+    "name_id": "Pedang Usang",
+    "set": "ember",
+    "atk": 4,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/worn-blade.webp"
+   },
+   {
+    "id": "cracked-bow",
+    "slot": "weapon",
+    "rarity": "N",
+    "name_en": "Cracked Bow",
+    "name_id": "Busur Retak",
+    "set": "gale",
+    "atk": 4,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/cracked-bow.webp"
+   },
+   {
+    "id": "soldiers-sword",
+    "slot": "weapon",
+    "rarity": "R",
+    "name_en": "Soldier's Sword",
+    "name_id": "Pedang Prajurit",
+    "set": "dawn",
+    "atk": 6,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/soldiers-sword.webp"
+   },
+   {
+    "id": "hunters-bow",
+    "slot": "weapon",
+    "rarity": "R",
+    "name_en": "Hunter's Bow",
+    "name_id": "Busur Pemburu",
+    "set": "gale",
+    "atk": 6,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/hunters-bow.webp"
+   },
+   {
+    "id": "knights-blade",
+    "slot": "weapon",
+    "rarity": "SR",
+    "name_en": "Knight's Blade",
+    "name_id": "Pedang Ksatria",
+    "set": "ward",
+    "atk": 9,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/knights-blade.webp"
+   },
+   {
+    "id": "storm-bow",
+    "slot": "weapon",
+    "rarity": "SR",
+    "name_en": "Storm Bow",
+    "name_id": "Busur Badai",
+    "set": "gale",
+    "atk": 9,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/storm-bow.webp"
+   },
+   {
+    "id": "dawnfang",
+    "slot": "weapon",
+    "rarity": "SSR",
+    "name_en": "Dawnfang",
+    "name_id": "Dawnfang",
+    "set": "dawn",
+    "atk": 13,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/dawnfang.webp"
+   },
+   {
+    "id": "skyreaver",
+    "slot": "weapon",
+    "rarity": "SSR",
+    "name_en": "Skyreaver",
+    "name_id": "Skyreaver",
+    "set": "gale",
+    "atk": 13,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/skyreaver.webp"
+   },
+   {
+    "id": "crownblade",
+    "slot": "weapon",
+    "rarity": "UR",
+    "name_en": "Crownblade",
+    "name_id": "Crownblade",
+    "set": "dawn",
+    "atk": 18,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/crownblade.webp"
+   },
+   {
+    "id": "voidbow",
+    "slot": "weapon",
+    "rarity": "UR",
+    "name_en": "Voidbow",
+    "name_id": "Voidbow",
+    "set": "thorn",
+    "atk": 18,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/voidbow.webp"
+   },
+   {
+    "id": "padded-armor",
+    "slot": "armor",
+    "rarity": "N",
+    "name_en": "Padded Armor",
+    "name_id": "Zirah Empuk",
+    "set": "dawn",
+    "atk": null,
+    "def": 3,
+    "spd": null,
+    "image": "assets/gear/padded-armor.webp"
+   },
+   {
+    "id": "dawn-plate",
+    "slot": "armor",
+    "rarity": "R",
+    "name_en": "Dawn Plate",
+    "name_id": "Zirah Fajar",
+    "set": "ward",
+    "atk": null,
+    "def": 8,
+    "spd": null,
+    "image": "assets/gear/dawn-plate.webp"
+   },
+   {
+    "id": "thorn-crown",
+    "slot": "armor",
+    "rarity": "R",
+    "name_en": "Thorn Crown",
+    "name_id": "Mahkota Duri",
+    "set": "thorn",
+    "atk": null,
+    "def": 8,
+    "spd": null,
+    "image": "assets/gear/thorn-crown.webp"
+   },
+   {
+    "id": "hollow-aegis",
+    "slot": "armor",
+    "rarity": "SR",
+    "name_en": "Hollow Aegis",
+    "name_id": "Hollow Aegis",
+    "set": "ward",
+    "atk": null,
+    "def": 12,
+    "spd": null,
+    "image": "assets/gear/hollow-aegis.webp"
+   },
+   {
+    "id": "gale-cloak",
+    "slot": "armor",
+    "rarity": "R",
+    "name_en": "Gale Cloak",
+    "name_id": "Jubah Gale",
+    "set": "gale",
+    "atk": null,
+    "def": 5,
+    "spd": 3,
+    "image": "assets/gear/gale-cloak.webp"
+   },
+   {
+    "id": "thorn-mail",
+    "slot": "armor",
+    "rarity": "R",
+    "name_en": "Thorn Mail",
+    "name_id": "Zirah Duri",
+    "set": "thorn",
+    "atk": null,
+    "def": 7,
+    "spd": null,
+    "image": "assets/gear/thorn-mail.webp"
+   },
+   {
+    "id": "dawn-shield",
+    "slot": "armor",
+    "rarity": "R",
+    "name_en": "Dawn Shield",
+    "name_id": "Perisai Fajar",
+    "set": "dawn",
+    "atk": null,
+    "def": 6,
+    "spd": null,
+    "image": "assets/gear/dawn-shield.webp"
+   },
+   {
+    "id": "cloth-vest",
+    "slot": "armor",
+    "rarity": "N",
+    "name_en": "Cloth Vest",
+    "name_id": "Rompi Kain",
+    "set": "ward",
+    "atk": null,
+    "def": 4,
+    "spd": null,
+    "image": "assets/gear/cloth-vest.webp"
+   },
+   {
+    "id": "leather-guard",
+    "slot": "armor",
+    "rarity": "N",
+    "name_en": "Leather Guard",
+    "name_id": "Penjaga Kulit",
+    "set": "thorn",
+    "atk": null,
+    "def": 4,
+    "spd": null,
+    "image": "assets/gear/leather-guard.webp"
+   },
+   {
+    "id": "iron-plate",
+    "slot": "armor",
+    "rarity": "R",
+    "name_en": "Iron Plate",
+    "name_id": "Pelat Besi",
+    "set": "ward",
+    "atk": null,
+    "def": 6,
+    "spd": null,
+    "image": "assets/gear/iron-plate.webp"
+   },
+   {
+    "id": "chain-vest",
+    "slot": "armor",
+    "rarity": "R",
+    "name_en": "Chain Vest",
+    "name_id": "Rompi Rantai",
+    "set": "ember",
+    "atk": null,
+    "def": 6,
+    "spd": null,
+    "image": "assets/gear/chain-vest.webp"
+   },
+   {
+    "id": "guardian-plate",
+    "slot": "armor",
+    "rarity": "SR",
+    "name_en": "Guardian Plate",
+    "name_id": "Pelat Penjaga",
+    "set": "ward",
+    "atk": null,
+    "def": 9,
+    "spd": null,
+    "image": "assets/gear/guardian-plate.webp"
+   },
+   {
+    "id": "mithril-mail",
+    "slot": "armor",
+    "rarity": "SR",
+    "name_en": "Mithril Mail",
+    "name_id": "Zirah Mithril",
+    "set": "dawn",
+    "atk": null,
+    "def": 9,
+    "spd": null,
+    "image": "assets/gear/mithril-mail.webp"
+   },
+   {
+    "id": "aegis-of-dawn",
+    "slot": "armor",
+    "rarity": "SSR",
+    "name_en": "Aegis of Dawn",
+    "name_id": "Aegis Fajar",
+    "set": "dawn",
+    "atk": null,
+    "def": 13,
+    "spd": null,
+    "image": "assets/gear/aegis-of-dawn.webp"
+   },
+   {
+    "id": "dragonscale",
+    "slot": "armor",
+    "rarity": "SSR",
+    "name_en": "Dragonscale",
+    "name_id": "Sisik Naga",
+    "set": "ember",
+    "atk": null,
+    "def": 13,
+    "spd": null,
+    "image": "assets/gear/dragonscale.webp"
+   },
+   {
+    "id": "crownplate",
+    "slot": "armor",
+    "rarity": "UR",
+    "name_en": "Crownplate",
+    "name_id": "Pelat Mahkota",
+    "set": "dawn",
+    "atk": null,
+    "def": 18,
+    "spd": null,
+    "image": "assets/gear/crownplate.webp"
+   },
+   {
+    "id": "voidweave",
+    "slot": "armor",
+    "rarity": "UR",
+    "name_en": "Voidweave",
+    "name_id": "Tenun Void",
+    "set": "thorn",
+    "atk": null,
+    "def": 18,
+    "spd": null,
+    "image": "assets/gear/voidweave.webp"
+   },
+   {
+    "id": "cloth-cap",
+    "slot": "helm",
+    "rarity": "N",
+    "name_en": "Cloth Cap",
+    "name_id": "Topi Kain",
+    "set": "gale",
+    "atk": null,
+    "def": 2,
+    "spd": null,
+    "image": "assets/gear/cloth-cap.webp"
+   },
+   {
+    "id": "iron-helm",
+    "slot": "helm",
+    "rarity": "R",
+    "name_en": "Iron Helm",
+    "name_id": "Helm Besi",
+    "set": "ward",
+    "atk": null,
+    "def": 3,
+    "spd": null,
+    "image": "assets/gear/iron-helm.webp"
+   },
+   {
+    "id": "knight-helm",
+    "slot": "helm",
+    "rarity": "SR",
+    "name_en": "Knight Helm",
+    "name_id": "Helm Ksatria",
+    "set": "dawn",
+    "atk": null,
+    "def": 4,
+    "spd": null,
+    "image": "assets/gear/knight-helm.webp"
+   },
+   {
+    "id": "crown-helm",
+    "slot": "helm",
+    "rarity": "SSR",
+    "name_en": "Crown Helm",
+    "name_id": "Helm Mahkota",
+    "set": "dawn",
+    "atk": null,
+    "def": 6,
+    "spd": null,
+    "image": "assets/gear/crown-helm.webp"
+   },
+   {
+    "id": "halo-circlet",
+    "slot": "helm",
+    "rarity": "UR",
+    "name_en": "Halo Circlet",
+    "name_id": "Lingkaran Halo",
+    "set": "dawn",
+    "atk": null,
+    "def": 8,
+    "spd": null,
+    "image": "assets/gear/halo-circlet.webp"
+   },
+   {
+    "id": "lucky-charm",
+    "slot": "acc",
+    "rarity": "N",
+    "name_en": "Lucky Charm",
+    "name_id": "Jimat Keberuntungan",
+    "set": "gale",
+    "atk": null,
+    "def": null,
+    "spd": 2,
+    "image": "assets/gear/lucky-charm.webp"
+   },
+   {
+    "id": "ember-charm",
+    "slot": "acc",
+    "rarity": "R",
+    "name_en": "Ember Charm",
+    "name_id": "Jimat Bara",
+    "set": "ember",
+    "atk": 2,
+    "def": null,
+    "spd": null,
+    "image": "assets/gear/ember-charm.webp"
+   },
+   {
+    "id": "swift-charm",
+    "slot": "acc",
+    "rarity": "SR",
+    "name_en": "Swift Charm",
+    "name_id": "Jimat Gesit",
+    "set": "gale",
+    "atk": null,
+    "def": null,
+    "spd": 3,
+    "image": "assets/gear/swift-charm.webp"
+   },
+   {
+    "id": "dawn-charm",
+    "slot": "acc",
+    "rarity": "SSR",
+    "name_en": "Dawn Charm",
+    "name_id": "Jimat Fajar",
+    "set": "dawn",
+    "atk": 3,
+    "def": 2,
+    "spd": null,
+    "image": "assets/gear/dawn-charm.webp"
+   },
+   {
+    "id": "hollow-charm",
+    "slot": "acc",
+    "rarity": "UR",
+    "name_en": "Hollow Charm",
+    "name_id": "Jimat Hollow",
+    "set": "thorn",
+    "atk": 4,
+    "def": null,
+    "spd": 2,
+    "image": "assets/gear/hollow-charm.webp"
+   }
+  ],
+  "gear_rarity_multiplier": {
+   "N": 1,
+   "R": 1.1,
+   "SR": 1.2,
+   "SSR": 1.3,
+   "UR": 1.45
+  },
+  "gear_stat_note": "Stat gear efektif = round(stat_mentah * GMULT[rarity]); tiap level upgrade gear mengalikan ATK/DEF dengan 1.08^level (SPD tidak dikali) [gearStats l.1651, heroStats l.1636-1639]",
+  "set_bonus_rule": "Set bonus (persentase, perkalian) aktif bila >=2 gear dari set yang sama dipakai satu hero [l.1641-1646]"
+ },
+ "shop": {
+  "consumables": [
+   {
+    "id": "potion",
+    "icon": "🧪",
+    "price_gold": 20,
+    "name_en": "Potion",
+    "name_id": "Ramuan",
+    "desc_en": "Heal 50 HP",
+    "desc_id": "Sembuhkan 50 HP"
+   },
+   {
+    "id": "ether",
+    "icon": "🔷",
+    "price_gold": 25,
+    "name_en": "Ether",
+    "name_id": "Ether",
+    "desc_en": "Restore 15 MP",
+    "desc_id": "Pulihkan 15 MP"
+   },
+   {
+    "id": "feather",
+    "icon": "🪶",
+    "price_gold": 80,
+    "name_en": "Phoenix Feather",
+    "name_id": "Bulu Phoenix",
+    "desc_en": "Revive at 50% HP",
+    "desc_id": "Hidupkan kembali dengan 50% HP"
+   }
+  ],
+  "gear_price_by_rarity": {
+   "N": {
+    "gold": 30
+   },
+   "R": {
+    "gold": 80
+   },
+   "SR": {
+    "gold": 200
+   },
+   "SSR": {
+    "gold": 450
+   },
+   "UR": {
+    "gems": 40
+   }
+  }
+ },
+ "daily_quests": {
+  "definitions": [
+   {
+    "id": "win3",
+    "pts": 20,
+    "key": "questWin3"
+   },
+   {
+    "id": "skills",
+    "pts": 10,
+    "key": "questSkills"
+   },
+   {
+    "id": "boss",
+    "pts": 20,
+    "key": "questBoss"
+   },
+   {
+    "id": "upgrade",
+    "pts": 10,
+    "key": "questUpgrade"
+   },
+   {
+    "id": "summon",
+    "pts": 20,
+    "key": "questSummon"
+   },
+   {
+    "id": "heal",
+    "pts": 10,
+    "key": "questHeal"
+   },
+   {
+    "id": "flawless",
+    "pts": 20,
+    "key": "questFlawless"
+   },
+   {
+    "id": "spend",
+    "pts": 10,
+    "key": "questSpend"
+   },
+   {
+    "id": "win5",
+    "pts": 20,
+    "key": "questWin5"
+   },
+   {
+    "id": "guard",
+    "pts": 10,
+    "key": "questGuard"
+   },
+   {
+    "id": "items",
+    "pts": 10,
+    "key": "questItems"
+   },
+   {
+    "id": "crit",
+    "pts": 10,
+    "key": "questCrit"
+   },
+   {
+    "id": "relic",
+    "pts": 20,
+    "key": "questRelic"
+   },
+   {
+    "id": "gold",
+    "pts": 20,
+    "key": "questGold"
+   },
+   {
+    "id": "summon2",
+    "pts": 20,
+    "key": "questSummon2"
+   },
+   {
+    "id": "fullparty",
+    "pts": 20,
+    "key": "questFullParty"
+   },
+   {
+    "id": "auto",
+    "pts": 20,
+    "key": "questAuto"
+   }
+  ],
+  "quest_names": {
+   "questWin3": "Win 3 battles",
+   "questSkills": "Use 5 skills in battle",
+   "questBoss": "Win 1 boss/mini-boss stage",
+   "questUpgrade": "Upgrade equipment once",
+   "questSummon": "Summon once",
+   "questHeal": "Heal 200 HP total",
+   "questFlawless": "Complete a stage with no hero falling",
+   "questSpend": "Spend 50 gold in the shop",
+   "questWin5": "Win 5 battles",
+   "questGuard": "Guard 3 times in battle",
+   "questItems": "Use 2 items in battle",
+   "questCrit": "Land 3 critical hits",
+   "questRelic": "Equip a relic",
+   "questGold": "Earn 200 gold",
+   "questSummon2": "Summon 2 times",
+   "questFullParty": "Win a battle with a full party of 4",
+   "questAuto": "Win 1 battle using Auto-Battle"
+  },
+  "chests": [
+   {
+    "pts": 20,
+    "gold": 50
+   },
+   {
+    "pts": 40,
+    "potion": 1,
+    "ether": 1
+   },
+   {
+    "pts": 60,
+    "gems": 5
+   },
+   {
+    "pts": 80,
+    "gold": 100
+   },
+   {
+    "pts": 100,
+    "gems": 10,
+    "feather": 1
+   }
+  ],
+  "note": "QUEST_DEFS hanya berisi id/pts/key; nama & deskripsi misi diambil dari string T (questWin3 dst) — dicantumkan di quest_names."
+ },
+ "achievements": [
+  {
+   "id": "first-dawn",
+   "name_en": "First Dawn",
+   "name_id": "Fajar Pertama",
+   "condition_en": "Clear stage 1-1",
+   "condition_id": "Selesaikan stage 1-1",
+   "gems_reward": 10,
+   "need": 1
+  },
+  {
+   "id": "explorer",
+   "name_en": "Thornwood Explorer",
+   "name_id": "Penjelajah Thornwood",
+   "condition_en": "Clear stages 1-1…1-5",
+   "condition_id": "Selesaikan stage 1-1…1-5",
+   "gems_reward": 15,
+   "need": 5
+  },
+  {
+   "id": "groves-end",
+   "name_en": "Grove's End",
+   "name_id": "Ujung Rumpun",
+   "condition_en": "Defeat the Thorn King",
+   "condition_id": "Kalahkan Thorn King",
+   "gems_reward": 30,
+   "need": 1
+  },
+  {
+   "id": "shardbearer",
+   "name_en": "Shardbearer",
+   "name_id": "Pembawa Shard",
+   "condition_en": "Obtain Dawn Shard I",
+   "condition_id": "Dapatkan Dawn Shard I",
+   "gems_reward": 20,
+   "need": 1
+  },
+  {
+   "id": "first-summon",
+   "name_en": "First Summon",
+   "name_id": "Summon Pertama",
+   "condition_en": "Summon once",
+   "condition_id": "Summon 1x",
+   "gems_reward": 5,
+   "need": 1
+  },
+  {
+   "id": "defector",
+   "name_en": "Shadow's Defector",
+   "name_id": "Pembelot Bayangan",
+   "condition_en": "Recruit Ryn",
+   "condition_id": "Rekrut Ryn",
+   "gems_reward": 10,
+   "need": 1
+  },
+  {
+   "id": "full-party",
+   "name_en": "Full Party",
+   "name_id": "Party Penuh",
+   "condition_en": "Own 5 heroes",
+   "condition_id": "Miliki 5 hero",
+   "gems_reward": 10,
+   "need": 5
+  },
+  {
+   "id": "collector",
+   "name_en": "Collector",
+   "name_id": "Kolektor",
+   "condition_en": "Own 10 heroes",
+   "condition_id": "Miliki 10 hero",
+   "gems_reward": 20,
+   "need": 10
+  },
+  {
+   "id": "mythic",
+   "name_en": "Mythic Touch",
+   "name_id": "Sentuhan Mitos",
+   "condition_en": "Own a UR hero",
+   "condition_id": "Miliki hero UR",
+   "gems_reward": 30,
+   "need": 1
+  },
+  {
+   "id": "set-dresser",
+   "name_en": "Set Dresser",
+   "name_id": "Penata Set",
+   "condition_en": "Activate a 2-piece set bonus",
+   "condition_id": "Aktifkan bonus set 2-piece",
+   "gems_reward": 10,
+   "need": 1
+  },
+  {
+   "id": "sharpened",
+   "name_en": "Sharpened",
+   "name_id": "Terasah",
+   "condition_en": "Upgrade equipment to +5",
+   "condition_id": "Tingkatkan perlengkapan ke +5",
+   "gems_reward": 15,
+   "need": 1
+  },
+  {
+   "id": "relic-hunter",
+   "name_en": "Relic Hunter",
+   "name_id": "Pemburu Relik",
+   "condition_en": "Own 3 relics",
+   "condition_id": "Miliki 3 relik",
+   "gems_reward": 15,
+   "need": 3
+  },
+  {
+   "id": "level5",
+   "name_en": "Level 5",
+   "name_id": "Level 5",
+   "condition_en": "Any hero reaches Lv5",
+   "condition_id": "Hero apa pun mencapai Lv5",
+   "gems_reward": 10,
+   "need": 1
+  },
+  {
+   "id": "level10",
+   "name_en": "Level 10",
+   "name_id": "Level 10",
+   "condition_en": "Any hero reaches Lv10",
+   "condition_id": "Hero apa pun mencapai Lv10",
+   "gems_reward": 25,
+   "need": 1
+  },
+  {
+   "id": "veteran",
+   "name_en": "Veteran",
+   "name_id": "Veteran",
+   "condition_en": "Win 25 battles",
+   "condition_id": "Menang 25 pertarungan",
+   "gems_reward": 15,
+   "need": 25
+  },
+  {
+   "id": "untouchable",
+   "name_en": "Untouchable",
+   "name_id": "Tak Tersentuh",
+   "condition_en": "Win a stage with no hero falling",
+   "condition_id": "Menang stage tanpa hero tumbang",
+   "gems_reward": 10,
+   "need": 1
+  },
+  {
+   "id": "devotion",
+   "name_en": "Daily Devotion",
+   "name_id": "Devosi Harian",
+   "condition_en": "Complete all 5 daily quests in one day",
+   "condition_id": "Selesaikan 5 misi harian dalam sehari",
+   "gems_reward": 10,
+   "need": 1
+  },
+  {
+   "id": "shop-friend",
+   "name_en": "Shopkeeper's Friend",
+   "name_id": "Sahabat Penjaga Toko",
+   "condition_en": "Buy 10 items from the shop",
+   "condition_id": "Beli 10 item dari toko",
+   "gems_reward": 10,
+   "need": 10
+  },
+  {
+   "id": "bonded",
+   "name_en": "Bonded",
+   "name_id": "Terikat",
+   "condition_en": "Reach Bond Lv2 with any hero",
+   "condition_id": "Capai Bond Lv2 dengan hero apa pun",
+   "gems_reward": 10,
+   "need": 1
+  },
+  {
+   "id": "dawns-hope",
+   "name_en": "Dawn's Hope",
+   "name_id": "Harapan Fajar",
+   "condition_en": "Clear Chapter 1 (all 15 stages)",
+   "condition_id": "Selesaikan Chapter 1 (15 stage)",
+   "gems_reward": 50,
+   "need": 15
+  },
+  {
+   "id": "gear-collector",
+   "name_en": "Gear Collector",
+   "name_id": "Kolektor Gear",
+   "condition_en": "Own 10 different gear",
+   "condition_id": "Miliki 10 gear berbeda",
+   "gems_reward": 15,
+   "need": 10
+  },
+  {
+   "id": "gear-hoarder",
+   "name_en": "Gear Hoarder",
+   "name_id": "Penimbun Gear",
+   "condition_en": "Own 25 different gear",
+   "condition_id": "Miliki 25 gear berbeda",
+   "gems_reward": 25,
+   "need": 25
+  },
+  {
+   "id": "shop-ur",
+   "name_en": "Mythic Shopper",
+   "name_id": "Pembeli Mitos",
+   "condition_en": "Buy a UR gear from the shop",
+   "condition_id": "Beli gear UR dari toko",
+   "gems_reward": 20,
+   "need": 1
+  },
+  {
+   "id": "summon-sr",
+   "name_en": "Epic Summon",
+   "name_id": "Summon Epik",
+   "condition_en": "Summon an SR hero",
+   "condition_id": "Summon hero SR",
+   "gems_reward": 10,
+   "need": 1
+  },
+  {
+   "id": "summon-ssr",
+   "name_en": "Legendary Summon",
+   "name_id": "Summon Legendaris",
+   "condition_en": "Summon an SSR hero",
+   "condition_id": "Summon hero SSR",
+   "gems_reward": 20,
+   "need": 1
+  },
+  {
+   "id": "summon-ur",
+   "name_en": "Mythic Summon",
+   "name_id": "Summon Mitos",
+   "condition_en": "Summon a UR hero",
+   "condition_id": "Summon hero UR",
+   "gems_reward": 40,
+   "need": 1
+  },
+  {
+   "id": "auto-pilot",
+   "name_en": "Auto-Pilot",
+   "name_id": "Pilot Otomatis",
+   "condition_en": "Win 5 battles with Auto-Battle",
+   "condition_id": "Menang 5 pertarungan dengan Auto-Battle",
+   "gems_reward": 20,
+   "need": 5
+  },
+  {
+   "id": "auto-master",
+   "name_en": "Auto Master",
+   "name_id": "Master Otomatis",
+   "condition_en": "Win 25 battles with Auto-Battle",
+   "condition_id": "Menang 25 pertarungan dengan Auto-Battle",
+   "gems_reward": 30,
+   "need": 25
+  },
+  {
+   "id": "full-house",
+   "name_en": "Full House",
+   "name_id": "Rumah Penuh",
+   "condition_en": "Own 25 heroes",
+   "condition_id": "Miliki 25 hero",
+   "gems_reward": 20,
+   "need": 25
+  },
+  {
+   "id": "grand-collection",
+   "name_en": "Grand Collection",
+   "name_id": "Koleksi Agung",
+   "condition_en": "Own 50 heroes",
+   "condition_id": "Miliki 50 hero",
+   "gems_reward": 40,
+   "need": 50
+  },
+  {
+   "id": "ur-trio",
+   "name_en": "Mythic Trio",
+   "name_id": "Trio Mitos",
+   "condition_en": "Own 3 UR heroes",
+   "condition_id": "Miliki 3 hero UR",
+   "gems_reward": 30,
+   "need": 3
+  },
+  {
+   "id": "every-rarity",
+   "name_en": "Every Rarity",
+   "name_id": "Semua Kelangkaan",
+   "condition_en": "Own at least 1 hero of every rarity",
+   "condition_id": "Miliki minimal 1 hero tiap kelangkaan",
+   "gems_reward": 25,
+   "need": 1
+  },
+  {
+   "id": "upgrade-master",
+   "name_en": "Master Smith",
+   "name_id": "Pandai Besi",
+   "condition_en": "Upgrade equipment 10 times",
+   "condition_id": "Tingkatkan perlengkapan 10x",
+   "gems_reward": 15,
+   "need": 10
+  },
+  {
+   "id": "rich",
+   "name_en": "Treasure Keeper",
+   "name_id": "Penjaga Harta",
+   "condition_en": "Hold 1000 gold at once",
+   "condition_id": "Pegang 1000 emas sekaligus",
+   "gems_reward": 20,
+   "need": 1000
+  },
+  {
+   "id": "gem-hoarder",
+   "name_en": "Gem Hoarder",
+   "name_id": "Penimbun Gem",
+   "condition_en": "Hold 200 Dawn Gems at once",
+   "condition_id": "Pegang 200 Dawn Gem sekaligus",
+   "gems_reward": 25,
+   "need": 200
+  },
+  {
+   "id": "flawless-3",
+   "name_en": "Flawless Trio",
+   "name_id": "Trio Sempurna",
+   "condition_en": "Win 3 stages with no hero falling",
+   "condition_id": "Menang 3 stage tanpa hero tumbang",
+   "gems_reward": 15,
+   "need": 3
+  },
+  {
+   "id": "boss-slayer",
+   "name_en": "Boss Slayer",
+   "name_id": "Pembantai Boss",
+   "condition_en": "Defeat 3 bosses or mini-bosses",
+   "condition_id": "Kalahkan 3 boss atau mini-boss",
+   "gems_reward": 20,
+   "need": 3
+  },
+  {
+   "id": "skill-master",
+   "name_en": "Skill Master",
+   "name_id": "Master Skill",
+   "condition_en": "Use 50 skills in battle",
+   "condition_id": "Pakai 50 skill di pertarungan",
+   "gems_reward": 20,
+   "need": 50
+  },
+  {
+   "id": "healer",
+   "name_en": "Master Healer",
+   "name_id": "Penyembuh Ulung",
+   "condition_en": "Heal 2000 HP total",
+   "condition_id": "Sembuhkan total 2000 HP",
+   "gems_reward": 15,
+   "need": 2000
+  },
+  {
+   "id": "devotion-3",
+   "name_en": "Three Dawn Devotion",
+   "name_id": "Devosi Tiga Fajar",
+   "condition_en": "Complete all 5 daily quests on 3 different days",
+   "condition_id": "Selesaikan 5 misi harian di 3 hari berbeda",
+   "gems_reward": 30,
+   "need": 3
+  }
+ ],
+ "combat_power": {
+  "formula": "CP_hero = round((HP*1 + ATK*6 + DEF*6 + SPD*4 + MP*1) * utility_class); CP_party = sum CP keempat hero party",
+  "formula_note": "v5.6: level TIDAK ditambah lagi sebagai +20*Lv karena level sudah masuk lewat growth stat (dulu dobel, membuat N Lv9 CP830 > UR Lv1 CP529). Stat efektif heroStats() termasuk gear/set/relic/bond/star/imprint/exclusive/spirit/family. Utility class: Healer/Support/Debuffer x1.10, Guardian/Cleric x1.06, lain x1.00 — nilai heal/buff/debuff/tank yang tidak tertangkap ATK. Budget innata Lv1: UR600 SSR465 SR365 R285 N220 (+-4% individu); growth CP/level UR52 SSR42 SR33 R26 N20.",
+  "weights": {
+   "hp": 1,
+   "atk": 6,
+   "def": 6,
+   "spd": 4,
+   "mp": 1
+  },
+  "level_weight": 0,
+  "utility_by_class": {
+   "Healer": 1.1,
+   "Support": 1.1,
+   "Debuffer": 1.1,
+   "Guardian": 1.06,
+   "Cleric": 1.06
+  },
+  "rarity_base_cp_lv1": {
+   "UR": 600,
+   "SSR": 465,
+   "SR": 365,
+   "R": 285,
+   "N": 220
+  },
+  "rarity_growth_cp_per_level": {
+   "UR": 52,
+   "SSR": 42,
+   "SR": 33,
+   "R": 26,
+   "N": 20
+  }
+ },
+ "energy": {
+  "max": 100,
+  "normal_cost": 5,
+  "boss_cost": 10,
+  "regen_minutes": 5,
+  "regen_amount": 1,
+  "refill_gems": 30,
+  "note": "Biaya masuk stage biasa 5, boss/miniboss 10. Regen 1 per 5 menit termasuk offline (save menyimpan energy + energyUpdatedAt). Refill 30 Dawn Gems = isi penuh. Total biaya 51 stage = 310 (40x5 + 11x10); stok awal 100 hanya ~32% — tidak bisa tamat sekali jalan (lihat CONTENT-NOTES.md §9)."
+ },
+ "skill_enhance": {
+  "_meta": "Skill Enhancement ala Epic Seven (audit #23). Tiap skill tiap hero bisa +1..+3. Potency +10%/level (damage/heal/shield/buff%/regen%/revive%/mult2). Lv2: MP cost -1. Lv3: cooldown -1 (bila base CD>0; bila CD 0, MP -1 lagi). Skill durasi (buffDef/debuff): 2 -> 3 giliran mulai Lv2. Biaya per rarity: material chapter sesuai rarity (N/R thornwood, SR ember-coal, SSR frost-crystal, UR void-shard) + dawn-ore + gold. Detail + hitungan grind: data/CONTENT-NOTES.md §14.",
+  "max_level": 3,
+  "potency_per_level": 0.1,
+  "mp_discount_level": 2,
+  "cooldown_discount_level": 3,
+  "duration_bonus_level": 2,
+  "cost_by_rarity": {
+   "N": {
+    "material": "thornwood",
+    "levels": [
+     {
+      "gold": 40,
+      "materials": {
+       "thornwood": 2,
+       "dawn-ore": 1
+      }
+     },
+     {
+      "gold": 80,
+      "materials": {
+       "thornwood": 4,
+       "dawn-ore": 2
+      }
+     },
+     {
+      "gold": 150,
+      "materials": {
+       "thornwood": 6,
+       "dawn-ore": 3
+      }
+     }
+    ]
+   },
+   "R": {
+    "material": "thornwood",
+    "levels": [
+     {
+      "gold": 60,
+      "materials": {
+       "thornwood": 3,
+       "dawn-ore": 2
+      }
+     },
+     {
+      "gold": 120,
+      "materials": {
+       "thornwood": 5,
+       "dawn-ore": 3
+      }
+     },
+     {
+      "gold": 220,
+      "materials": {
+       "thornwood": 8,
+       "dawn-ore": 4
+      }
+     }
+    ]
+   },
+   "SR": {
+    "material": "ember-coal",
+    "levels": [
+     {
+      "gold": 100,
+      "materials": {
+       "ember-coal": 3,
+       "dawn-ore": 2
+      }
+     },
+     {
+      "gold": 200,
+      "materials": {
+       "ember-coal": 6,
+       "dawn-ore": 3
+      }
+     },
+     {
+      "gold": 350,
+      "materials": {
+       "ember-coal": 9,
+       "dawn-ore": 5
+      }
+     }
+    ]
+   },
+   "SSR": {
+    "material": "frost-crystal",
+    "levels": [
+     {
+      "gold": 150,
+      "materials": {
+       "frost-crystal": 4,
+       "dawn-ore": 2
+      }
+     },
+     {
+      "gold": 300,
+      "materials": {
+       "frost-crystal": 8,
+       "dawn-ore": 4
+      }
+     },
+     {
+      "gold": 500,
+      "materials": {
+       "frost-crystal": 12,
+       "dawn-ore": 6
+      }
+     }
+    ]
+   },
+   "UR": {
+    "material": "void-shard",
+    "levels": [
+     {
+      "gold": 200,
+      "materials": {
+       "void-shard": 4,
+       "dawn-ore": 2
+      }
+     },
+     {
+      "gold": 400,
+      "materials": {
+       "void-shard": 8,
+       "dawn-ore": 4
+      }
+     },
+     {
+      "gold": 650,
+      "materials": {
+       "void-shard": 12,
+       "dawn-ore": 6
+      }
+     }
+    ]
+   }
+  }
+ }
+}
