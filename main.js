@@ -4962,7 +4962,7 @@ const CUT_EXCLUDE = ['elara'];
 function portraitPath(id){
   return (MAIN_HEROES.includes(id) || CUT_EXCLUDE.includes(id))
     ? 'assets/heroes/' + id + '.webp'
-    : 'assets/heroes-cut/' + id + '.webp?v=58';
+    : 'assets/heroes-cut/' + id + '.webp?v=581';
 }
 function enemyKey(id){ return 'enemy-' + id; }
 
@@ -5060,7 +5060,7 @@ class BootScene extends Phaser.Scene {
       if (key === 'bg/titleBg') poster.setBg();
       if (key === 'bg/logo' && this.textures.exists('bg/logo')){
         bootLogo.setTexture('bg/logo');
-        bootLogo.setScale(Math.min(landB ? 330 : 270, W * 0.72) / bootLogo.width);
+        bootLogo.setScale(Math.min(landB ? 360 : 320, W * 0.86) / bootLogo.width);
         bootLogo.setAlpha(1); bootTitle.setAlpha(0);
       }
       if (!slideShown && key.indexOf('splash-') === 0) showSlide();
@@ -5075,36 +5075,36 @@ class BootScene extends Phaser.Scene {
     this.load.on('loaderror', (f) => { console.warn('[HC] gagal muat:', f && f.key, f && f.url); });
 
     // v4.9 aset poster full-bleed dimuat paling awal: latar, logo, hero
-    this.load.image('bg/titleBg', 'assets/sprites-v40/lobby-bg.webp');
-    this.load.image('bg/logo', 'assets/bg/logo-lockup.webp');
-    for (const id of MAIN_HEROES) this.load.image('dyn-' + id, 'assets/sprites-v40/dyn-' + id + '.webp');
-    this.load.image('summon-ur-poster', 'assets/sprites-v40/summon-ur-poster.webp');
+    this.load.image('bg/titleBg', 'assets/sprites-v40/lobby-bg.webp?v=581');
+    this.load.image('bg/logo', 'assets/bg/logo-lockup.webp?v=581');
+    for (const id of MAIN_HEROES) this.load.image('dyn-' + id, 'assets/sprites-v40/dyn-' + id + '.webp?v=581');
+    this.load.image('summon-ur-poster', 'assets/sprites-v40/summon-ur-poster.webp?v=581');
     for (const id of POSTER_SLIDES){
-      this.load.image('splash-' + id + '-portrait', 'assets/splash/' + id + '-portrait.webp?v=58');
-      this.load.image('splash-' + id + '-landscape', 'assets/splash/' + id + '-landscape.webp?v=58');
+      this.load.image('splash-' + id + '-portrait', 'assets/splash/' + id + '-portrait.webp?v=581');
+      this.load.image('splash-' + id + '-landscape', 'assets/splash/' + id + '-landscape.webp?v=581');
     }
-    this.load.image('bg/introElaraL', 'assets/sprites-v40/intro-elara-v52-landscape.webp?v=58');
-    this.load.image('bg/introElaraP', 'assets/sprites-v40/intro-elara-v52-portrait.webp?v=58');
+    this.load.image('bg/introElaraL', 'assets/sprites-v40/intro-elara-v52-landscape.webp?v=581');
+    this.load.image('bg/introElaraP', 'assets/sprites-v40/intro-elara-v52-portrait.webp?v=581');
     // --- data ---
-    this.load.json('heroes', 'data/heroes.json');
-    this.load.json('lore', 'data/lore.json');
-    this.load.json('world', 'data/world.json');
-    this.load.json('tuning', 'data/tuning.json');
-    this.load.json('chapters', 'data/chapters.json');
-    this.load.json('story', 'data/story.json');
-    this.load.json('crafting', 'data/crafting.json');
-    this.load.json('spire', 'data/spire.json');
-    this.load.json('hardmode', 'data/hardmode.json');
-    this.load.json('affinity', 'data/affinity.json');
-    this.load.json('hunt', 'data/hunt.json');
-    this.load.json('expedition', 'data/expedition.json');
-    this.load.json('talent', 'data/talent.json');
-    this.load.json('reforge', 'data/reforge.json');
-    this.load.json('labyrinth', 'data/labyrinth.json');
-    this.load.json('idle', 'data/idle.json');
-    this.load.json('weekly', 'data/weekly.json');
-    this.load.json('reactions', 'data/reactions.json');
-    this.load.json('bond', 'data/bond.json');
+    this.load.json('heroes', 'data/heroes.json?v=581');
+    this.load.json('lore', 'data/lore.json?v=581');
+    this.load.json('world', 'data/world.json?v=581');
+    this.load.json('tuning', 'data/tuning.json?v=581');
+    this.load.json('chapters', 'data/chapters.json?v=581');
+    this.load.json('story', 'data/story.json?v=581');
+    this.load.json('crafting', 'data/crafting.json?v=581');
+    this.load.json('spire', 'data/spire.json?v=581');
+    this.load.json('hardmode', 'data/hardmode.json?v=581');
+    this.load.json('affinity', 'data/affinity.json?v=581');
+    this.load.json('hunt', 'data/hunt.json?v=581');
+    this.load.json('expedition', 'data/expedition.json?v=581');
+    this.load.json('talent', 'data/talent.json?v=581');
+    this.load.json('reforge', 'data/reforge.json?v=581');
+    this.load.json('labyrinth', 'data/labyrinth.json?v=581');
+    this.load.json('idle', 'data/idle.json?v=581');
+    this.load.json('weekly', 'data/weekly.json?v=581');
+    this.load.json('reactions', 'data/reactions.json?v=581');
+    this.load.json('bond', 'data/bond.json?v=581');
     // --- esensial layar judul saja ---
     // Dulu SEMUA aset (~190 file, ~19 MB: 110 potret, figur blink/talk,
     // 5 musik) dimuat di sini sebelum Title tampil — di HP loading bar
@@ -5155,20 +5155,20 @@ class BootScene extends Phaser.Scene {
         HC.deferredPhase2 = true;
         this.load.maxParallelDownloads = 2;
         for (const id of ROSTER_IDS) if (!this.textures.exists(cardKey(id)))
-          this.load.image(cardKey(id), 'assets/cards/' + id + '.webp?v=58');
+          this.load.image(cardKey(id), 'assets/cards/' + id + '.webp?v=581');
         // v5.7 background battle khas tiap chapter + varian musuh per chapter
         for (let n = 1; n <= 18; n++)
           if (!this.textures.exists('stagebg-ch' + n))
-            this.load.image('stagebg-ch' + n, 'assets/stagebg/ch' + n + '.webp?v=58');
+            this.load.image('stagebg-ch' + n, 'assets/stagebg/ch' + n + '.webp?v=581');
         const enemyIds = new Set();
         for (const e of ((HC.tuning && HC.tuning.enemies) || [])) enemyIds.add(e.id);
         for (const e of ((HC.chaptersData && HC.chaptersData.enemies) || [])) enemyIds.add(e.id);
         for (const id of enemyIds)
           if (!this.textures.exists('enemyv57-' + id))
-            this.load.image('enemyv57-' + id, 'assets/enemies-v57/' + id + '.webp?v=58');
+            this.load.image('enemyv57-' + id, 'assets/enemies-v57/' + id + '.webp?v=581');
         for (const g of ((HC.tuning && HC.tuning.equipment && HC.tuning.equipment.items) || []))
           if (!this.textures.exists('gear-' + g.id))
-            this.load.image('gear-' + g.id, 'assets/gear/' + g.id + '.webp?v=58');
+            this.load.image('gear-' + g.id, 'assets/gear/' + g.id + '.webp?v=581');
         for (const m of ['music-title','music-hub','music-explore','music-battle','music-boss'])
           if (!this.cache.audio.exists(m)) this.load.audio(m, 'assets/audio/' + m + '.mp3');
         this.load.once('complete', () => {
@@ -5192,28 +5192,28 @@ class BootScene extends Phaser.Scene {
     // v5.2: meja bundar lukisan di foreground tengah (pusat lingkaran hero),
     // background landscape + portrait terpisah + overlay meja untuk depth
     // (hero belakang di belakang meja, hero depan di depan meja).
-    this.load.image('bg/lobby', 'assets/sprites-v40/lobby-bg-v52-landscape.webp?v=58');
-    this.load.image('bg/hubP', 'assets/sprites-v40/lobby-bg-v52-portrait.webp?v=58');
-    this.load.image('lobby-table-land', 'assets/sprites-v40/lobby-table-v52-landscape.webp?v=58');
-    this.load.image('lobby-table-port', 'assets/sprites-v40/lobby-table-v52-portrait.webp?v=58');
+    this.load.image('bg/lobby', 'assets/sprites-v40/lobby-bg-v52-landscape.webp?v=581');
+    this.load.image('bg/hubP', 'assets/sprites-v40/lobby-bg-v52-portrait.webp?v=581');
+    this.load.image('lobby-table-land', 'assets/sprites-v40/lobby-table-v52-landscape.webp?v=581');
+    this.load.image('lobby-table-port', 'assets/sprites-v40/lobby-table-v52-portrait.webp?v=581');
     for (const id of MAIN_HEROES){
       this.load.image('fig-' + id, 'assets/sprites-v40/' + id + '.webp');
       this.load.image('sit-chair-' + id, 'assets/sprites-v40/sit-chair-' + id + '.webp');
-      if (!this.textures.exists('dyn-' + id)) this.load.image('dyn-' + id, 'assets/sprites-v40/dyn-' + id + '.webp');
+      if (!this.textures.exists('dyn-' + id)) this.load.image('dyn-' + id, 'assets/sprites-v40/dyn-' + id + '.webp?v=581');
       this.load.image('front-' + id, 'assets/sprites-v40/front-' + id + '.webp');
       this.load.image('atk-' + id, 'assets/sprites-v40/atk-' + id + '.webp');
       this.load.image('cast-' + id, 'assets/sprites-v40/cast-' + id + '.webp');
       this.load.image('hit-' + id, 'assets/sprites-v40/hit-' + id + '.webp');
     }
-    this.load.image('bg/hub', 'assets/sprites-v40/lobby-bg-v52-landscape.webp?v=58');
+    this.load.image('bg/hub', 'assets/sprites-v40/lobby-bg-v52-landscape.webp?v=581');
     // v4.3 aset kursi+meja lukisan anime fantasy (generate + rembg u2netp)
     this.load.image('lobby-chair-side', 'assets/sprites-v40/lobby-chair-side.webp');
     this.load.image('lobby-table', 'assets/sprites-v40/lobby-table.webp');
-    if (!this.textures.exists('summon-ur-poster')) this.load.image('summon-ur-poster', 'assets/sprites-v40/summon-ur-poster.webp');
+    if (!this.textures.exists('summon-ur-poster')) this.load.image('summon-ur-poster', 'assets/sprites-v40/summon-ur-poster.webp?v=581');
     // v5.4 art subjek sendiri per banner summon
     for (const b of ['gear','exclusive','spirit'])
       if (!this.textures.exists('summon-' + b + '-poster'))
-        this.load.image('summon-' + b + '-poster', 'assets/sprites-v40/summon-' + b + '-poster.webp?v=58');
+        this.load.image('summon-' + b + '-poster', 'assets/sprites-v40/summon-' + b + '-poster.webp?v=581');
     this.load.image('bg/battle', 'assets/sprites-v40/battle-bg-v46.webp');
     this.load.image('bg/hub2', 'assets/bg/hub-bg.webp');
     this.load.image('bg/wisp', 'assets/bg/wisp.webp');
@@ -5227,8 +5227,8 @@ class BootScene extends Phaser.Scene {
         'mail','menu','energy','settings','tome','awaken','spirit','ticket','arena','guild','elixir','stone'];
       for (const ic of ICONS) this.load.svg('icon-' + ic, 'assets/icons/icon-' + ic + '.svg', { width: 128, height: 128 });
     }
-    this.load.image('ui-star', 'assets/ui/star-gold.png?v=58');
-    this.load.image('ui-star-outline', 'assets/ui/star-empty.png?v=58');
+    this.load.image('ui-star', 'assets/ui/star-gold.png?v=581');
+    this.load.image('ui-star-outline', 'assets/ui/star-empty.png?v=581');
     // --- figur blink/talk (4 utama) ---
     for (const id of MAIN_HEROES){
       this.load.image('blink-' + id, 'assets/heroes/' + id + '-blink.webp');
@@ -5381,9 +5381,9 @@ class TitleScene extends Phaser.Scene {
     // logo tidak pernah terpotong di portrait maupun landscape
     // v4.9 poster hero satu layar penuh (diisi blok slideshow di bawah)
     const landT0 = LAND(this);
-    if (this.textures.exists('bg/logo')){ const lg=this.add.image(landT0?40:W/2, landT0?22:14, 'bg/logo').setDepth(4);
+    if (this.textures.exists('bg/logo')){ const lg=this.add.image(landT0?40:W/2, landT0?58:14, 'bg/logo').setDepth(4);
       lg.setOrigin(landT0?0:0.5, 0);
-      lg.setScale(Math.min(landT0?300:238, W*0.62)/lg.width); }
+      lg.setScale(Math.min(landT0?360:320, W*0.86)/lg.width); }
     // partikel melayang (debu emas)
     for (let i = 0; i < 26; i++){
       const x = Phaser.Math.Between(0, W), y = Phaser.Math.Between(0, H);
@@ -5494,7 +5494,7 @@ class TitleScene extends Phaser.Scene {
     uiButton(this, muteX, footY, 120, 40, HC.muted ? '♪ Mati' : '♪ Hidup', () => {
       AudioMan.setMuted(!HC.muted); this.scene.restart();
     }, { fontSize: 14 }).setDepth(10);
-    uiText(this, cx, by - 42, 'v5.8 · 200 heroes · story chapters · premium dark · Phaser', 11.5, COLORS.textDim, { origin: 0.5 }).setDepth(10);
+    uiText(this, cx, by - 42, 'v5.8.1 · 200 heroes · story chapters · premium dark · Phaser', 11.5, COLORS.textDim, { origin: 0.5 }).setDepth(10);
     // musik mulai setelah gesture pertama
     this.input.once('pointerdown', () => AudioMan.ensureMusic(this, 'music-title'));
     AudioMan.ensureMusic(this, 'music-title');

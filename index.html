@@ -8,24 +8,24 @@
 <title>HOLLOW CROWN — Eldoria's Last Light</title>
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
-<link rel="preload" as="script" href="assets/lib/phaser.min.js">
-<link rel="preload" as="script" href="main.js?v=58">
-<link rel="preload" as="image" href="assets/cardbg/kael.webp">
-<link rel="preload" as="image" href="assets/bg/logo-lockup.webp">
+<link rel="preload" as="script" href="assets/lib/phaser.min.js?v=581">
+<link rel="preload" as="script" href="main.js?v=581">
+<link rel="preload" as="image" href="assets/splash/elara-portrait.webp?v=581">
+<link rel="preload" as="image" href="assets/bg/logo-lockup.webp?v=581">
 <style>
   @font-face{
     font-family:'Alegreya Sans';
-    src:url('assets/fonts/AlegreyaSans-Regular.woff2') format('woff2');
+    src:url('assets/fonts/AlegreyaSans-Regular.woff2?v=581') format('woff2');
     font-weight:400; font-display:swap;
   }
   @font-face{
     font-family:'Alegreya Sans';
-    src:url('assets/fonts/AlegreyaSans-Bold.woff2') format('woff2');
+    src:url('assets/fonts/AlegreyaSans-Bold.woff2?v=581') format('woff2');
     font-weight:700; font-display:swap;
   }
   @font-face{
     font-family:'Cinzel';
-    src:url('assets/fonts/Cinzel-Latin.woff2') format('woff2');
+    src:url('assets/fonts/Cinzel-Latin.woff2?v=581') format('woff2');
     font-weight:400 900;
     font-display:swap;
   }
@@ -44,7 +44,7 @@
   #hc-loading{position:fixed;inset:0;z-index:9;overflow:hidden;color:#f5e9c8;
     background:#140d09;transition:opacity .7s ease;}
   #hc-loading.done{opacity:0;pointer-events:none;}
-  /* v5.3 poster hero full-screen berganti tiap 5 dtk (kritik Zulfan:
+  /* v5.8.1 poster UR full-screen berganti tiap 5 dtk (kritik Zulfan:
      poster login lama akademi, judul terpotong, hero menumpuk kanan) */
   .hc-slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none;}
   .hc-slide.on{opacity:1;}
@@ -53,13 +53,13 @@
   .hc-slide img.hc-hero{position:absolute;right:2%;bottom:148px;height:min(66vh,600px);max-width:88vw;
     object-fit:contain;filter:drop-shadow(0 18px 34px rgba(0,0,0,.75)) brightness(.96);}
   .hc-slide.full img.hc-hero{display:none;}
-  .hc-slide.full .hc-sbg{inset:0;filter:brightness(.94);animation:none;background-position:center 18%;}
+  .hc-slide.full .hc-sbg{inset:0;filter:brightness(.94);animation:none;background-position:center 12%;}
   @media (orientation:landscape){
     .hc-slide img.hc-hero{right:5%;bottom:0;height:96vh;max-width:52vw;}
     .hc-slide.full .hc-sbg{background-position:center 30%;}
-    .hc-head{padding-top:calc(8px + env(safe-area-inset-top,0px));text-align:left;padding-left:28px;}
-    #hc-logo{width:min(300px,34vw);margin:0;}
-    .hc-bottom{width:min(500px,52vw);margin:0 auto 0 24px;}
+    .hc-head{padding-top:calc(8px + env(safe-area-inset-top,0px));text-align:left;padding-left:28px;} .hc-head #hc-logo{width:min(360px,40vw);margin:0;} .hc-shade{background:radial-gradient(120% 90% at 50% 42%,transparent 45%,rgba(20,13,9,.42) 100%),linear-gradient(180deg,rgba(20,13,9,.5) 0%,transparent 26%,transparent 62%,rgba(20,13,9,.38) 88%,rgba(20,13,9,.72) 100%);}
+    #hc-logo{width:min(360px,40vw);margin:0;}
+    .hc-bottom{width:min(390px,43vw);margin:0 auto 64px 24px;padding:10px 14px 12px;} .hc-tip p{min-height:28px;font-size:12.5px;}
   }
   /* bingkai emas premium */
   #hc-loading::after{content:"";position:absolute;inset:10px;border:1px solid rgba(212,175,55,.4);
@@ -78,7 +78,7 @@
     70%{opacity:.55;}
     100%{transform:translate(var(--sw),-72vh) scale(.35);opacity:0;}}
   .hc-head{position:absolute;top:0;left:0;right:0;text-align:center;z-index:3;pointer-events:none;
-    padding:calc(14px + env(safe-area-inset-top,0px)) 20px 0;}
+    padding:calc(8px + env(safe-area-inset-top,0px)) 20px 0;}
   .hc-enter{display:inline-block;padding:7px 16px;border-radius:999px;
     background:rgba(10,6,22,.62);border:1px solid rgba(212,175,55,.55);
     font-size:11px;letter-spacing:.18em;white-space:nowrap;text-transform:uppercase;color:#f0c75e;
@@ -88,7 +88,7 @@
     animation:hc-glow 2.6s ease-in-out infinite;}
   @keyframes hc-glow{0%,100%{text-shadow:0 0 10px rgba(240,199,94,.5),0 2px 6px rgba(0,0,0,.8);}
     50%{text-shadow:0 0 26px rgba(240,199,94,1),0 2px 6px rgba(0,0,0,.8);}}
-  #hc-logo{display:block;width:min(248px,60vw);height:auto;margin:0 auto;
+  #hc-logo{display:block;width:min(320px,86vw);height:auto;margin:0 auto;
     filter:drop-shadow(0 8px 22px rgba(0,0,0,.85));animation:hc-float 3.4s ease-in-out infinite;}
   @keyframes hc-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
   .hc-head p{margin-top:6px;font-size:clamp(13px,3.6vw,17px);font-style:italic;
@@ -100,10 +100,10 @@
   .hc-orn span{color:#d4af37;font-size:11px;text-shadow:0 0 8px rgba(212,175,55,.8);}
 
   .hc-bottom{position:absolute;left:0;right:0;bottom:0;
-    width:min(560px,calc(100% - 28px));margin:0 auto;z-index:3;
-    padding:12px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(560px,calc(100% - 24px));margin:0 auto calc(78px + env(safe-area-inset-bottom,0px));z-index:3;
+    padding:12px 16px 14px;
     background:linear-gradient(180deg,rgba(16,10,6,.55),rgba(10,8,6,.88));
-    border:1px solid rgba(212,175,55,.35);border-bottom:none;border-radius:16px 16px 0 0;
+    border:1px solid rgba(212,175,55,.35);border-radius:16px;
     backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
     box-shadow:0 -12px 34px rgba(0,0,0,.45);}
   .hc-tip{padding:0 2px;}
@@ -127,7 +127,7 @@
   #hc-fill::after{content:"";position:absolute;right:-1px;top:50%;width:11px;height:11px;
     transform:translateY(-50%) rotate(45deg);background:#ffe9a8;
     border:1px solid #9a7b1e;box-shadow:0 0 10px rgba(255,233,168,.95);}
-  #hc-slow{display:none;margin-top:14px;font-size:13px;line-height:1.6;color:#d8c3a5;
+  #hc-slow{display:none;margin-top:10px;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere;color:#d8c3a5;
     text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.9);}
   #hc-retry{display:none;margin:16px auto 0;font-family:inherit;font-size:15px;font-weight:700;
     letter-spacing:.22em;text-indent:.22em;color:#f5e9c8;background:#27304a;
@@ -145,11 +145,13 @@
 <!-- v4.0 sprite anime: battle3d.js/Three.js tidak dimuat lagi -->
 
 <div id="hc-loading" role="status" aria-label="Loading Hollow Crown">
-  <div class="hc-slide on" data-slide="kael"><div class="hc-sbg" style="background-image:url('assets/cardbg/kael.webp')"></div><img class="hc-hero" src="assets/sprites-v40/dyn-kael.webp" alt=""></div>
-  <div class="hc-slide" data-slide="lyra"><div class="hc-sbg" style="background-image:url('assets/cardbg/lyra.webp')"></div><img class="hc-hero" src="assets/sprites-v40/dyn-lyra.webp" alt=""></div>
-  <div class="hc-slide" data-slide="mira"><div class="hc-sbg" style="background-image:url('assets/cardbg/mira.webp')"></div><img class="hc-hero" src="assets/sprites-v40/dyn-mira.webp" alt=""></div>
-  <div class="hc-slide" data-slide="ryn"><div class="hc-sbg" style="background-image:url('assets/cardbg/ryn.webp')"></div><img class="hc-hero" src="assets/sprites-v40/dyn-ryn.webp" alt=""></div>
-  <div class="hc-slide full" data-slide="elara"><div class="hc-sbg" id="hc-elara-bg"></div><img class="hc-hero" alt=""></div>
+  <div class="hc-slide full on" data-slide="elara"><div class="hc-sbg" data-splash="elara" style="background-image:url('assets/splash/elara-portrait.webp?v=581')"></div></div>
+  <div class="hc-slide full" data-slide="aldric"><div class="hc-sbg" data-splash="aldric" style="background-image:url('assets/splash/aldric-portrait.webp?v=581')"></div></div>
+  <div class="hc-slide full" data-slide="aurel"><div class="hc-sbg" data-splash="aurel" style="background-image:url('assets/splash/aurel-portrait.webp?v=581')"></div></div>
+  <div class="hc-slide full" data-slide="nyx"><div class="hc-sbg" data-splash="nyx" style="background-image:url('assets/splash/nyx-portrait.webp?v=581')"></div></div>
+  <div class="hc-slide full" data-slide="vex"><div class="hc-sbg" data-splash="vex" style="background-image:url('assets/splash/vex-portrait.webp?v=581')"></div></div>
+  <div class="hc-slide full" data-slide="seraphine"><div class="hc-sbg" data-splash="seraphine" style="background-image:url('assets/splash/seraphine-portrait.webp?v=581')"></div></div>
+  <div class="hc-slide full" data-slide="morvain"><div class="hc-sbg" data-splash="morvain" style="background-image:url('assets/splash/morvain-portrait.webp?v=581')"></div></div>
   <div class="hc-shade"></div>
   <span class="hc-ember" style="--x:8%;--t:9s;--d:0s;--sw:26px"></span>
   <span class="hc-ember" style="--x:18%;--t:12s;--d:2.4s;--sw:-18px"></span>
@@ -162,13 +164,13 @@
   <span class="hc-ember" style="--x:94%;--t:10s;--d:3s;--sw:12px"></span>
 
   <div class="hc-head">
-    <img id="hc-logo" src="assets/bg/logo-lockup.webp" alt="Hollow Crown">
+    <img id="hc-logo" src="assets/bg/logo-lockup.webp?v=581" alt="Hollow Crown">
   </div>
 
   <div class="hc-bottom">
     <div class="hc-tip">
-      <b id="hc-hero-name">KAEL THORNVALE · SSR</b>
-      <p id="hc-tip">“Not revenge. Home. I will bring Elara home.”</p><p id="hc-lore" style="min-height:0;margin-top:2px;font-size:12px;color:#d8c3a5;font-style:italic">Origin: Guard village of Eldoria · Ambition: bring Elara home</p>
+      <b id="hc-hero-name">ELARA THORNVALE · UR</b>
+      <p id="hc-tip">“The Hollow King’s thorns call my name. I still hear my brother.”</p><p id="hc-lore" style="min-height:0;margin-top:2px;font-size:12px;color:#d8c3a5;font-style:italic">Origin: Guard village of Eldoria · Ambition: break the thorns from within</p>
     </div>
     <div class="hc-status">
       <span id="hc-status">Preparing Eldoria…</span>
@@ -207,28 +209,35 @@
     root.setAttribute('aria-label', ID ? 'Memuat Hollow Crown' : 'Loading Hollow Crown');
     retryBtn.textContent = ID ? 'COBA LAGI' : 'TRY AGAIN';
     statusEl.textContent = ID ? 'Menyiapkan Eldoria…' : 'Preparing Eldoria…';
-    var elaraBg = document.getElementById('hc-elara-bg');
-    var setElara = function(){
-      elaraBg.style.backgroundImage = "url('assets/sprites-v40/intro-elara-v52-" +
-        (window.innerWidth > window.innerHeight ? 'landscape' : 'portrait') + ".webp')";
+    var setSplash = function(){
+      var orient = window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+      root.querySelectorAll('[data-splash]').forEach(function(el){
+        el.style.backgroundImage = "url('assets/splash/" + el.getAttribute('data-splash') + '-' + orient + ".webp?v=581')";
+      });
     };
-    setElara(); window.addEventListener('resize', setElara);
+    setSplash(); window.addEventListener('resize', setSplash);
     var slides = [
-      { name:'KAEL THORNVALE · SSR',
-        q: ID ? '“Bukan balas dendam. Pulang. Aku akan membawa Elara pulang.”' : '“Not revenge. Home. I will bring Elara home.”',
-        lore: ID ? 'Asal: Desa penjaga Eldoria · Ambisi: membawa Elara pulang' : 'Origin: Guard village of Eldoria · Ambition: bring Elara home' },
-      { name:'LYRA DAWNARCHIVE · SSR',
-        q: ID ? '“Segel itu menuntut sebuah fajar. Aku belum tahu siapa yang harus membayarnya.”' : '“The seal demands a dawn. I do not yet know who must pay it.”',
-        lore: ID ? 'Asal: Dawn Archive · Ambisi: menulis ulang akhir ramalan' : 'Origin: Dawn Archive · Ambition: rewrite the prophecy’s ending' },
-      { name:'MIRA CANDLEKEEP · SSR',
-        q: ID ? '“Seseorang harus menjaga lilin tetap menyala.”' : '“Someone has to keep the candles lit.”',
-        lore: ID ? 'Asal: Dusun yang hilang dari peta · Ambisi: menjaga lilin Eldoria' : 'Origin: A hamlet erased from maps · Ambition: keep Eldoria’s candles lit' },
-      { name:'RYN THORNCOURT · SSR',
-        q: ID ? '“Koinnya tidak pernah jatuh. Kutangkap. Angka — aku tinggal.”' : '“The coin never landed. I caught it. Heads — I stay.”',
-        lore: ID ? 'Asal: Gang Thorn Court · Ambisi: mencuri mahkota Hollow King lagi' : 'Origin: Thorn Court alleys · Ambition: steal the Hollow King’s crown again' },
       { name:'ELARA THORNVALE · UR',
         q: ID ? '“Duri Hollow King memanggil namaku. Aku masih mendengar suara kakakku.”' : '“The Hollow King’s thorns call my name. I still hear my brother.”',
-        lore: ID ? 'Asal: Desa penjaga Eldoria · Ambisi: memutus duri dari dalam' : 'Origin: Guard village of Eldoria · Ambition: break the thorns from within' }
+        lore: ID ? 'Asal: Desa penjaga Eldoria · Ambisi: memutus duri dari dalam' : 'Origin: Guard village of Eldoria · Ambition: break the thorns from within' },
+      { name:'ALDRIC FIRSTKNIGHT · UR',
+        q: ID ? '“Seribu tahun aku menjaga gerbang ini. Mahkota belum menemukan pewarisnya.”' : '“A thousand years I have kept this gate. The crown has not found its heir.”',
+        lore: ID ? 'Asal: Pengawal First Knight · Ambisi: menepati sumpah seribu tahun' : 'Origin: First Knight’s guard · Ambition: keep the thousand-year oath' },
+      { name:'AUREL DAWNCRYSTAL · UR',
+        q: ID ? '“Bara terakhir Dawn Crystal berdetak di dadaku. Aku akan menyalakannya lagi.”' : '“The Dawn Crystal’s last ember beats in my chest. I will rekindle it.”',
+        lore: ID ? 'Asal: Biara Dawn Crystal · Ambisi: menyalakan kembali Dawn Crystal' : 'Origin: Dawn Crystal monastery · Ambition: rekindle the Dawn Crystal' },
+      { name:'NYX HOLLOWBORN · UR',
+        q: ID ? '“Aku berjalan keluar dari Hollow membawa kesunyiannya. Kini aku kembali mengajarinya berakhir.”' : '“I walked out of the Hollow carrying its silence. Now I return to teach it to end.”',
+        lore: ID ? 'Asal: Di dalam Hollow · Ambisi: mengajari kesunyian cara berakhir' : 'Origin: Inside the Hollow · Ambition: teach silence how to end' },
+      { name:'VEX THORNCOURT · UR',
+        q: ID ? '“Aku mengutuk Thorn King pertama. Kutukan terakhir kusimpan untuk Hollow King.”' : '“I cursed the first Thorn King. I keep the last curse for the Hollow King.”',
+        lore: ID ? 'Asal: Thorn Court lama · Ambisi: mengutuk Hollow King terakhir' : 'Origin: The old Thorn Court · Ambition: curse the last Hollow King' },
+      { name:'SERAPHINE VAYNE · UR',
+        q: ID ? '“Putri Raja Iblis, terikat kontrak fajar. Pihakku kupilih sendiri.”' : '“Daughter of the Demon King, bound by a dawn contract. I choose my own side.”',
+        lore: ID ? 'Asal: Keluarga Vayne · Ambisi: menentukan sendiri pihaknya' : 'Origin: House Vayne · Ambition: choose her own side' },
+      { name:'MORVAIN CORVATH · UR',
+        q: ID ? '“Aku menjual bayanganku ke Hollow King. Mahkota Fajar akan kuambil lebih dulu.”' : '“I sold my shadow to the Hollow King. I will take the Dawn Crown first.”',
+        lore: ID ? 'Asal: Keluarga Corvath · Ambisi: mencuri Mahkota Fajar lebih dulu' : 'Origin: House Corvath · Ambition: steal the Dawn Crown first' }
     ];
     var slideEls = root.querySelectorAll('.hc-slide');
     var nameEl = document.getElementById('hc-hero-name');
@@ -336,7 +345,7 @@
   // didukung atau gagal, fallback ke <script> biasa. main.js tetap
   // <script> biasa (batasi risiko) dan dimuat setelah Phaser siap.
   (function(){
-    var PHASER_URL = 'assets/lib/phaser.min.js';
+    var PHASER_URL = 'assets/lib/phaser.min.js?v=581';
     var PHASER_BYTES = 1351849; // ukuran file saat ini; dipakai bila server tak kirim Content-Length
     function loadPlain(src, ok, bad){
       var s = document.createElement('script');
@@ -344,7 +353,7 @@
       document.head.appendChild(s);
     }
     function loadMain(){
-      loadPlain('main.js?v=58',
+      loadPlain('main.js?v=581',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…'); },
         function(){ window.__hcFail && window.__hcFail('Kode game gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
     }
