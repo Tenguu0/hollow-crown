@@ -1,0 +1,15 @@
+bess.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 370, 116, 220
+arm_r
+bounds: 120, 370, 130, 186
+head
+bounds: 2, 206, 284, 162
+leg_l
+bounds: 288, 2, 128, 233
+leg_r
+bounds: 288, 237, 128, 233
+torso
+bounds: 2, 2, 236, 202

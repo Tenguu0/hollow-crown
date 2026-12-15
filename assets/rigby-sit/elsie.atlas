@@ -1,0 +1,13 @@
+elsie.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 316, 118, 281
+arm_r
+bounds: 122, 316, 117, 280
+head
+bounds: 256, 263, 196, 218
+skirt
+bounds: 2, 2, 252, 312
+torso
+bounds: 256, 2, 221, 259

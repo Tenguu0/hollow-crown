@@ -1,0 +1,13 @@
+silvana.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 299, 334, 157, 294
+arm_r
+bounds: 361, 2, 127, 228
+head
+bounds: 2, 608, 230, 229
+skirt
+bounds: 2, 2, 357, 330
+torso
+bounds: 2, 334, 295, 272

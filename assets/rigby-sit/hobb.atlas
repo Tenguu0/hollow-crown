@@ -1,0 +1,13 @@
+hobb.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 565, 190, 275
+arm_r
+bounds: 353, 309, 143, 144
+head
+bounds: 194, 565, 234, 213
+skirt
+bounds: 2, 2, 439, 305
+torso
+bounds: 2, 309, 349, 254

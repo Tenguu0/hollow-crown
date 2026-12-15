@@ -1,0 +1,15 @@
+orfeo.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 371, 170, 112, 225
+arm_r
+bounds: 256, 170, 113, 226
+head
+bounds: 214, 2, 263, 166
+leg_l
+bounds: 2, 218, 125, 234
+leg_r
+bounds: 129, 218, 125, 234
+torso
+bounds: 2, 2, 210, 214

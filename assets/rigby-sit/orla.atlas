@@ -1,0 +1,13 @@
+orla.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 323, 2, 143, 281
+arm_r
+bounds: 323, 285, 131, 271
+head
+bounds: 2, 577, 249, 218
+skirt
+bounds: 2, 2, 319, 312
+torso
+bounds: 2, 316, 267, 259

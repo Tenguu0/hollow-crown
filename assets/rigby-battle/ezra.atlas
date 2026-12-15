@@ -1,0 +1,15 @@
+ezra.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 146, 400, 139, 199
+arm_r
+bounds: 282, 203, 146, 195
+head
+bounds: 2, 189, 278, 153
+leg_l
+bounds: 2, 344, 142, 199
+leg_r
+bounds: 282, 2, 154, 199
+torso
+bounds: 2, 2, 265, 185

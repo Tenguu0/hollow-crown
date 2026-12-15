@@ -1,0 +1,15 @@
+ragnar.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 180, 366, 176, 201
+arm_r
+bounds: 2, 553, 176, 195
+head
+bounds: 2, 2, 423, 147
+leg_l
+bounds: 333, 151, 176, 213
+leg_r
+bounds: 2, 338, 176, 213
+torso
+bounds: 2, 151, 329, 185

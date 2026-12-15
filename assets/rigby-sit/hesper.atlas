@@ -1,0 +1,13 @@
+hesper.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 302, 564, 177, 294
+arm_r
+bounds: 336, 333, 110, 224
+head
+bounds: 2, 333, 332, 229
+skirt
+bounds: 2, 2, 410, 329
+torso
+bounds: 2, 564, 298, 271

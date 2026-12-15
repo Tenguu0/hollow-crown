@@ -1,0 +1,15 @@
+tess.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 154, 338, 139, 201
+arm_r
+bounds: 2, 338, 150, 203
+head
+bounds: 2, 192, 326, 144
+leg_l
+bounds: 330, 2, 151, 203
+leg_r
+bounds: 330, 207, 151, 203
+torso
+bounds: 2, 2, 261, 188

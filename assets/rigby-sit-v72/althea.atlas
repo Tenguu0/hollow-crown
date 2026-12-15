@@ -1,0 +1,13 @@
+althea.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 305, 2, 118, 261
+arm_r
+bounds: 226, 530, 111, 214
+head
+bounds: 226, 317, 208, 211
+skirt
+bounds: 2, 2, 301, 313
+torso
+bounds: 2, 317, 222, 239

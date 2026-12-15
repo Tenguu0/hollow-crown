@@ -1,0 +1,13 @@
+kaida.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 755, 124, 264
+arm_r
+bounds: 128, 755, 108, 266
+head
+bounds: 2, 547, 278, 206
+skirt
+bounds: 2, 2, 466, 295
+torso
+bounds: 2, 299, 296, 246

@@ -1,0 +1,13 @@
+albie.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 307, 2, 120, 249
+arm_r
+bounds: 228, 502, 122, 230
+head
+bounds: 228, 300, 242, 200
+skirt
+bounds: 2, 2, 303, 296
+torso
+bounds: 2, 300, 224, 227

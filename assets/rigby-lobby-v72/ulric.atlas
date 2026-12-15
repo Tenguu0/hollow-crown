@@ -1,0 +1,15 @@
+ulric.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 180, 398, 174, 218
+arm_r
+bounds: 2, 600, 172, 218
+head
+bounds: 2, 2, 414, 160
+leg_l
+bounds: 332, 164, 176, 232
+leg_r
+bounds: 2, 366, 176, 232
+torso
+bounds: 2, 164, 328, 200

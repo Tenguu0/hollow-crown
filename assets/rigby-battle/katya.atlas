@@ -1,0 +1,15 @@
+katya.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 137, 329, 132, 197
+arm_r
+bounds: 2, 329, 133, 197
+head
+bounds: 2, 187, 302, 140
+leg_l
+bounds: 306, 201, 137, 197
+leg_r
+bounds: 306, 2, 144, 197
+torso
+bounds: 2, 2, 246, 183

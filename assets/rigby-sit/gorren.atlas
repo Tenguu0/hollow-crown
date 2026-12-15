@@ -1,0 +1,13 @@
+gorren.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 335, 331, 151, 293
+arm_r
+bounds: 335, 626, 151, 293
+head
+bounds: 2, 603, 331, 227
+skirt
+bounds: 2, 2, 384, 327
+torso
+bounds: 2, 331, 302, 270

@@ -1,0 +1,15 @@
+angel.webp
+size: 1024, 2048
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 759, 1155, 259, 554
+arm_r
+bounds: 759, 599, 261, 554
+head
+bounds: 2, 2, 700, 406
+leg_l
+bounds: 704, 2, 261, 595
+leg_r
+bounds: 496, 599, 261, 595
+torso
+bounds: 2, 410, 492, 507

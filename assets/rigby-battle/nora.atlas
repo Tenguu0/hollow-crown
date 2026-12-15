@@ -1,0 +1,15 @@
+nora.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 140, 426, 134, 208
+arm_r
+bounds: 2, 350, 136, 209
+head
+bounds: 2, 2, 312, 150
+leg_l
+bounds: 316, 2, 140, 210
+leg_r
+bounds: 240, 214, 140, 210
+torso
+bounds: 2, 154, 236, 194

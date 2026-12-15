@@ -1,0 +1,15 @@
+ada.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 258, 211, 76, 211
+arm_r
+bounds: 258, 2, 83, 207
+head
+bounds: 2, 199, 157, 150
+leg_l
+bounds: 161, 2, 95, 212
+leg_r
+bounds: 161, 216, 95, 212
+torso
+bounds: 2, 2, 152, 195

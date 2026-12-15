@@ -1,0 +1,13 @@
+willa.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 342, 2, 145, 287
+arm_r
+bounds: 342, 291, 142, 276
+head
+bounds: 2, 591, 238, 223
+skirt
+bounds: 2, 2, 338, 320
+torso
+bounds: 2, 324, 272, 265

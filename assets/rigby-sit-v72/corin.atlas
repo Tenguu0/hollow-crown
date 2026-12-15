@@ -1,0 +1,13 @@
+corin.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 748, 159, 252
+arm_r
+bounds: 163, 748, 103, 211
+head
+bounds: 2, 537, 232, 209
+skirt
+bounds: 2, 2, 435, 301
+torso
+bounds: 2, 305, 303, 230

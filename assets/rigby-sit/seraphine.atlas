@@ -1,0 +1,13 @@
+seraphine.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 303, 348, 158, 306
+arm_r
+bounds: 293, 656, 136, 293
+head
+bounds: 2, 633, 289, 239
+skirt
+bounds: 2, 2, 378, 344
+torso
+bounds: 2, 348, 299, 283

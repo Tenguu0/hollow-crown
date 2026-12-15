@@ -1,0 +1,15 @@
+emberly.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 147, 353, 140, 211
+arm_r
+bounds: 2, 353, 143, 211
+head
+bounds: 2, 200, 304, 151
+leg_l
+bounds: 308, 2, 153, 212
+leg_r
+bounds: 308, 216, 143, 212
+torso
+bounds: 2, 2, 264, 196

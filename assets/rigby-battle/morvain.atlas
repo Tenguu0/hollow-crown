@@ -1,0 +1,15 @@
+morvain.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 140, 2, 113, 231
+arm_r
+bounds: 372, 174, 125, 191
+head
+bounds: 255, 2, 200, 170
+leg_l
+bounds: 2, 238, 135, 234
+leg_r
+bounds: 2, 2, 136, 234
+torso
+bounds: 139, 238, 231, 214

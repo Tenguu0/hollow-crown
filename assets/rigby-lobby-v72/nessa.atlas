@@ -1,0 +1,15 @@
+nessa.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 411, 265, 75, 245
+arm_r
+bounds: 303, 265, 106, 245
+head
+bounds: 2, 229, 183, 180
+leg_l
+bounds: 187, 229, 114, 261
+leg_r
+bounds: 303, 2, 114, 261
+torso
+bounds: 2, 2, 209, 225

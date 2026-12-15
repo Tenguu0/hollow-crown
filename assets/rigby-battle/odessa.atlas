@@ -1,0 +1,15 @@
+odessa.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 377, 138, 143
+arm_r
+bounds: 154, 335, 139, 193
+head
+bounds: 264, 2, 219, 137
+leg_l
+bounds: 264, 141, 150, 192
+leg_r
+bounds: 2, 183, 150, 192
+torso
+bounds: 2, 2, 260, 179

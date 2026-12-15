@@ -1,0 +1,15 @@
+tamsin.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 361, 134, 217
+arm_r
+bounds: 138, 361, 129, 217
+head
+bounds: 2, 205, 299, 154
+leg_l
+bounds: 303, 2, 146, 218
+leg_r
+bounds: 303, 222, 140, 218
+torso
+bounds: 2, 2, 251, 201

@@ -1,0 +1,13 @@
+fenna.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 287, 325, 167, 288
+arm_r
+bounds: 2, 819, 126, 176
+head
+bounds: 2, 593, 283, 224
+skirt
+bounds: 2, 2, 383, 321
+torso
+bounds: 2, 325, 282, 266

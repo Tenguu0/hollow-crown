@@ -1,0 +1,13 @@
+rhea.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 288, 223, 123, 281
+arm_r
+bounds: 237, 506, 125, 270
+head
+bounds: 288, 2, 208, 219
+skirt
+bounds: 2, 2, 284, 313
+torso
+bounds: 2, 317, 233, 260

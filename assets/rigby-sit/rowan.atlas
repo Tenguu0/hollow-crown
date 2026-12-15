@@ -1,0 +1,13 @@
+rowan.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 325, 297, 139, 293
+arm_r
+bounds: 325, 2, 142, 293
+head
+bounds: 2, 603, 297, 228
+skirt
+bounds: 2, 2, 321, 327
+torso
+bounds: 2, 331, 267, 270

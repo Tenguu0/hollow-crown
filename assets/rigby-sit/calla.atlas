@@ -1,0 +1,13 @@
+calla.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 332, 2, 147, 287
+arm_r
+bounds: 332, 291, 135, 278
+head
+bounds: 2, 591, 255, 223
+skirt
+bounds: 2, 2, 328, 320
+torso
+bounds: 2, 324, 273, 265

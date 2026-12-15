@@ -1,0 +1,15 @@
+nia.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 322, 2, 133, 186
+arm_r
+bounds: 2, 310, 149, 186
+head
+bounds: 2, 177, 318, 131
+leg_l
+bounds: 153, 310, 144, 185
+leg_r
+bounds: 299, 310, 144, 185
+torso
+bounds: 2, 2, 248, 173

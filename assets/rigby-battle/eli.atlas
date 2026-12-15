@@ -1,0 +1,15 @@
+eli.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 355, 2, 144, 202
+arm_r
+bounds: 160, 338, 146, 59
+head
+bounds: 2, 192, 351, 144
+leg_l
+bounds: 2, 338, 156, 203
+leg_r
+bounds: 355, 206, 118, 203
+torso
+bounds: 2, 2, 271, 188

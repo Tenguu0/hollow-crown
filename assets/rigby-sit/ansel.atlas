@@ -1,0 +1,13 @@
+ansel.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 332, 323, 173, 285
+arm_r
+bounds: 299, 610, 180, 167
+head
+bounds: 2, 589, 295, 222
+skirt
+bounds: 2, 2, 411, 319
+torso
+bounds: 2, 323, 328, 264

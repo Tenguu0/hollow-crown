@@ -1,0 +1,15 @@
+dante.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 153, 187, 126, 184
+arm_r
+bounds: 147, 373, 139, 108
+head
+bounds: 2, 360, 143, 130
+leg_l
+bounds: 262, 2, 149, 183
+leg_r
+bounds: 2, 175, 149, 183
+torso
+bounds: 2, 2, 258, 171

@@ -1,0 +1,15 @@
+joy.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 148, 328, 143, 194
+arm_r
+bounds: 2, 328, 144, 195
+head
+bounds: 2, 186, 327, 140
+leg_l
+bounds: 331, 2, 154, 197
+leg_r
+bounds: 331, 201, 150, 197
+torso
+bounds: 2, 2, 267, 182

@@ -1,0 +1,13 @@
+boro.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 296, 324, 156, 287
+arm_r
+bounds: 364, 2, 136, 248
+head
+bounds: 2, 591, 278, 223
+skirt
+bounds: 2, 2, 360, 320
+torso
+bounds: 2, 324, 292, 265

@@ -1,0 +1,13 @@
+cato.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 751, 121, 255
+arm_r
+bounds: 125, 751, 117, 255
+head
+bounds: 2, 543, 266, 206
+skirt
+bounds: 2, 2, 344, 304
+torso
+bounds: 2, 308, 245, 233

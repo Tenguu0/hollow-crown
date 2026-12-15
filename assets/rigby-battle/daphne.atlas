@@ -1,0 +1,15 @@
+daphne.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 306, 277, 144, 161
+arm_r
+bounds: 158, 277, 146, 161
+head
+bounds: 273, 2, 230, 113
+leg_l
+bounds: 273, 117, 155, 158
+leg_r
+bounds: 2, 277, 154, 158
+torso
+bounds: 2, 2, 269, 150

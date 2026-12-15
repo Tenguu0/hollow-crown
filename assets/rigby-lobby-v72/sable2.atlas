@@ -1,0 +1,15 @@
+sable2.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 161, 448, 156, 245
+arm_r
+bounds: 2, 675, 157, 245
+head
+bounds: 2, 2, 395, 181
+leg_l
+bounds: 294, 185, 156, 261
+leg_r
+bounds: 2, 412, 156, 261
+torso
+bounds: 2, 185, 290, 225

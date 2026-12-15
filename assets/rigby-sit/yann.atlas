@@ -1,0 +1,13 @@
+yann.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 321, 2, 141, 275
+arm_r
+bounds: 321, 279, 121, 280
+head
+bounds: 2, 577, 287, 218
+skirt
+bounds: 2, 2, 317, 312
+torso
+bounds: 2, 316, 264, 259

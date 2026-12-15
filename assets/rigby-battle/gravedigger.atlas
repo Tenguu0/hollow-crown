@@ -1,0 +1,15 @@
+gravedigger.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 356, 154, 109, 210
+arm_r
+bounds: 244, 154, 110, 209
+head
+bounds: 206, 2, 255, 150
+leg_l
+bounds: 2, 199, 122, 212
+leg_r
+bounds: 126, 199, 116, 212
+torso
+bounds: 2, 2, 202, 195

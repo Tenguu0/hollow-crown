@@ -1,0 +1,15 @@
+brunhild.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 295, 2, 141, 217
+arm_r
+bounds: 142, 362, 128, 217
+head
+bounds: 2, 205, 291, 155
+leg_l
+bounds: 295, 221, 138, 219
+leg_r
+bounds: 2, 362, 138, 219
+torso
+bounds: 2, 2, 236, 201

@@ -1,0 +1,13 @@
+kit.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 314, 316, 167, 281
+arm_r
+bounds: 2, 796, 169, 170
+head
+bounds: 2, 577, 275, 217
+skirt
+bounds: 2, 2, 379, 312
+torso
+bounds: 2, 316, 310, 259

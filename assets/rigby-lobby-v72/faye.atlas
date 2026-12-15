@@ -1,0 +1,15 @@
+faye.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 353, 257, 141, 238
+arm_r
+bounds: 147, 433, 127, 238
+head
+bounds: 147, 257, 204, 174
+leg_l
+bounds: 269, 2, 143, 253
+leg_r
+bounds: 2, 222, 143, 253
+torso
+bounds: 2, 2, 265, 218

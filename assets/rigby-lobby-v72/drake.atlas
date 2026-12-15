@@ -1,0 +1,15 @@
+drake.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 337, 217, 104, 232
+arm_r
+bounds: 227, 217, 108, 232
+head
+bounds: 2, 2, 281, 171
+leg_l
+bounds: 115, 217, 110, 247
+leg_r
+bounds: 2, 217, 111, 247
+torso
+bounds: 285, 2, 201, 213

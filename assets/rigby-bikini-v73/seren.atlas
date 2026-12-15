@@ -1,0 +1,15 @@
+seren.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 263, 647, 260, 325
+arm_r
+bounds: 2, 647, 259, 351
+head
+bounds: 480, 2, 410, 264
+leg_l
+bounds: 480, 268, 254, 377
+leg_r
+bounds: 736, 268, 253, 377
+torso
+bounds: 2, 2, 476, 323

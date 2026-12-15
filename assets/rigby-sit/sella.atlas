@@ -1,0 +1,13 @@
+sella.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 614, 131, 298
+arm_r
+bounds: 305, 2, 134, 298
+head
+bounds: 249, 337, 260, 231
+skirt
+bounds: 2, 2, 301, 333
+torso
+bounds: 2, 337, 245, 275

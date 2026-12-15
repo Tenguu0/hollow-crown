@@ -1,0 +1,15 @@
+falk.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 424, 132, 209
+arm_r
+bounds: 148, 378, 134, 215
+head
+bounds: 252, 2, 249, 154
+leg_l
+bounds: 252, 158, 144, 218
+leg_r
+bounds: 2, 204, 144, 218
+torso
+bounds: 2, 2, 248, 200

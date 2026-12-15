@@ -1,0 +1,13 @@
+dorian.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 310, 341, 175, 300
+arm_r
+bounds: 259, 643, 171, 257
+head
+bounds: 2, 620, 255, 235
+skirt
+bounds: 2, 2, 403, 337
+torso
+bounds: 2, 341, 306, 277

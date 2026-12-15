@@ -1,0 +1,13 @@
+farah.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 292, 324, 166, 287
+arm_r
+bounds: 2, 815, 118, 193
+head
+bounds: 2, 591, 275, 222
+skirt
+bounds: 2, 2, 390, 320
+torso
+bounds: 2, 324, 288, 265

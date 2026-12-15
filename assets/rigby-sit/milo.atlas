@@ -1,0 +1,13 @@
+milo.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 326, 316, 173, 281
+arm_r
+bounds: 297, 599, 174, 176
+head
+bounds: 2, 577, 293, 218
+skirt
+bounds: 2, 2, 400, 312
+torso
+bounds: 2, 316, 322, 259

@@ -1,0 +1,13 @@
+seren.webp
+size: 1024, 1024
+filter: Linear, Linear
+arm_l
+bounds: 744, 305, 145, 301
+arm_r
+bounds: 744, 2, 165, 301
+head
+bounds: 396, 282, 346, 234
+skirt
+bounds: 2, 2, 392, 337
+torso
+bounds: 396, 2, 306, 278

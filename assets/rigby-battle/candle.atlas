@@ -1,0 +1,15 @@
+candle.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 148, 398, 143, 161
+arm_r
+bounds: 2, 328, 144, 196
+head
+bounds: 2, 186, 254, 140
+leg_l
+bounds: 272, 2, 155, 196
+leg_r
+bounds: 258, 200, 155, 196
+torso
+bounds: 2, 2, 268, 182

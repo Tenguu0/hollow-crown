@@ -1,0 +1,15 @@
+dain.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 181, 442, 164, 206
+arm_r
+bounds: 2, 347, 177, 206
+head
+bounds: 2, 194, 264, 151
+leg_l
+bounds: 325, 2, 172, 218
+leg_r
+bounds: 268, 222, 172, 218
+torso
+bounds: 2, 2, 321, 190

@@ -1,0 +1,15 @@
+dusk.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 413, 141, 167
+arm_r
+bounds: 157, 367, 143, 211
+head
+bounds: 268, 2, 238, 149
+leg_l
+bounds: 268, 153, 153, 212
+leg_r
+bounds: 2, 199, 153, 212
+torso
+bounds: 2, 2, 264, 195

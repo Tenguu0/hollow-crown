@@ -1,0 +1,15 @@
+clara.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 141, 411, 107, 245
+arm_r
+bounds: 2, 411, 137, 244
+head
+bounds: 2, 229, 265, 180
+leg_l
+bounds: 269, 2, 135, 261
+leg_r
+bounds: 269, 265, 135, 261
+torso
+bounds: 2, 2, 250, 225

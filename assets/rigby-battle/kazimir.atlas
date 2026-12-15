@@ -1,0 +1,15 @@
+kazimir.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 401, 2, 96, 222
+arm_r
+bounds: 401, 226, 93, 220
+head
+bounds: 2, 210, 164, 158
+leg_l
+bounds: 285, 2, 114, 225
+leg_r
+bounds: 168, 210, 115, 225
+torso
+bounds: 2, 2, 191, 206

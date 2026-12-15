@@ -1,0 +1,13 @@
+kael.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 322, 338, 159, 299
+arm_r
+bounds: 322, 639, 146, 273
+head
+bounds: 2, 616, 318, 232
+skirt
+bounds: 2, 2, 380, 334
+torso
+bounds: 2, 338, 299, 276

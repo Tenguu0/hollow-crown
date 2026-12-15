@@ -1,0 +1,15 @@
+stone.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 171, 433, 147, 238
+arm_r
+bounds: 2, 653, 167, 235
+head
+bounds: 2, 2, 389, 174
+leg_l
+bounds: 2, 398, 166, 253
+leg_r
+bounds: 314, 178, 167, 253
+torso
+bounds: 2, 178, 310, 218

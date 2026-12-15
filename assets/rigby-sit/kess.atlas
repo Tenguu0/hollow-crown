@@ -1,0 +1,13 @@
+kess.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 300, 333, 145, 294
+arm_r
+bounds: 278, 629, 132, 294
+head
+bounds: 2, 607, 274, 229
+skirt
+bounds: 2, 2, 377, 329
+torso
+bounds: 2, 333, 296, 272

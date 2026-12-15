@@ -1,0 +1,13 @@
+vesper.webp
+size: 1024, 1024
+filter: Linear, Linear
+arm_l
+bounds: 818, 2, 186, 283
+arm_r
+bounds: 818, 287, 141, 283
+head
+bounds: 453, 266, 363, 221
+skirt
+bounds: 2, 2, 449, 316
+torso
+bounds: 453, 2, 344, 262

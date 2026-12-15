@@ -1,0 +1,15 @@
+hilda.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 394, 142, 100, 147
+arm_r
+bounds: 262, 142, 130, 187
+head
+bounds: 243, 2, 229, 138
+leg_l
+bounds: 2, 176, 130, 198
+leg_r
+bounds: 134, 176, 126, 198
+torso
+bounds: 2, 2, 239, 172

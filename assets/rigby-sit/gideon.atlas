@@ -1,0 +1,13 @@
+gideon.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 324, 324, 172, 287
+arm_r
+bounds: 2, 816, 175, 188
+head
+bounds: 2, 591, 287, 223
+skirt
+bounds: 2, 2, 441, 320
+torso
+bounds: 2, 324, 320, 265

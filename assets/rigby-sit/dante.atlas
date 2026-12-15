@@ -1,0 +1,13 @@
+dante.webp
+size: 1024, 512
+filter: Linear, Linear
+arm_l
+bounds: 795, 2, 188, 294
+arm_r
+bounds: 777, 298, 190, 194
+head
+bounds: 451, 275, 324, 229
+skirt
+bounds: 2, 2, 447, 329
+torso
+bounds: 451, 2, 342, 271

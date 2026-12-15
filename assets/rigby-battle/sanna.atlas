@@ -1,0 +1,15 @@
+sanna.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 135, 347, 101, 191
+arm_r
+bounds: 2, 347, 131, 208
+head
+bounds: 2, 197, 292, 148
+leg_l
+bounds: 296, 2, 149, 209
+leg_r
+bounds: 296, 213, 146, 209
+torso
+bounds: 2, 2, 254, 193

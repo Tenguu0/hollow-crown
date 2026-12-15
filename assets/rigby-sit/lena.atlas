@@ -1,0 +1,13 @@
+lena.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 296, 317, 157, 281
+arm_r
+bounds: 296, 600, 159, 276
+head
+bounds: 2, 579, 292, 218
+skirt
+bounds: 2, 2, 357, 313
+torso
+bounds: 2, 317, 286, 260

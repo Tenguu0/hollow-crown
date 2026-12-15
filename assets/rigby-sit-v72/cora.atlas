@@ -1,0 +1,13 @@
+cora.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 307, 2, 120, 256
+arm_r
+bounds: 229, 517, 109, 251
+head
+bounds: 229, 309, 220, 206
+skirt
+bounds: 2, 2, 303, 305
+torso
+bounds: 2, 309, 225, 234

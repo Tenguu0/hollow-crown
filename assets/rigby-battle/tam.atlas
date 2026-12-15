@@ -1,0 +1,15 @@
+tam.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 404, 2, 97, 179
+arm_r
+bounds: 226, 130, 98, 167
+head
+bounds: 185, 2, 217, 126
+leg_l
+bounds: 2, 171, 110, 177
+leg_r
+bounds: 114, 171, 110, 177
+torso
+bounds: 2, 2, 181, 167

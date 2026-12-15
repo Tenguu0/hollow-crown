@@ -1,0 +1,15 @@
+aurel.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 151, 362, 146, 216
+arm_r
+bounds: 2, 362, 147, 215
+head
+bounds: 2, 204, 332, 156
+leg_l
+bounds: 336, 2, 157, 218
+leg_r
+bounds: 336, 222, 157, 218
+torso
+bounds: 2, 2, 273, 200

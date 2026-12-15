@@ -13,17 +13,17 @@
 <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0%" stop-color="#e08ae8"/><stop offset="100%" stop-color="#8e2ea6"/>
 </linearGradient>
-<clipPath id="clip"><circle cx="64" cy="64" r="51"/></clipPath>
+
 </defs>
-<circle cx="64" cy="66" r="60" fill="#000" opacity="0.35"/>
-<circle cx="64" cy="64" r="61" fill="url(#ring)"/>
-<circle cx="64" cy="64" r="61" fill="none" stroke="#4a3208" stroke-width="1.6"/>
-<circle cx="64" cy="64" r="53.5" fill="none" stroke="#5c3d10" stroke-width="2.4"/>
-<circle cx="64" cy="64" r="51" fill="url(#enamel)"/>
-<g clip-path="url(#clip)">
-<ellipse cx="46" cy="30" rx="42" ry="24" fill="#fff" opacity="0.14"/>
-<ellipse cx="64" cy="122" rx="52" ry="26" fill="#000" opacity="0.30"/>
-<circle cx="64" cy="64" r="44" fill="none" stroke="#f0c75e" stroke-opacity="0.28" stroke-width="1.2"/>
+
+
+
+
+
+<g>
+
+
+
 <g transform="translate(0 3)" opacity="0.45" fill="#000"><path d="M56 26 H72 V40 C86 48 94 60 94 76 A30 24 0 1 1 34 76 C34 60 42 48 56 40 Z" fill="#f7e8ff" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M38 70 C52 60 64 76 78 66 C86 61 92 66 93 72 A28 22 0 1 1 35 72 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M64.0,71.0 L66.2,76.9 L72.6,77.2 L67.6,81.2 L69.3,87.3 L64.0,83.8 L58.7,87.3 L60.4,81.2 L55.4,77.2 L61.8,76.9 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M52 20 H76 V28 H52 Z" fill="#8a5a2b" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /></g>
 <g><path d="M56 26 H72 V40 C86 48 94 60 94 76 A30 24 0 1 1 34 76 C34 60 42 48 56 40 Z" fill="#f7e8ff" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M38 70 C52 60 64 76 78 66 C86 61 92 66 93 72 A28 22 0 1 1 35 72 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M64.0,71.0 L66.2,76.9 L72.6,77.2 L67.6,81.2 L69.3,87.3 L64.0,83.8 L58.7,87.3 L60.4,81.2 L55.4,77.2 L61.8,76.9 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M52 20 H76 V28 H52 Z" fill="#8a5a2b" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /></g>
 </g>

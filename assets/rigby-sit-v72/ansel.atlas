@@ -1,0 +1,13 @@
+ansel.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 749, 155, 253
+arm_r
+bounds: 303, 307, 162, 149
+head
+bounds: 2, 541, 239, 206
+skirt
+bounds: 2, 2, 407, 303
+torso
+bounds: 2, 307, 299, 232

@@ -1,0 +1,15 @@
+liora.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 413, 142, 246
+arm_r
+bounds: 2, 661, 139, 246
+head
+bounds: 2, 2, 345, 181
+leg_l
+bounds: 349, 2, 145, 261
+leg_r
+bounds: 272, 265, 145, 261
+torso
+bounds: 2, 185, 268, 226

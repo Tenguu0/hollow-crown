@@ -13,17 +13,17 @@
 <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0%" stop-color="#f78aa0"/><stop offset="100%" stop-color="#c2183f"/>
 </linearGradient>
-<clipPath id="clip"><circle cx="64" cy="64" r="51"/></clipPath>
+
 </defs>
-<circle cx="64" cy="66" r="60" fill="#000" opacity="0.35"/>
-<circle cx="64" cy="64" r="61" fill="url(#ring)"/>
-<circle cx="64" cy="64" r="61" fill="none" stroke="#4a3208" stroke-width="1.6"/>
-<circle cx="64" cy="64" r="53.5" fill="none" stroke="#5c3d10" stroke-width="2.4"/>
-<circle cx="64" cy="64" r="51" fill="url(#enamel)"/>
-<g clip-path="url(#clip)">
-<ellipse cx="46" cy="30" rx="42" ry="24" fill="#fff" opacity="0.14"/>
-<ellipse cx="64" cy="122" rx="52" ry="26" fill="#000" opacity="0.30"/>
-<circle cx="64" cy="64" r="44" fill="none" stroke="#f0c75e" stroke-opacity="0.28" stroke-width="1.2"/>
+
+
+
+
+
+<g>
+
+
+
 <g transform="translate(0 3)" opacity="0.45" fill="#000"><path d="M56 28 H72 V44 C84 52 92 62 92 76 A28 24 0 1 1 36 76 C36 62 44 52 56 44 Z" fill="#cfe8ef" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M40 72 C52 64 62 78 74 70 C82 65 88 68 89 74 A25 21 0 1 1 39 74 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M52 22 H76 V30 H52 Z" fill="#8a5a2b" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><circle cx="56" cy="82" r="4" fill="#ffffff" stroke="#3a2410" stroke-width="2.2"/><circle cx="72" cy="88" r="3" fill="#ffffff" stroke="#3a2410" stroke-width="2.2"/></g>
 <g><path d="M56 28 H72 V44 C84 52 92 62 92 76 A28 24 0 1 1 36 76 C36 62 44 52 56 44 Z" fill="#cfe8ef" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M40 72 C52 64 62 78 74 70 C82 65 88 68 89 74 A25 21 0 1 1 39 74 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M52 22 H76 V30 H52 Z" fill="#8a5a2b" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><circle cx="56" cy="82" r="4" fill="#ffffff" stroke="#3a2410" stroke-width="2.2"/><circle cx="72" cy="88" r="3" fill="#ffffff" stroke="#3a2410" stroke-width="2.2"/></g>
 </g>

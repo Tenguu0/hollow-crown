@@ -1,0 +1,13 @@
+lucian.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 304, 532, 183, 259
+arm_r
+bounds: 2, 793, 138, 203
+head
+bounds: 2, 532, 300, 201
+skirt
+bounds: 2, 2, 448, 286
+torso
+bounds: 2, 290, 328, 240

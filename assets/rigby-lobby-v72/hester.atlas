@@ -1,0 +1,15 @@
+hester.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 185, 318, 173, 174
+arm_r
+bounds: 2, 318, 181, 169
+head
+bounds: 2, 2, 468, 128
+leg_l
+bounds: 330, 132, 175, 184
+leg_r
+bounds: 360, 318, 138, 184
+torso
+bounds: 2, 132, 326, 161

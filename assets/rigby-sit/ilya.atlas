@@ -1,0 +1,13 @@
+ilya.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 299, 341, 170, 300
+arm_r
+bounds: 285, 643, 116, 204
+head
+bounds: 2, 620, 281, 235
+skirt
+bounds: 2, 2, 421, 337
+torso
+bounds: 2, 341, 295, 277

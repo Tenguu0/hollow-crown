@@ -1,0 +1,13 @@
+lilith.webp
+size: 1024, 1024
+filter: Linear, Linear
+arm_l
+bounds: 786, 2, 169, 287
+arm_r
+bounds: 705, 291, 166, 287
+head
+bounds: 389, 2, 395, 222
+skirt
+bounds: 2, 2, 385, 320
+torso
+bounds: 389, 226, 314, 265

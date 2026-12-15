@@ -1,0 +1,15 @@
+veil.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 414, 130, 210
+arm_r
+bounds: 136, 369, 131, 211
+head
+bounds: 249, 2, 232, 151
+leg_l
+bounds: 249, 155, 143, 212
+leg_r
+bounds: 2, 200, 132, 212
+torso
+bounds: 2, 2, 245, 196

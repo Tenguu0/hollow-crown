@@ -13,17 +13,17 @@
 <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0%" stop-color="#ffd97a"/><stop offset="100%" stop-color="#e8820c"/>
 </linearGradient>
-<clipPath id="clip"><circle cx="64" cy="64" r="51"/></clipPath>
+
 </defs>
-<circle cx="64" cy="66" r="60" fill="#000" opacity="0.35"/>
-<circle cx="64" cy="64" r="61" fill="url(#ring)"/>
-<circle cx="64" cy="64" r="61" fill="none" stroke="#4a3208" stroke-width="1.6"/>
-<circle cx="64" cy="64" r="53.5" fill="none" stroke="#5c3d10" stroke-width="2.4"/>
-<circle cx="64" cy="64" r="51" fill="url(#enamel)"/>
-<g clip-path="url(#clip)">
-<ellipse cx="46" cy="30" rx="42" ry="24" fill="#fff" opacity="0.14"/>
-<ellipse cx="64" cy="122" rx="52" ry="26" fill="#000" opacity="0.30"/>
-<circle cx="64" cy="64" r="44" fill="none" stroke="#f0c75e" stroke-opacity="0.28" stroke-width="1.2"/>
+
+
+
+
+
+<g>
+
+
+
 <g transform="translate(0 3)" opacity="0.45" fill="#000"><path d="M34 84 L21 82 L33 78 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M38 61 L31 51 L42 56 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M58 48 L60 35 L64 47 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M81 52 L91 45 L86 56 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M94 72 L107 74 L95 78 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M36 78 A28 28 0 0 1 92 78 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M24 90 H104 M38 101 H90" fill="none" stroke="url(#glyph)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
 <g><path d="M34 84 L21 82 L33 78 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M38 61 L31 51 L42 56 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M58 48 L60 35 L64 47 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M81 52 L91 45 L86 56 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M94 72 L107 74 L95 78 Z" fill="url(#glyph)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M36 78 A28 28 0 0 1 92 78 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M24 90 H104 M38 101 H90" fill="none" stroke="url(#glyph)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
 </g>

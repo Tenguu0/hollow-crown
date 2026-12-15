@@ -13,17 +13,17 @@
 <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0%" stop-color="#e86a8a"/><stop offset="100%" stop-color="#a61e4d"/>
 </linearGradient>
-<clipPath id="clip"><circle cx="64" cy="64" r="51"/></clipPath>
+
 </defs>
-<circle cx="64" cy="66" r="60" fill="#000" opacity="0.35"/>
-<circle cx="64" cy="64" r="61" fill="url(#ring)"/>
-<circle cx="64" cy="64" r="61" fill="none" stroke="#4a3208" stroke-width="1.6"/>
-<circle cx="64" cy="64" r="53.5" fill="none" stroke="#5c3d10" stroke-width="2.4"/>
-<circle cx="64" cy="64" r="51" fill="url(#enamel)"/>
-<g clip-path="url(#clip)">
-<ellipse cx="46" cy="30" rx="42" ry="24" fill="#fff" opacity="0.14"/>
-<ellipse cx="64" cy="122" rx="52" ry="26" fill="#000" opacity="0.30"/>
-<circle cx="64" cy="64" r="44" fill="none" stroke="#f0c75e" stroke-opacity="0.28" stroke-width="1.2"/>
+
+
+
+
+
+<g>
+
+
+
 <g transform="translate(0 3)" opacity="0.45" fill="#000"><path d="M36 44 H92 M36 64 H92 M36 84 H92" fill="none" stroke="url(#glyph)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 36 L72 44 L64 52 L56 44 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M64 56 L72 64 L64 72 L56 64 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M64 76 L72 84 L64 92 L56 84 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /></g>
 <g><path d="M36 44 H92 M36 64 H92 M36 84 H92" fill="none" stroke="url(#glyph)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 36 L72 44 L64 52 L56 44 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M64 56 L72 64 L64 72 L56 64 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M64 76 L72 84 L64 92 L56 84 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /></g>
 </g>

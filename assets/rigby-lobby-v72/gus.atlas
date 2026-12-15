@@ -1,0 +1,15 @@
+gus.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 177, 350, 174, 192
+arm_r
+bounds: 2, 544, 174, 177
+head
+bounds: 2, 2, 426, 141
+leg_l
+bounds: 326, 145, 173, 203
+leg_r
+bounds: 2, 323, 173, 203
+torso
+bounds: 2, 145, 322, 176

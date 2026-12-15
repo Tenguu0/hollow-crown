@@ -1,0 +1,13 @@
+brigid.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 346, 2, 151, 294
+arm_r
+bounds: 346, 298, 134, 291
+head
+bounds: 2, 607, 253, 230
+skirt
+bounds: 2, 2, 342, 329
+torso
+bounds: 2, 333, 284, 272

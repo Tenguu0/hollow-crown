@@ -1,0 +1,15 @@
+vic.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 179, 382, 177, 205
+arm_r
+bounds: 2, 572, 175, 205
+head
+bounds: 2, 2, 467, 160
+leg_l
+bounds: 332, 164, 175, 216
+leg_r
+bounds: 2, 354, 175, 216
+torso
+bounds: 2, 164, 328, 188

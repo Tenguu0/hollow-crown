@@ -1,0 +1,13 @@
+gemma.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 336, 2, 144, 287
+arm_r
+bounds: 269, 550, 117, 246
+head
+bounds: 269, 324, 225, 224
+skirt
+bounds: 2, 2, 332, 320
+torso
+bounds: 2, 324, 265, 265

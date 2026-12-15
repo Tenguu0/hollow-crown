@@ -1,0 +1,15 @@
+calla.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 164, 371, 159, 222
+arm_r
+bounds: 325, 371, 154, 222
+head
+bounds: 2, 208, 372, 161
+leg_l
+bounds: 2, 371, 160, 235
+leg_r
+bounds: 376, 2, 123, 235
+torso
+bounds: 2, 2, 298, 204

@@ -1,0 +1,13 @@
+liora.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 297, 325, 173, 288
+arm_r
+bounds: 407, 2, 101, 223
+head
+bounds: 2, 593, 283, 224
+skirt
+bounds: 2, 2, 403, 321
+torso
+bounds: 2, 325, 293, 266

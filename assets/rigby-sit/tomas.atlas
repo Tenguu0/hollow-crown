@@ -1,0 +1,13 @@
+tomas.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 266, 603, 170, 293
+arm_r
+bounds: 341, 331, 142, 132
+head
+bounds: 2, 603, 262, 228
+skirt
+bounds: 2, 2, 415, 327
+torso
+bounds: 2, 331, 337, 270

@@ -1,0 +1,13 @@
+wick.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 280, 2, 131, 279
+arm_r
+bounds: 280, 283, 133, 261
+head
+bounds: 2, 574, 265, 217
+skirt
+bounds: 2, 2, 276, 310
+torso
+bounds: 2, 314, 245, 258

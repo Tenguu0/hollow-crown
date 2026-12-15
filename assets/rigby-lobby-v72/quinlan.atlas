@@ -1,0 +1,15 @@
+quinlan.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 345, 185, 206
+arm_r
+bounds: 2, 773, 173, 198
+head
+bounds: 2, 193, 363, 150
+leg_l
+bounds: 189, 345, 172, 218
+leg_r
+bounds: 2, 553, 172, 218
+torso
+bounds: 2, 2, 320, 189

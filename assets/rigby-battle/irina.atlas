@@ -1,0 +1,15 @@
+irina.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 135, 394, 130, 194
+arm_r
+bounds: 2, 337, 131, 194
+head
+bounds: 2, 2, 290, 152
+leg_l
+bounds: 294, 2, 142, 194
+leg_r
+bounds: 246, 198, 142, 194
+torso
+bounds: 2, 156, 242, 179

@@ -1,0 +1,15 @@
+hollis.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 374, 186, 119, 246
+arm_r
+bounds: 250, 186, 122, 246
+head
+bounds: 228, 2, 265, 182
+leg_l
+bounds: 2, 230, 122, 261
+leg_r
+bounds: 126, 230, 122, 261
+torso
+bounds: 2, 2, 224, 226

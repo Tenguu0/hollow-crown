@@ -1,0 +1,13 @@
+owen.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 285, 560, 191, 272
+arm_r
+bounds: 2, 774, 193, 193
+head
+bounds: 2, 560, 281, 212
+skirt
+bounds: 2, 2, 465, 302
+torso
+bounds: 2, 306, 353, 252

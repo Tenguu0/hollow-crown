@@ -1,0 +1,15 @@
+willa.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 794, 141, 211
+arm_r
+bounds: 2, 581, 174, 211
+head
+bounds: 2, 198, 345, 155
+leg_l
+bounds: 2, 355, 173, 224
+leg_r
+bounds: 177, 355, 173, 224
+torso
+bounds: 2, 2, 320, 194

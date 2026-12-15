@@ -1,0 +1,13 @@
+cyrus.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 300, 330, 158, 292
+arm_r
+bounds: 279, 624, 161, 260
+head
+bounds: 2, 602, 275, 228
+skirt
+bounds: 2, 2, 361, 326
+torso
+bounds: 2, 330, 296, 270

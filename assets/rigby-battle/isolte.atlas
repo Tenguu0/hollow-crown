@@ -1,0 +1,15 @@
+isolte.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 157, 338, 142, 190
+arm_r
+bounds: 2, 338, 153, 201
+head
+bounds: 2, 193, 347, 143
+leg_l
+bounds: 351, 2, 155, 202
+leg_r
+bounds: 351, 206, 153, 202
+torso
+bounds: 2, 2, 266, 189

@@ -1,0 +1,15 @@
+silvana.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 276, 189, 157, 252
+arm_r
+bounds: 151, 443, 147, 252
+head
+bounds: 2, 2, 372, 185
+leg_l
+bounds: 2, 423, 147, 268
+leg_r
+bounds: 2, 693, 147, 268
+torso
+bounds: 2, 189, 272, 232

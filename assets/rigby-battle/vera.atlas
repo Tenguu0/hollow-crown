@@ -1,0 +1,15 @@
+vera.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 131, 376, 121, 222
+arm_r
+bounds: 2, 376, 127, 226
+head
+bounds: 2, 213, 302, 161
+leg_l
+bounds: 306, 2, 138, 229
+leg_r
+bounds: 306, 233, 138, 229
+torso
+bounds: 2, 2, 235, 209

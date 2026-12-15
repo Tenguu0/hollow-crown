@@ -1,0 +1,15 @@
+cato.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 240, 2, 96, 206
+arm_r
+bounds: 338, 152, 89, 206
+head
+bounds: 338, 2, 128, 148
+leg_l
+bounds: 2, 197, 117, 209
+leg_r
+bounds: 121, 197, 117, 209
+torso
+bounds: 2, 2, 194, 193

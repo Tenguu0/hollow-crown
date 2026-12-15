@@ -1,0 +1,13 @@
+gert.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 125, 316, 112, 271
+arm_r
+bounds: 2, 316, 121, 281
+head
+bounds: 258, 263, 225, 218
+skirt
+bounds: 2, 2, 254, 312
+torso
+bounds: 258, 2, 220, 259

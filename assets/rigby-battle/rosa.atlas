@@ -1,0 +1,15 @@
+rosa.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 356, 141, 213
+arm_r
+bounds: 145, 356, 140, 213
+head
+bounds: 2, 202, 339, 152
+leg_l
+bounds: 343, 2, 152, 215
+leg_r
+bounds: 343, 219, 145, 215
+torso
+bounds: 2, 2, 264, 198

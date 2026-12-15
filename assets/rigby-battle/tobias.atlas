@@ -1,0 +1,15 @@
+tobias.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 384, 225, 93, 218
+arm_r
+bounds: 384, 2, 98, 221
+head
+bounds: 2, 210, 165, 158
+leg_l
+bounds: 277, 2, 105, 224
+leg_r
+bounds: 169, 210, 106, 224
+torso
+bounds: 2, 2, 167, 206

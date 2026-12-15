@@ -1,0 +1,15 @@
+ignis.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 354, 145, 209
+arm_r
+bounds: 149, 354, 142, 213
+head
+bounds: 2, 201, 335, 151
+leg_l
+bounds: 339, 2, 156, 215
+leg_r
+bounds: 339, 219, 156, 215
+torso
+bounds: 2, 2, 271, 197

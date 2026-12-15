@@ -1,0 +1,13 @@
+odessa.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 300, 333, 151, 294
+arm_r
+bounds: 288, 629, 148, 294
+head
+bounds: 2, 606, 284, 229
+skirt
+bounds: 2, 2, 374, 329
+torso
+bounds: 2, 333, 296, 271

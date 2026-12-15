@@ -1,0 +1,15 @@
+vesper.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 298, 211, 170, 282
+arm_r
+bounds: 324, 495, 154, 282
+head
+bounds: 2, 2, 438, 207
+leg_l
+bounds: 2, 472, 159, 301
+leg_r
+bounds: 163, 495, 159, 301
+torso
+bounds: 2, 211, 294, 259

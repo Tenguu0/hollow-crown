@@ -1,0 +1,13 @@
+hilda2.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 324, 2, 142, 287
+arm_r
+bounds: 324, 291, 120, 269
+head
+bounds: 2, 591, 245, 224
+skirt
+bounds: 2, 2, 320, 320
+torso
+bounds: 2, 324, 263, 265

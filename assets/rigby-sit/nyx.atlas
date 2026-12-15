@@ -1,0 +1,13 @@
+nyx.webp
+size: 1024, 1024
+filter: Linear, Linear
+arm_l
+bounds: 763, 2, 168, 307
+arm_r
+bounds: 763, 311, 168, 284
+head
+bounds: 406, 287, 355, 240
+skirt
+bounds: 2, 2, 402, 345
+torso
+bounds: 406, 2, 329, 283

@@ -1,0 +1,15 @@
+edie.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 262, 159, 71, 214
+arm_r
+bounds: 188, 159, 72, 216
+head
+bounds: 143, 2, 126, 155
+leg_l
+bounds: 2, 204, 91, 218
+leg_r
+bounds: 95, 204, 91, 218
+torso
+bounds: 2, 2, 139, 200

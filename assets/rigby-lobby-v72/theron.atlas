@@ -1,0 +1,15 @@
+theron.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 168, 450, 160, 210
+arm_r
+bounds: 2, 352, 164, 210
+head
+bounds: 2, 197, 293, 153
+leg_l
+bounds: 307, 2, 163, 222
+leg_r
+bounds: 297, 226, 163, 222
+torso
+bounds: 2, 2, 303, 193

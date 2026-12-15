@@ -1,0 +1,13 @@
+vesna.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 192, 756, 148, 266
+arm_r
+bounds: 2, 756, 188, 239
+head
+bounds: 2, 547, 258, 207
+skirt
+bounds: 2, 2, 464, 295
+torso
+bounds: 2, 299, 350, 246

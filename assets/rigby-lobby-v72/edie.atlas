@@ -1,0 +1,15 @@
+edie.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 324, 265, 67, 244
+arm_r
+bounds: 246, 265, 76, 245
+head
+bounds: 2, 229, 152, 181
+leg_l
+bounds: 246, 2, 87, 261
+leg_r
+bounds: 156, 229, 88, 261
+torso
+bounds: 2, 2, 157, 225

@@ -1,0 +1,13 @@
+noor.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 292, 325, 153, 288
+arm_r
+bounds: 375, 2, 120, 285
+head
+bounds: 2, 593, 286, 223
+skirt
+bounds: 2, 2, 371, 321
+torso
+bounds: 2, 325, 288, 266

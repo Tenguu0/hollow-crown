@@ -1,0 +1,15 @@
+hester.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 357, 2, 143, 159
+arm_r
+bounds: 294, 163, 148, 140
+head
+bounds: 2, 2, 353, 116
+leg_l
+bounds: 2, 274, 155, 161
+leg_r
+bounds: 159, 274, 133, 161
+torso
+bounds: 2, 120, 269, 152

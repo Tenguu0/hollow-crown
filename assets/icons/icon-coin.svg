@@ -13,15 +13,15 @@
 <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/>
 </linearGradient>
-<clipPath id="clip"><circle cx="64" cy="64" r="51"/></clipPath>
+
 </defs>
-<circle cx="64" cy="66" r="60" fill="#000" opacity="0.35"/>
-<circle cx="64" cy="64" r="61" fill="url(#ring)"/>
-<circle cx="64" cy="64" r="61" fill="none" stroke="#4a3208" stroke-width="1.6"/>
-<circle cx="64" cy="64" r="53.5" fill="url(#enamel)"/>
-<g clip-path="url(#clip)">
-<ellipse cx="46" cy="34" rx="42" ry="24" fill="#ffffff" opacity="0.14"/>
+
+
+
+
+<g>
+
 <circle cx="64" cy="64" r="36" fill="url(#glyph)" stroke="#4a3208" stroke-width="2.4" stroke-linejoin="round"/><circle cx="64" cy="64" r="27" fill="none" stroke="#6e4f14" stroke-width="4"/><path d="M50 82 L64 44 L78 82 M56 68 L72 68" fill="none" stroke="#6e4f14" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<circle cx="64" cy="64" r="53.5" fill="none" stroke="#fff0bc" stroke-width="1.4" opacity="0.55"/>
+
 </svg>

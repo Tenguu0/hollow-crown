@@ -1,0 +1,13 @@
+faye.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 336, 285, 143, 281
+arm_r
+bounds: 336, 2, 145, 281
+head
+bounds: 2, 577, 243, 218
+skirt
+bounds: 2, 2, 332, 312
+torso
+bounds: 2, 316, 266, 259

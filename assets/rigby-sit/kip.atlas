@@ -1,0 +1,13 @@
+kip.webp
+size: 1024, 1024
+filter: Linear, Linear
+arm_l
+bounds: 791, 291, 177, 288
+arm_r
+bounds: 791, 2, 180, 287
+head
+bounds: 434, 270, 355, 223
+skirt
+bounds: 2, 2, 430, 321
+torso
+bounds: 434, 2, 334, 266

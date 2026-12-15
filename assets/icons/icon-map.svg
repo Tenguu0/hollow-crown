@@ -13,17 +13,17 @@
 <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0%" stop-color="#f78a8a"/><stop offset="100%" stop-color="#c2183f"/>
 </linearGradient>
-<clipPath id="clip"><circle cx="64" cy="64" r="51"/></clipPath>
+
 </defs>
-<circle cx="64" cy="66" r="60" fill="#000" opacity="0.35"/>
-<circle cx="64" cy="64" r="61" fill="url(#ring)"/>
-<circle cx="64" cy="64" r="61" fill="none" stroke="#4a3208" stroke-width="1.6"/>
-<circle cx="64" cy="64" r="53.5" fill="none" stroke="#5c3d10" stroke-width="2.4"/>
-<circle cx="64" cy="64" r="51" fill="url(#enamel)"/>
-<g clip-path="url(#clip)">
-<ellipse cx="46" cy="30" rx="42" ry="24" fill="#fff" opacity="0.14"/>
-<ellipse cx="64" cy="122" rx="52" ry="26" fill="#000" opacity="0.30"/>
-<circle cx="64" cy="64" r="44" fill="none" stroke="#f0c75e" stroke-opacity="0.28" stroke-width="1.2"/>
+
+
+
+
+
+<g>
+
+
+
 <g transform="translate(0 3)" opacity="0.45" fill="#000"><path d="M28 38 L50 30 L78 40 L100 32 V90 L78 98 L50 88 L28 96 Z" fill="#e9d9ae" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M50 30 V88 M78 40 V98" fill="none" stroke="#a8843c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 48 C74 48 80 56 80 64 C80 76 64 88 64 88 C64 88 48 76 48 64 C48 56 54 48 64 48 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><circle cx="64" cy="63" r="6" fill="#fff3d6" stroke="#3a2410" stroke-width="2.2"/></g>
 <g><path d="M28 38 L50 30 L78 40 L100 32 V90 L78 98 L50 88 L28 96 Z" fill="#e9d9ae" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><path d="M50 30 V88 M78 40 V98" fill="none" stroke="#a8843c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 48 C74 48 80 56 80 64 C80 76 64 88 64 88 C64 88 48 76 48 64 C48 56 54 48 64 48 Z" fill="url(#accent)" stroke="#3a2410" stroke-width="2.2" stroke-linejoin="round" /><circle cx="64" cy="63" r="6" fill="#fff3d6" stroke="#3a2410" stroke-width="2.2"/></g>
 </g>

@@ -1,0 +1,13 @@
+asha.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 296, 643, 106, 187
+arm_r
+bounds: 303, 341, 177, 300
+head
+bounds: 2, 620, 292, 235
+skirt
+bounds: 2, 2, 407, 337
+torso
+bounds: 2, 341, 299, 277

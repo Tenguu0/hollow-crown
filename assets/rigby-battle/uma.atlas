@@ -1,0 +1,15 @@
+uma.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 306, 278, 144, 162
+arm_r
+bounds: 158, 278, 146, 160
+head
+bounds: 274, 2, 218, 113
+leg_l
+bounds: 274, 117, 155, 159
+leg_r
+bounds: 2, 278, 154, 159
+torso
+bounds: 2, 2, 270, 151

@@ -1,0 +1,15 @@
+tilda.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 181, 422, 175, 231
+arm_r
+bounds: 2, 389, 177, 230
+head
+bounds: 2, 2, 465, 171
+leg_l
+bounds: 329, 175, 173, 245
+leg_r
+bounds: 358, 422, 121, 245
+torso
+bounds: 2, 175, 325, 212

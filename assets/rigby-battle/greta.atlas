@@ -1,0 +1,15 @@
+greta.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 378, 158, 86, 217
+arm_r
+bounds: 136, 205, 122, 215
+head
+bounds: 213, 2, 233, 154
+leg_l
+bounds: 2, 205, 132, 218
+leg_r
+bounds: 260, 158, 116, 218
+torso
+bounds: 2, 2, 209, 201

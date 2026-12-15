@@ -1,0 +1,15 @@
+hana.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 142, 408, 134, 188
+arm_r
+bounds: 2, 322, 138, 191
+head
+bounds: 2, 2, 356, 140
+leg_l
+bounds: 360, 2, 136, 201
+leg_r
+bounds: 248, 205, 132, 201
+torso
+bounds: 2, 144, 244, 176

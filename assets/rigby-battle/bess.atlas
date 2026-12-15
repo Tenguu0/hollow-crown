@@ -1,0 +1,15 @@
+bess.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 250, 144, 104, 197
+arm_r
+bounds: 250, 343, 112, 166
+head
+bounds: 210, 2, 220, 140
+leg_l
+bounds: 2, 187, 122, 197
+leg_r
+bounds: 126, 187, 122, 197
+torso
+bounds: 2, 2, 206, 183

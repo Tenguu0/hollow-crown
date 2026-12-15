@@ -1,0 +1,15 @@
+nora.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 159, 419, 164, 236
+arm_r
+bounds: 290, 181, 172, 236
+head
+bounds: 2, 2, 420, 177
+leg_l
+bounds: 2, 399, 155, 250
+leg_r
+bounds: 2, 651, 155, 250
+torso
+bounds: 2, 181, 286, 216

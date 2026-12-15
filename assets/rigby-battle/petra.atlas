@@ -1,0 +1,15 @@
+petra.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 215, 228, 98, 221
+arm_r
+bounds: 114, 228, 99, 221
+head
+bounds: 185, 2, 205, 158
+leg_l
+bounds: 392, 2, 110, 224
+leg_r
+bounds: 2, 228, 110, 224
+torso
+bounds: 2, 2, 181, 206

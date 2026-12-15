@@ -1,0 +1,13 @@
+isla.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 308, 582, 191, 283
+arm_r
+bounds: 2, 803, 193, 208
+head
+bounds: 2, 582, 304, 219
+skirt
+bounds: 2, 2, 466, 315
+torso
+bounds: 2, 319, 356, 261

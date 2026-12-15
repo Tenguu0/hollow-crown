@@ -1,0 +1,15 @@
+percy.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 208, 222, 80, 217
+arm_r
+bounds: 110, 222, 96, 201
+head
+bounds: 174, 2, 191, 155
+leg_l
+bounds: 367, 2, 107, 218
+leg_r
+bounds: 2, 222, 106, 218
+torso
+bounds: 2, 2, 170, 201

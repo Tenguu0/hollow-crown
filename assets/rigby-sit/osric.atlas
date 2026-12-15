@@ -1,0 +1,13 @@
+osric.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 344, 2, 151, 293
+arm_r
+bounds: 286, 563, 125, 142
+head
+bounds: 286, 332, 201, 229
+skirt
+bounds: 2, 2, 340, 328
+torso
+bounds: 2, 332, 282, 271

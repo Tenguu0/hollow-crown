@@ -8,27 +8,36 @@
 <title>HOLLOW CROWN — Eldoria's Last Light</title>
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
-<link rel="preload" as="script" href="assets/lib/phaser.min.js?v=59">
-<link rel="preload" as="script" href="main.js?v=59">
-<link rel="preload" as="image" href="assets/splash/elara-portrait.webp?v=59">
-<link rel="preload" as="image" href="assets/bg/logo-lockup.webp?v=59">
+<link rel="preload" as="script" href="assets/lib/phaser.min.js?v=66">
+<link rel="preload" as="script" href="main.js?v=75">
+<link rel="preload" as="image" href="assets/splash/elara-portrait.webp?v=60">
+<link rel="preload" as="image" href="assets/bg/logo-lockup.webp?v=60">
 <style>
   @font-face{
     font-family:'Alegreya Sans';
-    src:url('assets/fonts/AlegreyaSans-Regular.woff2?v=59') format('woff2');
+    src:url('assets/fonts/AlegreyaSans-Regular.woff2?v=60') format('woff2');
     font-weight:400; font-display:swap;
   }
   @font-face{
     font-family:'Alegreya Sans';
-    src:url('assets/fonts/AlegreyaSans-Bold.woff2?v=59') format('woff2');
+    src:url('assets/fonts/AlegreyaSans-Bold.woff2?v=60') format('woff2');
     font-weight:700; font-display:swap;
   }
   @font-face{
     font-family:'Cinzel';
-    src:url('assets/fonts/Cinzel-Latin.woff2?v=59') format('woff2');
+    src:url('assets/fonts/Cinzel-Latin.woff2?v=60') format('woff2');
     font-weight:400 900;
     font-display:swap;
   }
+  @font-face{font-family:'Pirata One';src:url('assets/fonts/PirataOne-Regular.ttf?v=66') format('truetype');font-display:swap;}
+  @font-face{font-family:'Metamorphous';src:url('assets/fonts/Metamorphous-Regular.ttf?v=66') format('truetype');font-display:swap;}
+  @font-face{font-family:'Cinzel Decorative';src:url('assets/fonts/CinzelDecorative-Bold.ttf?v=66') format('truetype');font-display:swap;}
+  @font-face{font-family:'New Rocker';src:url('assets/fonts/NewRocker-Regular.ttf?v=66') format('truetype');font-display:swap;}
+  @font-face{font-family:'Metal Mania';src:url('assets/fonts/MetalMania-Regular.ttf?v=66') format('truetype');font-display:swap;}
+  @font-face{font-family:'Macondo';src:url('assets/fonts/Macondo-Regular.ttf?v=66') format('truetype');font-display:swap;}
+  @font-face{font-family:'Almendra Display';src:url('assets/fonts/AlmendraDisplay-Regular.ttf?v=66') format('truetype');font-display:swap;}
+  @font-face{font-family:'Marcellus';src:url('assets/fonts/Marcellus-Regular.ttf?v=66') format('truetype');font-display:swap;}
+  @font-face{font-family:'Grenze Gotisch';src:url('assets/fonts/GrenzeGotisch.ttf?v=66') format('truetype');font-display:swap;}
   *{margin:0;padding:0;box-sizing:border-box;}
   html,body{width:100%;height:100%;overflow:hidden;background:#140d09;}
   body{font-family:'Cinzel',Georgia,serif;-webkit-tap-highlight-color:transparent;
@@ -44,7 +53,7 @@
   #hc-loading{position:fixed;inset:0;z-index:9;overflow:hidden;color:#f5e9c8;
     background:#140d09;transition:opacity .7s ease;}
   #hc-loading.done{opacity:0;pointer-events:none;}
-  /* v5.9 poster UR full-screen berganti tiap 5 dtk (kritik Zulfan:
+  /* v6.0 poster UR full-screen berganti tiap 5 dtk (kritik Zulfan:
      poster login lama akademi, judul terpotong, hero menumpuk kanan) */
   .hc-slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none;}
   .hc-slide.on{opacity:1;}
@@ -145,13 +154,13 @@
 <!-- v4.0 sprite anime: battle3d.js/Three.js tidak dimuat lagi -->
 
 <div id="hc-loading" role="status" aria-label="Loading Hollow Crown">
-  <div class="hc-slide full on" data-slide="elara"><div class="hc-sbg" data-splash="elara" style="background-image:url('assets/splash/elara-portrait.webp?v=59')"></div></div>
-  <div class="hc-slide full" data-slide="aldric"><div class="hc-sbg" data-splash="aldric" style="background-image:url('assets/splash/aldric-portrait.webp?v=59')"></div></div>
-  <div class="hc-slide full" data-slide="aurel"><div class="hc-sbg" data-splash="aurel" style="background-image:url('assets/splash/aurel-portrait.webp?v=59')"></div></div>
-  <div class="hc-slide full" data-slide="nyx"><div class="hc-sbg" data-splash="nyx" style="background-image:url('assets/splash/nyx-portrait.webp?v=59')"></div></div>
-  <div class="hc-slide full" data-slide="vex"><div class="hc-sbg" data-splash="vex" style="background-image:url('assets/splash/vex-portrait.webp?v=59')"></div></div>
-  <div class="hc-slide full" data-slide="seraphine"><div class="hc-sbg" data-splash="seraphine" style="background-image:url('assets/splash/seraphine-portrait.webp?v=59')"></div></div>
-  <div class="hc-slide full" data-slide="morvain"><div class="hc-sbg" data-splash="morvain" style="background-image:url('assets/splash/morvain-portrait.webp?v=59')"></div></div>
+  <div class="hc-slide full on" data-slide="elara"><div class="hc-sbg" data-splash="elara" style="background-image:url('assets/splash/elara-portrait.webp?v=60')"></div></div>
+  <div class="hc-slide full" data-slide="aldric"><div class="hc-sbg" data-splash="aldric" style="background-image:url('assets/splash/aldric-portrait.webp?v=60')"></div></div>
+  <div class="hc-slide full" data-slide="aurel"><div class="hc-sbg" data-splash="aurel" style="background-image:url('assets/splash/aurel-portrait.webp?v=60')"></div></div>
+  <div class="hc-slide full" data-slide="nyx"><div class="hc-sbg" data-splash="nyx" style="background-image:url('assets/splash/nyx-portrait.webp?v=60')"></div></div>
+  <div class="hc-slide full" data-slide="vex"><div class="hc-sbg" data-splash="vex" style="background-image:url('assets/splash/vex-portrait.webp?v=60')"></div></div>
+  <div class="hc-slide full" data-slide="seraphine"><div class="hc-sbg" data-splash="seraphine" style="background-image:url('assets/splash/seraphine-portrait.webp?v=60')"></div></div>
+  <div class="hc-slide full" data-slide="morvain"><div class="hc-sbg" data-splash="morvain" style="background-image:url('assets/splash/morvain-portrait.webp?v=60')"></div></div>
   <div class="hc-shade"></div>
   <span class="hc-ember" style="--x:8%;--t:9s;--d:0s;--sw:26px"></span>
   <span class="hc-ember" style="--x:18%;--t:12s;--d:2.4s;--sw:-18px"></span>
@@ -164,7 +173,7 @@
   <span class="hc-ember" style="--x:94%;--t:10s;--d:3s;--sw:12px"></span>
 
   <div class="hc-head">
-    <img id="hc-logo" src="assets/bg/logo-lockup.webp?v=59" alt="Hollow Crown">
+    <img id="hc-logo" src="assets/bg/logo-lockup.webp?v=60" alt="Hollow Crown">
   </div>
 
   <div class="hc-bottom">
@@ -212,7 +221,7 @@
     var setSplash = function(){
       var orient = window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
       root.querySelectorAll('[data-splash]').forEach(function(el){
-        el.style.backgroundImage = "url('assets/splash/" + el.getAttribute('data-splash') + '-' + orient + ".webp?v=59')";
+        el.style.backgroundImage = "url('assets/splash/" + el.getAttribute('data-splash') + '-' + orient + ".webp?v=60')";
       });
     };
     setSplash(); window.addEventListener('resize', setSplash);
@@ -345,7 +354,7 @@
   // didukung atau gagal, fallback ke <script> biasa. main.js tetap
   // <script> biasa (batasi risiko) dan dimuat setelah Phaser siap.
   (function(){
-    var PHASER_URL = 'assets/lib/phaser.min.js?v=59';
+    var PHASER_URL = 'assets/lib/phaser.min.js?v=66';
     var PHASER_BYTES = 1351849; // ukuran file saat ini; dipakai bila server tak kirim Content-Length
     function loadPlain(src, ok, bad){
       var s = document.createElement('script');
@@ -353,9 +362,12 @@
       document.head.appendChild(s);
     }
     function loadMain(){
-      loadPlain('main.js?v=59',
+      // v7.1 Rigby2D runtime Phaser (MIT) dimuat sebelum main.js
+      loadPlain('assets/lib/rigby-phaser.js?v=72', function(){
+      loadPlain('main.js?v=75',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…'); },
         function(){ window.__hcFail && window.__hcFail('Kode game gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
+      }, function(){ window.__hcFail && window.__hcFail('Runtime animasi gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
     }
     function phaserDone(){
       window.__hcLoad && window.__hcLoad(50, 'Membuka gerbang Eldoria…');

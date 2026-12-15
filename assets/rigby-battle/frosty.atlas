@@ -1,0 +1,15 @@
+frosty.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 337, 216, 142, 211
+arm_r
+bounds: 2, 353, 143, 199
+head
+bounds: 2, 200, 333, 151
+leg_l
+bounds: 337, 2, 153, 212
+leg_r
+bounds: 147, 353, 117, 212
+torso
+bounds: 2, 2, 265, 196

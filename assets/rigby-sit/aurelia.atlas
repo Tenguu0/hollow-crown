@@ -1,0 +1,13 @@
+aurelia.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 284, 578, 150, 300
+arm_r
+bounds: 376, 2, 117, 173
+head
+bounds: 284, 341, 212, 235
+skirt
+bounds: 2, 2, 372, 337
+torso
+bounds: 2, 341, 280, 277

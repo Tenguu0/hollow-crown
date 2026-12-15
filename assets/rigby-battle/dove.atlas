@@ -1,0 +1,15 @@
+dove.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 125, 376, 119, 226
+arm_r
+bounds: 2, 376, 121, 226
+head
+bounds: 2, 213, 314, 161
+leg_l
+bounds: 318, 233, 142, 229
+leg_r
+bounds: 318, 2, 143, 229
+torso
+bounds: 2, 2, 244, 209

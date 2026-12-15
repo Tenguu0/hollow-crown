@@ -1,0 +1,13 @@
+bram.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 309, 297, 141, 279
+arm_r
+bounds: 309, 2, 142, 293
+head
+bounds: 2, 603, 268, 228
+skirt
+bounds: 2, 2, 305, 327
+torso
+bounds: 2, 331, 262, 270

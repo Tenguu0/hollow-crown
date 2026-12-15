@@ -1,0 +1,13 @@
+clara.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 307, 324, 164, 287
+arm_r
+bounds: 278, 613, 153, 286
+head
+bounds: 2, 591, 274, 223
+skirt
+bounds: 2, 2, 380, 320
+torso
+bounds: 2, 324, 303, 265

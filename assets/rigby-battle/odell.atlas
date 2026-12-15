@@ -1,0 +1,15 @@
+odell.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 123, 326, 120, 184
+arm_r
+bounds: 367, 136, 128, 188
+head
+bounds: 231, 2, 229, 132
+leg_l
+bounds: 231, 136, 134, 187
+leg_r
+bounds: 2, 178, 119, 187
+torso
+bounds: 2, 2, 227, 174

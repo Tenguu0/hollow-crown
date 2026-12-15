@@ -1,0 +1,13 @@
+wren2.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 312, 324, 164, 287
+arm_r
+bounds: 264, 613, 166, 268
+head
+bounds: 2, 591, 260, 223
+skirt
+bounds: 2, 2, 374, 320
+torso
+bounds: 2, 324, 308, 265

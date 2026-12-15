@@ -1,0 +1,15 @@
+morgana.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 179, 717, 174, 267
+arm_r
+bounds: 179, 448, 176, 267
+head
+bounds: 2, 249, 397, 197
+leg_l
+bounds: 2, 448, 175, 285
+leg_r
+bounds: 2, 735, 175, 285
+torso
+bounds: 2, 2, 326, 245

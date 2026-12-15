@@ -1,0 +1,13 @@
+juna.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 297, 549, 191, 267
+arm_r
+bounds: 2, 759, 192, 235
+head
+bounds: 2, 549, 293, 208
+skirt
+bounds: 2, 2, 455, 296
+torso
+bounds: 2, 300, 356, 247

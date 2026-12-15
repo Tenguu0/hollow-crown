@@ -1,0 +1,15 @@
+ike.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 176, 397, 123, 237
+arm_r
+bounds: 2, 651, 153, 237
+head
+bounds: 2, 2, 427, 174
+leg_l
+bounds: 325, 178, 172, 252
+leg_r
+bounds: 2, 397, 172, 252
+torso
+bounds: 2, 178, 321, 217

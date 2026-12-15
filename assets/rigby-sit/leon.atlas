@@ -1,0 +1,13 @@
+leon.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 328, 2, 145, 287
+arm_r
+bounds: 328, 291, 126, 265
+head
+bounds: 2, 591, 256, 224
+skirt
+bounds: 2, 2, 324, 320
+torso
+bounds: 2, 324, 270, 265

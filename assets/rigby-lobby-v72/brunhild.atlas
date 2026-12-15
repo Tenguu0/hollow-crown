@@ -1,0 +1,15 @@
+brunhild.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 286, 186, 172, 246
+arm_r
+bounds: 156, 434, 152, 246
+head
+bounds: 2, 2, 380, 182
+leg_l
+bounds: 2, 414, 152, 262
+leg_r
+bounds: 2, 678, 152, 262
+torso
+bounds: 2, 186, 282, 226

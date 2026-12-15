@@ -1,0 +1,13 @@
+ragnar.webp
+size: 1024, 512
+filter: Linear, Linear
+arm_l
+bounds: 821, 2, 189, 275
+arm_r
+bounds: 786, 279, 191, 231
+head
+bounds: 465, 258, 319, 214
+skirt
+bounds: 2, 2, 461, 306
+torso
+bounds: 465, 2, 354, 254

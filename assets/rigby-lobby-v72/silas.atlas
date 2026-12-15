@@ -1,0 +1,15 @@
+silas.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 651, 161, 237
+arm_r
+bounds: 165, 431, 158, 225
+head
+bounds: 2, 2, 408, 173
+leg_l
+bounds: 298, 177, 158, 252
+leg_r
+bounds: 2, 397, 158, 252
+torso
+bounds: 2, 177, 294, 218

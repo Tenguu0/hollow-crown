@@ -1,0 +1,15 @@
+dorian.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 310, 176, 184
+arm_r
+bounds: 180, 394, 177, 181
+head
+bounds: 2, 173, 328, 135
+leg_l
+bounds: 332, 2, 176, 194
+leg_r
+bounds: 332, 198, 176, 194
+torso
+bounds: 2, 2, 328, 169

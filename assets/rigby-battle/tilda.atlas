@@ -1,0 +1,15 @@
+tilda.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 343, 143, 206
+arm_r
+bounds: 352, 210, 145, 205
+head
+bounds: 2, 195, 348, 146
+leg_l
+bounds: 352, 2, 154, 206
+leg_r
+bounds: 147, 343, 119, 206
+torso
+bounds: 2, 2, 268, 191

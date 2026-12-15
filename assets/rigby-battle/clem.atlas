@@ -1,0 +1,15 @@
+clem.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 399, 143, 177
+arm_r
+bounds: 159, 355, 134, 203
+head
+bounds: 269, 2, 227, 145
+leg_l
+bounds: 269, 149, 155, 204
+leg_r
+bounds: 2, 193, 155, 204
+torso
+bounds: 2, 2, 265, 189

@@ -1,0 +1,13 @@
+gus.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 297, 596, 172, 168
+arm_r
+bounds: 324, 315, 173, 279
+head
+bounds: 2, 575, 293, 218
+skirt
+bounds: 2, 2, 410, 311
+torso
+bounds: 2, 315, 320, 258

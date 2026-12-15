@@ -1,0 +1,13 @@
+cedric.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 314, 317, 177, 281
+arm_r
+bounds: 2, 799, 110, 167
+head
+bounds: 2, 579, 310, 218
+skirt
+bounds: 2, 2, 423, 313
+torso
+bounds: 2, 317, 299, 260

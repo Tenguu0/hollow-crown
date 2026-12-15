@@ -1,0 +1,15 @@
+isolte.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 606, 171, 218
+arm_r
+bounds: 2, 379, 187, 225
+head
+bounds: 2, 2, 456, 165
+leg_l
+bounds: 191, 410, 172, 239
+leg_r
+bounds: 324, 169, 174, 239
+torso
+bounds: 2, 169, 320, 208

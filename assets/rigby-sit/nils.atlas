@@ -1,0 +1,13 @@
+nils.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 299, 322, 169, 286
+arm_r
+bounds: 299, 610, 136, 282
+head
+bounds: 2, 588, 295, 224
+skirt
+bounds: 2, 2, 400, 318
+torso
+bounds: 2, 322, 273, 264

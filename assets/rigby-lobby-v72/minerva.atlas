@@ -1,0 +1,15 @@
+minerva.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 326, 265, 141, 246
+arm_r
+bounds: 2, 413, 143, 236
+head
+bounds: 2, 230, 322, 181
+leg_l
+bounds: 326, 2, 142, 261
+leg_r
+bounds: 147, 413, 128, 261
+torso
+bounds: 2, 2, 264, 226

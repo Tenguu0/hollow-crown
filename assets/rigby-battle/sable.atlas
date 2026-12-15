@@ -1,0 +1,15 @@
+sable.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 310, 2, 146, 184
+arm_r
+bounds: 310, 188, 144, 185
+head
+bounds: 2, 176, 273, 131
+leg_l
+bounds: 2, 309, 152, 185
+leg_r
+bounds: 156, 309, 152, 185
+torso
+bounds: 2, 2, 263, 172

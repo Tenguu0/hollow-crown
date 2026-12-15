@@ -1,0 +1,15 @@
+jago.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 364, 221, 143, 215
+arm_r
+bounds: 159, 376, 144, 206
+head
+bounds: 159, 221, 203, 153
+leg_l
+bounds: 272, 2, 155, 217
+leg_r
+bounds: 2, 204, 155, 217
+torso
+bounds: 2, 2, 268, 200

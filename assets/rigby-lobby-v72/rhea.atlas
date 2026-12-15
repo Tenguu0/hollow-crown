@@ -1,0 +1,15 @@
+rhea.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 338, 2, 172, 209
+arm_r
+bounds: 2, 575, 166, 210
+head
+bounds: 2, 197, 334, 152
+leg_l
+bounds: 2, 351, 173, 222
+leg_r
+bounds: 177, 351, 173, 222
+torso
+bounds: 2, 2, 325, 193

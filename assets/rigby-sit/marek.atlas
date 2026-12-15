@@ -1,0 +1,13 @@
+marek.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 386, 2, 120, 291
+arm_r
+bounds: 300, 333, 159, 286
+head
+bounds: 2, 606, 252, 228
+skirt
+bounds: 2, 2, 382, 329
+torso
+bounds: 2, 333, 296, 271

@@ -1,0 +1,15 @@
+sella.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 386, 175, 227
+arm_r
+bounds: 179, 418, 167, 227
+head
+bounds: 2, 2, 430, 171
+leg_l
+bounds: 2, 615, 164, 241
+leg_r
+bounds: 311, 175, 165, 241
+torso
+bounds: 2, 175, 307, 209

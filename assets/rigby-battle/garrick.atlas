@@ -1,0 +1,15 @@
+garrick.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 148, 330, 136, 198
+arm_r
+bounds: 2, 330, 144, 192
+head
+bounds: 2, 188, 329, 140
+leg_l
+bounds: 333, 2, 155, 198
+leg_r
+bounds: 333, 202, 155, 198
+torso
+bounds: 2, 2, 267, 184

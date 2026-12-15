@@ -1,0 +1,15 @@
+orlando.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 150, 348, 142, 200
+arm_r
+bounds: 2, 348, 146, 209
+head
+bounds: 2, 198, 317, 148
+leg_l
+bounds: 321, 2, 156, 210
+leg_r
+bounds: 321, 214, 156, 210
+torso
+bounds: 2, 2, 271, 194

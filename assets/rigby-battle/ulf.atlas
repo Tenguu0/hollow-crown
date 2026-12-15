@@ -1,0 +1,15 @@
+ulf.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 150, 424, 143, 207
+arm_r
+bounds: 2, 346, 146, 207
+head
+bounds: 2, 196, 279, 148
+leg_l
+bounds: 283, 2, 155, 209
+leg_r
+bounds: 283, 213, 155, 209
+torso
+bounds: 2, 2, 269, 192

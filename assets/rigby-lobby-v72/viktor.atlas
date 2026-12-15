@@ -1,0 +1,15 @@
+viktor.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 180, 392, 139, 234
+arm_r
+bounds: 332, 2, 174, 182
+head
+bounds: 2, 219, 404, 171
+leg_l
+bounds: 2, 392, 176, 248
+leg_r
+bounds: 2, 642, 176, 248
+torso
+bounds: 2, 2, 328, 215

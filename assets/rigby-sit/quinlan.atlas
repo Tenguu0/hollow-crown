@@ -1,0 +1,13 @@
+quinlan.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 312, 324, 170, 287
+arm_r
+bounds: 2, 817, 171, 195
+head
+bounds: 2, 591, 290, 224
+skirt
+bounds: 2, 2, 397, 320
+torso
+bounds: 2, 324, 308, 265

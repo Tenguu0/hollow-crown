@@ -1,0 +1,15 @@
+hollis.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 238, 159, 103, 217
+arm_r
+bounds: 398, 2, 104, 217
+head
+bounds: 196, 2, 200, 155
+leg_l
+bounds: 2, 205, 116, 218
+leg_r
+bounds: 120, 205, 116, 218
+torso
+bounds: 2, 2, 192, 201

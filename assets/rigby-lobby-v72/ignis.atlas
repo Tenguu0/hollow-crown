@@ -1,0 +1,15 @@
+ignis.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 180, 402, 175, 239
+arm_r
+bounds: 180, 643, 173, 241
+head
+bounds: 2, 225, 412, 175
+leg_l
+bounds: 2, 402, 176, 256
+leg_r
+bounds: 2, 660, 176, 256
+torso
+bounds: 2, 2, 329, 221

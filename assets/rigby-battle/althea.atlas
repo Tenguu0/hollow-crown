@@ -1,0 +1,15 @@
+althea.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 276, 2, 80, 222
+arm_r
+bounds: 193, 162, 81, 220
+head
+bounds: 153, 2, 115, 158
+leg_l
+bounds: 98, 210, 93, 225
+leg_r
+bounds: 2, 210, 94, 225
+torso
+bounds: 2, 2, 149, 206

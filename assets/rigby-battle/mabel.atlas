@@ -1,0 +1,15 @@
+mabel.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 140, 357, 128, 201
+arm_r
+bounds: 272, 2, 145, 214
+head
+bounds: 2, 202, 268, 153
+leg_l
+bounds: 272, 218, 141, 215
+leg_r
+bounds: 2, 357, 136, 215
+torso
+bounds: 2, 2, 241, 198

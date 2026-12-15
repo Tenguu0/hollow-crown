@@ -1,0 +1,13 @@
+ibb.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 796, 168, 141
+arm_r
+bounds: 318, 316, 171, 280
+head
+bounds: 2, 577, 225, 217
+skirt
+bounds: 2, 2, 390, 312
+torso
+bounds: 2, 316, 314, 259

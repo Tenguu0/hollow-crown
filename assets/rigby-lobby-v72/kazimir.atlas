@@ -1,0 +1,15 @@
+kazimir.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 247, 190, 108, 253
+arm_r
+bounds: 357, 190, 99, 253
+head
+bounds: 226, 2, 204, 186
+leg_l
+bounds: 125, 237, 120, 270
+leg_r
+bounds: 2, 237, 121, 270
+torso
+bounds: 2, 2, 222, 233

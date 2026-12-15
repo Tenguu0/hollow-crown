@@ -1,0 +1,13 @@
+kara.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 313, 307, 184, 272
+arm_r
+bounds: 2, 774, 100, 124
+head
+bounds: 2, 561, 255, 211
+skirt
+bounds: 2, 2, 465, 303
+torso
+bounds: 2, 307, 309, 252

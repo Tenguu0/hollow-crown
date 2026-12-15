@@ -1,0 +1,15 @@
+vex.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 583, 145, 215
+arm_r
+bounds: 161, 381, 148, 215
+head
+bounds: 2, 2, 356, 158
+leg_l
+bounds: 277, 162, 157, 217
+leg_r
+bounds: 2, 364, 157, 217
+torso
+bounds: 2, 162, 273, 200

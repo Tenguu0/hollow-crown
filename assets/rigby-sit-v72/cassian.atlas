@@ -1,0 +1,13 @@
+cassian.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 293, 325, 146, 268
+arm_r
+bounds: 293, 595, 94, 268
+head
+bounds: 2, 572, 289, 217
+skirt
+bounds: 2, 2, 415, 321
+torso
+bounds: 2, 325, 289, 245

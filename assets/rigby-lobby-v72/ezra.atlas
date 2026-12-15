@@ -1,0 +1,15 @@
+ezra.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 626, 168, 221
+arm_r
+bounds: 173, 420, 175, 217
+head
+bounds: 2, 2, 370, 179
+leg_l
+bounds: 2, 389, 169, 235
+leg_r
+bounds: 326, 183, 173, 235
+torso
+bounds: 2, 183, 322, 204

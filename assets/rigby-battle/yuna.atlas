@@ -1,0 +1,15 @@
+yuna.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 131, 322, 153, 150
+arm_r
+bounds: 314, 197, 139, 193
+head
+bounds: 2, 183, 310, 137
+leg_l
+bounds: 314, 2, 149, 193
+leg_r
+bounds: 2, 322, 127, 193
+torso
+bounds: 2, 2, 258, 179

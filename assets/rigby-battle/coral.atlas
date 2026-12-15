@@ -1,0 +1,15 @@
+coral.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 371, 2, 65, 210
+arm_r
+bounds: 190, 2, 74, 211
+head
+bounds: 266, 2, 103, 151
+leg_l
+bounds: 2, 200, 92, 212
+leg_r
+bounds: 96, 200, 92, 212
+torso
+bounds: 2, 2, 137, 196

@@ -1,0 +1,13 @@
+dav.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 328, 2, 127, 254
+arm_r
+bounds: 243, 514, 112, 230
+head
+bounds: 243, 307, 241, 205
+skirt
+bounds: 2, 2, 324, 303
+torso
+bounds: 2, 307, 239, 232

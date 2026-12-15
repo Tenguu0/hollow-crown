@@ -1,0 +1,15 @@
+sisterwren.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 297, 233, 98, 226
+arm_r
+bounds: 298, 2, 66, 226
+head
+bounds: 2, 213, 182, 161
+leg_l
+bounds: 186, 2, 110, 229
+leg_r
+bounds: 186, 233, 109, 229
+torso
+bounds: 2, 2, 170, 209

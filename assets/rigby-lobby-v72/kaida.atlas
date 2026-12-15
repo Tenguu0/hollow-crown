@@ -1,0 +1,15 @@
+kaida.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 180, 435, 161, 239
+arm_r
+bounds: 2, 656, 176, 239
+head
+bounds: 2, 2, 414, 175
+leg_l
+bounds: 2, 400, 169, 254
+leg_r
+bounds: 331, 179, 175, 254
+torso
+bounds: 2, 179, 327, 219

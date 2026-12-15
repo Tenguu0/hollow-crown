@@ -1,0 +1,15 @@
+walt.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 333, 2, 148, 202
+arm_r
+bounds: 149, 410, 134, 202
+head
+bounds: 2, 2, 329, 143
+leg_l
+bounds: 252, 206, 145, 202
+leg_r
+bounds: 2, 337, 145, 202
+torso
+bounds: 2, 147, 248, 188

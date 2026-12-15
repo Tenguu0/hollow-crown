@@ -1,0 +1,13 @@
+cassian.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 311, 341, 165, 299
+arm_r
+bounds: 297, 642, 112, 300
+head
+bounds: 2, 620, 293, 234
+skirt
+bounds: 2, 2, 418, 337
+torso
+bounds: 2, 341, 307, 277

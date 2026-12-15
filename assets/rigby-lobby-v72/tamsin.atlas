@@ -1,0 +1,15 @@
+tamsin.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 675, 161, 246
+arm_r
+bounds: 165, 447, 153, 246
+head
+bounds: 2, 2, 397, 180
+leg_l
+bounds: 306, 184, 162, 261
+leg_r
+bounds: 2, 412, 161, 261
+torso
+bounds: 2, 184, 302, 226

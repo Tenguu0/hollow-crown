@@ -1945,19 +1945,19 @@
   ],
   "gear_price_by_rarity": {
    "N": {
-    "gold": 30
+    "gold": 60
    },
    "R": {
-    "gold": 80
+    "gold": 240
    },
    "SR": {
-    "gold": 200
+    "gold": 750
    },
    "SSR": {
-    "gold": 450
+    "gold": 1800
    },
    "UR": {
-    "gems": 40
+    "gems": 120
    }
   }
  },
@@ -2047,6 +2047,46 @@
     "id": "auto",
     "pts": 20,
     "key": "questAuto"
+   },
+   {
+    "id": "shop",
+    "pts": 10,
+    "key": "questShop"
+   },
+   {
+    "id": "craft",
+    "pts": 10,
+    "key": "questCraft"
+   },
+   {
+    "id": "expedition",
+    "pts": 10,
+    "key": "questExpedition"
+   },
+   {
+    "id": "hard",
+    "pts": 10,
+    "key": "questHard"
+   },
+   {
+    "id": "hunt",
+    "pts": 10,
+    "key": "questHunt"
+   },
+   {
+    "id": "sweep",
+    "pts": 10,
+    "key": "questSweep"
+   },
+   {
+    "id": "talent",
+    "pts": 10,
+    "key": "questTalent"
+   },
+   {
+    "id": "reforge",
+    "pts": 10,
+    "key": "questReforge"
    }
   ],
   "quest_names": {
@@ -2066,30 +2106,41 @@
    "questGold": "Earn 200 gold",
    "questSummon2": "Summon 2 times",
    "questFullParty": "Win a battle with a full party of 4",
-   "questAuto": "Win 1 battle using Auto-Battle"
+   "questAuto": "Win 1 battle using Auto-Battle",
+   "questShop": "Buy 1 item in the Shop",
+   "questCraft": "Craft 1 item",
+   "questExpedition": "Complete 1 expedition",
+   "questHard": "Win 1 Hard stage",
+   "questHunt": "Win 1 Hunt",
+   "questSweep": "Sweep 1 stage",
+   "questTalent": "Buy 1 talent",
+   "questReforge": "Reforge 1 equipment"
   },
   "chests": [
    {
     "pts": 20,
-    "gold": 50
+    "gold": 80
    },
    {
     "pts": 40,
-    "potion": 1,
-    "ether": 1
+    "energy": 20,
+    "potion": 1
    },
    {
     "pts": 60,
-    "gems": 5
+    "gems": 8
    },
    {
     "pts": 80,
-    "gold": 100
+    "gold": 150,
+    "energy": 20
    },
    {
     "pts": 100,
-    "gems": 10,
-    "feather": 1
+    "gems": 15,
+    "energy": 40,
+    "feather": 1,
+    "voucher_premium": 1
    }
   ],
   "note": "QUEST_DEFS hanya berisi id/pts/key; nama & deskripsi misi diambil dari string T (questWin3 dst) — dicantumkan di quest_names."
@@ -2490,13 +2541,13 @@
   }
  },
  "energy": {
-  "max": 100,
-  "normal_cost": 5,
-  "boss_cost": 10,
-  "regen_minutes": 5,
+  "max": 150,
+  "normal_cost": 8,
+  "boss_cost": 16,
+  "regen_minutes": 6,
   "regen_amount": 1,
-  "refill_gems": 30,
-  "note": "Biaya masuk stage biasa 5, boss/miniboss 10. Regen 1 per 5 menit termasuk offline (save menyimpan energy + energyUpdatedAt). Refill 30 Dawn Gems = isi penuh. Total biaya 51 stage = 310 (40x5 + 11x10); stok awal 100 hanya ~32% — tidak bisa tamat sekali jalan (lihat CONTENT-NOTES.md §9)."
+  "refill_gems": 40,
+  "note": "v7.2: max 150 api jiwa violet, stage biasa 8, boss 16, regen 1/6 menit (10/jam, penuh 15 jam). Quest harian/mingguan memberi energy."
  },
  "skill_enhance": {
   "_meta": "Skill Enhancement ala Epic Seven (audit #23). Tiap skill tiap hero bisa +1..+3. Potency +10%/level (damage/heal/shield/buff%/regen%/revive%/mult2). Lv2: MP cost -1. Lv3: cooldown -1 (bila base CD>0; bila CD 0, MP -1 lagi). Skill durasi (buffDef/debuff): 2 -> 3 giliran mulai Lv2. Biaya per rarity: material chapter sesuai rarity (N/R thornwood, SR ember-coal, SSR frost-crystal, UR void-shard) + dawn-ore + gold. Detail + hitungan grind: data/CONTENT-NOTES.md §14.",

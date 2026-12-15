@@ -1,0 +1,13 @@
+brigid.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 345, 2, 133, 262
+arm_r
+bounds: 256, 531, 116, 261
+head
+bounds: 256, 317, 250, 212
+skirt
+bounds: 2, 2, 341, 313
+torso
+bounds: 2, 317, 252, 240

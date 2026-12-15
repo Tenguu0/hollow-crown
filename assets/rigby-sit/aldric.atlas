@@ -1,0 +1,13 @@
+aldric.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 324, 658, 167, 307
+arm_r
+bounds: 339, 349, 170, 307
+head
+bounds: 2, 634, 320, 240
+skirt
+bounds: 2, 2, 434, 345
+torso
+bounds: 2, 349, 335, 283

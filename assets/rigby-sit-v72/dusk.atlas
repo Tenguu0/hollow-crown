@@ -1,0 +1,13 @@
+dusk.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 734, 150, 249
+arm_r
+bounds: 298, 301, 158, 184
+head
+bounds: 2, 531, 230, 201
+skirt
+bounds: 2, 2, 416, 297
+torso
+bounds: 2, 301, 294, 228

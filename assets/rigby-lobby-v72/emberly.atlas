@@ -1,0 +1,15 @@
+emberly.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 349, 399, 154, 239
+arm_r
+bounds: 174, 654, 173, 239
+head
+bounds: 2, 223, 401, 174
+leg_l
+bounds: 2, 399, 172, 253
+leg_r
+bounds: 2, 654, 170, 253
+torso
+bounds: 2, 2, 320, 219

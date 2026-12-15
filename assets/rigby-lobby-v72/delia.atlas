@@ -1,0 +1,15 @@
+delia.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 179, 427, 170, 235
+arm_r
+bounds: 2, 644, 175, 235
+head
+bounds: 2, 2, 462, 172
+leg_l
+bounds: 2, 393, 174, 249
+leg_r
+bounds: 330, 176, 175, 249
+torso
+bounds: 2, 176, 326, 215

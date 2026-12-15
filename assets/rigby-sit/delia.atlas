@@ -1,0 +1,13 @@
+delia.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 358, 2, 150, 294
+arm_r
+bounds: 297, 563, 159, 294
+head
+bounds: 2, 333, 368, 228
+skirt
+bounds: 2, 2, 354, 329
+torso
+bounds: 2, 563, 293, 271

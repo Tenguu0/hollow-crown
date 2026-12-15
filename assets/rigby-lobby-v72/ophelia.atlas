@@ -1,0 +1,15 @@
+ophelia.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 388, 57, 101
+arm_r
+bounds: 198, 250, 112, 232
+head
+bounds: 2, 217, 194, 169
+leg_l
+bounds: 198, 2, 111, 246
+leg_r
+bounds: 311, 2, 104, 246
+torso
+bounds: 2, 2, 174, 213

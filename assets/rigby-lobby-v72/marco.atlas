@@ -1,0 +1,15 @@
+marco.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 174, 376, 161, 225
+arm_r
+bounds: 322, 2, 171, 186
+head
+bounds: 2, 210, 398, 164
+leg_l
+bounds: 2, 376, 170, 238
+leg_r
+bounds: 337, 376, 144, 238
+torso
+bounds: 2, 2, 318, 206

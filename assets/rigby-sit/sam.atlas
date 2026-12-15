@@ -1,0 +1,13 @@
+sam.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 255, 535, 130, 280
+arm_r
+bounds: 314, 2, 133, 280
+head
+bounds: 255, 316, 243, 217
+skirt
+bounds: 2, 2, 310, 312
+torso
+bounds: 2, 316, 251, 259

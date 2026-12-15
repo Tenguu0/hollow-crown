@@ -1,0 +1,15 @@
+tobias.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 338, 2, 107, 252
+arm_r
+bounds: 223, 2, 113, 252
+head
+bounds: 2, 272, 207, 185
+leg_l
+bounds: 113, 2, 108, 268
+leg_r
+bounds: 2, 2, 109, 268
+torso
+bounds: 223, 256, 195, 232

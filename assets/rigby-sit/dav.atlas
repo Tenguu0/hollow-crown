@@ -1,0 +1,13 @@
+dav.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 330, 2, 145, 285
+arm_r
+bounds: 330, 289, 130, 263
+head
+bounds: 2, 589, 256, 223
+skirt
+bounds: 2, 2, 326, 319
+torso
+bounds: 2, 323, 271, 264

@@ -1,0 +1,15 @@
+lyra.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 333, 133, 200
+arm_r
+bounds: 137, 333, 132, 200
+head
+bounds: 2, 189, 314, 142
+leg_l
+bounds: 318, 2, 146, 200
+leg_r
+bounds: 318, 204, 146, 200
+torso
+bounds: 2, 2, 250, 185

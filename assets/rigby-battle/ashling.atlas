@@ -1,0 +1,15 @@
+ashling.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 2, 200, 103, 211
+arm_r
+bounds: 313, 216, 105, 211
+head
+bounds: 195, 2, 168, 150
+leg_l
+bounds: 365, 2, 116, 212
+leg_r
+bounds: 195, 154, 116, 212
+torso
+bounds: 2, 2, 191, 196

@@ -1,0 +1,13 @@
+jory.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 309, 584, 181, 283
+arm_r
+bounds: 2, 807, 183, 192
+head
+bounds: 2, 584, 305, 221
+skirt
+bounds: 2, 2, 438, 316
+torso
+bounds: 2, 320, 331, 262

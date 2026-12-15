@@ -1,0 +1,13 @@
+theron.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 322, 340, 166, 300
+arm_r
+bounds: 277, 642, 132, 263
+head
+bounds: 2, 619, 273, 234
+skirt
+bounds: 2, 2, 406, 336
+torso
+bounds: 2, 340, 318, 277

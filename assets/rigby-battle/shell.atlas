@@ -1,0 +1,15 @@
+shell.webp
+size: 512, 1024
+filter: Linear, Linear
+arm_l
+bounds: 139, 430, 133, 211
+arm_r
+bounds: 2, 352, 135, 211
+head
+bounds: 2, 200, 259, 150
+leg_l
+bounds: 263, 2, 146, 212
+leg_r
+bounds: 263, 216, 146, 212
+torso
+bounds: 2, 2, 250, 196

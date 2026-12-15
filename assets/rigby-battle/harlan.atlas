@@ -1,0 +1,15 @@
+harlan.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 254, 159, 112, 217
+arm_r
+bounds: 368, 159, 113, 199
+head
+bounds: 213, 2, 205, 155
+leg_l
+bounds: 2, 205, 124, 218
+leg_r
+bounds: 128, 205, 124, 218
+torso
+bounds: 2, 2, 209, 201

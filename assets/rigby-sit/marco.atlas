@@ -1,0 +1,13 @@
+marco.webp
+size: 1024, 1024
+filter: Linear, Linear
+arm_l
+bounds: 788, 2, 188, 287
+arm_r
+bounds: 754, 291, 189, 223
+head
+bounds: 438, 269, 314, 223
+skirt
+bounds: 2, 2, 434, 320
+torso
+bounds: 438, 2, 348, 265

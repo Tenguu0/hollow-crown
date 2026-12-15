@@ -1,0 +1,15 @@
+lyra.webp
+size: 512, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 166, 405, 160, 223
+arm_r
+bounds: 2, 612, 157, 223
+head
+bounds: 2, 2, 417, 163
+leg_l
+bounds: 305, 167, 162, 236
+leg_r
+bounds: 2, 374, 162, 236
+torso
+bounds: 2, 167, 301, 205

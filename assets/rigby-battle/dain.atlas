@@ -1,0 +1,15 @@
+dain.webp
+size: 512, 512
+filter: Linear, Linear
+arm_l
+bounds: 363, 190, 142, 185
+arm_r
+bounds: 216, 190, 145, 187
+head
+bounds: 2, 366, 212, 132
+leg_l
+bounds: 269, 2, 153, 186
+leg_r
+bounds: 2, 178, 153, 186
+torso
+bounds: 2, 2, 265, 174

@@ -1,0 +1,13 @@
+verse.webp
+size: 1024, 1024
+filter: Linear, Linear
+arm_l
+bounds: 748, 285, 145, 275
+arm_r
+bounds: 833, 2, 168, 281
+head
+bounds: 413, 2, 418, 218
+skirt
+bounds: 2, 2, 409, 313
+torso
+bounds: 413, 222, 333, 260

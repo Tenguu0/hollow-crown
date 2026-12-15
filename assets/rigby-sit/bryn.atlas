@@ -1,0 +1,13 @@
+bryn.webp
+size: 1024, 1024
+filter: Linear, Linear
+arm_l
+bounds: 2, 483, 189, 280
+arm_r
+bounds: 193, 316, 162, 280
+head
+bounds: 469, 263, 392, 218
+skirt
+bounds: 2, 2, 465, 312
+torso
+bounds: 469, 2, 357, 259
