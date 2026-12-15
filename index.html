@@ -9,7 +9,7 @@
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
 <link rel="preload" as="script" href="assets/lib/phaser.min.js">
-<link rel="preload" as="script" href="main.js?v=57">
+<link rel="preload" as="script" href="main.js?v=58">
 <link rel="preload" as="image" href="assets/cardbg/kael.webp">
 <link rel="preload" as="image" href="assets/bg/logo-lockup.webp">
 <style>
@@ -344,7 +344,7 @@
       document.head.appendChild(s);
     }
     function loadMain(){
-      loadPlain('main.js?v=57',
+      loadPlain('main.js?v=58',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…'); },
         function(){ window.__hcFail && window.__hcFail('Kode game gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
     }

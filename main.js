@@ -31,6 +31,12 @@ const HERO_QUOTES = {
   mira:{name:'MIRA CANDLEKEEP · SSR', id:'\u201CSeseorang harus menjaga lilin tetap menyala.\u201D', en:'\u201CSomeone has to keep the candles lit.\u201D'},
   ryn:{name:'RYN THORNCOURT · SSR', id:'\u201CKoinnya tidak pernah jatuh. Kutangkap. Angka — aku tinggal.\u201D', en:'\u201CThe coin never landed. I caught it. Heads — I stay.\u201D'},
   elara:{name:'ELARA THORNVALE · UR', id:'\u201CDuri Hollow King memanggil namaku. Aku masih mendengar suara kakakku.\u201D', en:'\u201CThe Hollow King\u2019s thorns call my name. I still hear my brother.\u201D'},
+  aldric:{name:'ALDRIC FIRSTKNIGHT · UR', id:'\u201CSeribu tahun aku menjaga gerbang ini. Mahkota belum menemukan pewarisnya.\u201D', en:'\u201CA thousand years I have kept this gate. The crown has not found its heir.\u201D'},
+  aurel:{name:'AUREL DAWNCRYSTAL · UR', id:'\u201CBara terakhir Dawn Crystal berdetak di dadaku. Aku akan menyalakannya lagi.\u201D', en:'\u201CThe Dawn Crystal\u2019s last ember beats in my chest. I will rekindle it.\u201D'},
+  nyx:{name:'NYX HOLLOWBORN · UR', id:'\u201CAku berjalan keluar dari Hollow membawa kesunyiannya. Kini aku kembali mengajarinya berakhir.\u201D', en:'\u201CI walked out of the Hollow carrying its silence. Now I return to teach it to end.\u201D'},
+  vex:{name:'VEX THORNCOURT · UR', id:'\u201CAku mengutuk Thorn King pertama. Kutukan terakhir kusimpan untuk Hollow King.\u201D', en:'\u201CI cursed the first Thorn King. I keep the last curse for the Hollow King.\u201D'},
+  seraphine:{name:'SERAPHINE VAYNE · UR', id:'\u201CPutri Raja Iblis, terikat kontrak fajar. Pihakku kupilih sendiri.\u201D', en:'\u201CDaughter of the Demon King, bound by a dawn contract. I choose my own side.\u201D'},
+  morvain:{name:'MORVAIN CORVATH · UR', id:'\u201CAku menjual bayanganku ke Hollow King. Mahkota Fajar akan kuambil lebih dulu.\u201D', en:'\u201CI sold my shadow to the Hollow King. I will take the Dawn Crown first.\u201D'},
 };
 // v5.0 lore ringkas poster loading (asal + ambisi, tampil di bawah quote)
 const HERO_LORE_SHORT = {
@@ -39,6 +45,12 @@ const HERO_LORE_SHORT = {
   mira:{id:'Asal: Dusun yang hilang dari peta · Ambisi: menjaga lilin Eldoria',en:'Origin: A hamlet erased from maps · Ambition: keep Eldoria\u2019s candles lit'},
   ryn:{id:'Asal: Gang Thorn Court · Ambisi: mencuri mahkota Hollow King lagi',en:'Origin: Thorn Court alleys · Ambition: steal the Hollow King\u2019s crown again'},
   elara:{id:'Asal: Desa penjaga Eldoria · Ambisi: memutus duri dari dalam',en:'Origin: Guard village of Eldoria · Ambition: break the thorns from within'},
+  aldric:{id:'Asal: Pengawal First Knight · Ambisi: menepati sumpah seribu tahun',en:'Origin: First Knight\u2019s guard · Ambition: keep the thousand-year oath'},
+  aurel:{id:'Asal: Biara Dawn Crystal · Ambisi: menyalakan kembali Dawn Crystal',en:'Origin: Dawn Crystal monastery · Ambition: rekindle the Dawn Crystal'},
+  nyx:{id:'Asal: Di dalam Hollow · Ambisi: mengajari kesunyian cara berakhir',en:'Origin: Inside the Hollow · Ambition: teach silence how to end'},
+  vex:{id:'Asal: Thorn Court lama · Ambisi: mengutuk Hollow King terakhir',en:'Origin: The old Thorn Court · Ambition: curse the last Hollow King'},
+  seraphine:{id:'Asal: Keluarga Vayne · Ambisi: menentukan sendiri pihaknya',en:'Origin: House Vayne · Ambition: choose her own side'},
+  morvain:{id:'Asal: Keluarga Corvath · Ambisi: mencuri Mahkota Fajar lebih dulu',en:'Origin: House Corvath · Ambition: steal the Dawn Crown first'},
 };
 function loreOf(id){ return (HC.lore && HC.lore[id]) || null; }
 function heroFullName(id){ const L=loreOf(id), h=heroDef(id); return (L && L.full_name) || (h ? h.name : id); }
@@ -52,7 +64,7 @@ function loreText(id){
     + (idn ? '\n\nAMBISI\n' : '\n\nAMBITION\n') + (idn ? L.ambition_id : L.ambition_en);
 }
 function cardBgKey(id){ return 'cardbg-' + id; }
-// v5.7 kartu anime komposit premium semua hero (assets/cards, tools-v57/make-cards.py)
+// v5.8 kartu anime blend penuh semua hero (assets/cards, tools-v58/make-cards.py)
 function cardKey(id){ return 'card-' + id; }
 function addCardImage(scene, x, y, id, w, h){
   const key = scene.textures.exists(cardKey(id)) ? cardKey(id) : portraitKey(id);
@@ -4950,7 +4962,7 @@ const CUT_EXCLUDE = ['elara'];
 function portraitPath(id){
   return (MAIN_HEROES.includes(id) || CUT_EXCLUDE.includes(id))
     ? 'assets/heroes/' + id + '.webp'
-    : 'assets/heroes-cut/' + id + '.webp?v=57';
+    : 'assets/heroes-cut/' + id + '.webp?v=58';
 }
 function enemyKey(id){ return 'enemy-' + id; }
 
@@ -4959,7 +4971,7 @@ function enemyKey(id){ return 'enemy-' + id; }
    cover + figur hero setinggi layar menempel tepi bawah, gradasi gelap
    kiri/bawah untuk quote — TANPA kotak/panel (kritik Zulfan 02:18 WIB).
    Slide terakhir Elara memakai poster UR cover penuh. */
-const POSTER_SLIDES = ['kael', 'lyra', 'mira', 'ryn', 'elara'];
+const POSTER_SLIDES = ['elara', 'aldric', 'aurel', 'nyx', 'vex', 'seraphine', 'morvain']; // v5.8 UR-only, splash dibakar satu gambar
 let ROSTER_IDS = POSTER_SLIDES.slice();
 function makeFullPoster(s, qx, qy, qWidth, qOriginX){
   const W = SW(s), H = SH(s), land = W > H;
@@ -4996,22 +5008,15 @@ function makeFullPoster(s, qx, qy, qWidth, qOriginX){
       fontStyle: 'italic', wordWrap: { width: qWidth } }).setDepth(3);
   loreLine.setShadow(0, 2, '#000', 5, true, true);
   const show = (id) => {
-    const key = id === 'elara'
-      ? (land && s.textures.exists('bg/introElaraL') ? 'bg/introElaraL'
-        : (!land && s.textures.exists('bg/introElaraP') ? 'bg/introElaraP' : 'summon-ur-poster'))
-      : 'dyn-' + id;
-    setBg(id);
+    // v5.8: splash UR dibakar satu gambar penuh (figur+scene satu lukisan),
+    // tidak ada cutout ditempel di atas background terpisah.
+    const key = 'splash-' + id + (land ? '-landscape' : '-portrait');
+    bgImg.setAlpha(0);
     if (!s.textures.exists(key)) return false;
     back.setTexture(key);
-    if (id === 'elara'){
-      back.setOrigin(0.5, 0.5).setPosition(W/2, H/2);
-      back.setScale(Math.max(W / back.width, H / back.height));
-      back.clearTint();
-    } else {
-      back.setOrigin(0.5, 1).setPosition(land ? W * 0.72 : W * 0.56, H + 6);
-      back.setScale((land ? H * 1.02 : H * 0.88) / back.height);
-      back.setTint(0xdbe4ff);
-    }
+    back.setOrigin(0.5, 0.5).setPosition(W/2, H/2);
+    back.setScale(Math.max(W / back.width, H / back.height));
+    back.clearTint();
     back.setDepth(1.2); front.setDepth(1.1);
     s.tweens.add({ targets: back, alpha: 1, duration: 700, ease: 'Sine.easeOut' });
     s.tweens.add({ targets: front, alpha: 0, duration: 700, ease: 'Sine.easeIn' });
@@ -5058,7 +5063,7 @@ class BootScene extends Phaser.Scene {
         bootLogo.setScale(Math.min(landB ? 330 : 270, W * 0.72) / bootLogo.width);
         bootLogo.setAlpha(1); bootTitle.setAlpha(0);
       }
-      if (!slideShown && key.indexOf('dyn-') === 0) showSlide();
+      if (!slideShown && key.indexOf('splash-') === 0) showSlide();
     });
     this.time.addEvent({ delay: 5000, loop: true, callback: () => { slideIdx++; showSlide(); } });
     this.load.on('progress', (pr) => {
@@ -5074,9 +5079,12 @@ class BootScene extends Phaser.Scene {
     this.load.image('bg/logo', 'assets/bg/logo-lockup.webp');
     for (const id of MAIN_HEROES) this.load.image('dyn-' + id, 'assets/sprites-v40/dyn-' + id + '.webp');
     this.load.image('summon-ur-poster', 'assets/sprites-v40/summon-ur-poster.webp');
-    for (const id of POSTER_SLIDES) this.load.image(cardBgKey(id), 'assets/cardbg/' + id + '.webp');
-    this.load.image('bg/introElaraL', 'assets/sprites-v40/intro-elara-v52-landscape.webp?v=57');
-    this.load.image('bg/introElaraP', 'assets/sprites-v40/intro-elara-v52-portrait.webp?v=57');
+    for (const id of POSTER_SLIDES){
+      this.load.image('splash-' + id + '-portrait', 'assets/splash/' + id + '-portrait.webp?v=58');
+      this.load.image('splash-' + id + '-landscape', 'assets/splash/' + id + '-landscape.webp?v=58');
+    }
+    this.load.image('bg/introElaraL', 'assets/sprites-v40/intro-elara-v52-landscape.webp?v=58');
+    this.load.image('bg/introElaraP', 'assets/sprites-v40/intro-elara-v52-portrait.webp?v=58');
     // --- data ---
     this.load.json('heroes', 'data/heroes.json');
     this.load.json('lore', 'data/lore.json');
@@ -5147,20 +5155,20 @@ class BootScene extends Phaser.Scene {
         HC.deferredPhase2 = true;
         this.load.maxParallelDownloads = 2;
         for (const id of ROSTER_IDS) if (!this.textures.exists(cardKey(id)))
-          this.load.image(cardKey(id), 'assets/cards/' + id + '.webp?v=57');
+          this.load.image(cardKey(id), 'assets/cards/' + id + '.webp?v=58');
         // v5.7 background battle khas tiap chapter + varian musuh per chapter
         for (let n = 1; n <= 18; n++)
           if (!this.textures.exists('stagebg-ch' + n))
-            this.load.image('stagebg-ch' + n, 'assets/stagebg/ch' + n + '.webp?v=57');
+            this.load.image('stagebg-ch' + n, 'assets/stagebg/ch' + n + '.webp?v=58');
         const enemyIds = new Set();
         for (const e of ((HC.tuning && HC.tuning.enemies) || [])) enemyIds.add(e.id);
         for (const e of ((HC.chaptersData && HC.chaptersData.enemies) || [])) enemyIds.add(e.id);
         for (const id of enemyIds)
           if (!this.textures.exists('enemyv57-' + id))
-            this.load.image('enemyv57-' + id, 'assets/enemies-v57/' + id + '.webp?v=57');
+            this.load.image('enemyv57-' + id, 'assets/enemies-v57/' + id + '.webp?v=58');
         for (const g of ((HC.tuning && HC.tuning.equipment && HC.tuning.equipment.items) || []))
           if (!this.textures.exists('gear-' + g.id))
-            this.load.image('gear-' + g.id, 'assets/gear/' + g.id + '.webp?v=57');
+            this.load.image('gear-' + g.id, 'assets/gear/' + g.id + '.webp?v=58');
         for (const m of ['music-title','music-hub','music-explore','music-battle','music-boss'])
           if (!this.cache.audio.exists(m)) this.load.audio(m, 'assets/audio/' + m + '.mp3');
         this.load.once('complete', () => {
@@ -5184,10 +5192,10 @@ class BootScene extends Phaser.Scene {
     // v5.2: meja bundar lukisan di foreground tengah (pusat lingkaran hero),
     // background landscape + portrait terpisah + overlay meja untuk depth
     // (hero belakang di belakang meja, hero depan di depan meja).
-    this.load.image('bg/lobby', 'assets/sprites-v40/lobby-bg-v52-landscape.webp?v=57');
-    this.load.image('bg/hubP', 'assets/sprites-v40/lobby-bg-v52-portrait.webp?v=57');
-    this.load.image('lobby-table-land', 'assets/sprites-v40/lobby-table-v52-landscape.webp?v=57');
-    this.load.image('lobby-table-port', 'assets/sprites-v40/lobby-table-v52-portrait.webp?v=57');
+    this.load.image('bg/lobby', 'assets/sprites-v40/lobby-bg-v52-landscape.webp?v=58');
+    this.load.image('bg/hubP', 'assets/sprites-v40/lobby-bg-v52-portrait.webp?v=58');
+    this.load.image('lobby-table-land', 'assets/sprites-v40/lobby-table-v52-landscape.webp?v=58');
+    this.load.image('lobby-table-port', 'assets/sprites-v40/lobby-table-v52-portrait.webp?v=58');
     for (const id of MAIN_HEROES){
       this.load.image('fig-' + id, 'assets/sprites-v40/' + id + '.webp');
       this.load.image('sit-chair-' + id, 'assets/sprites-v40/sit-chair-' + id + '.webp');
@@ -5197,7 +5205,7 @@ class BootScene extends Phaser.Scene {
       this.load.image('cast-' + id, 'assets/sprites-v40/cast-' + id + '.webp');
       this.load.image('hit-' + id, 'assets/sprites-v40/hit-' + id + '.webp');
     }
-    this.load.image('bg/hub', 'assets/sprites-v40/lobby-bg-v52-landscape.webp?v=57');
+    this.load.image('bg/hub', 'assets/sprites-v40/lobby-bg-v52-landscape.webp?v=58');
     // v4.3 aset kursi+meja lukisan anime fantasy (generate + rembg u2netp)
     this.load.image('lobby-chair-side', 'assets/sprites-v40/lobby-chair-side.webp');
     this.load.image('lobby-table', 'assets/sprites-v40/lobby-table.webp');
@@ -5205,7 +5213,7 @@ class BootScene extends Phaser.Scene {
     // v5.4 art subjek sendiri per banner summon
     for (const b of ['gear','exclusive','spirit'])
       if (!this.textures.exists('summon-' + b + '-poster'))
-        this.load.image('summon-' + b + '-poster', 'assets/sprites-v40/summon-' + b + '-poster.webp?v=57');
+        this.load.image('summon-' + b + '-poster', 'assets/sprites-v40/summon-' + b + '-poster.webp?v=58');
     this.load.image('bg/battle', 'assets/sprites-v40/battle-bg-v46.webp');
     this.load.image('bg/hub2', 'assets/bg/hub-bg.webp');
     this.load.image('bg/wisp', 'assets/bg/wisp.webp');
@@ -5219,8 +5227,8 @@ class BootScene extends Phaser.Scene {
         'mail','menu','energy','settings','tome','awaken','spirit','ticket','arena','guild','elixir','stone'];
       for (const ic of ICONS) this.load.svg('icon-' + ic, 'assets/icons/icon-' + ic + '.svg', { width: 128, height: 128 });
     }
-    this.load.image('ui-star', 'assets/ui/star-gold.png?v=57');
-    this.load.image('ui-star-outline', 'assets/ui/star-empty.png?v=57');
+    this.load.image('ui-star', 'assets/ui/star-gold.png?v=58');
+    this.load.image('ui-star-outline', 'assets/ui/star-empty.png?v=58');
     // --- figur blink/talk (4 utama) ---
     for (const id of MAIN_HEROES){
       this.load.image('blink-' + id, 'assets/heroes/' + id + '-blink.webp');
@@ -5418,6 +5426,7 @@ class TitleScene extends Phaser.Scene {
       const poster = makeFullPoster(this, landT ? 40 : 24,
         landT ? by - 118 : by - 128,
         landT ? Math.min(W * 0.42, 460) : W - 48, 0);
+      HC._poster = poster; // hook QC v5.8: potret tiap splash UR
       let sIdx = Math.floor(Math.random() * POSTER_SLIDES.length);
       poster.show(POSTER_SLIDES[sIdx % POSTER_SLIDES.length]);
       this.time.addEvent({ delay: 5000, loop: true, callback: () => {
@@ -5485,7 +5494,7 @@ class TitleScene extends Phaser.Scene {
     uiButton(this, muteX, footY, 120, 40, HC.muted ? '♪ Mati' : '♪ Hidup', () => {
       AudioMan.setMuted(!HC.muted); this.scene.restart();
     }, { fontSize: 14 }).setDepth(10);
-    uiText(this, cx, by - 42, 'v5.7 · 200 heroes · story chapters · premium dark · Phaser', 11.5, COLORS.textDim, { origin: 0.5 }).setDepth(10);
+    uiText(this, cx, by - 42, 'v5.8 · 200 heroes · story chapters · premium dark · Phaser', 11.5, COLORS.textDim, { origin: 0.5 }).setDepth(10);
     // musik mulai setelah gesture pertama
     this.input.once('pointerdown', () => AudioMan.ensureMusic(this, 'music-title'));
     AudioMan.ensureMusic(this, 'music-title');
@@ -6124,10 +6133,10 @@ class HeroDetailScene extends Phaser.Scene {
     if (this.textures.exists(cardKey(heroId))){
       // v5.6 kartu anime menyatu background, sama untuk utama/non-utama
       const fw3 = land ? W*0.34 : W*0.62, fh3 = figH + 16;
-      baseImg = this.add.image(0, 0, cardKey(heroId));
+      baseImg = this.add.image(0, 0, (heroId === 'elara' && this.textures.exists('splash-elara-portrait')) ? 'splash-elara-portrait' : cardKey(heroId));
       const sc = Math.max(fh3 / baseImg.height, fw3 / baseImg.width);
       baseImg.setScale(sc);
-      baseImg.setCrop((baseImg.width - fw3 / sc) / 2, Math.max(0,(baseImg.height - fh3 / sc) * 0.15),
+      baseImg.setCrop((baseImg.width - fw3 / sc) / 2, Math.max(0,(baseImg.height - fh3 / sc) * 0.02),
                       fw3 / sc, fh3 / sc);
       blinkImg = this.add.image(0, 0, baseImg.texture.key).setAlpha(0);
       talkImg = this.add.image(0, 0, baseImg.texture.key).setAlpha(0);
@@ -12702,6 +12711,7 @@ const config = {
     familySynergy: () => familySynergy(),
     buySkin: (id, skin) => buyOrEquipSkin(id, skin),
     equippedSkin: (id) => equippedSkin(id),
+    posterSlides: () => POSTER_SLIDES.slice(), showPoster: (id) => HC._poster ? HC._poster.show(id) : false,
     heroCount: () => HC.heroes.length, assetsReady: () => !!HC.assetsReady, heroes: () => HC.heroes,
     grantDuplicate: (id) => { const h=heroDef(id); const r=grantSummonHero(h); persist(); return {id,isNew:r.isNew,starBefore:r.starBefore,starAfter:r.starAfter,starCap:r.starCap,fragments:r.fragments,dawnGain:r.dawnGain}; },
     imprintCost: (id) => imprintFragmentCost(id),
