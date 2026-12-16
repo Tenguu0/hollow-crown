@@ -9,6 +9,9 @@
 /* ------------------------------- Konstanta ------------------------------- */
 const SAVE_KEY = 'hollow-crown-rebuild-save-v1';
 const DEMO_SAVE_KEY = 'hollow-crown-demo-save-v1';
+// v7.9.5 (Zulfan 16 Des 12:22): ubah nama dikunci, beli 500 diamond.
+// Nama pertama saat buat profil tetap gratis; tiap ganti sesudahnya 500.
+const RENAME_COST = 500;
 function saveKey(){ return (HC.prefs && HC.prefs.demo) ? DEMO_SAVE_KEY : SAVE_KEY; }
 function isDemo(){ return !!(HC.prefs && HC.prefs.demo); }
 const PREF_KEY = 'hollow-crown-rebuild-prefs-v1';
@@ -332,7 +335,7 @@ const STR = {
   presetBalanced:{id:'Seimbang',en:'Balanced'}, presetAggressive:{id:'Agresif',en:'Aggressive'},
   presetDefensive:{id:'Bertahan',en:'Defensive'},
   formationSaved:{id:'Formasi tersimpan!',en:'Formation saved!'},
-  dragHint:{id:'Seret baris untuk menyusun · ▲▼ untuk geser',en:'Drag a row to arrange · ▲▼ to move'},
+  dragHint:{id:'Seret baris untuk menyusun · ↑↓ untuk geser',en:'Drag a row to arrange · ↑↓ to move'},
   useInBattle:{id:'Dipakai di dalam battle.',en:'Used inside battle.'},
   fullHp:{id:'HP/MP sudah penuh — pakai di battle.',en:'HP/MP is full — use in battle.'},
   wornBy:{id:'Dipakai',en:'Worn by'}, notEquipped:{id:'Belum dipasang',en:'Not equipped'},
@@ -625,14 +628,15 @@ const HC = {
   watchdog: { trips: 0, lastTripAt: null, lastProgressAt: null },
 };
 
+HC.prefs = { lobbyHero: null, lobbyScale: 1, demo: false, devUnlocked: false, announceSeen795: false };
 function loadPrefs(){
   try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
     if (p.lang) HC.lang = p.lang; if (typeof p.muted === 'boolean') HC.muted = p.muted;
-    HC.prefs = { lobbyHero: p.lobbyHero || null, lobbyScale: Math.min(1.25, Math.max(0.65, p.lobbyScale || 1)), demo: !!p.demo, announceSeen794: !!p.announceSeen794 };
+    HC.prefs = { lobbyHero: p.lobbyHero || null, lobbyScale: Math.min(1.25, Math.max(0.65, p.lobbyScale || 1)), demo: !!p.demo, devUnlocked: !!p.devUnlocked, announceSeen795: !!p.announceSeen795 };
   } catch(e){}
 }
 function savePrefs(){
-  try { localStorage.setItem(PREF_KEY, JSON.stringify({ lang: HC.lang, muted: HC.muted, lobbyHero: HC.prefs && HC.prefs.lobbyHero, lobbyScale: HC.prefs && HC.prefs.lobbyScale, demo: !!(HC.prefs && HC.prefs.demo), announceSeen794: !!(HC.prefs && HC.prefs.announceSeen794) })); } catch(e){}
+  try { localStorage.setItem(PREF_KEY, JSON.stringify({ lang: HC.lang, muted: HC.muted, lobbyHero: HC.prefs && HC.prefs.lobbyHero, lobbyScale: HC.prefs && HC.prefs.lobbyScale, demo: !!(HC.prefs && HC.prefs.demo), devUnlocked: !!(HC.prefs && HC.prefs.devUnlocked), announceSeen795: !!(HC.prefs && HC.prefs.announceSeen795) })); } catch(e){}
 }
 loadPrefs();
 
@@ -5006,15 +5010,31 @@ const AudioMan = {
   volume(){ const v = HC.save && HC.save.musicVolume; return v == null ? 0.75 : Math.min(1, Math.max(0, v)); },
   setVolume(v){
     if (HC.save){ HC.save.musicVolume = Math.min(1, Math.max(0, v)); persist(); }
-    if (HC.musicObj) try { HC.musicObj.setVolume(0.6 * this.volume()); } catch(e){}
+    const em = window.__hcEarlyMusic;
+    if (em) em.setVolume(this.volume());
+    else if (HC.musicObj) try { HC.musicObj.setVolume(0.6 * this.volume()); } catch(e){}
   },
   ensureMusic(scene, key){
-    // Musik dimuat di latar belakang (lihat BootScene.loadDeferred) —
-    // catat yang diinginkan; begitu file-nya tiba, loader memutarnya.
+    // v7.9.5 (Zulfan 16 Des 12:00): musik hidup dari awal loading.
+    // Pemutar tunggal dibuat index.html di <head> sebelum Phaser —
+    // track title + lobby diunduh paling awal, autoplay dicoba, tap
+    // pertama di mana pun menyalakannya. AudioMan hanya mengarahkan
+    // pemutar itu (ganti track = ganti src elemen yang sama), jadi
+    // tidak pernah ada dua musik bunyi bersamaan saat pindah layar,
+    // dan tidak menunggu antrean download aset berat lagi.
     HC.musicWanted = key;
     if (HC.muted) return;
+    const em = window.__hcEarlyMusic;
+    if (em){
+      HC.musicKey = key;
+      HC.musicObj = { get isPlaying(){ return em.state().playing; },
+        stop: () => em.pause(), setVolume: (v) => em.setVolume(v / 0.6) };
+      em.play(key, this.volume());
+      return;
+    }
+    // Fallback tanpa index.html (harness): jalur Phaser lama.
     if (HC.musicKey === key && HC.musicObj && HC.musicObj.isPlaying) return;
-    if (!scene.cache.audio.exists(key)) return;
+    if (!scene || !scene.cache.audio.exists(key)) return;
     try {
       if (HC.musicObj) HC.musicObj.stop();
       HC.musicObj = scene.sound.add(key, { loop: true, volume: 0.6 * this.volume() });
@@ -5023,7 +5043,9 @@ const AudioMan = {
     } catch(e){}
   },
   stopMusic(){
-    try { if (HC.musicObj) HC.musicObj.stop(); } catch(e){}
+    const em = window.__hcEarlyMusic;
+    if (em) em.pause();
+    else try { if (HC.musicObj) HC.musicObj.stop(); } catch(e){}
     HC.musicKey = null; HC.musicObj = null;
   },
   sfx(scene, key){
@@ -5032,7 +5054,10 @@ const AudioMan = {
     try { scene.sound.play(key, { volume: 0.7 }); } catch(e){}
   },
   setMuted(m){ HC.muted = m; if (HC.save){ HC.save.muted = m; persist(); } savePrefs();
-    if (m) this.stopMusic(); },
+    const em = window.__hcEarlyMusic;
+    if (em) em.setMuted(m);
+    if (m) this.stopMusic();
+    else if (HC.musicWanted) this.ensureMusic(HC.scene, HC.musicWanted); },
 };
 
 /* ============================ UI helpers ================================ */
@@ -5136,12 +5161,9 @@ function uiButton(s, x, y, w, h, label, cb, opts){
     bg.strokeRoundedRect(-w/2 + 0.8, -h/2 + 0.8, w - 1.6, h - 1.6, rr);
     bg.lineStyle(0.8, 0xe8dcff, o.disabled ? 0.12 : 0.38);
     bg.strokeRoundedRect(-w/2 + 3.5, -h/2 + 3.5, w - 7, h - 7, Math.max(4, rr - 3));
-    // aksen api jiwa violet di ujung kiri/kanan (bukan bulet kuning)
-    if (!o.disabled && w > 70){
-      bg.fillStyle(0x9b6bff, pressed ? 0.95 : 0.75);
-      bg.fillTriangle(-w/2 + 9, 5, -w/2 + 13, -6, -w/2 + 17, 5);
-      bg.fillTriangle(w/2 - 17, 5, w/2 - 13, -6, w/2 - 9, 5);
-    }
+    // v7.9.5 (Zulfan 16 Des 12:04): segitiga ungu kiri-kanan tombol
+    // DIHAPUS dari semua tombol semua layar. Bingkai emas ganda +
+    // kilau atas saja, bersih.
   };
   draw(false);
   const t = s.add.text(0, 0, label, { fontFamily: o.display ? FONT_DISPLAY : FONT_BODY,
@@ -5707,11 +5729,10 @@ class BootScene extends Phaser.Scene {
         for (const g of ((HC.tuning && HC.tuning.equipment && HC.tuning.equipment.items) || []))
           if (!this.textures.exists('gear-' + g.id))
             this.load.image('gear-' + g.id, 'assets/gear-v72/' + g.id + '.webp?v=72');
-        for (const m of ['music-lobby-1','music-lobby-2','music-lobby-3',
-          'music-chapter-1','music-chapter-2','music-chapter-3','music-hunt',
-          'music-expedition','music-labyrinth','music-arena','music-summon',
-          'music-battle','music-boss'])
-          if (!this.cache.audio.exists(m)) this.load.audio(m, 'assets/audio/' + m + '.ogg');
+        // v7.9.5: musik TIDAK lagi diantre di fase 2 (dulu paling
+        // akhir sesudah ratusan aset — lobby 46% masih senyap).
+        // Pemutar early di index.html mengunduh title+lobby paling
+        // awal dan men-stream track mode lain saat dibutuhkan.
         this.load.once('complete', () => {
           HC.assetsReady = true; HC.dl.pct = 100; HC.dl.done = true;
           const cur = this.scene.manager.getScenes(true).filter(x=>x.scene.key!=='Boot')[0];
@@ -6058,7 +6079,7 @@ class TitleScene extends Phaser.Scene {
       } });
       // tombol Lewati muncul setelah siap
       const skipBtn = uiButton(this, W - 76, 34, 128, 42,
-        HC.lang === 'id' ? 'Lewati \u25B6' : 'Skip \u25B6', () => goPlay(),
+        HC.lang === 'id' ? 'Lewati' : 'Skip', () => goPlay(),
         { fontSize: 15, fill: 0x4a2a7a, borderColor: 0xc9a24d }).setDepth(50).setAlpha(0);
       skipBtn.disableInteractive();
       const skipPoll = this.time.addEvent({ delay: 400, loop: true, callback: () => {
@@ -7058,39 +7079,95 @@ class HubScene extends Phaser.Scene {
     prof.add(this.add.text(58, 30, 'Lv' + maxLvl + ' · CP ' + fmt(partyCP()),
       { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold', color: COLORS.goldLight }));
     prof.setSize(land ? 196 : 168, 54);
-    prof.setInteractive(new Phaser.Geom.Rectangle(0, 0, land ? 196 : 168, 54), Phaser.Geom.Rectangle.Contains);
-    prof.input.cursor = 'pointer';
-    prof.on('pointerup', () => showProfilePage());
+    prof.setName('lobby-profile');
+    // v7.9.5 (Zulfan 16 Des 12:04 "profil kiri atas di loby gabisa
+    // di buka"): hit-area container lama bergeser displayOrigin
+    // Phaser (separuh kanan panel mati, tap nama tidak membuka).
+    // Zona klik eksplisit menutupi SELURUH panel profil, depth di
+    // atas glow/figur, tap bersih saja (drag tidak salah klik).
+    const profZone = this.add.rectangle(12 + (land ? 196 : 168) / 2, 12 + 27,
+      land ? 196 : 168, 54, 0xffffff, 0).setDepth(46)
+      .setInteractive({ useHandCursor: true });
+    profZone.setName('lobby-profile-btn');
+    let profDownAt = 0, profDownX = 0, profDownY = 0;
+    profZone.on('pointerdown', (ptr) => {
+      profDownAt = Date.now(); profDownX = ptr.x; profDownY = ptr.y;
+      prof.setScale(0.97);
+    });
+    profZone.on('pointerout', () => prof.setScale(1));
+    profZone.on('pointerup', (ptr) => {
+      prof.setScale(1);
+      if (Math.hypot(ptr.x - profDownX, ptr.y - profDownY) > 14) return;
+      if (Date.now() - profDownAt > 600) return;
+      AudioMan.sfx(this, 'sfx-click');
+      showProfilePage();
+    });
 
 
-    const showProfileForm = () => {
+    const showProfileForm = (opts) => {
+      const rename = !!(opts && opts.rename && HC.save.playerName);
       if (document.getElementById('hc-profile-form')) return;
       const wrap = document.createElement('div');
       wrap.id = 'hc-profile-form';
       wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,5,3,.72);font-family:Georgia,serif';
       const id = HC.lang === 'id';
       wrap.innerHTML = `<div style="width:min(92vw,380px);background:linear-gradient(180deg,#241812,#17100b);border:2px solid #d4af37;border-radius:18px;padding:26px 24px;color:#f5e9c8;box-shadow:0 18px 50px rgba(0,0,0,.7)">
-        <div style="font-size:24px;font-weight:bold;color:#f0c75e;text-align:center;letter-spacing:1px">${id?'Buat Profil Pemain':'Create Player Profile'}</div>
-        <div style="text-align:center;opacity:.85;margin:8px 0 18px;font-size:14px">${id?'Pilih nama ID untuk bermain di Eldoria.':'Choose your player ID name for Eldoria.'}</div>
+        <div style="font-size:24px;font-weight:bold;color:#f0c75e;text-align:center;letter-spacing:1px">${rename?(id?'\uD83D\uDD12 Ubah Nama':'\uD83D\uDD12 Edit Name'):(id?'Buat Profil Pemain':'Create Player Profile')}</div>
+        <div style="text-align:center;opacity:.9;margin:8px 0 18px;font-size:14px">${rename?(id?'Ubah nama terkunci: beli seharga \u25C6 500 diamond. Diamond kamu: \u25C6 '+fmt(HC.save.gems):'Name change is locked: buy it for \u25C6 500 diamonds. Your diamonds: \u25C6 '+fmt(HC.save.gems)):(id?'Pilih nama ID untuk bermain di Eldoria. Nama pertama gratis.':'Choose your player ID name for Eldoria. Your first name is free.')}</div>
         <label style="font-size:13px;color:#f0c75e">${id?'Nama ID':'Player ID Name'}</label>
         <input id="hc-profile-name" maxlength="16" value="${(HC.save.playerName||'').replace(/"/g,'&quot;')}" placeholder="Tenguu0" style="width:100%;box-sizing:border-box;margin:6px 0 4px;padding:13px 14px;border-radius:10px;border:1px solid #d4af37;background:#0f0a07;color:#fff;font-size:17px;outline:none">
         <div id="hc-profile-err" style="min-height:20px;color:#ff9a8a;font-size:13px"></div>
         <div style="font-size:13px;opacity:.85;margin-bottom:16px">ID: <b style="color:#f0c75e">${HC.save.playerId}</b> · Lv${maxLvl} · CP ${fmt(partyCP())}</div>
-        <button id="hc-profile-save" style="width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(180deg,#58b368,#2e7d46);color:#fff;font-size:17px;font-weight:bold;cursor:pointer">${id?'Simpan & Main':'Save & Play'}</button>
+        <div id="hc-rename-confirm" style="display:none;margin:0 0 14px;padding:12px;border:1px solid #d4af37;border-radius:12px;background:#120d08;font-size:14px;line-height:1.5"></div>
+        <button id="hc-profile-save" style="width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(180deg,#58b368,#2e7d46);color:#fff;font-size:17px;font-weight:bold;cursor:pointer">${rename?(id?'Beli & Ganti Nama \u25C6 500':'Buy & Change Name \u25C6 500'):(id?'Simpan & Main':'Save & Play')}</button>
+        <button id="hc-profile-cancel" style="width:100%;margin-top:10px;padding:12px;border:1px solid #8a6cff;border-radius:12px;background:#1c1428;color:#e8dcff;font-size:15px;font-weight:bold;cursor:pointer">${id?'Batal':'Cancel'}</button>
       </div>`;
       document.body.appendChild(wrap);
       const input = wrap.querySelector('#hc-profile-name');
       const err = wrap.querySelector('#hc-profile-err');
       setTimeout(() => input.focus(), 60);
+      let pendingName = null;
+      const confirmBox = wrap.querySelector('#hc-rename-confirm');
+      const saveBtn = wrap.querySelector('#hc-profile-save');
       const save = () => {
         const name = input.value.trim().replace(/\s+/g, ' ');
         if (!/^[A-Za-z0-9_ ]{3,16}$/.test(name)) {
           err.textContent = id ? 'Nama 3-16 karakter: huruf, angka, spasi, atau _.' : 'Name must be 3-16 characters: letters, numbers, spaces, or _.';
           return;
         }
-        HC.save.playerName = name; persist(); wrap.remove(); if (!HC.save.introSeen) this.scene.start('Prologue', { intro: true, nextStage: 'P' }); else this.scene.restart();
+        if (!rename) {
+          HC.save.playerName = name; persist(); wrap.remove(); if (!HC.save.introSeen) this.scene.start('Prologue', { intro: true, nextStage: 'P' }); else this.scene.restart();
+          return;
+        }
+        if (name === HC.save.playerName) {
+          err.textContent = id ? 'Nama baru sama dengan nama sekarang, tidak ada diamond terpotong.' : 'That is already your name, no diamonds charged.';
+          return;
+        }
+        if ((HC.save.gems || 0) < RENAME_COST) {
+          err.textContent = id ? 'Diamond tidak cukup: ubah nama \u25C6 500, diamond kamu \u25C6 ' + fmt(HC.save.gems || 0) + '. Nama tidak berubah.'
+                               : 'Not enough diamonds: name change costs \u25C6 500, you have \u25C6 ' + fmt(HC.save.gems || 0) + '. Name unchanged.';
+          confirmBox.style.display = 'none'; pendingName = null;
+          return;
+        }
+        if (pendingName !== name) {
+          // konfirmasi dulu, diamond BELUM terpotong di langkah ini
+          pendingName = name; err.textContent = '';
+          confirmBox.style.display = 'block';
+          confirmBox.innerHTML = id
+            ? 'Ganti nama <b>' + HC.save.playerName + '</b> menjadi <b>' + name + '</b> seharga <b>\u25C6 500</b>?<br>Diamond: \u25C6 ' + fmt(HC.save.gems) + ' \u2192 \u25C6 ' + fmt(HC.save.gems - RENAME_COST) + '<br>Tekan tombol hijau sekali lagi untuk membayar.'
+            : 'Change name <b>' + HC.save.playerName + '</b> to <b>' + name + '</b> for <b>\u25C6 500</b>?<br>Diamonds: \u25C6 ' + fmt(HC.save.gems) + ' \u2192 \u25C6 ' + fmt(HC.save.gems - RENAME_COST) + '<br>Press the green button once more to pay.';
+          saveBtn.textContent = id ? 'Ya, Bayar \u25C6 500 & Ganti Nama' : 'Yes, Pay \u25C6 500 & Change Name';
+          return;
+        }
+        HC.save.gems -= RENAME_COST;
+        HC.save.playerName = name;
+        HC.save.renameCount = (HC.save.renameCount || 0) + 1;
+        persist(); wrap.remove(); this.scene.restart();
       };
-      wrap.querySelector('#hc-profile-save').onclick = save;
+      saveBtn.onclick = save;
+      wrap.querySelector('#hc-profile-cancel').onclick = () => wrap.remove();
+      input.oninput = () => { pendingName = null; confirmBox.style.display = 'none';
+        if (rename) saveBtn.textContent = id ? 'Beli & Ganti Nama \u25C6 500' : 'Buy & Change Name \u25C6 500'; };
       input.onkeydown = (e) => { if (e.key === 'Enter') save(); };
     };
     if (!HC.save.playerName) this.time.delayedCall(350, showProfileForm);
@@ -7166,9 +7243,9 @@ class HubScene extends Phaser.Scene {
         HC.lang === 'id' ? 'Ganti Avatar' : 'Change Avatar',
         () => showAvatarPicker(), { fontSize: 14 });
       avB.setName('profile-avatar-btn'); c.add(avB);
-      const editB = uiButton(this, px + pw - 110, py + ph - 34, 150, 42,
-        HC.lang === 'id' ? 'Ubah Nama' : 'Edit Name',
-        () => { this._profilePage = null; c.destroy(); showProfileForm(); }, { fontSize: 14 });
+      const editB = uiButton(this, px + pw - 122, py + ph - 34, 196, 42,
+        HC.lang === 'id' ? '\uD83D\uDD12 Ubah Nama \u00B7 \u25C6 500' : '\uD83D\uDD12 Edit Name \u00B7 \u25C6 500',
+        () => { this._profilePage = null; c.destroy(); showProfileForm({ rename: true }); }, { fontSize: 14 });
       editB.setName('profile-edit-btn'); c.add(editB);
       const closeB = uiButton(this, px + pw - 42, py + 30, 44, 40, '✕',
         () => { this._profilePage = null; c.destroy(); }, { fontSize: 16 });
@@ -7319,87 +7396,123 @@ class HubScene extends Phaser.Scene {
       dim.on('pointerup', () => { this._mailbox = null; c.destroy(); });
     };
     const showSettings = () => {
+      // v7.9.5 lanjutan (Zulfan 16 Des 12:22): layout Pengaturan
+      // dinamis mengikuti tinggi panel nyata. Layout lama tetap
+      // (demo di py+402, versi py+ph-66) bertabrakan di layar HP
+      // pendek: tombol demo tertutup versi/tombol Tutup dan zona
+      // tap versi kecil, jadi akun developer tidak ketemu Zulfan.
       const c = this.add.container(0, 0).setDepth(900);
+      c.setName('settings-page');
       const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.62).setOrigin(0, 0).setInteractive();
-      const pw = Math.min(W - 48, 420), ph = Math.min(H - 24, 620), px = (W - pw) / 2, py = (H - ph) / 2;
+      const pw = Math.min(W - 48, 420), ph = Math.min(H - 16, 640), px = (W - pw) / 2, py = (H - ph) / 2;
       const panel = uiPanel(this, px, py, pw, ph);
-      const title = this.add.text(W / 2, py + 16, '⚙ ' + (HC.lang === 'id' ? 'Pengaturan' : 'Settings'),
+      const title = this.add.text(W / 2, py + 12, '\u2699 ' + (HC.lang === 'id' ? 'Pengaturan' : 'Settings'),
         { fontFamily: FONT_DISPLAY, fontSize: '19px', fontStyle: 'bold', color: COLORS.goldLight }).setOrigin(0.5, 0);
-      const langB = uiButton(this, W / 2, py + 66, pw - 48, 46,
-        langLabel(), () => { cycleLang(); this.scene.restart(); }, { fontSize: 15 });
-      const muteB = uiButton(this, W / 2, py + 114, pw - 48, 46,
-        HC.muted ? (HC.lang === 'id' ? '♪ Suara: Mati' : '♪ Sound: Off')
-                 : (HC.lang === 'id' ? '♪ Suara: Hidup' : '♪ Sound: On'),
-        () => { AudioMan.setMuted(!HC.muted); this.scene.restart(); }, { fontSize: 15 });
-      const trackB = uiButton(this, W / 2, py + 162, pw - 48, 46,
-        '♪ ' + (HC.lang === 'id' ? 'Soundtrack Lobby: ' : 'Lobby Soundtrack: ')
+      const demoShown = isDemo() || HC._devUnlocked || (HC.prefs && HC.prefs.devUnlocked);
+      const rowCount = 8 + (demoShown ? 1 : 0);
+      const rowsTop = py + 52, rowsBot = py + ph - 118; // zona versi 44px di bawah bebas tumpang tindih
+      const step = Math.min(48, (rowsBot - rowsTop) / Math.max(1, rowCount - 1));
+      const btnH = Math.max(32, Math.min(46, step - 5));
+      const fs = btnH < 40 ? 13 : 14;
+      let rowI = 0;
+      const rowY = () => rowsTop + (rowI++) * step;
+      const langB = uiButton(this, W / 2, rowY(), pw - 48, btnH,
+        langLabel(), () => { cycleLang(); this.scene.restart(); }, { fontSize: fs + 1 });
+      const muteB = uiButton(this, W / 2, rowY(), pw - 48, btnH,
+        HC.muted ? (HC.lang === 'id' ? '\u266A Suara: Mati' : '\u266A Sound: Off')
+                 : (HC.lang === 'id' ? '\u266A Suara: Hidup' : '\u266A Sound: On'),
+        () => { AudioMan.setMuted(!HC.muted); this.scene.restart(); }, { fontSize: fs + 1 });
+      const trackB = uiButton(this, W / 2, rowY(), pw - 48, btnH,
+        '\u266A ' + (HC.lang === 'id' ? 'Soundtrack Lobby: ' : 'Lobby Soundtrack: ')
         + AudioMan.LOBBY_TRACKS[Math.min(2, Math.max(0, HC.save.lobbyTrack || 0))][1],
         () => { HC.save.lobbyTrack = ((HC.save.lobbyTrack || 0) + 1) % 3; persist();
           AudioMan.ensureMusic(this, AudioMan.lobbyKey()); c.destroy(); showSettings(); },
-        { fontSize: 13 });
-      trackB.setName('settings-track-btn'); c.add(trackB);
+        { fontSize: fs - 1 });
+      trackB.setName('settings-track-btn');
+      const volY = rowY();
       const volPct = Math.round(AudioMan.volume() * 100);
-      const volDown = uiButton(this, W / 2 - 118, py + 210, 52, 44, '−',
+      const volDown = uiButton(this, W / 2 - 118, volY, 52, btnH, '\u2212',
         () => { AudioMan.setVolume(AudioMan.volume() - 0.1); c.destroy(); showSettings(); }, { fontSize: 18 });
-      const volLabel = this.add.text(W / 2, py + 210,
+      const volLabel = this.add.text(W / 2, volY,
         (HC.lang === 'id' ? 'Volume Musik ' : 'Music Volume ') + volPct + '%',
-        { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold', color: COLORS.goldLight }).setOrigin(0.5);
+        { fontFamily: FONT_BODY, fontSize: fs + 'px', fontStyle: 'bold', color: COLORS.goldLight }).setOrigin(0.5);
       volLabel.setName('settings-volume-label');
-      const volUp = uiButton(this, W / 2 + 118, py + 210, 52, 44, '+',
+      const volUp = uiButton(this, W / 2 + 118, volY, 52, btnH, '+',
         () => { AudioMan.setVolume(AudioMan.volume() + 0.1); c.destroy(); showSettings(); }, { fontSize: 18 });
       volDown.setName('settings-volume-down'); volUp.setName('settings-volume-up');
-      c.add([volDown, volLabel, volUp]);
-      const sizeB = uiButton(this, W / 2, py + 258, pw - 48, 46,
+      const sizeB = uiButton(this, W / 2, rowY(), pw - 48, btnH,
         (HC.lang === 'id' ? 'Ukuran Figur Lobby: ' : 'Lobby Figure Size: ')
         + (Math.round(Phaser.Math.Clamp(((HC.prefs.lobbyScale || 1) - 0.65) / 0.60, 0, 1) * 99) + 1) + ' / 100',
-        () => { c.destroy(); this._lobbySecondary.openSizePanel(); }, { fontSize: 14 });
-      sizeB.setName('settings-size-btn'); c.add(sizeB);
-      // v7.9 pindah save antar origin (browser <-> APK update langsung):
-      // export/import kode copy-paste, bekerja di web dan APK.
-      const heroB = uiButton(this, W / 2, py + 306, pw - 48, 46,
+        () => { c.destroy(); this._lobbySecondary.openSizePanel(); }, { fontSize: fs });
+      sizeB.setName('settings-size-btn');
+      const heroB = uiButton(this, W / 2, rowY(), pw - 48, btnH,
         (HC.lang === 'id' ? 'Ganti Hero Lobby: ' : 'Change Lobby Hero: ') + heroFullName(lobbyId).split(' ')[0],
-        () => { c.destroy(); this._lobbySecondary.openHeroPicker(); }, { fontSize: 14 });
-      heroB.setName('settings-hero-btn'); c.add(heroB);
-      const saveB = uiButton(this, W / 2, py + 354, pw - 48, 46,
+        () => { c.destroy(); this._lobbySecondary.openHeroPicker(); }, { fontSize: fs });
+      heroB.setName('settings-hero-btn');
+      const saveB = uiButton(this, W / 2, rowY(), pw - 48, btnH,
         HC.lang === 'id' ? 'Pindah Save (Kode)' : 'Transfer Save (Code)',
-        () => { c.destroy(); showSaveTransfer(this); }, { fontSize: 14 });
-      saveB.setName('settings-save-transfer-btn'); c.add(saveB);
+        () => { c.destroy(); showSaveTransfer(this); }, { fontSize: fs });
+      saveB.setName('settings-save-transfer-btn');
+      // v7.9.5 ubah nama dikunci 500 diamond, tampil juga di sini
+      const renameB = uiButton(this, W / 2, rowY(), pw - 48, btnH,
+        HC.lang === 'id' ? '\uD83D\uDD12 Ubah Nama \u00B7 \u25C6 500' : '\uD83D\uDD12 Edit Name \u00B7 \u25C6 500',
+        () => { c.destroy(); showProfileForm({ rename: true }); }, { fontSize: fs });
+      renameB.setName('settings-rename-btn');
       // Mode Demo/Pengembang KHUSUS Zulfan (16 Des 10:17): tombol
-      // TIDAK tampil di pengaturan pemain biasa. Hanya muncul bila
-      // mode demo sedang aktif (untuk keluar) atau sesudah urutan
-      // tap rahasia pada teks versi di bawah ini.
+      // TIDAK tampil di pengaturan pemain biasa. Muncul hanya bila
+      // demo aktif (untuk keluar) atau sesudah urutan tap versi.
+      // Sekali terbuka di perangkat ini, tetap tampil di perangkat
+      // itu (prefs.devUnlocked) supaya Zulfan tidak mengulang.
       let demoB = null;
-      if (isDemo() || HC._devUnlocked){
-        demoB = uiButton(this, W / 2, py + 402, pw - 48, 46,
+      if (demoShown){
+        demoB = uiButton(this, W / 2, rowY(), pw - 48, btnH,
           isDemo() ? (HC.lang === 'id' ? 'Keluar Mode Demo' : 'Exit Demo Mode')
                    : (HC.lang === 'id' ? 'Mode Demo / Pengembang' : 'Demo / Developer Mode'),
           () => { c.destroy(); toggleDemoMode(this); },
-          { fontSize: 14, fill: isDemo() ? 0x7a2a2a : 0x2a5a3a, borderColor: 0xc9a24d });
-        demoB.setName('settings-demo-btn'); c.add(demoB);
+          { fontSize: fs, fill: isDemo() ? 0x7a2a2a : 0x2a5a3a, borderColor: 0xc9a24d });
+        demoB.setName('settings-demo-btn');
       }
-      const verT = this.add.text(W / 2, py + ph - 66, 'Hollow Crown v7.9.4' + (isDemo() ? ' · DEMO' : ''),
-        { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }).setOrigin(0.5);
-      verT.setName('settings-version'); c.add(verT);
-      // urutan rahasia: tap teks versi 7x -> tombol demo muncul
-      const verZone = this.add.rectangle(W / 2, py + ph - 66, 220, 36, 0xffffff, 0)
+      const closeY = py + ph - 28, verY = closeY - 40;
+      const verBase = 'Hollow Crown v7.9.5' + (isDemo() ? ' \u00B7 DEMO' : '');
+      const verT = this.add.text(W / 2, verY, verBase,
+        { fontFamily: FONT_BODY, fontSize: '13px', color: COLORS.textDim }).setOrigin(0.5);
+      verT.setName('settings-version');
+      // Zona tap versi SELEBAR panel, setinggi 44: gampang kena jari
+      // di HP. Hitungan longgar: reset hanya bila jeda > 5 detik.
+      // Dihitung di pointerdown (paling andal), ada umpan balik
+      // titik sesudah tap ke-3 supaya Zulfan tahu hitungan jalan.
+      const verZone = this.add.rectangle(W / 2, verY, pw - 24, 44, 0xffffff, 0)
         .setInteractive({ useHandCursor: true });
-      verZone.setName('settings-version-zone'); c.add(verZone);
+      verZone.setName('settings-version-zone');
       let verTaps = 0, verTapAt = 0;
-      verZone.on('pointerup', () => {
-        const now = this.time.now;
-        if (now - verTapAt > 2500) verTaps = 0;
+      verZone.on('pointerdown', () => {
+        if (demoShown) return;
+        const now = Date.now();
+        if (now - verTapAt > 5000) verTaps = 0;
         verTapAt = now; verTaps++;
-        if (verTaps >= 7 && !HC._devUnlocked){
+        verT.setScale(1.18);
+        this.time.delayedCall(120, () => { if (verT.active) verT.setScale(1); });
+        if (verTaps >= 3) verT.setText(verBase + ' ' + '\u00B7'.repeat(Math.min(7, verTaps)));
+        if (verTaps >= 7){
           HC._devUnlocked = true;
+          if (HC.prefs) HC.prefs.devUnlocked = true;
+          savePrefs();
           AudioMan.sfx(this, 'sfx-click');
           c.destroy(); showSettings();
         }
       });
-      const closeB = uiButton(this, W / 2, py + ph - 36, 130, 42, T('close'),
+      const closeB = uiButton(this, W / 2, closeY, 130, 40, T('close'),
         () => c.destroy(), { fontSize: 15, fill: 0x141b36 });
-      c.add([dim, panel, title, langB, muteB, closeB]);
-      c.bringToTop(trackB); c.bringToTop(volDown); c.bringToTop(volLabel); c.bringToTop(volUp); c.bringToTop(sizeB); c.bringToTop(heroB); c.bringToTop(saveB); if (demoB) c.bringToTop(demoB); c.bringToTop(verT); c.bringToTop(verZone);
-      dim.on('pointerup', () => c.destroy());
+      closeB.setName('settings-close-btn');
+      c.add([dim, panel, title, langB, muteB, trackB, volDown, volLabel, volUp,
+        sizeB, heroB, saveB, renameB]);
+      if (demoB) c.add(demoB);
+      c.add([verT, verZone, closeB]);
+      // dim hanya menutup bila sentuhan DIMULAI di dim, bukan bila
+      // pointerup tap versi/tombol jatuh di atasnya.
+      let dimDown = false;
+      dim.on('pointerdown', () => { dimDown = true; });
+      dim.on('pointerup', () => { if (dimDown) c.destroy(); dimDown = false; });
     };
     const showAnnounce = () => {
       if (this._announce) return;
@@ -7412,11 +7525,13 @@ class HubScene extends Phaser.Scene {
       c.add(this.add.text(px + 26, py + 18, HC.lang === 'id' ? 'Pengumuman' : 'Announcements',
         { fontFamily: FONT_DISPLAY, fontSize: '23px', fontStyle: 'bold', color: COLORS.goldLight }));
       const items = HC.lang === 'id' ? [
+        ['Update v7.9.5', 'Musik kini hidup dari awal loading: soundtrack title diunduh paling awal dan langsung bunyi, atau menyala pada ketukan pertamamu. Volume dan mute tetap dari Pengaturan. Segitiga di tombol dihapus, profil lobby kini bisa dibuka. Ubah nama kini terkunci \u25C6 500 diamond.'],
         ['Arena PvP Dibuka', 'War antar lineup pemain: pasang lineup serang dan pertahanan, menang naik poin, kalah turun. Leaderboard lokal per negara dan leaderboard dunia sudah tersedia.'],
         ['Hadiah Rank Arena', 'Hadiah harian dan mingguan berdasarkan rank: diamond, emas, dan voucher. Klaim dari layar Arena, hadiah dikirim ke mailbox.'],
         ['Update v7.9.4', 'Summon Premium/Diamond kini ada jaminan SSR paling lambat ke-100 dan UR ke-250, layar summon bersih tanpa tulisan persen. Thorn Court dibuka: Dispatch Utusan, Kebangkitan Mahkota, bangun ulang istana, summon selektif pertama. Sesudah loading cukup tap Masuk untuk ke lobby.'],
         ['Event Thorn Court', 'Stage event dan hadiah login harian tetap berjalan. Cek menu Live untuk Hollow Pass dan event lore.'],
       ] : [
+        ['Update v7.9.5', 'Music now lives from the first loading screen: the title soundtrack downloads first and starts right away, or on your very first tap. Volume and mute still follow Settings. Button triangles removed, lobby profile opens again. Name change is now locked behind \u25C6 500 diamonds.'],
         ['Arena PvP Open', 'Lineup war between players: set attack and defense lineups, win to gain points, lose to drop. Per-country and world leaderboards are live.'],
         ['Arena Rank Rewards', 'Daily and weekly rewards by rank: diamonds, gold, and vouchers. Claim from the Arena screen, rewards go to your mailbox.'],
         ['Update v7.9.4', 'Premium/Diamond summon now guarantees an SSR by pull 100 and a UR by pull 250, with no percentages shown. Thorn Court is open: Royal Dispatch, Crown Awakening, court rebuilding, and a first selective summon. After loading, tap Enter to reach the lobby.'],
@@ -7445,10 +7560,10 @@ class HubScene extends Phaser.Scene {
       const closeB = uiButton(this, px + pw - 42, py + 28, 44, 40, '\u2715', close, { fontSize: 16 });
       closeB.setName('announcement-close-btn'); c.add(closeB);
       dim.on('pointerup', close);
-      HC.prefs.announceSeen794 = true; savePrefs();
+      HC.prefs.announceSeen795 = true; savePrefs();
     };
     roundBtn(W - 34, 36, 'icon2-settings', showSettings).setName('lobby-settings-btn');
-    roundBtn(W - 134, 36, 'item2-tome', showAnnounce, !HC.prefs.announceSeen794).setName('lobby-announce-btn');
+    roundBtn(W - 134, 36, 'item2-tome', showAnnounce, !HC.prefs.announceSeen795).setName('lobby-announce-btn');
     roundBtn(W - 84, 36, 'icon2-mail', showMailbox, (HC.save.mailbox || []).some(m => !m.claimed)).setName('lobby-mail-btn');
     applyEnergyRegen();
     const curY = land ? 36 : 84;
@@ -7463,7 +7578,7 @@ class HubScene extends Phaser.Scene {
     // --- CTA Stage kanan bawah (primer, tidak menutupi hero)
     const ctaW = land ? 232 : 176;
     const cta = uiButton(this, W - ctaW / 2 - 12, H - 46, ctaW, 58,
-      '▶ ' + (HC.lang === 'id' ? 'STAGE ' : 'STAGE ') + nextStageId() + '  ⚡' + HC.save.energy,
+      '' + (HC.lang === 'id' ? 'STAGE ' : 'STAGE ') + nextStageId() + '  ⚡' + HC.save.energy,
       () => this.scene.start('Chapters'),
       { fontSize: land ? 18 : 17, display: true, fill: 0x4a2a7a, borderColor: 0xc9a24d, textColor: '#fff7dd', radius: 15 });
     cta.setDepth(35); cta.setName('lobby-cta-stage');
@@ -7477,7 +7592,7 @@ class HubScene extends Phaser.Scene {
     this.time.addEvent({ delay: 30000, loop: true, callback: () => {
       applyEnergyRegen();
       const tx = cta.list && cta.list[1];
-      if (tx && tx.setText) tx.setText('▶ STAGE ' + nextStageId() + '  ⚡' + HC.save.energy);
+      if (tx && tx.setText) tx.setText('STAGE ' + nextStageId() + '  ⚡' + HC.save.energy);
     } });
 
     // --- dock ikon kecil kiri bawah (Stage/Summon/Shop/Party/Quests/Menu)
@@ -8424,7 +8539,7 @@ class RosterScene extends Phaser.Scene {
       uiText(this, W/2, 114, affTxt, 12, COLORS.goldLight,
         { origin: 0.5, fontStyle: 'bold', wordWrap: { width: W - 32 }, align: 'center' });
     }
-    // mode susun party: drag baris party / tombol ▲▼ (fallback HP)
+    // mode susun party: drag baris party / tombol ↑↓ (fallback HP)
     const btnY = land ? 104 : (affActive.length ? 146 : 124);
     uiButton(this, W/2 - 82, btnY, 156, 36, reorder ? T('arrangeDone') : T('arrange'), () => {
       this.scene.restart({ filter, page, reorder: !reorder });
@@ -8461,13 +8576,13 @@ class RosterScene extends Phaser.Scene {
         row.setData('partyIdx', i);
         row.setData('homeY', ry);
         this.input.setDraggable(row);
-        // ▲▼ — fallback wajib (drag di HP kadang sulit)
-        const upB = uiButton(this, W - 76, ry + (rowH - 6)/2, 40, arrangeLand ? 34 : 44, '▲', () => {
+        // ↑↓ — fallback wajib (drag di HP kadang sulit)
+        const upB = uiButton(this, W - 76, ry + (rowH - 6)/2, 40, arrangeLand ? 34 : 44, '↑', () => {
           if (i <= 0) return;
           const p = HC.save.party; const t = p[i - 1]; p[i - 1] = p[i]; p[i] = t;
           persist(); this.scene.restart({ filter, page, reorder: true });
         }, { fontSize: 15, disabled: i <= 0 });
-        const dnB = uiButton(this, W - 30, ry + (rowH - 6)/2, 40, arrangeLand ? 34 : 44, '▼', () => {
+        const dnB = uiButton(this, W - 30, ry + (rowH - 6)/2, 40, arrangeLand ? 34 : 44, '↓', () => {
           if (i >= HC.save.party.length - 1) return;
           const p = HC.save.party; const t = p[i + 1]; p[i + 1] = p[i]; p[i] = t;
           persist(); this.scene.restart({ filter, page, reorder: true });

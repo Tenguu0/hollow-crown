@@ -6,10 +6,15 @@
 <meta name="theme-color" content="#241812">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%99%9B%3C/text%3E%3C/svg%3E">
 <title>HOLLOW CROWN — Eldoria's Last Light</title>
+<!-- v7.9.5 (Zulfan 16 Des 12:00): musik hidup dari awal loading.
+     Track title/summon diunduh PALING AWAL, sebelum mesin game dan
+     aset berat; early-player di bawah mulai memutarnya di layar
+     loading (autoplay dicoba, tap pertama langsung menyalakan). -->
+<link rel="preload" as="audio" type="audio/ogg" fetchpriority="high" href="assets/audio/music-summon.ogg">
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
 <link rel="preload" as="script" href="assets/lib/phaser.min.js?v=66">
-<link rel="preload" as="script" href="main.js?v=794">
+<link rel="preload" as="script" href="main.js?v=795">
 <link rel="preload" as="image" href="assets/splash/elara-portrait.webp?v=60">
 <link rel="preload" as="image" href="assets/bg/logo-lockup-v792.webp?v=792">
 <style>
@@ -140,6 +145,14 @@
     border:2px solid #d4af37;border-radius:10px;padding:12px 34px;cursor:pointer;
     box-shadow:0 6px 22px rgba(0,0,0,.55);}
   #hc-retry:active{background:#3d2768;}
+  /* v7.9.5 indikator musik loading: kecil, menyatu, tanpa kotak tempelan */
+  #hc-music-note{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:11;
+    font-family:'Alegreya Sans',sans-serif;font-size:12.5px;letter-spacing:.05em;color:#f0c75e;
+    background:rgba(16,10,22,.72);border:1px solid rgba(212,175,55,.55);border-radius:999px;
+    padding:6px 13px;text-shadow:0 1px 5px rgba(0,0,0,.9);pointer-events:none;
+    transition:opacity .6s ease;opacity:1;}
+  #hc-music-note.off{color:#b8a888;border-color:rgba(184,168,136,.4);}
+  #hc-music-note.hide{opacity:0;}
   @media (prefers-reduced-motion:reduce){
     .hc-slide .hc-sbg,.hc-crown,.hc-ember,#hc-fill::before{animation:none;}
     .hc-ember{display:none;}
@@ -154,6 +167,150 @@
   @keyframes hc-rot{0%,100%{transform:rotate(0deg);}50%{transform:rotate(90deg);}}
   @media (orientation:portrait){#hc-rotate{display:block;}}
 </style>
+<script>
+  /* v7.9.5 early music (Zulfan 16 Des 12:00 "Pastikan music udh idup
+     dari awal loading buka gamenya klo bisa"): pemutar musik tunggal
+     dibuat di <head>, SEBELUM Phaser/main.js/aset berat diunduh.
+     Track title (music-summon) + track lobby pilihan pemain langsung
+     diunduh paling awal; autoplay dicoba seketika. Browser HP
+     memblokir autoplay bersuara sebelum interaksi, jadi tap/sentuh/
+     tombol pertama DI MANA PUN langsung menyalakan musik tanpa jeda
+     (tidak menunggu masuk lobby). AudioMan di main.js memakai pemutar
+     ini untuk semua track, jadi tidak pernah ada musik dobel.
+     Mute + volume + pilihan lobby track dari save/prefs dihormati. */
+  (function(){
+    var prefs = {}, save = {};
+    try { prefs = JSON.parse(localStorage.getItem('hollow-crown-rebuild-prefs-v1') || '{}'); } catch(e){}
+    try {
+      var key = prefs.demo ? 'hollow-crown-demo-save-v1' : 'hollow-crown-rebuild-save-v1';
+      save = JSON.parse(localStorage.getItem(key) || '{}');
+    } catch(e){}
+    var ID = (prefs.lang || save.lang || 'en') === 'id';
+    var muted = typeof save.muted === 'boolean' ? save.muted : !!prefs.muted;
+    var vol = save.musicVolume == null ? 0.75 : Math.min(1, Math.max(0, save.musicVolume));
+    var lobbyIdx = Math.min(2, Math.max(0, save.lobbyTrack || 0));
+    var lobbyKey = 'music-lobby-' + (lobbyIdx + 1);
+    var urlOf = function(k){ return 'assets/audio/' + k + '.ogg'; };
+
+    var audio = new Audio();
+    audio.loop = true; audio.preload = 'auto'; audio.volume = 0.6 * vol;
+    try { audio.fetchPriority = 'high'; } catch(e){}
+    var wanted = 'music-summon';       // track title/loading
+    var current = null;                // key yang sedang dimuat di elemen
+    var unlocked = false;              // gesture pertama sudah terjadi
+    var note = null, noteTimer = 0;
+
+    /* Unduh title + lobby pilihan lewat fetch prioritas TINGGI.
+       Unduhan <audio> biasa diturunkan prioritasnya oleh Chrome di
+       belakang script/gambar/font; fetch priority:'high' menaruh
+       musik di antrean depan sebelum aset berat. Hasilnya blob URL
+       di cache memori: ganti track lobby seketika, tanpa unduh ulang.
+       Track mode lain tetap stream langsung saat dibutuhkan. */
+    var blobs = {}, fetching = {};
+    function fetchTrack(key){
+      if (blobs[key]) return Promise.resolve(blobs[key]);
+      if (fetching[key]) return fetching[key];
+      if (!window.fetch) return Promise.resolve(null);
+      fetching[key] = fetch(urlOf(key), { priority: 'high' })
+        .then(function(r){ return r.ok ? r.blob() : null; })
+        .then(function(b){
+          if (b) blobs[key] = URL.createObjectURL(b);
+          return blobs[key] || null;
+        }).catch(function(){ return null; });
+      return fetching[key];
+    }
+    if (!muted){ fetchTrack(wanted); fetchTrack(lobbyKey); } // muted: hemat data, unduh saat unmute
+
+    function setNote(text, cls, hideAfter){
+      if (!note) return;
+      note.textContent = text;
+      note.className = cls || '';
+      clearTimeout(noteTimer);
+      if (hideAfter) noteTimer = setTimeout(function(){ note.classList.add('hide'); }, hideAfter);
+    }
+    function refreshNote(){
+      if (muted) setNote(ID ? '♪ Musik mati (Pengaturan)' : '♪ Music off (Settings)', 'off', 0);
+      else if (!audio.paused) setNote(ID ? '♪ Musik hidup' : '♪ Music on', '', 2600);
+      else setNote(ID ? '♪ Ketuk di mana saja untuk musik' : '♪ Tap anywhere for music', '', 0);
+    }
+    function attachNote(){
+      if (note || !document.body) return;
+      note = document.createElement('div');
+      note.id = 'hc-music-note'; note.setAttribute('role', 'status');
+      document.body.appendChild(note);
+      refreshNote();
+    }
+    if (document.readyState === 'loading')
+      document.addEventListener('DOMContentLoaded', attachNote);
+    else attachNote();
+
+    function tryPlay(){
+      if (muted) { refreshNote(); return Promise.resolve(false); }
+      var key = wanted;
+      var start = function(){
+        if (wanted !== key || muted) return Promise.resolve(false);
+        if (current !== key){
+          current = key;
+          audio.src = blobs[key] || urlOf(key);
+        }
+        var p;
+        try { p = audio.play(); } catch(e){ p = null; }
+        if (p && p.then) return p.then(function(){ refreshNote(); return true; },
+          function(){ refreshNote(); return false; });
+        refreshNote();
+        return Promise.resolve(!audio.paused);
+      };
+      // Title/lobby: tunggu blob prioritas-tinggi bila masih jalan
+      // (loading minimal 10 dtk, blob 319 KB tiba jauh sebelumnya;
+      // gesture yang sudah terjadi membuat play() sesudahnya sah).
+      // Bila fetch gagal, start() jatuh ke stream URL biasa.
+      if (!blobs[key] && fetching[key]) return fetching[key].then(start);
+      return start();
+    }
+    // Gesture pertama di mana pun (termasuk tombol Masuk) = musik
+    // langsung hidup. Listener tetap terpasang sampai benar-benar
+    // bunyi, lalu dilepas supaya tidak mengganggu permainan.
+    var EVENTS = ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click'];
+    function onGesture(){
+      unlocked = true;
+      tryPlay().then(function(ok){
+        if (ok) EVENTS.forEach(function(ev){
+          window.removeEventListener(ev, onGesture, true); });
+      });
+    }
+    EVENTS.forEach(function(ev){
+      window.addEventListener(ev, onGesture, { capture: true, passive: true }); });
+
+    window.__hcEarlyMusic = {
+      play: function(key, volume){
+        wanted = key;
+        if (volume != null) vol = Math.min(1, Math.max(0, volume));
+        audio.volume = 0.6 * vol;
+        if (muted) return Promise.resolve(false);
+        if (current === key && !audio.paused) return Promise.resolve(true);
+        return tryPlay();
+      },
+      pause: function(){ try { audio.pause(); } catch(e){} refreshNote(); },
+      setVolume: function(v){
+        vol = Math.min(1, Math.max(0, v)); audio.volume = 0.6 * vol; },
+      setMuted: function(m){
+        muted = !!m;
+        if (muted) { try { audio.pause(); } catch(e){} refreshNote(); }
+        else { fetchTrack(wanted); fetchTrack(lobbyKey); tryPlay(); }
+      },
+      state: function(){
+        return { wanted: wanted, current: current, playing: !audio.paused,
+          paused: audio.paused, muted: muted, volume: vol, unlocked: unlocked,
+          lobbyKey: lobbyKey, readyState: audio.readyState,
+          currentTime: audio.currentTime, src: audio.currentSrc || audio.src };
+      },
+    };
+    // Coba autoplay sekarang juga (berhasil bila browser mengizinkan,
+    // mis. APK/WebView atau kunjungan berulang; bila diblokir, tap
+    // pertama menyalakannya lewat listener di atas).
+    tryPlay();
+  })();
+</script>
 </head>
 <body>
 <div id="hc-rotate" role="alert">
@@ -379,7 +536,7 @@
     function loadMain(){
       // v7.1 Rigby2D runtime Phaser (MIT) dimuat sebelum main.js
       loadPlain('assets/lib/rigby-phaser.js?v=72', function(){
-      loadPlain('main.js?v=794',
+      loadPlain('main.js?v=795',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…'); },
         function(){ window.__hcFail && window.__hcFail('Kode game gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
       }, function(){ window.__hcFail && window.__hcFail('Runtime animasi gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
