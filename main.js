@@ -4956,8 +4956,15 @@ function uiButton(s, x, y, w, h, label, cb, opts){
     c.input.cursor = 'pointer';
     c.on('pointerover', () => { if (!o.noHover) c.setScale(1.04); });
     c.on('pointerout', () => c.setScale(1));
-    c.on('pointerdown', () => { draw(true); c.setScale(0.97); AudioMan.sfx(s, 'sfx-click'); });
-    c.on('pointerup', () => { draw(false); c.setScale(1.04); if (s._vscrollMoved > 8) return; if (cb) cb(); });
+    let downAt = 0, downX = 0, downY = 0;
+    c.on('pointerdown', (ptr) => { draw(true); c.setScale(0.97); downAt = Date.now(); downX = ptr.x; downY = ptr.y; });
+    c.on('pointerup', (ptr) => { draw(false); c.setScale(1.04);
+      // v7.9.2 tap vs scroll: tap hanya gerakan kecil + singkat,
+      // drag/scroll membatalkan klik (Zulfan: mau scroll malah ke-klik).
+      if (s._vscrollMoved > 14) return;
+      if (Math.hypot(ptr.x - downX, ptr.y - downY) > 14) return;
+      if (Date.now() - downAt > 600) return;
+      AudioMan.sfx(s, 'sfx-click'); if (cb) cb(); });
   }
   return c;
 }
@@ -5112,7 +5119,7 @@ function enemyKey(id){ return 'enemy-' + id; }
    Slide terakhir Elara memakai poster UR cover penuh. */
 const POSTER_SLIDES = ['elara', 'aldric', 'aurel', 'nyx', 'vex', 'seraphine', 'morvain']; // v5.8 UR-only, splash dibakar satu gambar
 let ROSTER_IDS = POSTER_SLIDES.slice();
-function makeFullPoster(s, qx, qy, qWidth, qOriginX){
+function makeFullPoster(s, qx, qy, qWidth, qOriginX, hideText){
   const W = SW(s), H = SH(s), land = W > H;
   const bgImg = s.add.image(W/2, H/2, '__DEFAULT').setDepth(0).setAlpha(0).setTint(0xcbb59a);
   const setBg = (id) => {
@@ -5160,6 +5167,7 @@ function makeFullPoster(s, qx, qy, qWidth, qOriginX){
     s.tweens.add({ targets: back, alpha: 1, duration: 700, ease: 'Sine.easeOut' });
     s.tweens.add({ targets: front, alpha: 0, duration: 700, ease: 'Sine.easeIn' });
     const tmp = front; front = back; back = tmp;
+    if (hideText){ name.setText(''); quote.setText(''); loreLine.setText(''); return true; }
     name.setText(HERO_QUOTES[id].name);
     quote.setText((QUOTE_I18N[id] && QUOTE_I18N[id][HC.lang]) || (HC.lang === 'id' ? HERO_QUOTES[id].id : HERO_QUOTES[id].en));
     loreLine.setY(qy + 14 + quote.height);
@@ -5251,7 +5259,7 @@ function makeVScroll(scene, x, y, w, h, contentH, name){
     if (!drag || !ptr.isDown) return;
     const dy = drag.y0 - ptr.y;
     state.moved = Math.abs(dy); scene._vscrollMoved = state.moved;
-    if (state.moved > 4) setScroll(drag.s0 + dy);
+    if (state.moved > 10) setScroll(drag.s0 + dy - Math.sign(dy) * 10);
   });
   scene.input.on('pointerup', () => { drag = null; });
   scene.input.on('wheel', (ptr, objs, dx, dy) => {
@@ -5350,15 +5358,15 @@ class BootScene extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, 0x0b1026).setOrigin(0, 0);
     // v4.9 loading satu layar penuh: poster hero full-bleed + quote overlay
     const poster = makeFullPoster(this, landB ? 40 : 24, H - 128,
-      landB ? Math.min(W * 0.42, 460) : W - 48, 0);
+      landB ? Math.min(W * 0.42, 460) : W - 48, 0, true); // v7.9.2 loading: figur UR saja, tanpa nama/quote/lore
     const bootTitle = uiText(this, landB ? 40 : W/2, landB ? 44 : 40, 'HOLLOW CROWN',
       Math.min(40, W * 0.085), COLORS.goldLight,
       { origin: landB ? [0, 0] : [0.5, 0], fontStyle: 'bold' }).setDepth(4);
     bootTitle.setShadow(0, 2, '#000', 6, true, true);
     const bootLogo = this.add.image(landB ? 40 : W/2, landB ? 24 : 16, '__DEFAULT')
       .setOrigin(landB ? 0 : 0.5, 0).setAlpha(0).setDepth(4);
-    const barW = landB ? Math.min(W * 0.42, 460) : W - 48;
-    const barX = landB ? 40 : 24, barY = H - 62;
+    const barW = Math.min(W - 96, 720);
+    const barX = (W - barW) / 2, barY = H - 46; // v7.9.2 bar sendiri di bawah
     const bg = this.add.graphics().setDepth(4);
     bg.fillStyle(0x000000, 0.55); bg.fillRoundedRect(barX - 2, barY - 2, barW + 4, 12, 6);
     bg.fillStyle(0x1f2a52, 1); bg.fillRoundedRect(barX, barY, barW, 8, 4);
@@ -5387,7 +5395,7 @@ class BootScene extends Phaser.Scene {
 
     // v4.9 aset poster full-bleed dimuat paling awal: latar, logo, hero
     this.load.image('bg/titleBg', 'assets/sprites-v40/lobby-bg.webp?v=59');
-    this.load.image('bg/logo', 'assets/bg/logo-lockup.webp?v=59');
+    this.load.image('bg/logo', 'assets/bg/logo-lockup-v792.webp?v=792');
     for (const id of MAIN_HEROES) this.load.image('dyn-' + id, 'assets/sprites-v40/dyn-' + id + '.webp?v=59');
     this.load.image('summon-ur-poster', 'assets/sprites-v40/summon-ur-poster.webp?v=59');
     // v7.8 progresif: hanya splash elara (poster pertama) di preload;
@@ -5478,6 +5486,11 @@ class BootScene extends Phaser.Scene {
         for (const id of ownedIds) for (let i = 0; i < 2; i++)
           if (!this.textures.exists(skillIconKey(id, i)))
             this.load.image(skillIconKey(id, i), 'assets/skill-icons/' + id + '-' + i + '.webp?v=66');
+        // v7.9.2 figur battle transparan hero owned (loader sempat
+        // hilang; arena/panel aktif/cut-in jatuh ke portrait kotak).
+        for (const id of ownedIds)
+          if (!this.textures.exists(battleFigureKey(id)))
+            this.load.image(battleFigureKey(id), 'assets/battle-figures/' + id + '.webp?v=62');
         // v5.7 background battle khas tiap chapter + varian musuh per chapter
         for (let n = 1; n <= 18; n++)
           if (!this.textures.exists('stagebg-ch' + n))
@@ -6778,8 +6791,13 @@ class HubScene extends Phaser.Scene {
       c.input.cursor = 'pointer';
       c.on('pointerdown', () => c.setScale(0.92));
       c.on('pointerout', () => c.setScale(1));
-      let fired = false;
-      c.on('pointerdown', () => { if (fired) return; fired = true; c.setScale(1); AudioMan.sfx(this, 'sfx-click'); cb(); });
+      // v7.9.2: flag fired lama tidak pernah reset -> settings/mail
+      // hanya bisa dibuka sekali. Sekarang tap bersih tiap kali.
+      let downAt = 0, downX = 0, downY = 0;
+      c.on('pointerdown', (ptr) => { downAt = Date.now(); downX = ptr.x; downY = ptr.y; });
+      c.on('pointerup', (ptr) => { c.setScale(1);
+        if (Math.hypot(ptr.x - downX, ptr.y - downY) > 14 || Date.now() - downAt > 600) return;
+        AudioMan.sfx(this, 'sfx-click'); cb(); });
       if (badge) uiBadge(this, x + 16, y - 16).setDepth(46);
       return c;
     };
@@ -6908,7 +6926,7 @@ class HubScene extends Phaser.Scene {
         HC.lang === 'id' ? 'Pindah Save (Kode)' : 'Transfer Save (Code)',
         () => { c.destroy(); showSaveTransfer(this); }, { fontSize: 14 });
       saveB.setName('settings-save-transfer-btn'); c.add(saveB);
-      const verT = this.add.text(W / 2, py + ph - 66, 'Hollow Crown v7.9.1',
+      const verT = this.add.text(W / 2, py + ph - 66, 'Hollow Crown v7.9.2',
         { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }).setOrigin(0.5);
       verT.setName('settings-version'); c.add(verT);
       const closeB = uiButton(this, W / 2, py + ph - 36, 130, 42, T('close'),
@@ -6917,8 +6935,8 @@ class HubScene extends Phaser.Scene {
       c.bringToTop(sizeB); c.bringToTop(saveB); c.bringToTop(verT);
       dim.on('pointerup', () => c.destroy());
     };
-    roundBtn(W - 34, 36, 'icon2-settings', showSettings);
-    roundBtn(W - 84, 36, 'icon2-mail', showMailbox, (HC.save.mailbox || []).some(m => !m.claimed));
+    roundBtn(W - 34, 36, 'icon2-settings', showSettings).setName('lobby-settings-btn');
+    roundBtn(W - 84, 36, 'icon2-mail', showMailbox, (HC.save.mailbox || []).some(m => !m.claimed)).setName('lobby-mail-btn');
     applyEnergyRegen();
     const curY = land ? 36 : 84;
     const gemsC = uiCapsule(this, 0, curY, 'icon2-diamond', '◆', HC.save.gems, COLORS.goldLight);
@@ -6977,10 +6995,12 @@ class HubScene extends Phaser.Scene {
       cell.input.cursor = 'pointer';
       cell.on('pointerdown', () => cell.setScale(0.92));
       cell.on('pointerout', () => cell.setScale(1));
-      let fired = false;
-      cell.on('pointerdown', () => {
-        if (fired) return; fired = true;
-        cell.setScale(1); AudioMan.sfx(this, 'sfx-click');
+      let downAt = 0, downX = 0, downY = 0;
+      cell.on('pointerdown', (ptr) => { downAt = Date.now(); downX = ptr.x; downY = ptr.y; });
+      cell.on('pointerup', (ptr) => {
+        cell.setScale(1);
+        if (Math.hypot(ptr.x - downX, ptr.y - downY) > 14 || Date.now() - downAt > 600) return;
+        AudioMan.sfx(this, 'sfx-click');
         if (it.drawer) toggleDrawer();
         else if (it.scene) this.scene.start(it.scene);
       });
@@ -7032,9 +7052,11 @@ class HubScene extends Phaser.Scene {
       cell.setSize(cw - 16, 76);
       cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, cw - 16, 76), Phaser.Geom.Rectangle.Contains);
       cell.input.cursor = 'pointer';
-      let fired = false;
-      cell.on('pointerdown', () => {
-        if (fired) return; fired = true;
+      cell.setName('drawer-' + (it.scene || (it.idle ? 'Idle' : it.label)));
+      let downAt = 0, downX = 0, downY = 0;
+      cell.on('pointerdown', (ptr) => { downAt = Date.now(); downX = ptr.x; downY = ptr.y; });
+      cell.on('pointerup', (ptr) => {
+        if (Math.hypot(ptr.x - downX, ptr.y - downY) > 14 || Date.now() - downAt > 600) return;
         AudioMan.sfx(this, 'sfx-click');
         if (it.cb){ toggleDrawer(false); it.cb(); }
         else if (it.idle){ toggleDrawer(false); showIdleModal(this); }
@@ -8042,7 +8064,7 @@ class RosterScene extends Phaser.Scene {
         cell.input.cursor = 'pointer';
         cell.setName('roster-cell-' + h.id);
         rosterScroll.c.add(cell);
-        cell.on('pointerup', () => { if (this._vscrollMoved > 8) return; AudioMan.sfx(this, 'sfx-click');
+        cell.on('pointerup', () => { if (this._vscrollMoved > 14) return; AudioMan.sfx(this, 'sfx-click');
           if (reorder) this.scene.start('HeroDetail', { heroId: h.id, from: 'Roster' });
           else this.scene.restart({ filter, page: p, reorder, selected: h.id }); });
       } else {
@@ -8069,7 +8091,7 @@ class RosterScene extends Phaser.Scene {
         cell.input.cursor = 'pointer';
         cell.setName('roster-cell-' + h.id);
         rosterScroll.c.add(cell);
-        cell.on('pointerup', () => { if (this._vscrollMoved > 8) return; AudioMan.sfx(this, 'sfx-click');
+        cell.on('pointerup', () => { if (this._vscrollMoved > 14) return; AudioMan.sfx(this, 'sfx-click');
           this.scene.restart({ filter, page: p, reorder, selected: h.id }); });
       }
     });
@@ -8390,7 +8412,7 @@ class FormationScene extends Phaser.Scene {
           row.setName('formation-replace-' + h.id);
           row.on('pointerdown', () => { this._replaceClicked = h.id; });
           row.on('pointerup', () => {
-            if (this._vscrollMoved > 8) return;
+            if (this._vscrollMoved > 14) return;
             if (expeditionHeroBusy(h.id) && inSlot < 0){ uiToast(this, T('expeditionBusyParty')); return; }
             const f = formationSlots();
             const old = f[selected];
@@ -10030,6 +10052,7 @@ class BestiaryScene extends Phaser.Scene {
     HC.scene = this;
     ensureSave();
     const W = SW(this), H = SH(this);
+    const listX2 = 16, listW2 = W - 32; // v7.9.2 fix ikon macet (listX2 undefined)
     const tab = (data && data.tab) || 'bestiary';
     const page = (data && data.page) || 0;
     uiSceneBg(this);
@@ -10516,6 +10539,7 @@ class SpireScene extends Phaser.Scene {
     HC.scene = this;
     ensureSave();
     const W = SW(this), H = SH(this);
+    const listX2 = 16, listW2 = W - 32; // v7.9.2 fix ikon macet (listX2 undefined)
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
@@ -10633,6 +10657,7 @@ class HuntScene extends Phaser.Scene {
     ensureSave();
     huntResetIfNeeded();
     const W = SW(this), H = SH(this);
+    const listX2 = 16, listW2 = W - 32; // v7.9.2 fix ikon macet (listX2 undefined)
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
@@ -11111,6 +11136,7 @@ class ExpeditionScene extends Phaser.Scene {
     HC.scene = this;
     ensureSave();
     const W = SW(this), H = SH(this);
+    const listX2 = 16, listW2 = W - 32; // v7.9.2 fix ikon macet (listX2 undefined)
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
@@ -12118,61 +12144,22 @@ class BattleScene extends Phaser.Scene {
         this.turnFig.removeAll(true);
         if (cur && cur.hp > 0 && !this.over){
           const fh = land2 ? 148 : 158;
-          const tkey = cur.side === 'hero' ? portraitKey(cur.id) : enemyTextureKey(cur.id);
+          // v7.9.2 (Zulfan 16 Des 08:47): panel hero aktif bawah kiri
+          // TANPA kotak portrait. Hero memakai figur battle transparan
+          // (battle-fig-*); fallback portrait dipanggang elips rapat.
+          // Tanpa edge-fade persegi yang membentuk kotak semu.
+          const tkey = cur.side === 'hero'
+            ? (this.textures.exists(battleFigureKey(cur.id)) ? battleFigureKey(cur.id) : portraitKey(cur.id))
+            : enemyTextureKey(cur.id);
           if (this.textures.exists(tkey)){
             const sh = this.add.graphics();
             sh.fillStyle(0x000000, 0.4); sh.fillEllipse(56, H2 - 12, 104, 18);
             const fig = this.add.image(8, H2 - 4, tkey).setOrigin(0, 1);
             fig.setScale(fh / fig.height);
-            let edgeFade = null;
-            if (cur.side === 'hero'){
-              // v7.8 predeploy: figur blend tanpa kotak (aturan Zulfan
-              // 16 Des 01:12). Masker Phaser (geometry/bitmap, image
-              // maupun container) terbukti tidak memotong di renderer
-              // ini (rail/profil/turnFig tetap kotak di screenshot),
-              // jadi alpha elips dipanggang ke canvas texture per hero:
-              // tepi figur memudar menyatu latar, bukan potret persegi.
-              try {
-                const bakeKey = 'turnfig-' + cur.id;
-                if (!this.textures.exists(bakeKey)){
-                  const src = this.textures.get(tkey).getSourceImage();
-                  const cv = this.textures.createCanvas(bakeKey, src.width, src.height);
-                  const cx2 = cv.getContext();
-                  cx2.drawImage(src, 0, 0);
-                  cx2.globalCompositeOperation = 'destination-in';
-                  cx2.save();
-                  cx2.translate(src.width / 2, src.height / 2);
-                  cx2.scale(0.82, 0.96);
-                  const grd = cx2.createRadialGradient(0, 0, src.width * 0.18,
-                    0, 0, src.width * 0.52);
-                  grd.addColorStop(0, 'rgba(0,0,0,1)');
-                  grd.addColorStop(0.62, 'rgba(0,0,0,1)');
-                  grd.addColorStop(0.88, 'rgba(0,0,0,0.45)');
-                  grd.addColorStop(1, 'rgba(0,0,0,0)');
-                  cx2.fillStyle = grd;
-                  cx2.beginPath();
-                  cx2.arc(0, 0, src.width * 0.52, 0, Math.PI * 2);
-                  cx2.fill();
-                  cx2.restore();
-                  cv.refresh();
-                }
-                fig.setTexture(bakeKey);
-                fig.setScale(fh / fig.height);
-              } catch(e){ /* figur asli tetap tampil */ }
-              edgeFade = this.add.graphics();
-              const fw2 = fig.displayWidth, fy2 = H2 - 4 - fh;
-              edgeFade.fillGradientStyle(0x0a0d1c, 0x0a0d1c, 0x0a0d1c, 0x0a0d1c, 0.55, 0, 0.55, 0);
-              edgeFade.fillRect(4, fy2, 32, fh);
-              edgeFade.fillGradientStyle(0x0a0d1c, 0x0a0d1c, 0x0a0d1c, 0x0a0d1c, 0, 0.55, 0, 0.55);
-              edgeFade.fillRect(8 + fw2 - 32, fy2, 32, fh);
-              edgeFade.fillGradientStyle(0x0a0d1c, 0x0a0d1c, 0x0a0d1c, 0x0a0d1c, 0.45, 0.45, 0, 0);
-              edgeFade.fillRect(4, fy2, fw2 + 8, 30);
-            }
+            if (cur.side === 'hero' && !tkey.startsWith('battle-fig-'))
+              fig.setTexture(bakeEllipseFig(this, tkey, cur.id));
             if (cur.side === 'enemy') fig.setFlipX(true);
             const tx = Math.min(8 + fig.displayWidth + 8, land2 ? 152 : 118);
-            const fade = this.add.graphics();
-            fade.fillGradientStyle(0x070a1c, 0x070a1c, 0x070a1c, 0x070a1c, 0, 0, 0.55, 0.55);
-            fade.fillRect(0, H2 - 34, tx + 124, 34);
             const nm = uiText(this, tx, H2 - 58, cur.name, 15, COLORS.text, { fontStyle: 'bold' });
             nm.setShadow(0, 2, '#000', 5, true, true);
             const sub = uiText(this, tx, H2 - 40,
@@ -12185,7 +12172,7 @@ class BattleScene extends Phaser.Scene {
             const hpT = uiText(this, tx + 53, H2 - 20.5, Math.max(0, Math.round(cur.hp)) + '/' + cur.maxHp,
               9.5, '#ffffff', { origin: 0.5, fontStyle: 'bold' });
             hpT.setShadow(0, 1, '#000', 3, true, true);
-            this.turnFig.add([sh, fig, ...(edgeFade ? [edgeFade] : []), fade, nm, sub, bg2, hpT]);
+            this.turnFig.add([sh, fig, nm, sub, bg2, hpT]);
           }
         }
         // bar roh: gauge tim 0-100, ikon roh + bar lembut ungu-biru
@@ -13679,15 +13666,14 @@ class BattleScene extends Phaser.Scene {
     band.fillGradientStyle(0x05030d, 0x05030d, 0x05030d, 0x05030d, 0.55, 0.55, 0, 0);
     band.fillRect(0, cy, W, bandH * 0.9);
     const motif = this.add.graphics(); const lines = this.add.graphics(); // v6.5 tanpa motif/garis tempelan
-    const figKey = portraitKey(hero.id);
+    // v7.9.2 (Zulfan 16 Des 08:47): cut-in skill TANPA gambar kotak.
+    // Figur battle transparan; fallback portrait elips panggang.
+    // Masker geometry lama dibuang (tidak memotong di renderer ini).
+    const figKey = this.textures.exists(battleFigureKey(hero.id))
+      ? battleFigureKey(hero.id)
+      : bakeEllipseFig(this, portraitKey(hero.id), hero.id);
     const img = this.add.image(fromLeft ? W * 0.80 : W * 0.20, cy + bandH * 0.18, figKey);
     img.setScale((bandH * (ult ? 1.78 : 1.15)) / img.height);
-    if (MAIN_HEROES.includes(hero.id) || CUT_EXCLUDE.includes(hero.id)){
-      const mg = this.make.graphics({ x: 0, y: 0, add: false });
-      mg.fillStyle(0xffffff, 1);
-      mg.fillEllipse(img.x, img.y, img.displayWidth * 0.92, img.displayHeight * 0.98);
-      img.setMask(mg.createGeometryMask());
-    }
     if (!fromLeft) img.setFlipX(true);
     applySkinTint(img, hero.id);
     const tx = fromLeft ? 28 : W - 28, org = fromLeft ? 0 : 1;
@@ -15115,6 +15101,7 @@ class CraftScene extends Phaser.Scene {
     HC.scene = this;
     ensureSave();
     const W = SW(this), H = SH(this);
+    const listX2 = 16, listW2 = W - 32; // v7.9.2 fix ikon macet (listX2 undefined)
     const filter = (data && data.filter) || 'all';
     const page = (data && data.page) || 0;
     uiSceneBg(this);

@@ -9,9 +9,9 @@
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
 <link rel="preload" as="script" href="assets/lib/phaser.min.js?v=66">
-<link rel="preload" as="script" href="main.js?v=791">
+<link rel="preload" as="script" href="main.js?v=792">
 <link rel="preload" as="image" href="assets/splash/elara-portrait.webp?v=60">
-<link rel="preload" as="image" href="assets/bg/logo-lockup.webp?v=60">
+<link rel="preload" as="image" href="assets/bg/logo-lockup-v792.webp?v=792">
 <style>
   @font-face{
     font-family:'Alegreya Sans';
@@ -68,7 +68,7 @@
     .hc-slide.full .hc-sbg{background-position:center 30%;}
     .hc-head{padding-top:calc(8px + env(safe-area-inset-top,0px));text-align:left;padding-left:28px;} .hc-head #hc-logo{width:min(360px,40vw);margin:0;} .hc-shade{background:radial-gradient(120% 90% at 50% 42%,transparent 45%,rgba(20,13,9,.42) 100%),linear-gradient(180deg,rgba(20,13,9,.5) 0%,transparent 26%,transparent 62%,rgba(20,13,9,.38) 88%,rgba(20,13,9,.72) 100%);}
     #hc-logo{width:min(360px,40vw);margin:0;}
-    .hc-bottom{width:min(390px,43vw);margin:0 auto 64px 24px;padding:10px 14px 12px;} .hc-tip p{min-height:28px;font-size:12.5px;}
+    .hc-bottom{width:min(720px,calc(100% - 96px));margin:0 auto calc(26px + env(safe-area-inset-bottom,0px));padding:0;}
   }
   /* bingkai emas premium */
   #hc-loading::after{content:"";position:absolute;inset:10px;border:1px solid rgba(212,175,55,.4);
@@ -97,7 +97,7 @@
     animation:hc-glow 2.6s ease-in-out infinite;}
   @keyframes hc-glow{0%,100%{text-shadow:0 0 10px rgba(240,199,94,.5),0 2px 6px rgba(0,0,0,.8);}
     50%{text-shadow:0 0 26px rgba(240,199,94,1),0 2px 6px rgba(0,0,0,.8);}}
-  #hc-logo{display:block;width:min(320px,86vw);height:auto;margin:0 auto;
+  #hc-logo{display:block;width:min(220px,52vw);height:auto;margin:0 auto;
     filter:drop-shadow(0 8px 22px rgba(0,0,0,.85));animation:hc-float 3.4s ease-in-out infinite;}
   @keyframes hc-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
   .hc-head p{margin-top:6px;font-size:clamp(13px,3.6vw,17px);font-style:italic;
@@ -108,13 +108,10 @@
   .hc-orn::after{background:linear-gradient(90deg,#d4af37,transparent);}
   .hc-orn span{color:#d4af37;font-size:11px;text-shadow:0 0 8px rgba(212,175,55,.8);}
 
+  /* v7.9.2 loading: figur UR saja + bar sendiri di bawah, tanpa panel */
   .hc-bottom{position:absolute;left:0;right:0;bottom:0;
-    width:min(560px,calc(100% - 24px));margin:0 auto calc(78px + env(safe-area-inset-bottom,0px));z-index:3;
-    padding:12px 16px 14px;
-    background:linear-gradient(180deg,rgba(16,10,6,.55),rgba(10,8,6,.88));
-    border:1px solid rgba(212,175,55,.35);border-radius:16px;
-    backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
-    box-shadow:0 -12px 34px rgba(0,0,0,.45);}
+    width:min(720px,calc(100% - 96px));margin:0 auto calc(26px + env(safe-area-inset-bottom,0px));z-index:3;
+    padding:0;background:none;border:none;box-shadow:none;}
   .hc-tip{padding:0 2px;}
   .hc-tip b{display:block;font-size:11px;font-weight:700;letter-spacing:.34em;color:#d4af37;}
   .hc-tip p{margin-top:4px;min-height:34px;font-size:13px;line-height:1.4;font-family:'Alegreya Sans',sans-serif;color:#f5e9c8;
@@ -188,14 +185,10 @@
   <span class="hc-ember" style="--x:94%;--t:10s;--d:3s;--sw:12px"></span>
 
   <div class="hc-head">
-    <img id="hc-logo" src="assets/bg/logo-lockup.webp?v=60" alt="Hollow Crown">
+    <img id="hc-logo" src="assets/bg/logo-lockup-v792.webp?v=792" alt="Hollow Crown">
   </div>
 
   <div class="hc-bottom">
-    <div class="hc-tip">
-      <b id="hc-hero-name">ELARA THORNVALE · UR</b>
-      <p id="hc-tip">“The Hollow King’s thorns call my name. I still hear my brother.”</p><p id="hc-lore" style="min-height:0;margin-top:2px;font-size:12px;color:#d8c3a5;font-style:italic">Origin: Guard village of Eldoria · Ambition: break the thorns from within</p>
-    </div>
     <div class="hc-status">
       <span id="hc-status">Preparing Eldoria…</span>
       <span id="hc-pct">5%</span>
@@ -215,7 +208,6 @@
     var fill = document.getElementById('hc-fill');
     var pctEl = document.getElementById('hc-pct');
     var statusEl = document.getElementById('hc-status');
-    var tipEl = document.getElementById('hc-tip');
     var slowEl = document.getElementById('hc-slow');
     var retryBtn = document.getElementById('hc-retry');
     var pct = 5, finished = false;
@@ -264,14 +256,9 @@
         lore: ID ? 'Asal: Keluarga Corvath · Ambisi: mencuri Mahkota Fajar lebih dulu' : 'Origin: House Corvath · Ambition: steal the Dawn Crown first' }
     ];
     var slideEls = root.querySelectorAll('.hc-slide');
-    var nameEl = document.getElementById('hc-hero-name');
-    var loreEl = document.getElementById('hc-lore');
     var slideIdx = 0;
     var showSlide = function(i){
       slideEls.forEach(function(el, j){ el.classList.toggle('on', j === i); });
-      nameEl.textContent = slides[i].name;
-      tipEl.textContent = slides[i].q;
-      loreEl.textContent = slides[i].lore;
     };
     showSlide(0);
     var tipTimer = setInterval(function(){
@@ -314,15 +301,25 @@
 
     retryBtn.addEventListener('click', function(){ location.reload(); });
 
+    var MIN_LOAD_MS = 10000; // v7.9.2 nikmati figur UR minimal ~10 dtk
+    var realPct = 5;
+    var renderPct = function(){
+      var cap = Math.min(100, 5 + 95 * (Date.now() - startAt) / MIN_LOAD_MS);
+      var shown = Math.min(realPct, cap);
+      if (finished) shown = 100;
+      pct = Math.max(pct, Math.round(shown));
+      fill.style.width = pct + '%';
+      pctEl.textContent = pct + '%';
+    };
+    var pctTimer = setInterval(renderPct, 120);
     window.__hcLoad = function(p, label){
       if (finished) return;
       lastProgressAt = Date.now();
       // progress jalan lagi setelah sempat stall: sembunyikan retry
       // (tombol itu hanya untuk kondisi stuck, bukan permanen).
       if (retryByStall && !failed){ retryByStall = false; retryBtn.style.display = 'none'; }
-      pct = Math.max(pct, Math.min(99, Math.round(p)));
-      fill.style.width = pct + '%';
-      pctEl.textContent = pct + '%';
+      realPct = Math.max(realPct, Math.min(99, Math.round(p)));
+      renderPct();
       if (label) statusEl.textContent = ID ? label : label
         .replace('Memuat data Eldoria…', 'Loading Eldoria data…')
         .replace('Membuka gerbang Eldoria…', 'Opening the gates of Eldoria…')
@@ -338,7 +335,10 @@
     };
     window.__hcDone = function(){
       if (finished) return;
+      var wait = MIN_LOAD_MS - (Date.now() - startAt);
+      if (wait > 0){ realPct = 99; setTimeout(window.__hcDone, wait); return; }
       finished = true;
+      clearInterval(pctTimer);
       clearInterval(tipTimer); clearTimeout(slowTimer); clearInterval(stallTimer);
       fill.style.width = '100%';
       pctEl.textContent = '100%';
@@ -379,7 +379,7 @@
     function loadMain(){
       // v7.1 Rigby2D runtime Phaser (MIT) dimuat sebelum main.js
       loadPlain('assets/lib/rigby-phaser.js?v=72', function(){
-      loadPlain('main.js?v=791',
+      loadPlain('main.js?v=792',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…'); },
         function(){ window.__hcFail && window.__hcFail('Kode game gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
       }, function(){ window.__hcFail && window.__hcFail('Runtime animasi gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
