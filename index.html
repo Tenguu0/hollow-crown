@@ -147,9 +147,24 @@
     .hc-slide .hc-sbg,.hc-crown,.hc-ember,#hc-fill::before{animation:none;}
     .hc-ember{display:none;}
   }
+  /* v7.8 landscape saja (Zulfan 00:54): portrait diminta putar HP */
+  #hc-rotate{display:none;position:fixed;inset:0;z-index:50;background:#140d09;color:#f5e9c8;
+    text-align:center;padding:18vh 32px;font-family:'Cinzel',Georgia,serif;}
+  #hc-rotate .hc-crown{font-size:54px;}
+  #hc-rotate h1{font-size:26px;letter-spacing:.08em;margin:14px 0 10px;color:#f0c75e;}
+  #hc-rotate p{font-family:'Alegreya Sans',sans-serif;font-size:16px;line-height:1.5;color:#e8dcc0;}
+  #hc-rotate .hc-phone{display:inline-block;margin-top:26px;font-size:64px;animation:hc-rot 1.8s ease-in-out infinite;}
+  @keyframes hc-rot{0%,100%{transform:rotate(0deg);}50%{transform:rotate(90deg);}}
+  @media (orientation:portrait){#hc-rotate{display:block;}}
 </style>
 </head>
 <body>
+<div id="hc-rotate" role="alert">
+  <div class="hc-crown">♛</div>
+  <h1>HOLLOW CROWN</h1>
+  <p>Putar HP kamu ke posisi landscape untuk bermain.<br>Rotate your phone to landscape to play.</p>
+  <span class="hc-phone">▭</span>
+</div>
 <div id="game"></div>
 <!-- v4.0 sprite anime: battle3d.js/Three.js tidak dimuat lagi -->
 
