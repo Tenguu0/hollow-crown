@@ -4304,8 +4304,10 @@ function powerBonusV49(heroId, st){
 
 /* ---- Summon banner non-hero: equipment / exclusive / roh ---- */
 const BANNERS_V49 = {
-  hero:{ id:'hero', name_id:'Hero', name_en:'Hero', cost:30, pityUr:90,
-    rates:{ UR:0.02, SSR:0.06, SR:0.12, R:0.30, N:0.50 } },
+  // v7.9.3 gacha dipersulit (Zulfan 09:14): UR 2%->0,5%, SSR 6%->3%,
+  // pity UR 90->200. Normal UR tetap 0%, SSR 3%->1,5%.
+  hero:{ id:'hero', name_id:'Hero', name_en:'Hero', cost:30, pityUr:200,
+    rates:{ UR:0.005, SSR:0.03, SR:0.10, R:0.365, N:0.50 } },
   gear:{ id:'gear', name_id:'Equipment', name_en:'Equipment', cost:20, pityUr:60,
     rates:{ UR:0.03, SSR:0.10, SR:0.22, R:0.35, N:0.30 } },
   exclusive:{ id:'exclusive', name_id:'Kartu Kekuatan', name_en:'Power Card', cost:25, pityUr:70,
@@ -4463,12 +4465,12 @@ function summonRoll(mode){
   const s = HC.tuning.summon, p = HC.save.pity;
   if (mode === 'normal'){
     const r = Math.random();
-    const tier = r < 0.03 ? 'SSR' : r < 0.20 ? 'SR' : r < 0.60 ? 'R' : 'N';
+    const tier = r < 0.015 ? 'SSR' : r < 0.115 ? 'SR' : r < 0.50 ? 'R' : 'N'; // v7.9.3 normal SSR 1,5% SR 10% R 38,5% N 50%
     const pool = HC.heroes.filter(h => h.rarity === tier);
     return pool[Math.floor(Math.random() * pool.length)];
   }
   let tier;
-  if (p.ur >= 89) tier = 'UR';
+  if (p.ur >= 199) tier = 'UR'; // v7.9.3 pity UR 200
   else if (p.ssr >= 29) tier = 'SSR';
   else if (p.sr >= 9) tier = 'SR';
   else {
@@ -5600,6 +5602,12 @@ class BootScene extends Phaser.Scene {
     this.load.image('bg/wisp', 'assets/bg/wisp.webp');
     for (const id of MAIN_HEROES)
       this.load.image(portraitKey(id), portraitPath(id));
+    // v7.9.3 pose lobby menghadap pemain + avatar chibi 4 hero utama
+    // (generate image-gen dari referensi hero asli, rembg u2netp)
+    for (const id of MAIN_HEROES){
+      this.load.image('lobby-pose-' + id, 'assets/lobby-pose/' + id + '.webp?v=793');
+      this.load.image('avatar-chibi-' + id, 'assets/avatar-chibi/' + id + '.webp?v=793');
+    }
     // --- v7.8 ikon premium gambar asli (Zulfan 00:57: ikon datar
     // generik dilarang) — kunci icon-* lama dipetakan ke art item/
     // gear/spirit hasil generate sesuai maknanya, tanpa SVG datar.
@@ -6095,6 +6103,44 @@ function bakeEllipseFig(scene, key, id){
     return bakeKey;
   } catch(e){ return key; }
 }
+/* v7.9.3 (Zulfan 16 Des 09:05): figur SETENGAH BADAN untuk panel hero
+   aktif kiri bawah + cut-in skill/ultimate. Crop pinggang ke atas dari
+   bbox alpha figur transparan, tepi bawah difade halus supaya blend
+   tanpa kotak dan tanpa potongan keras. Dipanggang canvas texture. */
+function bakeHalfBodyFig(scene, key, id){
+  try {
+    const bakeKey = 'halfbody-' + id;
+    if (scene.textures.exists(bakeKey)) return bakeKey;
+    const src = scene.textures.get(key).getSourceImage();
+    const tmp = document.createElement('canvas');
+    tmp.width = src.width; tmp.height = src.height;
+    const tc = tmp.getContext('2d', { willReadFrequently: true });
+    tc.drawImage(src, 0, 0);
+    const data = tc.getImageData(0, 0, src.width, src.height).data;
+    let top = src.height, bottom = 0, left = src.width, right = 0;
+    for (let y = 0; y < src.height; y += 2)
+      for (let x = 0; x < src.width; x += 2)
+        if (data[(y * src.width + x) * 4 + 3] > 12){
+          if (y < top) top = y; if (y > bottom) bottom = y;
+          if (x < left) left = x; if (x > right) right = x;
+        }
+    if (bottom <= top){ top = 0; bottom = src.height; left = 0; right = src.width; }
+    const cropH = Math.round((bottom - top) * 0.54); // pinggang ke atas
+    const padX = Math.round((right - left) * 0.04);
+    const sx = Math.max(0, left - padX), sw = Math.min(src.width - sx, (right - left) + padX * 2);
+    const cv = scene.textures.createCanvas(bakeKey, sw, cropH);
+    const cx2 = cv.getContext();
+    cx2.drawImage(src, sx, top, sw, cropH, 0, 0, sw, cropH);
+    cx2.globalCompositeOperation = 'destination-in';
+    const grd = cx2.createLinearGradient(0, cropH * 0.78, 0, cropH);
+    grd.addColorStop(0, 'rgba(0,0,0,1)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    cx2.fillStyle = grd;
+    cx2.fillRect(0, 0, sw, cropH);
+    cv.refresh();
+    return bakeKey;
+  } catch(e){ return key; }
+}
 function lobbySpeechBubble(scene, x, y, text, tailDir){
   const c = scene.add.container(x, y).setDepth(60).setAlpha(0);
   const t = scene.add.text(0, 0, text, { fontFamily: 'Georgia, serif', fontSize: '12.5px',
@@ -6278,13 +6324,23 @@ class HubScene extends Phaser.Scene {
     }
     let lobbyFig = null;
     const bikiniEq = equippedSkin(lobbyId) === 'bikini-' + lobbyId && BIKINI_ART.includes(lobbyId);
-    if (this.add.rigby){
-      try {
-        lobbyFig = this.add.rigby(heroX, heroFeet, (bikiniEq ? 'rigby-bikini-' : 'rigby-lobby-') + lobbyId, 'idle');
-        lobbyFig.setScale(heroH / lobbyFig.localBounds.height);
-        lobbyFig.setDepth(20);
-        lobbyFig.setName('lobby-hero-' + lobbyId);
-      } catch (e) { console.warn('rigby lobby fail', lobbyId, String(e)); }
+    // v7.9.3 (Zulfan 09:10): figur lobby Rigby potongan DIBUANG (tangan
+    // potongan, kaki hilang, tidak menapak). Lobby memakai figur UTUH
+    // menghadap pemain: pose lobby generate per hero utama, hero lain
+    // figur battle utuh. Badan lengkap, kaki menapak bayangan kontak,
+    // tangan utuh, tanpa tepian/potongan. Idle = napas+sway figur utuh.
+    const lobbyPoseKey = this.textures.exists('lobby-pose-' + lobbyId)
+      ? 'lobby-pose-' + lobbyId
+      : (this.textures.exists(battleFigureKey(lobbyId)) ? battleFigureKey(lobbyId) : null);
+    if (!bikiniEq && lobbyPoseKey){
+      lobbyFig = this.add.image(heroX, heroFeet, lobbyPoseKey).setOrigin(0.5, 1).setDepth(20);
+      lobbyFig.setScale(heroH / lobbyFig.height);
+      lobbyFig.setName('lobby-hero-' + lobbyId);
+      const bs = lobbyFig.scaleX;
+      this.tweens.add({ targets: lobbyFig, scaleY: bs * 1.012, scaleX: bs * 0.996,
+        duration: 1900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.tweens.add({ targets: lobbyFig, angle: 0.7, duration: 2600,
+        yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
     if (lobbyFig && lobbyFig.setTint) lobbyFig.setTint(_bgDef.tint || 0xffffff);
     if (!lobbyFig && bikiniEq && this.textures.exists('skin-bikini-' + lobbyId)){
@@ -6730,9 +6786,20 @@ class HubScene extends Phaser.Scene {
     const profG = this.add.graphics();
     profG.fillStyle(0x121a38, 0.78); profG.fillRoundedRect(0, 0, land ? 196 : 168, 54, 14);
     prof.add(profG);
-    if (this.textures.exists(portraitKey(lobbyId))){
-      const av = this.add.image(29, 27, portraitKey(lobbyId)); av.setScale(44 / av.width); prof.add(av);
+    // v7.9.3 avatar chibi lingkaran berbingkai (bukan kotak poster).
+    // 4 hero utama gratis; hero summon membuka avatarnya.
+    const avatarId = (HC.save.avatarHero && (MAIN_HEROES.includes(HC.save.avatarHero) || HC.save.owned[HC.save.avatarHero]))
+      ? HC.save.avatarHero : lobbyId;
+    const avKey = this.textures.exists('avatar-chibi-' + avatarId)
+      ? 'avatar-chibi-' + avatarId
+      : (this.textures.exists(battleFigureKey(avatarId)) ? bakeHalfBodyFig(this, battleFigureKey(avatarId), avatarId) : portraitKey(avatarId));
+    if (this.textures.exists(avKey)){
+      const av = this.add.image(29, 27, avKey); av.setScale(46 / Math.max(av.width, av.height));
+      av.setName('profile-avatar-chibi'); prof.add(av);
       const ring = this.add.graphics();
+      ring.lineStyle(2.5, 0xd4af37, 0.95); ring.strokeCircle(29, 27, 24);
+      ring.lineStyle(1, 0x8a6cff, 0.8); ring.strokeCircle(29, 27, 26.5);
+      prof.add(ring);
     }
     if (!HC.save.playerId) HC.save.playerId = 'HC-' + Math.random().toString(36).slice(2,8).toUpperCase();
     prof.add(this.add.text(58, 5, HC.save.playerName || (HC.lang === 'id' ? 'Buat Profil' : 'Create Profile'),
@@ -6811,12 +6878,15 @@ class HubScene extends Phaser.Scene {
       c.add([dim, uiPanel(this, px, py, pw, ph, 0x100d16, 0.98)]);
       c.add(this.add.text(px + 28, py + 22, HC.lang === 'id' ? 'Profil Pemain' : 'Player Profile',
         { fontFamily: FONT_DISPLAY, fontSize: '24px', fontStyle: 'bold', color: COLORS.goldLight }));
-      if (this.textures.exists(portraitKey(lobbyId))){
-        // v7.9 figur blend elips panggang canvas, tanpa potret kotak
-        const fig = this.add.image(px + 92, py + ph - 20,
-          bakeEllipseFig(this, portraitKey(lobbyId), lobbyId)).setOrigin(0.5, 1);
-        fig.setScale(Math.min(150 / fig.width, (ph - 104) / fig.height));
-        c.add(fig);
+      if (this.textures.exists(avKey)){
+        // v7.9.3 avatar chibi besar lingkaran berbingkai di profil
+        const fig = this.add.image(px + 92, py + ph / 2 + 16, avKey);
+        fig.setScale(Math.min(158 / fig.width, (ph - 150) / fig.height));
+        fig.setName('profile-avatar-big'); c.add(fig);
+        const ring2 = this.add.graphics();
+        ring2.lineStyle(3, 0xd4af37, 0.95);
+        ring2.strokeCircle(px + 92, py + ph / 2 + 16, Math.min(80, (ph - 150) / 2));
+        c.add(ring2);
       }
       const owned = Object.keys(HC.save.owned || {}).length;
       const cleared = Object.keys(HC.save.cleared || {}).length;
@@ -6841,6 +6911,10 @@ class HubScene extends Phaser.Scene {
         c.add(this.add.text(px + pw - 28, y, r[1], { fontFamily: FONT_BODY, fontSize: '15px',
           fontStyle: 'bold', color: '#fff3d6' }).setOrigin(1, 0));
       });
+      const avB = uiButton(this, px + 92, py + ph - 34, 150, 42,
+        HC.lang === 'id' ? 'Ganti Avatar' : 'Change Avatar',
+        () => showAvatarPicker(), { fontSize: 14 });
+      avB.setName('profile-avatar-btn'); c.add(avB);
       const editB = uiButton(this, px + pw - 110, py + ph - 34, 150, 42,
         HC.lang === 'id' ? 'Ubah Nama' : 'Edit Name',
         () => { this._profilePage = null; c.destroy(); showProfileForm(); }, { fontSize: 14 });
@@ -6849,6 +6923,95 @@ class HubScene extends Phaser.Scene {
         () => { this._profilePage = null; c.destroy(); }, { fontSize: 16 });
       closeB.setName('profile-close-btn'); c.add(closeB);
       dim.on('pointerup', () => { this._profilePage = null; c.destroy(); });
+    };
+
+    // v7.9.3 layar pilih avatar chibi: 4 hero utama gratis terbuka,
+    // hero hasil summon membuka avatarnya, belum dimiliki = terkunci.
+    const showAvatarPicker = () => {
+      if (this._avatarPicker) return;
+      const c2 = this.add.container(0, 0).setDepth(950); this._avatarPicker = c2;
+      c2.setName('avatar-picker');
+      const dim2 = this.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0, 0).setInteractive();
+      const pw2 = Math.min(W - 60, 660), ph2 = Math.min(H - 50, 430);
+      const px2 = (W - pw2) / 2, py2 = (H - ph2) / 2;
+      c2.add([dim2, uiPanel(this, px2, py2, pw2, ph2, 0x100d16, 0.98)]);
+      c2.add(this.add.text(px2 + 26, py2 + 18,
+        HC.lang === 'id' ? 'Pilih Avatar Chibi' : 'Choose Chibi Avatar',
+        { fontFamily: FONT_DISPLAY, fontSize: '22px', fontStyle: 'bold', color: COLORS.goldLight }));
+      c2.add(this.add.text(px2 + 26, py2 + 48,
+        HC.lang === 'id' ? '4 hero utama gratis · summon hero membuka avatarnya'
+                        : '4 main heroes free · summon a hero to unlock its avatar',
+        { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }));
+      const list = (HC.heroes || []).slice().sort((a, b) => {
+        const ua = MAIN_HEROES.includes(a.id) || HC.save.owned[a.id] ? 0 : 1;
+        const ub = MAIN_HEROES.includes(b.id) || HC.save.owned[b.id] ? 0 : 1;
+        return ua - ub;
+      });
+      const cols = 6, cellW = (pw2 - 52) / cols, cellH = 104;
+      const rowsVisible = Math.max(1, Math.floor((ph2 - 120) / cellH));
+      let startRow = 0;
+      const grid = this.add.container(0, 0); c2.add(grid);
+      const renderGrid = () => {
+        grid.removeAll(true);
+        const maxRow = Math.max(0, Math.ceil(list.length / cols) - rowsVisible);
+        startRow = Math.max(0, Math.min(maxRow, startRow));
+        list.slice(startRow * cols, (startRow + rowsVisible) * cols).forEach((h, i) => {
+          const col = i % cols, row = Math.floor(i / cols);
+          const x = px2 + 26 + cellW * col + cellW / 2, y = py2 + 86 + row * cellH;
+          const unlocked = MAIN_HEROES.includes(h.id) || !!HC.save.owned[h.id];
+          const key = this.textures.exists('avatar-chibi-' + h.id) ? 'avatar-chibi-' + h.id
+            : (this.textures.exists(battleFigureKey(h.id)) ? bakeHalfBodyFig(this, battleFigureKey(h.id), h.id) : null);
+          if (key){
+            const im = this.add.image(x, y + 30, key);
+            im.setScale(62 / Math.max(im.width, im.height));
+            if (!unlocked) im.setTint(0x111111).setAlpha(0.55);
+            grid.add(im);
+            const rg = this.add.graphics();
+            rg.lineStyle(HC.save.avatarHero === h.id ? 3.5 : 1.5,
+              HC.save.avatarHero === h.id ? 0xffe9a8 : 0xd4af37, unlocked ? 0.95 : 0.35);
+            rg.strokeCircle(x, y + 30, 33); grid.add(rg);
+          } else {
+            const rg = this.add.graphics();
+            rg.fillStyle(0x1a1426, 0.9); rg.fillCircle(x, y + 30, 32);
+            rg.lineStyle(1.5, 0x554a6a, 0.8); rg.strokeCircle(x, y + 30, 33);
+            grid.add(rg);
+            grid.add(this.add.text(x, y + 30, '?', { fontFamily: FONT_DISPLAY, fontSize: '26px',
+              fontStyle: 'bold', color: '#8a7fa8' }).setOrigin(0.5));
+          }
+          grid.add(this.add.text(x, y + 70, unlocked ? heroFullName(h.id).split(' ')[0]
+            : (HC.lang === 'id' ? 'Summon' : 'Summon'),
+            { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold',
+              color: unlocked ? COLORS.text : COLORS.textDim }).setOrigin(0.5, 0));
+          if (unlocked){
+            const zone = this.add.rectangle(x, y + 42, cellW - 6, cellH - 8, 0xffffff, 0)
+              .setInteractive({ useHandCursor: true });
+            zone.setName('avatar-pick-' + h.id);
+            let dY = 0;
+            zone.on('pointerdown', (ptr) => { dY = ptr.y; });
+            zone.on('pointerup', (ptr) => {
+              if (Math.abs(ptr.y - dY) > 14) return;
+              HC.save.avatarHero = h.id; persist();
+              this._avatarPicker = null; c2.destroy();
+              if (this._profilePage){ this._profilePage.destroy(); this._profilePage = null; }
+              this.scene.restart();
+            });
+            grid.add(zone);
+          }
+        });
+      };
+      renderGrid();
+      // scroll daftar avatar (drag vertikal, tanpa tombol slide)
+      let dragY = null, dragRow = 0;
+      dim2.on('pointerdown', (ptr) => { dragY = ptr.y; dragRow = startRow; });
+      dim2.on('pointermove', (ptr) => {
+        if (dragY == null || !ptr.isDown) return;
+        const nr = dragRow + Math.round((dragY - ptr.y) / cellH);
+        if (nr !== startRow){ startRow = nr; renderGrid(); }
+      });
+      dim2.on('pointerup', () => { dragY = null; });
+      const close2 = uiButton(this, px2 + pw2 - 42, py2 + 28, 44, 40, '✕',
+        () => { this._avatarPicker = null; c2.destroy(); }, { fontSize: 16 });
+      close2.setName('avatar-picker-close'); c2.add(close2);
     };
     const showMailbox = () => {
       if (this._mailbox) return;
@@ -6926,7 +7089,7 @@ class HubScene extends Phaser.Scene {
         HC.lang === 'id' ? 'Pindah Save (Kode)' : 'Transfer Save (Code)',
         () => { c.destroy(); showSaveTransfer(this); }, { fontSize: 14 });
       saveB.setName('settings-save-transfer-btn'); c.add(saveB);
-      const verT = this.add.text(W / 2, py + ph - 66, 'Hollow Crown v7.9.2',
+      const verT = this.add.text(W / 2, py + ph - 66, 'Hollow Crown v7.9.3',
         { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }).setOrigin(0.5);
       verT.setName('settings-version'); c.add(verT);
       const closeB = uiButton(this, W / 2, py + ph - 36, 130, 42, T('close'),
@@ -8641,9 +8804,9 @@ class SummonScene extends Phaser.Scene {
     const ratesY = land ? H - 118 : H - 96;
     const ratesX = land ? W*0.795 : cx;
     const ratesTxt = (this.banner === 'hero' && this.summonMode === 'normal')
-      ? 'SSR 3% · SR 17% · R 40% · N 40% · UR 0%'
+      ? 'SSR 1.5% · SR 10% · R 38.5% · N 50% · UR 0%'
       : ['UR','SSR','SR','R','N'].filter(t=>bd.rates[t]>0)
-      .map(t=>t+' '+Math.round(bd.rates[t]*100)+'%').join(' · ');
+      .map(t=>t+' '+(bd.rates[t]*100).toFixed(1).replace(/\.0$/,'')+'%').join(' · ');
     // v7.5 panel rate lama dibuang (syarat QC 16): teks langsung di scene
     const rt1 = uiText(this, ratesX, ratesY, ratesTxt, land ? 11 : 13.5, COLORS.goldLight, { origin: land ? 0 : 0.5, fontStyle:'bold' }).setDepth(5);
     rt1.setShadow(0,2,'#000',8,true,true); rt1.setStroke('#1a1030', 4);
@@ -12143,7 +12306,7 @@ class BattleScene extends Phaser.Scene {
         this._turnFigKey = key2;
         this.turnFig.removeAll(true);
         if (cur && cur.hp > 0 && !this.over){
-          const fh = land2 ? 148 : 158;
+          const fh = land2 ? 176 : 186; // v7.9.3 setengah badan lebih besar
           // v7.9.2 (Zulfan 16 Des 08:47): panel hero aktif bawah kiri
           // TANPA kotak portrait. Hero memakai figur battle transparan
           // (battle-fig-*); fallback portrait dipanggang elips rapat.
@@ -12154,12 +12317,11 @@ class BattleScene extends Phaser.Scene {
           if (this.textures.exists(tkey)){
             const sh = this.add.graphics();
             sh.fillStyle(0x000000, 0.4); sh.fillEllipse(56, H2 - 12, 104, 18);
-            const fig = this.add.image(8, H2 - 4, tkey).setOrigin(0, 1);
-            fig.setScale(fh / fig.height);
-            if (cur.side === 'hero' && !tkey.startsWith('battle-fig-'))
-              fig.setTexture(bakeEllipseFig(this, tkey, cur.id));
+            // v7.9.3 setengah badan blend, tepi bawah fade ke arena
+            const fig = this.add.image(2, H2 + 2, bakeHalfBodyFig(this, tkey, cur.id)).setOrigin(0, 1);
+            fig.setScale(Math.min(fh / fig.height, (land2 ? 205 : 160) / fig.width));
             if (cur.side === 'enemy') fig.setFlipX(true);
-            const tx = Math.min(8 + fig.displayWidth + 8, land2 ? 152 : 118);
+            const tx = land2 ? 158 : 128;
             const nm = uiText(this, tx, H2 - 58, cur.name, 15, COLORS.text, { fontStyle: 'bold' });
             nm.setShadow(0, 2, '#000', 5, true, true);
             const sub = uiText(this, tx, H2 - 40,
@@ -13669,11 +13831,12 @@ class BattleScene extends Phaser.Scene {
     // v7.9.2 (Zulfan 16 Des 08:47): cut-in skill TANPA gambar kotak.
     // Figur battle transparan; fallback portrait elips panggang.
     // Masker geometry lama dibuang (tidak memotong di renderer ini).
-    const figKey = this.textures.exists(battleFigureKey(hero.id))
-      ? battleFigureKey(hero.id)
-      : bakeEllipseFig(this, portraitKey(hero.id), hero.id);
-    const img = this.add.image(fromLeft ? W * 0.80 : W * 0.20, cy + bandH * 0.18, figKey);
-    img.setScale((bandH * (ult ? 1.78 : 1.15)) / img.height);
+    const figSrc = this.textures.exists(battleFigureKey(hero.id))
+      ? battleFigureKey(hero.id) : portraitKey(hero.id);
+    // v7.9.3 cut-in setengah badan seperti kiri bawah, lebih besar
+    const figKey = bakeHalfBodyFig(this, figSrc, hero.id);
+    const img = this.add.image(fromLeft ? W * 0.80 : W * 0.20, cy + bandH * 0.30, figKey);
+    img.setScale(Math.min((bandH * (ult ? 2.05 : 1.55)) / img.height, (W * 0.42) / img.width));
     if (!fromLeft) img.setFlipX(true);
     applySkinTint(img, hero.id);
     const tx = fromLeft ? 28 : W - 28, org = fromLeft ? 0 : 1;

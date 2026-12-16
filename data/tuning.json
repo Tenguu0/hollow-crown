@@ -25,10 +25,10 @@
   "cost_single_gems": 30,
   "cost_x10_gems": 300,
   "rates": {
-   "UR": 0.02,
-   "SSR": 0.06,
-   "SR": 0.12,
-   "R": 0.3,
+   "UR": 0.005,
+   "SSR": 0.03,
+   "SR": 0.1,
+   "R": 0.365,
    "N": 0.5
   },
   "rates_note": "Per tier, lalu sama rata di dalam tier (summonRates string v3.4).",
