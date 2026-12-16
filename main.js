@@ -6052,6 +6052,36 @@ const LOBBY_BGS = [
   { id:'throne', name:'Hollow Throne', price:300, land:'lobby-bg-throne', port:'lobby-bg-throne', tint:0xe8dcff, glow:0xb388ff, shade:0.36 },
 ];
 function lobbyBgDef(id){ return LOBBY_BGS.find(b => b.id === id) || LOBBY_BGS[0]; }
+/* v7.9: alpha elips dipanggang ke canvas texture (pola turnFig v7.8
+   yang terbukti memotong; masker Phaser tidak). Dipakai profil supaya
+   figur blend tanpa potret kotak. */
+function bakeEllipseFig(scene, key, id){
+  try {
+    const bakeKey = 'ellipsefig-' + id;
+    if (!scene.textures.exists(bakeKey)){
+      const src = scene.textures.get(key).getSourceImage();
+      const cv = scene.textures.createCanvas(bakeKey, src.width, src.height);
+      const cx2 = cv.getContext();
+      cx2.drawImage(src, 0, 0);
+      cx2.globalCompositeOperation = 'destination-in';
+      cx2.save();
+      cx2.translate(src.width / 2, src.height / 2);
+      cx2.scale(0.82, 0.96);
+      const grd = cx2.createRadialGradient(0, 0, src.width * 0.18, 0, 0, src.width * 0.52);
+      grd.addColorStop(0, 'rgba(0,0,0,1)');
+      grd.addColorStop(0.62, 'rgba(0,0,0,1)');
+      grd.addColorStop(0.88, 'rgba(0,0,0,0.45)');
+      grd.addColorStop(1, 'rgba(0,0,0,0)');
+      cx2.fillStyle = grd;
+      cx2.beginPath();
+      cx2.arc(0, 0, src.width * 0.52, 0, Math.PI * 2);
+      cx2.fill();
+      cx2.restore();
+      cv.refresh();
+    }
+    return bakeKey;
+  } catch(e){ return key; }
+}
 function lobbySpeechBubble(scene, x, y, text, tailDir){
   const c = scene.add.container(x, y).setDepth(60).setAlpha(0);
   const t = scene.add.text(0, 0, text, { fontFamily: 'Georgia, serif', fontSize: '12.5px',
@@ -6130,12 +6160,11 @@ class HubScene extends Phaser.Scene {
           : 'Lobby \u00b7 core assets ready, the rest downloads in background',
         13, COLORS.text, { origin: 0, wordWrap: { width: W0 * 0.55 } }).setDepth(5);
       const shellItems = [
-        { label: T('summon'), scene: 'Summon' }, { label: 'Adventure', scene: 'Chapters' },
-        { label: 'Arena', scene: 'Arena' }, { label: 'Guild', scene: 'Guild' },
-        { label: T('party'), scene: 'Roster' },
+        { label: T('summon'), scene: 'Summon' }, { label: 'Arena', scene: 'Arena' },
+        { label: 'Guild', scene: 'Guild' }, { label: T('party'), scene: 'Roster' },
       ];
       const spx = land0 ? W0 * 0.575 : W0 * 0.52, spw = land0 ? W0 * 0.405 : W0 * 0.42;
-      let spy = land0 ? H0 * 0.16 : H0 * 0.20;
+      let spy = land0 ? H0 * 0.195 : H0 * 0.20; // v7.9 di bawah bar download
       const sph = land0 ? 62 : 54;
       shellItems.forEach((it) => {
         const c0 = this.add.container(spx, spy).setDepth(6);
@@ -6260,7 +6289,7 @@ class HubScene extends Phaser.Scene {
     // nama + level hero lobby (kiri bawah figur, ala referensi)
     {
       const hd = heroDef(lobbyId) || {};
-      const nmY = Math.max(70, heroFeet - heroH - (land ? 44 : 40));
+      const nmY = Math.max(64, heroFeet - heroH - (land ? 62 : 56)); // v7.9 nama+sub utuh di atas kepala
       const nm = this.add.text(heroX, nmY, (hd.name || lobbyId).toUpperCase(),
         { fontFamily: FONT_DISPLAY, fontSize: land ? '30px' : '24px', fontStyle: 'bold', color: '#fff3d6' })
         .setOrigin(0.5, 0).setDepth(30).setShadow(0, 2, '#000', 6, true, true);
@@ -6301,7 +6330,7 @@ class HubScene extends Phaser.Scene {
         this._lobbyReact = key;
         if (lobbyFig.play){ try { lobbyFig.play(r.anim, false, 0.08); lobbyFig.queue('idle', true, 0.2); } catch(e){} }
         const line = r.lines[Math.floor(Math.random() * r.lines.length)];
-        lobbySpeechBubble(this, heroX + heroH * 0.30, figTop + heroH * 0.16, line, -1);
+        lobbySpeechBubble(this, heroX + heroH * 0.46, figTop + heroH * 0.34, line, -1); // v7.9 bubble di samping badan, bukan di atas nama/CP
         AudioMan.sfx(this, 'sfx-click');
         for (let i = 0; i < 10; i++){
           const sp = this.add.image(pointer.x, pointer.y, 'dot').setDepth(28)
@@ -6338,23 +6367,29 @@ class HubScene extends Phaser.Scene {
       }});
     }
     // panel menu kanan ala referensi (banner summon + mode)
+    // v7.9 satu sistem navigasi (Zulfan: tombol numpuk/duplikat):
+    // panel kanan = Summon/Arena/Guild/Party, CTA bawah = Adventure,
+    // dock bawah = Shop/Quests/Menu. Tidak ada fungsi dua jalur.
     const panelItems = [
       { label: T('summon'), sub: 'UR · SSR', icon: 'icon2-summon', scene: 'Summon', wide: true },
-      { label: 'Adventure', sub: 'Stage ' + nextStageId(), icon: 'icon2-adventure', scene: 'Chapters' },
       { label: 'Arena', sub: 'PvP', icon: 'item2-arena-ticket', scene: 'Arena' },
       { label: 'Guild', sub: 'Hall', icon: 'icon2-guild', scene: 'Guild' },
-      { label: T('party'), sub: 'Heroes', icon: 'icon2-hero', scene: 'Roster' },
+      { label: T('party'), sub: 'Heroes', icon: 'icon2-hero', scene: 'Roster', wide: true },
     ];
     {
-      const px = land ? W * 0.515 : W * 0.52;
-      const pw = land ? W * 0.345 : W * 0.42;
-      let py = land ? H * 0.16 : H * 0.20;
-      const ph = land ? 62 : 54;
+      const px = land ? W * 0.545 : W * 0.52;
+      const pw = land ? Math.min(W * 0.315, 380) : W * 0.42;
+      let py = land ? H * 0.185 : H * 0.20; // v7.9 di bawah bar download/resource
+      const ph = land ? 54 : 54;
+      // v7.9 baris eksplisit: Summon | Arena+Guild | Party (logika
+      // i%2 lama menimpa Arena/Guild dengan Party sesudah dedupe).
+      const panelRows = [[0], [1, 2], [3]];
       panelItems.forEach((it, i) => {
+        const row = panelRows.findIndex(r => r.includes(i));
+        const col = panelRows[row].indexOf(i);
         const w2 = (it.wide || !land) ? pw : (pw - 8) / 2;
-        const x2 = (it.wide || !land) ? px : px + (i % 2 === 1 ? 0 : (pw + 8) / 2);
-        if (land && !it.wide && i % 2 === 1 && i > 1) py += ph + 8;
-        if (it.wide) { /* baris banner */ }
+        const x2 = (it.wide || !land) ? px : px + col * ((pw + 8) / 2);
+        py = (land ? H * 0.185 : H * 0.20) + row * (ph + 8);
         const c = this.add.container(x2, py).setDepth(32);
         const g = this.add.graphics();
         g.fillStyle(0x14102a, 0.78); g.fillRoundedRect(0, 0, w2, ph, 10);
@@ -6377,7 +6412,6 @@ class HubScene extends Phaser.Scene {
         let fired = false;
         c.on('pointerdown', () => { if (fired) return; fired = true;
           AudioMan.sfx(this, 'sfx-click'); this.scene.start(it.scene); });
-        if (it.wide || !land) py += ph + 8;
       });
     }
     // tombol ganti hero: semi-transparan menempel tepi kanan (agak tersembunyi)
@@ -6674,15 +6708,16 @@ class HubScene extends Phaser.Scene {
       closeB.setName('lobby-size-done'); c.add(closeB);
       dim.on('pointerdown', () => { this._sizePanel = null; c.destroy(); });
     };
-    edgeBtn(64, 'icon2-background', 'lobby-bg-switch', openBgPicker, HC.lang === 'id' ? 'Latar\nLobby' : 'Lobby\nBackdrop');
-    edgeBtn(-64, 'icon2-hero', 'lobby-size-switch', openSizePanel, HC.lang === 'id' ? 'Ukuran\nFigur' : 'Figure\nSize');
-    edgeBtn(128, 'icon2-diamond', 'lobby-diamond-shop', openDiamondShop, HC.lang === 'id' ? 'Toko\nDiamond' : 'Diamond\nShop');
+    // v7.9: kolom kanan 4 tombol dihapus (numpuk panel+resource+CTA di
+    // screenshot HP Zulfan). Change Hero tetap di tepi; Figure Size,
+    // Backdrop, Diamond Shop masuk drawer Menu di bawah.
+    this._lobbySecondary = { openBgPicker, openSizePanel, openDiamondShop };
     // balon sapaan hero lobby (perkamen, bergantian)
     {
       const tpl = lobbyIdleTemplate(lobbyId);
       const speak = () => {
         if (!this.sys.isActive()) return;
-        lobbySpeechBubble(this, Math.min(W - 90, heroX + heroH * 0.34), Math.max(84, heroFeet - heroH * 0.92),
+        lobbySpeechBubble(this, Math.min(W - 110, heroX + heroH * 0.46), heroFeet - heroH * 0.66,
           lobbyLine(lobbyId, tpl === 'calm' ? 'talk' : tpl), -1);
       };
       this.time.delayedCall(1600, speak);
@@ -6781,13 +6816,10 @@ class HubScene extends Phaser.Scene {
       c.add(this.add.text(px + 28, py + 22, HC.lang === 'id' ? 'Profil Pemain' : 'Player Profile',
         { fontFamily: FONT_DISPLAY, fontSize: '24px', fontStyle: 'bold', color: COLORS.goldLight }));
       if (this.textures.exists(portraitKey(lobbyId))){
-        const fig = this.add.image(px + 92, py + ph - 24, portraitKey(lobbyId)).setOrigin(0.5, 1);
-        fig.setScale(Math.min(150 / fig.width, (ph - 110) / fig.height));
-        if (MAIN_HEROES.includes(lobbyId) || CUT_EXCLUDE.includes(lobbyId)){
-          const mg = this.make.graphics({ x: 0, y: 0, add: false });
-          mg.fillStyle(0xffffff, 1); mg.fillEllipse(px + 92, py + ph - 150, 150, 260);
-          fig.setMask(mg.createGeometryMask());
-        }
+        // v7.9 figur blend elips panggang canvas, tanpa potret kotak
+        const fig = this.add.image(px + 92, py + ph - 20,
+          bakeEllipseFig(this, portraitKey(lobbyId), lobbyId)).setOrigin(0.5, 1);
+        fig.setScale(Math.min(150 / fig.width, (ph - 104) / fig.height));
         c.add(fig);
       }
       const owned = Object.keys(HC.save.owned || {}).length;
@@ -6802,8 +6834,13 @@ class HubScene extends Phaser.Scene {
         ['Guild', (HC.save.guild && HC.save.guild.name) || '-'],
         ['Arena', String((HC.save.arena && HC.save.arena.rating) || 1000)],
       ];
+      // v7.9 jarak baris mengikuti tinggi panel nyata: semua baris +
+      // tombol Edit Name selalu di dalam panel, tidak saling menimpa
+      // (screenshot HP Zulfan: Edit Name menimpa Level/Team CP).
+      const rowTop = py + 68, rowBot = py + ph - 64;
+      const rowStep = Math.min(34, (rowBot - rowTop) / Math.max(1, rowsP.length - 1));
       rowsP.forEach((r, i) => {
-        const y = py + 74 + i * 34;
+        const y = rowTop + i * rowStep;
         c.add(this.add.text(px + 196, y, r[0], { fontFamily: FONT_BODY, fontSize: '14px', color: COLORS.textDim }));
         c.add(this.add.text(px + pw - 28, y, r[1], { fontFamily: FONT_BODY, fontSize: '15px',
           fontStyle: 'bold', color: '#fff3d6' }).setOrigin(1, 0));
@@ -6872,7 +6909,7 @@ class HubScene extends Phaser.Scene {
     const showSettings = () => {
       const c = this.add.container(0, 0).setDepth(900);
       const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.62).setOrigin(0, 0).setInteractive();
-      const pw = Math.min(W - 48, 400), ph = 330, px = (W - pw) / 2, py = (H - ph) / 2;
+      const pw = Math.min(W - 48, 420), ph = Math.min(H - 36, 430), px = (W - pw) / 2, py = (H - ph) / 2;
       const panel = uiPanel(this, px, py, pw, ph);
       const title = this.add.text(W / 2, py + 16, '⚙ ' + (HC.lang === 'id' ? 'Pengaturan' : 'Settings'),
         { fontFamily: FONT_DISPLAY, fontSize: '19px', fontStyle: 'bold', color: COLORS.goldLight }).setOrigin(0.5, 0);
@@ -6885,15 +6922,21 @@ class HubScene extends Phaser.Scene {
       const sizeB = uiButton(this, W / 2, py + 198, pw - 48, 46,
         (HC.lang === 'id' ? 'Ukuran Figur Lobby: ' : 'Lobby Figure Size: ')
         + (Math.round(Phaser.Math.Clamp(((HC.prefs.lobbyScale || 1) - 0.65) / 0.60, 0, 1) * 99) + 1) + ' / 100',
-        () => { c.destroy(); }, { fontSize: 14 });
+        () => { c.destroy(); this._lobbySecondary.openSizePanel(); }, { fontSize: 14 });
       sizeB.setName('settings-size-btn'); c.add(sizeB);
-      const verT = this.add.text(W / 2, py + ph - 62, 'Hollow Crown v7.8',
+      // v7.9 pindah save antar origin (browser <-> APK update langsung):
+      // export/import kode copy-paste, bekerja di web dan APK.
+      const saveB = uiButton(this, W / 2, py + 252, pw - 48, 46,
+        HC.lang === 'id' ? 'Pindah Save (Kode)' : 'Transfer Save (Code)',
+        () => { c.destroy(); showSaveTransfer(this); }, { fontSize: 14 });
+      saveB.setName('settings-save-transfer-btn'); c.add(saveB);
+      const verT = this.add.text(W / 2, py + ph - 66, 'Hollow Crown v7.9',
         { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }).setOrigin(0.5);
       verT.setName('settings-version'); c.add(verT);
       const closeB = uiButton(this, W / 2, py + ph - 36, 130, 42, T('close'),
         () => c.destroy(), { fontSize: 15, fill: 0x141b36 });
       c.add([dim, panel, title, langB, muteB, closeB]);
-      c.bringToTop(sizeB); c.bringToTop(verT);
+      c.bringToTop(sizeB); c.bringToTop(saveB); c.bringToTop(verT);
       dim.on('pointerup', () => c.destroy());
     };
     roundBtn(W - 34, 36, 'icon2-settings', showSettings);
@@ -6930,10 +6973,7 @@ class HubScene extends Phaser.Scene {
 
     // --- dock ikon kecil kiri bawah (Stage/Summon/Shop/Party/Quests/Menu)
     const dockItems = [
-      { label: 'Stage', icon: 'icon2-adventure', scene: 'Chapters' },
-      { label: T('summon'), icon: 'icon2-summon', scene: 'Summon', badge: badges.summon },
       { label: T('shop'), icon: 'icon2-shop', scene: 'Shop' },
-      { label: T('party'), icon: 'icon2-hero', scene: 'Roster' },
       { label: T('quests'), icon: 'item2-skill-book', scene: 'Quests', badge: badges.quests },
       { label: 'Menu', icon: 'icon2-formation', drawer: true, badge: badges.idle },
     ];
@@ -6971,7 +7011,9 @@ class HubScene extends Phaser.Scene {
 
     // drawer menu sekunder (hierarki tersier: ikon SVG satu set + label)
     const drawerItems = [
-      { k: 'shop', icon: 'icon2-gold', scene: 'Shop' },
+      { label: HC.lang === 'id' ? 'Ukuran Figur' : 'Figure Size', icon: 'icon2-hero', cb: () => this._lobbySecondary.openSizePanel() },
+      { label: HC.lang === 'id' ? 'Latar Lobby' : 'Backdrop', icon: 'icon2-background', cb: () => this._lobbySecondary.openBgPicker() },
+      { label: HC.lang === 'id' ? 'Toko Diamond' : 'Diamond Shop', icon: 'icon2-diamond', cb: () => this._lobbySecondary.openDiamondShop() },
       { k: 'equipment', icon: 'icon2-equipment', scene: 'Equipment' },
       { k: 'craft', icon: 'item2-gear-stone', scene: 'Craft' },
       { k: 'bag', icon: 'item2-chest', scene: 'Bag' },
@@ -6982,9 +7024,6 @@ class HubScene extends Phaser.Scene {
       { k: 'labyrinth', icon: 'spirit2-umbral-cat', scene: 'Labyrinth' },
       { k: 'bestiary', icon: 'spirit2-thorn-wolf', scene: 'Bestiary' },
       { k: 'idleShort', icon: 'spirit2-mist-owl', idle: true, badge: badges.idle },
-      { k: 'chapters', icon: 'icon2-adventure', scene: 'Chapters' },
-      { k: 'arena', icon: 'item2-arena-ticket', scene: 'Arena', label: 'Arena' },
-      { k: 'guild', icon: 'icon2-guild', scene: 'Guild', label: 'Guild' },
       { k: 'liveops', icon: 'icon2-summon', scene: 'LiveOps', label: 'Live' },
     ];
     const cols = land ? 6 : 4;
@@ -7019,7 +7058,8 @@ class HubScene extends Phaser.Scene {
       cell.on('pointerdown', () => {
         if (fired) return; fired = true;
         AudioMan.sfx(this, 'sfx-click');
-        if (it.idle){ toggleDrawer(false); showIdleModal(this); }
+        if (it.cb){ toggleDrawer(false); it.cb(); }
+        else if (it.idle){ toggleDrawer(false); showIdleModal(this); }
         else if (it.scene) this.scene.start(it.scene);
       });
       drawer.add(cell);
@@ -7075,6 +7115,76 @@ class HubScene extends Phaser.Scene {
       this.time.delayedCall(400, () => showBondRankUpModal(this, ups));
     }
   }
+}
+
+/* v7.9 pindah save antar origin: kode HC79.<base64url>.<checksum>.
+   Export dari browser (origin Netlify) -> import di APK update
+   langsung (origin sama sebenarnya, tapi save APK lama file:// dan
+   save browser lain tetap bisa dipindah), dan sebaliknya. */
+function hcSaveCode(){
+  const payload = JSON.stringify({ save: HC.save, prefs: HC.prefs, lang: HC.lang, muted: HC.muted });
+  const b64 = btoa(unescape(encodeURIComponent(payload)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  let h = 0; for (const ch of b64) h = ((h * 31) + ch.charCodeAt(0)) >>> 0;
+  return 'HC79.' + b64 + '.' + h.toString(36);
+}
+function hcApplySaveCode(code){
+  const m = String(code || '').trim().match(/^HC79\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/);
+  if (!m) return { ok: false, err: 'format' };
+  let h = 0; for (const ch of m[1]) h = ((h * 31) + ch.charCodeAt(0)) >>> 0;
+  if (h.toString(36) !== m[2]) return { ok: false, err: 'checksum' };
+  try {
+    const obj = JSON.parse(decodeURIComponent(escape(atob(
+      m[1].replace(/-/g, '+').replace(/_/g, '/')))));
+    if (!obj || !obj.save || typeof obj.save !== 'object' || !obj.save.owned)
+      return { ok: false, err: 'isi' };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(obj.save));
+    // v7.9: ganti juga save di memori — kalau tidak, persist() game
+    // yang masih jalan menimpa hasil import sebelum reload (terbukti
+    // di uji origin bersih: import 24 hero balik jadi 4 sesudah reload).
+    HC.save = obj.save;
+    if (obj.lang) HC.lang = obj.lang;
+    if (typeof obj.muted === 'boolean') HC.muted = obj.muted;
+    if (obj.prefs) HC.prefs = obj.prefs;
+    if (obj.prefs) localStorage.setItem(PREF_KEY, JSON.stringify(
+      { lang: obj.lang, muted: obj.muted, lobbyHero: obj.prefs.lobbyHero, lobbyScale: obj.prefs.lobbyScale }));
+    return { ok: true, owned: Object.keys(obj.save.owned).length, gems: obj.save.gems };
+  } catch(e){ return { ok: false, err: 'parse' }; }
+}
+function showSaveTransfer(scene){
+  if (document.getElementById('hc-save-transfer')) return;
+  const id = HC.lang === 'id';
+  const wrap = document.createElement('div');
+  wrap.id = 'hc-save-transfer';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,5,3,.78);font-family:Georgia,serif;padding:12px;box-sizing:border-box';
+  wrap.innerHTML = `<div style="width:min(94vw,520px);max-height:94vh;overflow:auto;background:linear-gradient(180deg,#241812,#17100b);border:2px solid #d4af37;border-radius:18px;padding:20px;color:#f5e9c8;box-sizing:border-box">
+    <div style="font-size:21px;font-weight:bold;color:#f0c75e;text-align:center">${id ? 'Pindah Save' : 'Transfer Save'}</div>
+    <div style="font-size:13px;opacity:.88;margin:8px 0 12px;text-align:center">${id
+      ? 'Salin kode save ini, lalu tempel di Pengaturan &gt; Pindah Save pada browser/APK tujuan.'
+      : 'Copy this save code, then paste it in Settings &gt; Transfer Save on the target browser/APK.'}</div>
+    <textarea id="hc-save-code" rows="4" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #d4af37;background:#0f0a07;color:#fff;font-size:12px;word-break:break-all"></textarea>
+    <div id="hc-save-msg" style="min-height:20px;color:#ffd9a0;font-size:13px;margin:6px 0"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="hc-save-copy" style="flex:1;padding:12px;border:0;border-radius:12px;background:linear-gradient(180deg,#58b368,#2e7d46);color:#fff;font-size:15px;font-weight:bold;cursor:pointer">${id ? 'Salin Kode' : 'Copy Code'}</button>
+      <button id="hc-save-import" style="flex:1;padding:12px;border:0;border-radius:12px;background:linear-gradient(180deg,#7a4a9e,#4a2a7a);color:#fff;font-size:15px;font-weight:bold;cursor:pointer">${id ? 'Impor Kode Ini' : 'Import This Code'}</button>
+      <button id="hc-save-close" style="flex:1;padding:12px;border:1px solid #d4af37;border-radius:12px;background:#17100b;color:#f5e9c8;font-size:15px;cursor:pointer">${id ? 'Tutup' : 'Close'}</button>
+    </div></div>`;
+  document.body.appendChild(wrap);
+  const ta = wrap.querySelector('#hc-save-code');
+  const msg = wrap.querySelector('#hc-save-msg');
+  ta.value = hcSaveCode();
+  wrap.querySelector('#hc-save-copy').onclick = async () => {
+    ta.select();
+    try { await navigator.clipboard.writeText(ta.value); msg.textContent = id ? 'Kode tersalin.' : 'Code copied.'; }
+    catch(e){ document.execCommand('copy'); msg.textContent = id ? 'Kode tersalin.' : 'Code copied.'; }
+  };
+  wrap.querySelector('#hc-save-import').onclick = () => {
+    const r = hcApplySaveCode(ta.value);
+    if (!r.ok){ msg.textContent = id ? 'Kode tidak valid (' + r.err + '). Save tidak diubah.' : 'Invalid code (' + r.err + '). Save unchanged.'; return; }
+    msg.textContent = (id ? 'Save masuk: ' : 'Save imported: ') + r.owned + ' hero, ◆' + r.gems + '.';
+    setTimeout(() => location.reload(), 700);
+  };
+  wrap.querySelector('#hc-save-close').onclick = () => wrap.remove();
 }
 
 /* Modal Upah Peristirahatan (v3.6): rincian waktu pergi + stage acuan +
@@ -7174,9 +7284,7 @@ class HeroDetailScene extends Phaser.Scene {
     const figH = land ? H*0.68 : H*0.36;
     const figCX = land ? W*0.21 : W/2;
     const figCY = land ? H*0.45 : H*0.255;
-    const figFrame = this.add.graphics().setDepth(4);
-    figFrame.fillGradientStyle(0x27304a,0x27304a,0x0d1330,0x0d1330,0.55,0.55,0.25,0.25);
-    figFrame.fillRoundedRect(figCX-(land?W*0.17:W*0.31), figCY-figH/2-8, land?W*0.34:W*0.62, figH+16, 16);
+    // v7.9 tanpa frame kotak di belakang figur (blend ke background)
     // v5.0 background kartu unik hero ini (palet elemen + motif class)
     if (this.textures.exists(cardBgKey(heroId))){
       const fw2 = land ? W*0.34 : W*0.62, fh2 = figH + 16;
@@ -11997,12 +12105,11 @@ class BattleScene extends Phaser.Scene {
         const active = this.current && u.uid === this.current.uid;
         const y = topY + idx * step + (active ? 4 : 0), r = active ? 23 : 18;
         const key = u.side === 'hero' ? portraitKey(u.id) : enemyTextureKey(u.id);
-        const img = this.add.image(cx, y, key);
+        // v7.9 rail tanpa potret kotak: alpha elips panggang canvas
+        // (masker Phaser terbukti tidak memotong di renderer ini).
+        const img = this.add.image(cx, y, bakeEllipseFig(this, key, u.id));
         const sc = (r * 2) / Math.max(img.width, img.height);
         img.setScale(sc);
-        const maskG = this.make.graphics({ x: 0, y: 0 }, false);
-        maskG.fillStyle(0xffffff, 1); maskG.fillCircle(cx, y, r - 2);
-        img.setMask(maskG.createGeometryMask());
         // v6.5: tanpa ring bulet; aktif = portrait lebih besar + mahkota.
         // HP mini = garis lengkung tipis di bawah portrait (bukan lingkaran).
         const ring = this.add.graphics();
@@ -15684,6 +15791,10 @@ class LiveOpsScene extends Phaser.Scene {
   }
 }
 
+function hcVirtualWidth(){
+  const a = window.innerWidth / Math.max(1, window.innerHeight);
+  return Math.round(Math.min(1260, Math.max(960, 540 * a)));
+}
 const config = {
   type: Phaser.WEBGL, // v7.1 Rigby2D runtime butuh WebGL
   plugins: (window.RigbyPhaser && window.Phaser)
@@ -15695,10 +15806,17 @@ const config = {
   transparent: true, // v3.7 two-canvas: Three.js di belakang, Phaser UI di atas
   backgroundColor: '#0d0718',
   scale: {
-    mode: Phaser.Scale.RESIZE,
+    // v7.9 rebalance semua layar (Zulfan 16 Des 07:57 "numpuknya masih
+    // banyak"): JANGAN RESIZE mengikuti viewport browser HP landscape
+    // yang pendek (chrome browser memakan atas-bawah, area game bisa
+    // ~1600x395) — UI px tetap jadi raksasa dan saling menimpa.
+    // Resolusi virtual tetap: tinggi 540, lebar mengikuti aspek nyata
+    // di-clamp 960..1260, FIT ke layar. Semua layar dirancang pada
+    // tinggi yang sama di HP/browser/APK, tidak ada tombol kepotong.
+    mode: Phaser.Scale.FIT,
     parent: 'game',
-    width: window.innerWidth,
-    height: window.innerHeight,
+    width: hcVirtualWidth(),
+    height: 540,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
   scene: [BootScene, TitleScene, HubScene, HeroDetailScene, RosterScene,
@@ -15711,6 +15829,20 @@ const config = {
 (function startGame(){
   const game = new Phaser.Game(config);
   HC.game = game;
+  // v7.9: putar/resize jendela -> lebar virtual dihitung ulang lalu
+  // scene aktif dibangun ulang pada ukuran baru (battle tidak di-restart
+  // supaya progres battle tidak hilang; HUD battle sudah onResize).
+  let hcResizeT = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(hcResizeT);
+    hcResizeT = setTimeout(() => {
+      const w = hcVirtualWidth();
+      if (Math.abs(w - game.scale.width) < 24) return;
+      game.scale.setGameSize(w, 540);
+      const act = game.scene.getScenes(true).filter(x => x.scene.key !== 'Boot')[0];
+      if (act && act.scene.key !== 'Battle' && act.scene.key !== 'Title') act.scene.restart();
+    }, 350);
+  });
   window.__HC = {
     skillSignature: (heroId, skillIdx) => { const sc = HC.game.scene.getScenes(true).find(x => x.scene.key === 'Battle'); const h = heroDef(heroId); if (!h) return null; const fake = { id: heroId, el: h.element, hero: h }; const sk = h.skills[skillIdx || 0]; return sc && sc.skillSignature ? sc.skillSignature(fake, sk) : null; },
     game,
@@ -15753,6 +15885,8 @@ const config = {
       };
     },
     save: () => HC.save,
+    saveCode: () => hcSaveCode(),
+    applySaveCode: (c) => hcApplySaveCode(c),
     // v5.5 owned-first + fragmen duplikat (smoke test)
     rosterOrder: (filter) => rosterSortedHeroes(HC.heroes.filter(h => !filter || filter === 'all' || h.class === filter))
       .map(h => h.id + ':' + h.rarity + (formationSlots().includes(h.id) ? ':PARTY' : HC.save.owned[h.id] ? ':OWNED' : ':LOCKED')),
