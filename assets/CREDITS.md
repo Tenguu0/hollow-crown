@@ -130,3 +130,14 @@ Track title & hub di-re-encode 320 kbps → 128 kbps (ffmpeg, libmp3lame) agar
 - **Animasi:** klip Universal Animation Library (Quaternius, CC0)
   di-retarget offline ke tulang humanoid VRM.
 - Quaternius v3.8 tidak lagi dipakai di battle (arsip di backups/).
+
+## Musik soundtrack dark fantasy orisinal (16 Des 2026)
+
+13 track `assets/audio/music-*.ogg` (lobby 1-3, chapter 1-3, hunt,
+expedition, labyrinth, arena, summon, battle, boss) adalah komposisi
+orisinal proyek, digenerate lokal dengan engine sintesis
+`tools-music/compose_soundtrack.py` (numpy/scipy: harpa Karplus-Strong,
+pad choir/strings aditif, lonceng FM, drum perang sintesis) dan
+dimaster ffmpeg loudnorm -16 LUFS ke Ogg Vorbis. Tanpa sample, tanpa
+layanan AI-music, tanpa rekaman pihak ketiga — milik proyek sendiri.
+Track FreePD lama (`music-title/hub/explore.mp3`) tidak lagi dimuat.

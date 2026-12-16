@@ -6,7 +6,7 @@
   "note": "Data literals diekstrak verbatim dari build lama; tidak ada nilai yang dikarang. Field _meta di tiap file menjelaskan sumbernya.",
   "file": "tuning.json",
   "notes": [
-   "Summon rates/pity/cost diekstrak dari rollTier()/doSummon()/renderSummon() (index.html ~l.1927-1970).",
+   "Summon rates/cost diekstrak dari rollTier()/doSummon()/renderSummon(). v7.9.4: pity SSR 100 / UR 250 banner premium/diamond, persen tidak ditampilkan di layar summon.",
    "Rumus damage diekstrak dari dealDamage() (~l.2532-2555) — ringkasan di combat.damage_formula.",
    "XP curve: 100*level per level, max level 10 (l.1867, l.2665-2666).",
    "Element chart diekstrak dari elemMult() (~l.2173-2182).",
@@ -33,19 +33,14 @@
   },
   "rates_note": "Per tier, lalu sama rata di dalam tier (summonRates string v3.4).",
   "pity": {
-   "SR": {
-    "within_pulls": 10,
-    "counter_trigger": "pity.sr >= 9"
-   },
    "SSR": {
-    "within_pulls": 30,
-    "counter_trigger": "pity.ssr >= 29"
+    "within_pulls": 100
    },
    "UR": {
-    "within_pulls": 90,
-    "counter_trigger": "pity.ur >= 89"
+    "within_pulls": 250
    },
-   "reset_rules": "UR reset semua counter; SSR reset sr+ssr; SR reset sr; selain itu semua counter +1."
+   "scope": "premium/diamond only",
+   "reset_rules": "UR reset kedua counter; SSR reset counter SSR."
   },
   "pool_size": 110
  },

@@ -8,6 +8,9 @@
 
 /* ------------------------------- Konstanta ------------------------------- */
 const SAVE_KEY = 'hollow-crown-rebuild-save-v1';
+const DEMO_SAVE_KEY = 'hollow-crown-demo-save-v1';
+function saveKey(){ return (HC.prefs && HC.prefs.demo) ? DEMO_SAVE_KEY : SAVE_KEY; }
+function isDemo(){ return !!(HC.prefs && HC.prefs.demo); }
 const PREF_KEY = 'hollow-crown-rebuild-prefs-v1';
 const MAX_LEVEL = 10, MAX_GEAR_LVL = 5, MAX_RELIC_LVL = 3, MAX_SKILL_LVL = 3, PARTY_MAX = 4;
 const COLORS = {
@@ -69,13 +72,154 @@ function cardKey(id){ return 'card-' + id; }
 function addCardImage(scene, x, y, id, w, h){
   // v7.8 jangan pernah tekstur kosong (garis hijau): kartu -> potret
   // -> splash UR -> latar judul, mana yang sudah tiba.
+  // v7.9.4 revisi Zulfan 16 Des 10:14: figur kartu masih keluar
+  // kotaknya. Akar: setCrop Phaser tidak mengunci display bounds
+  // terhadap origin container, art bocor melewati frame kartu.
+  // Sekarang art dipanggang ke canvas texture berasio PERSIS kotak
+  // kartu (cover, fokus kepala di atas, frame bawaan art kartu
+  // dipotong inset), lalu ditampilkan tepat w x h. Tidak ada piksel
+  // figur di luar frame.
   const key = [cardKey(id), portraitKey(id), 'splash-' + id + '-portrait', 'bg/titleBg']
     .find(k => scene.textures.exists(k)) || '__DEFAULT';
-  const img = scene.add.image(x, y, key);
-  const sc = Math.max(w / img.width, h / img.height);
-  img.setScale(sc);
-  img.setCrop((img.width - w / sc) / 2, Math.max(0, (img.height - h / sc) * 0.18), w / sc, h / sc);
-  return img;
+  try {
+    const bucket = Math.round((w / h) * 20);
+    const bakeKey = 'cardart-' + id + '-' + bucket + '-' + key.replace(/[^a-z0-9]/gi, '');
+    if (!scene.textures.exists(bakeKey)){
+      const src = scene.textures.get(key).getSourceImage();
+      const inset = key === cardKey(id) ? 0.035 : 0; // buang frame bawaan art
+      const ix = src.width * inset, iy = src.height * inset;
+      const iw = src.width - ix * 2, ih = src.height - iy * 2;
+      const target = w / h;
+      let sw = iw, sh = iw / target;
+      if (sh > ih){ sh = ih; sw = ih * target; }
+      const sx = ix + (iw - sw) / 2;
+      const sy = iy + Math.max(0, (ih - sh) * 0.14); // kepala/wajah utuh di atas
+      const cw2 = 240, ch2 = Math.max(40, Math.round(240 / target));
+      const cv = scene.textures.createCanvas(bakeKey, cw2, ch2);
+      cv.getContext().drawImage(src, sx, sy, sw, sh, 0, 0, cw2, ch2);
+      cv.refresh();
+    }
+    const img = scene.add.image(x, y, bakeKey);
+    img.setDisplaySize(w, h);
+    img.setName('card-art-' + id);
+    return img;
+  } catch(e){
+    const img = scene.add.image(x, y, key);
+    img.setDisplaySize(w, h);
+    return img;
+  }
+}
+/* v7.9.4 kartu hero premium dark fantasy — satu desain untuk tab
+   Party/heroes DAN kartu summon terbalik. Frame rarity ganda, figur
+   besar full-bleed, plate nama bawah, bintang, class/elemen, label. */
+function makeHeroCard(scene, x, y, w, h, hero, opts){
+  const o = opts || {};
+  const c = scene.add.container(x, y);
+  const rar = hero.rarity;
+  const rc = rarityColorInt(rar);
+  const owned = HC.save && HC.save.owned[hero.id];
+  const bg = scene.add.graphics();
+  bg.fillGradientStyle(0x241243, 0x1a0f33, 0x0b1026, 0x07040f, 1, 1, 1, 1);
+  bg.fillRoundedRect(-w/2, -h/2, w, h, 12);
+  c.add(bg);
+  const img = addCardImage(scene, 0, 0, hero.id, w - 8, h - 8); // figur rapi di dalam frame
+  if (o.locked) img.setTint(0xaebadd).setAlpha(0.94);
+  c.add(img);
+  const grad = scene.add.graphics();
+  grad.fillGradientStyle(0x07040f, 0x07040f, 0x07040f, 0x07040f, 0, 0, 0.96, 0.96);
+  grad.fillRect(-w/2 + 3, h * 0.14, w - 6, h * 0.36 - 3);
+  grad.fillGradientStyle(0x07040f, 0x07040f, 0x07040f, 0x07040f, 0.72, 0.72, 0, 0);
+  grad.fillRect(-w/2 + 3, -h/2 + 3, w - 6, h * 0.20);
+  c.add(grad);
+  const frame = scene.add.graphics();
+  frame.lineStyle(2.6, rc, 0.98);
+  frame.strokeRoundedRect(-w/2 + 2, -h/2 + 2, w - 4, h - 4, 11);
+  frame.lineStyle(1.1, 0xc9a24d, 0.85);
+  frame.strokeRoundedRect(-w/2 + 6, -h/2 + 6, w - 12, h - 12, 9);
+  if (o.selected){
+    frame.lineStyle(3.2, 0xffd76a, 1);
+    frame.strokeRoundedRect(-w/2 + 1, -h/2 + 1, w - 2, h - 2, 12);
+  }
+  c.add(frame);
+  const nameSize = Math.max(11, Math.min(17, w * 0.115));
+  const nm = scene.add.text(0, h/2 - (o.compact ? 34 : 40),
+    o.locked ? '???' : hero.name,
+    { fontFamily: FONT_DISPLAY, fontSize: nameSize + 'px', fontStyle: 'bold',
+      color: '#fff3d6', align: 'center', wordWrap: { width: w - 14 } }).setOrigin(0.5, 0.5);
+  nm.setShadow(0, 2, '#000', 5, true, true);
+  c.add(nm);
+  const sub = scene.add.text(0, h/2 - (o.compact ? 17 : 20),
+    hero.class + ' · ' + hero.element
+    + (owned && !o.locked ? ' · Lv' + owned.lvl : ''),
+    { fontFamily: FONT_BODY, fontSize: Math.max(9, Math.min(12, w * 0.082)) + 'px',
+      fontStyle: 'bold', color: rarityColor(rar), align: 'center' }).setOrigin(0.5, 0.5);
+  sub.setShadow(0, 1, '#000', 4, true, true);
+  c.add(sub);
+  if (!o.compact && owned && !o.locked){
+    const cp = scene.add.text(0, h/2 - 8, 'CP ' + fmt(heroCP(hero.id)),
+      { fontFamily: FONT_BODY, fontSize: '9.5px', fontStyle: 'bold', color: COLORS.goldLight })
+      .setOrigin(0.5, 0.5);
+    cp.setShadow(0, 1, '#000', 4, true, true);
+    c.add(cp);
+  }
+  c.add(addStarRow(scene, w/2 - 10, -h/2 + 16, hero.id, Math.max(11, w * 0.09),
+    o.starOverride != null ? o.starOverride : undefined));
+  // v7.9.4 revisi Zulfan 16 Des 10:41: rarity di KIRI ATAS kartu,
+  // font dark fantasy, makin tinggi rarity makin bagus tulisannya.
+  const RAR_STYLE = {
+    N:   { font: "'Marcellus', Georgia, serif", color: '#cfd8dc', scale: 0.125, glow: '#000000', blur: 3, orn: '' },
+    R:   { font: "'Cinzel', Georgia, serif", color: '#9fe8bb', scale: 0.14, glow: '#1d5c38', blur: 5, orn: '' },
+    SR:  { font: "'Cinzel Decorative', Georgia, serif", color: '#7cc9ff', scale: 0.15, glow: '#1450a0', blur: 7, orn: '◆' },
+    SSR: { font: "'Cinzel Decorative', Georgia, serif", color: '#ffd76a', scale: 0.165, glow: '#a86a00', blur: 9, orn: '✦' },
+    UR:  { font: "'Grenze Gotisch', 'Pirata One', Georgia, serif", color: '#e6b3ff', scale: 0.21, glow: '#ff2e63', blur: 12, orn: '♛' },
+  };
+  const rs = RAR_STYLE[rar] || RAR_STYLE.N;
+  const rarSize = Math.max(13, Math.min(26, w * rs.scale));
+  const rarX = -w/2 + 10, rarY = -h/2 + 7;
+  if (rar === 'UR' || rar === 'SSR'){
+    // lapisan api di belakang tulisan rarity tertinggi
+    const flame = scene.add.text(rarX + 1, rarY + 2, rar,
+      { fontFamily: rs.font, fontSize: rarSize + 'px', fontStyle: 'bold',
+        color: rar === 'UR' ? '#ff2e63' : '#ff8f00' }).setOrigin(0, 0);
+    flame.setAlpha(0.75); flame.setShadow(0, 0, rs.glow, rs.blur, true, true);
+    c.add(flame);
+  }
+  const rarT = scene.add.text(rarX, rarY, rar,
+    { fontFamily: rs.font, fontSize: rarSize + 'px', fontStyle: 'bold',
+      color: rs.color }).setOrigin(0, 0);
+  rarT.setShadow(0, 1, rs.glow, rs.blur, true, true);
+  rarT.setStroke('#14081f', Math.max(2, rarSize * 0.14));
+  rarT.setName('card-rarity-' + hero.id);
+  c.add(rarT);
+  if (rs.orn){
+    const orn = scene.add.text(rarX + rarT.width + 3, rarY + rarSize * 0.08, rs.orn,
+      { fontFamily: FONT_BODY, fontSize: Math.max(10, rarSize * 0.62) + 'px',
+        fontStyle: 'bold', color: rs.color }).setOrigin(0, 0);
+    orn.setShadow(0, 1, rs.glow, rs.blur, true, true);
+    c.add(orn);
+  }
+  const belowRarY = -h/2 + 10 + rarSize;
+  const slotIdx = HC.save ? formationSlots().indexOf(hero.id) : -1;
+  if (o.partyLabel && owned && !o.locked){
+    const label = slotIdx >= 0 ? 'PARTY ' + (slotIdx + 1) : 'OWNED';
+    const pillW = slotIdx >= 0 ? 54 : 48;
+    const pill = scene.add.graphics();
+    pill.fillStyle(slotIdx >= 0 ? 0xd4af37 : 0x4a2a7a, 0.96);
+    pill.fillRoundedRect(-w/2 + 8, belowRarY, pillW, 17, 8);
+    const pillT = scene.add.text(-w/2 + 8 + pillW/2, belowRarY + 8.5, label,
+      { fontFamily: FONT_BODY, fontSize: '9.5px', fontStyle: 'bold',
+        color: slotIdx >= 0 ? '#241640' : '#eaffea' }).setOrigin(0.5, 0.5);
+    c.add([pill, pillT]);
+  }
+  if (o.badge){
+    const b = scene.add.text(-w/2 + 10, belowRarY, o.badge,
+      { fontFamily: FONT_DISPLAY, fontSize: '11px', fontStyle: 'bold', color: COLORS.goldLight })
+      .setOrigin(0, 0);
+    b.setShadow(0, 2, '#000', 5, true, true);
+    c.add(b);
+  }
+  c.setName('hero-card-' + hero.id);
+  return c;
 }
 const LANGS = [['en','English'],['id','Indonesia'],['zh','中文'],['ja','日本語'],['ru','Русский'],['ko','한국어'],['es','Español']];
 function cycleLang(){ const i=LANGS.findIndex(x=>x[0]===HC.lang); HC.lang=LANGS[(i+1)%LANGS.length][0];
@@ -126,7 +270,7 @@ const STR = {
   new:{id:'BARU!',en:'NEW!'}, bondUp:{id:'Bond +1',en:'Bond +1'},
   summon1:{id:'Summon ×1',en:'Summon ×1'}, summon10:{id:'Summon ×10',en:'Summon ×10'},
   tapContinue:{id:'Ketuk untuk lanjut',en:'Tap to continue'},
-  pity:{id:'Pity',en:'Pity'}, pulls:{id:'pull',en:'pulls'},
+  pulls:{id:'pull',en:'pulls'},
   equip:{id:'Pasang',en:'Equip'}, unequip:{id:'Lepas',en:'Unequip'},
   upgrade:{id:'Upgrade',en:'Upgrade'}, maxed:{id:'MAKS',en:'MAX'},
   inParty:{id:'Di Party',en:'In Party'}, addParty:{id:'Masuk Party',en:'Add to Party'},
@@ -484,11 +628,11 @@ const HC = {
 function loadPrefs(){
   try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
     if (p.lang) HC.lang = p.lang; if (typeof p.muted === 'boolean') HC.muted = p.muted;
-    HC.prefs = { lobbyHero: p.lobbyHero || null, lobbyScale: Math.min(1.25, Math.max(0.65, p.lobbyScale || 1)) };
+    HC.prefs = { lobbyHero: p.lobbyHero || null, lobbyScale: Math.min(1.25, Math.max(0.65, p.lobbyScale || 1)), demo: !!p.demo, announceSeen794: !!p.announceSeen794 };
   } catch(e){}
 }
 function savePrefs(){
-  try { localStorage.setItem(PREF_KEY, JSON.stringify({ lang: HC.lang, muted: HC.muted, lobbyHero: HC.prefs && HC.prefs.lobbyHero, lobbyScale: HC.prefs && HC.prefs.lobbyScale })); } catch(e){}
+  try { localStorage.setItem(PREF_KEY, JSON.stringify({ lang: HC.lang, muted: HC.muted, lobbyHero: HC.prefs && HC.prefs.lobbyHero, lobbyScale: HC.prefs && HC.prefs.lobbyScale, demo: !!(HC.prefs && HC.prefs.demo), announceSeen794: !!(HC.prefs && HC.prefs.announceSeen794) })); } catch(e){}
 }
 loadPrefs();
 
@@ -565,11 +709,11 @@ function newSave(){
     // stage/boss/achievement yang sudah selesai. Save lama → [] (0 dibeli).
     talents: { bought: [] },
     equipped: {}, relics: [], relicEquipped: {},
-    pity: { sr: 0, ssr: 0, ur: 0 }, pulls: 0,
+    pulls: 0,
     // v4.9 sistem lengkap: item upgrade, exclusive, roh, awakening, arena, guild
     items: { 'xp-tome-s': 2, 'gear-stone': 2, 'spirit-essence': 1 },
     exclusiveInv: [], exclusiveEquipped: {}, spiritsInv: [], spiritEquipped: {},
-    awakening: {}, pity2: {},
+    awakening: {},
     // v5.5 fragmen duplikat summon + imprint eksplisit (save lama: imprint
     // diturunkan dari bond duplikat lama, fragmen mulai 0)
     heroFragments: {}, imprint: {}, skins: {}, skinEquipped: {},
@@ -599,7 +743,7 @@ function newSave(){
   };
 }
 /* Migrasi save v1 → v2 → v3 → v4 → v5 → v6: tambah field baru dengan default, JANGAN sentuh
-   progres lama (party, owned, cleared, gear, gems/gold, pity, stats). */
+   progres lama (party, owned, cleared, gear, gems/gold, stats). */
 function migrateSave(s){
   // v4.9: field sistem lengkap, progres lama utuh
   if (!s.items || typeof s.items !== 'object') s.items = {};
@@ -610,7 +754,6 @@ function migrateSave(s){
   if (!s.awakening || typeof s.awakening !== 'object') s.awakening = {};
   if (!s.heroFragments || typeof s.heroFragments !== 'object') s.heroFragments = {};
   if (!s.imprint || typeof s.imprint !== 'object') s.imprint = {};
-  if (!s.pity2 || typeof s.pity2 !== 'object') s.pity2 = {};
   if (!s.arena || typeof s.arena !== 'object') s.arena = { rating: 1000, wins: 0, losses: 0, tickets: 5, date: '' };
   if (!s.guild || typeof s.guild !== 'object') s.guild = { lvl: 1, exp: 0, donated: 0, buffs: [], bossDate: '' };
   if (s.prologueSeen == null) s.prologueSeen = false;
@@ -738,16 +881,22 @@ function dedupeRelicEquipped(s){
 }
 function loadSave(){
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(saveKey());
     if (!raw) return null;
     const s = JSON.parse(raw);
     if (!s || s.v !== 1 || !s.owned) return null;
-    if (s.version !== 6){ migrateSave(s); try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch(e){} }
+    if (s.version !== 6){ migrateSave(s); try { localStorage.setItem(saveKey(), JSON.stringify(s)); } catch(e){} }
+    // v7.9.4 (Zulfan 09:39): jaminan gacha dihapus total — field pity
+    // lama dibersihkan aman, progres lain utuh, chance murni rate.
+    if ('pity' in s || 'pity2' in s){
+      delete s.pity; delete s.pity2;
+      try { localStorage.setItem(saveKey(), JSON.stringify(s)); } catch(e){}
+    }
     // Relic upgrade: save v3 yang dibuat sebelum field ini ada tetap harus
     // dapat relicLevels (migrateSave hanya jalan bila version !== 3).
     if (!s.relicLevels || typeof s.relicLevels !== 'object'){
       s.relicLevels = {};
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch(e){}
+      try { localStorage.setItem(saveKey(), JSON.stringify(s)); } catch(e){}
     } else {
       // clamp level 0..3 (save hasil edit manual / data lama yang rusak).
       let fixed = false;
@@ -755,7 +904,7 @@ function loadSave(){
         const v = Math.max(0, Math.min(MAX_RELIC_LVL, s.relicLevels[k] | 0));
         if (v !== s.relicLevels[k]){ s.relicLevels[k] = v; fixed = true; }
       }
-      if (fixed){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch(e){} }
+      if (fixed){ try { localStorage.setItem(saveKey(), JSON.stringify(s)); } catch(e){} }
     }
     if (s.stats && s.stats.relicUpgrades == null) s.stats.relicUpgrades = 0;
     // Skill Enhancement: save v3 yang dibuat sebelum field ini ada tetap
@@ -772,7 +921,7 @@ function loadSave(){
           if (v !== arr[i]){ arr[i] = v; fixed = true; }
         }
       }
-      if (fixed){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch(e){} }
+      if (fixed){ try { localStorage.setItem(saveKey(), JSON.stringify(s)); } catch(e){} }
     }
     if (s.stats && s.stats.skillUpgrades == null) s.stats.skillUpgrades = 0;
     // Hollow Spire: save v3 yang dibuat sebelum field ini ada tetap harus
@@ -834,7 +983,7 @@ function loadSave(){
           && reforgeValueInRange(d.rarity, inst.sub.id, inst.sub.value);
         if (!ok){ delete inst.sub; fixedGear = true; }
       }
-      if (fixedGear){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch(e){} }
+      if (fixedGear){ try { localStorage.setItem(saveKey(), JSON.stringify(s)); } catch(e){} }
     }
     // Labyrinth: save v3 yang dibuat sebelum field ini ada tetap harus
     // dapat labyrinth (migrateSave hanya jalan bila version !== 3).
@@ -926,12 +1075,12 @@ function loadSave(){
     if (s.stats && s.stats.duplicateFragments == null) s.stats.duplicateFragments = 0;
     if (s.stats && s.stats.fragmentExchanges == null) s.stats.fragmentExchanges = 0;
     // D6: bersihkan duplikat relik dari save lama (sekali jalan per load).
-    if (dedupeRelicEquipped(s)){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch(e){} }
+    if (dedupeRelicEquipped(s)){ try { localStorage.setItem(saveKey(), JSON.stringify(s)); } catch(e){} }
     return s;
   } catch(e){ return null; }
 }
 function persist(){
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(HC.save)); } catch(e){}
+  try { localStorage.setItem(saveKey(), JSON.stringify(HC.save)); } catch(e){}
 }
 /* Formasi (v3.9): grid 2x2 — slot 0/1 = barisan DEPAN (atas/bawah,
    dekat musuh), slot 2/3 = BELAKANG. save.formation = [heroId|null x4].
@@ -987,12 +1136,47 @@ function ensureSave(){
    Healer/Support/Debuffer x1.10, Guardian/Cleric x1.06. Budget innata Lv1
    UR600 SSR465 SR365 R285 N220, growth CP/level UR52 SSR42 SR33 R26 N20,
    sehingga pada level/star sama urutan selalu UR>SSR>SR>R>N. */
+/* v7.9.4 akun demo/pengembang unlimited: save TERPISAH, save asli
+   tidak tertimpa. Aktif dari Pengaturan di lobby (APK ikut karena
+   APK memuat web live). */
+function makeDemoSave(){
+  const s = newSave();
+  s.playerName = 'Developer';
+  s.introSeen = true; s.prologueSeen = true;
+  s.gems = 999999; s.gold = 99999999; s.energy = 150;
+  s.owned = {};
+  for (const h of (HC.heroes || [])) s.owned[h.id] = { lvl: 40, xp: 0, bond: 0, battles: 0 };
+  s.party = [...MAIN_HEROES];
+  s.items = { 'voucher-normal': 999, 'voucher-premium': 999, 'arena-ticket': 999,
+    'guild-token': 999, 'xp-tome-s': 999, 'gear-stone': 999, 'spirit-essence': 999,
+    'awaken-stone': 999, 'elixir': 999, 'potion': 999, 'ether': 999, 'feather': 999 };
+  s.materials = { thornwood: 999, 'ember-coal': 999, 'frost-crystal': 999,
+    'void-shard': 999, 'dawn-ore': 999 };
+  s.cleared = {};
+  for (const st of allStages()) if (st && st.id) s.cleared[st.id] = true;
+  s.arena = { rating: 1500, wins: 0, losses: 0, tickets: 999, date: '',
+    attack: [...MAIN_HEROES], defense: [...MAIN_HEROES] };
+  return s;
+}
+function toggleDemoMode(scene){
+  HC.prefs.demo = !HC.prefs.demo;
+  savePrefs();
+  if (HC.prefs.demo && !localStorage.getItem(DEMO_SAVE_KEY)){
+    try { localStorage.setItem(DEMO_SAVE_KEY, JSON.stringify(makeDemoSave())); } catch(e){}
+  }
+  HC.save = null;
+  ensureSave();
+  if (scene) scene.scene.restart();
+}
+
 function heroCP(heroId){
   const st = heroStats(heroId);
   const cfg = (HC.tuning && HC.tuning.combat_power) || {};
   const w = cfg.weights || { hp: 1, atk: 6, def: 6, spd: 4, mp: 1 };
   const util = (cfg.utility_by_class || {})[(heroDef(heroId) || {}).class] || 1;
-  return Math.round((st.hp * w.hp + st.atk * w.atk + st.def * w.def + st.spd * w.spd + st.mp * w.mp) * util);
+  const aw = HC.save && HC.save.crownAwaken && HC.save.crownAwaken[heroId];
+  const awBonus = aw && aw.done ? 60 + (aw.runes || 0) * 25 : 0;
+  return Math.round((st.hp * w.hp + st.atk * w.atk + st.def * w.def + st.spd * w.spd + st.mp * w.mp) * util) + awBonus;
 }
 function partyCP(){
   if (!HC.save) return 0;
@@ -4304,36 +4488,22 @@ function powerBonusV49(heroId, st){
 
 /* ---- Summon banner non-hero: equipment / exclusive / roh ---- */
 const BANNERS_V49 = {
-  // v7.9.3 gacha dipersulit (Zulfan 09:14): UR 2%->0,5%, SSR 6%->3%,
-  // pity UR 90->200. Normal UR tetap 0%, SSR 3%->1,5%.
-  hero:{ id:'hero', name_id:'Hero', name_en:'Hero', cost:30, pityUr:200,
+  // v7.9.3 gacha dipersulit (Zulfan 09:14): UR 2%->0,5%, SSR 6%->3%.
+  // Normal UR tetap 0%, SSR 3%->1,5%.
+  // v7.9.4 (Zulfan 09:39): jaminan gacha dihapus total, chance murni rate.
+  hero:{ id:'hero', name_id:'Hero', name_en:'Hero', cost:30,
     rates:{ UR:0.005, SSR:0.03, SR:0.10, R:0.365, N:0.50 } },
-  gear:{ id:'gear', name_id:'Equipment', name_en:'Equipment', cost:20, pityUr:60,
+  gear:{ id:'gear', name_id:'Equipment', name_en:'Equipment', cost:20,
     rates:{ UR:0.03, SSR:0.10, SR:0.22, R:0.35, N:0.30 } },
-  exclusive:{ id:'exclusive', name_id:'Kartu Kekuatan', name_en:'Power Card', cost:25, pityUr:70,
+  exclusive:{ id:'exclusive', name_id:'Kartu Kekuatan', name_en:'Power Card', cost:25,
     rates:{ UR:0.03, SSR:0.12, SR:0.25, R:0.35, N:0.25 } },
-  spirit:{ id:'spirit', name_id:'Roh', name_en:'Spirit', cost:25, pityUr:70,
+  spirit:{ id:'spirit', name_id:'Roh', name_en:'Spirit', cost:25,
     rates:{ UR:0.03, SSR:0.12, SR:0.35, R:0.50, N:0 } },
 };
-function pity2(banner){
-  if (!HC.save.pity2) HC.save.pity2 = {};
-  if (!HC.save.pity2[banner]) HC.save.pity2[banner] = { sr:0, ssr:0, ur:0 };
-  return HC.save.pity2[banner];
-}
 function rollTierV49(banner){
-  const b = BANNERS_V49[banner], p = pity2(banner);
-  let tier;
-  if (p.ur >= b.pityUr - 1) tier = 'UR';
-  else if (p.ssr >= 29) tier = 'SSR';
-  else if (p.sr >= 9) tier = 'SR';
-  else {
-    const r = Math.random(); let acc = 0; tier = 'N';
-    for (const t of ['UR','SSR','SR','R','N']){ acc += b.rates[t] || 0; if (r < acc){ tier = t; break; } }
-  }
-  if (tier === 'UR'){ p.sr = 0; p.ssr = 0; p.ur = 0; }
-  else if (tier === 'SSR'){ p.sr = 0; p.ssr = 0; p.ur++; }
-  else if (tier === 'SR'){ p.sr = 0; p.ssr++; p.ur++; }
-  else { p.sr++; p.ssr++; p.ur++; }
+  const b = BANNERS_V49[banner];
+  const r = Math.random(); let acc = 0; let tier = 'N';
+  for (const t of ['UR','SSR','SR','R','N']){ acc += b.rates[t] || 0; if (r < acc){ tier = t; break; } }
   return tier;
 }
 function doSummonBanner(banner, count){
@@ -4461,31 +4631,43 @@ function grantXp(heroId, xp){
 }
 
 /* ------------------------------ Summon ---------------------------------- */
+function pityState(){
+  if (!HC.save.pity794 || typeof HC.save.pity794 !== 'object')
+    HC.save.pity794 = { ssr: 0, ur: 0 };
+  return HC.save.pity794;
+}
 function summonRoll(mode){
-  const s = HC.tuning.summon, p = HC.save.pity;
+  // v7.9.4 pity (keputusan Zulfan 16 Des 10:21): SSR jaminan paling
+  // lambat summon ke-100, UR ke-250, banner premium/diamond saja.
+  // Tulisan persen tetap tidak tampil; counter kecil tampil rapi.
+  if (mode === 'premium' || mode === 'diamond'){
+    const pity = pityState();
+    let forced = null;
+    if (pity.ur + 1 >= 250) forced = 'UR';
+    else if (pity.ssr + 1 >= 100) forced = 'SSR';
+    const hero = forced
+      ? (() => { const pool = HC.heroes.filter(h => h.rarity === forced);
+          return pool[Math.floor(Math.random() * pool.length)]; })()
+      : summonRoll('collab');
+    if (hero.rarity === 'UR'){ pity.ur = 0; pity.ssr = 0; }
+    else if (hero.rarity === 'SSR'){ pity.ssr = 0; pity.ur++; }
+    else { pity.ssr++; pity.ur++; }
+    return hero;
+  }
+  const s = HC.tuning.summon;
   if (mode === 'normal'){
     const r = Math.random();
     const tier = r < 0.015 ? 'SSR' : r < 0.115 ? 'SR' : r < 0.50 ? 'R' : 'N'; // v7.9.3 normal SSR 1,5% SR 10% R 38,5% N 50%
     const pool = HC.heroes.filter(h => h.rarity === tier);
     return pool[Math.floor(Math.random() * pool.length)];
   }
+  const r = Math.random();
   let tier;
-  if (p.ur >= 199) tier = 'UR'; // v7.9.3 pity UR 200
-  else if (p.ssr >= 29) tier = 'SSR';
-  else if (p.sr >= 9) tier = 'SR';
-  else {
-    const r = Math.random();
-    if (r < s.rates.UR) tier = 'UR';
-    else if (r < s.rates.UR + s.rates.SSR) tier = 'SSR';
-    else if (r < s.rates.UR + s.rates.SSR + s.rates.SR) tier = 'SR';
-    else if (r < s.rates.UR + s.rates.SSR + s.rates.SR + s.rates.R) tier = 'R';
-    else tier = 'N';
-  }
-  // reset rules: UR resets all; SSR resets sr+ssr; SR resets sr; else all +1
-  if (tier === 'UR'){ p.sr = 0; p.ssr = 0; p.ur = 0; }
-  else if (tier === 'SSR'){ p.sr = 0; p.ssr = 0; p.ur++; }
-  else if (tier === 'SR'){ p.sr = 0; p.ssr++; p.ur++; }
-  else { p.sr++; p.ssr++; p.ur++; }
+  if (r < s.rates.UR) tier = 'UR';
+  else if (r < s.rates.UR + s.rates.SSR) tier = 'SSR';
+  else if (r < s.rates.UR + s.rates.SSR + s.rates.SR) tier = 'SR';
+  else if (r < s.rates.UR + s.rates.SSR + s.rates.SR + s.rates.R) tier = 'R';
+  else tier = 'N';
   const pool = HC.heroes.filter(h => h.rarity === tier);
   const hero = pool[Math.floor(Math.random() * pool.length)];
   return hero;
@@ -4807,6 +4989,25 @@ function achProgress(a){ const f = ACH_PROGRESS[a.id]; return f ? Math.min(f(HC.
 
 /* ------------------------------ Audio ----------------------------------- */
 const AudioMan = {
+  // Soundtrack dark fantasy orisinal (tools-music/compose_soundtrack.py):
+  // lobby 3 track pilihan pemain di Pengaturan, chapter 1-3 (pola berputar
+  // untuk chapter 4-18 sampai track chapter berikutnya digenerate),
+  // hunt/expedition/labyrinth/arena/summon/battle/boss beda tiap mode.
+  LOBBY_TRACKS: [
+    ['music-lobby-1', 'Tavern of the Hollow Crown'],
+    ['music-lobby-2', 'Emberlight Vigil'],
+    ['music-lobby-3', 'Thorn Court Waltz'],
+  ],
+  lobbyKey(){
+    const i = Math.min(2, Math.max(0, (HC.save && HC.save.lobbyTrack) || 0));
+    return this.LOBBY_TRACKS[i][0];
+  },
+  chapterKey(ch){ return 'music-chapter-' + (((Math.max(1, ch || 1) - 1) % 3) + 1); },
+  volume(){ const v = HC.save && HC.save.musicVolume; return v == null ? 0.75 : Math.min(1, Math.max(0, v)); },
+  setVolume(v){
+    if (HC.save){ HC.save.musicVolume = Math.min(1, Math.max(0, v)); persist(); }
+    if (HC.musicObj) try { HC.musicObj.setVolume(0.6 * this.volume()); } catch(e){}
+  },
   ensureMusic(scene, key){
     // Musik dimuat di latar belakang (lihat BootScene.loadDeferred) —
     // catat yang diinginkan; begitu file-nya tiba, loader memutarnya.
@@ -4816,7 +5017,7 @@ const AudioMan = {
     if (!scene.cache.audio.exists(key)) return;
     try {
       if (HC.musicObj) HC.musicObj.stop();
-      HC.musicObj = scene.sound.add(key, { loop: true, volume: 0.45 });
+      HC.musicObj = scene.sound.add(key, { loop: true, volume: 0.6 * this.volume() });
       HC.musicObj.play();
       HC.musicKey = key;
     } catch(e){}
@@ -5492,7 +5693,7 @@ class BootScene extends Phaser.Scene {
         // hilang; arena/panel aktif/cut-in jatuh ke portrait kotak).
         for (const id of ownedIds)
           if (!this.textures.exists(battleFigureKey(id)))
-            this.load.image(battleFigureKey(id), 'assets/battle-figures/' + id + '.webp?v=62');
+            this.load.image(battleFigureKey(id), 'assets/battle-figures/' + id + '.webp?v=794');
         // v5.7 background battle khas tiap chapter + varian musuh per chapter
         for (let n = 1; n <= 18; n++)
           if (!this.textures.exists('stagebg-ch' + n))
@@ -5506,8 +5707,11 @@ class BootScene extends Phaser.Scene {
         for (const g of ((HC.tuning && HC.tuning.equipment && HC.tuning.equipment.items) || []))
           if (!this.textures.exists('gear-' + g.id))
             this.load.image('gear-' + g.id, 'assets/gear-v72/' + g.id + '.webp?v=72');
-        for (const m of ['music-title','music-hub','music-explore','music-battle','music-boss'])
-          if (!this.cache.audio.exists(m)) this.load.audio(m, 'assets/audio/' + m + '.mp3');
+        for (const m of ['music-lobby-1','music-lobby-2','music-lobby-3',
+          'music-chapter-1','music-chapter-2','music-chapter-3','music-hunt',
+          'music-expedition','music-labyrinth','music-arena','music-summon',
+          'music-battle','music-boss'])
+          if (!this.cache.audio.exists(m)) this.load.audio(m, 'assets/audio/' + m + '.ogg');
         this.load.once('complete', () => {
           HC.assetsReady = true; HC.dl.pct = 100; HC.dl.done = true;
           const cur = this.scene.manager.getScenes(true).filter(x=>x.scene.key!=='Boot')[0];
@@ -5549,8 +5753,10 @@ class BootScene extends Phaser.Scene {
     // v4.3 aset kursi+meja lukisan anime fantasy (generate + rembg u2netp)
     this.load.image('lobby-chair-side', 'assets/sprites-v40/lobby-chair-side.webp');
     // v7.2 ikon premium painted (tool generate gambar, tema dark fantasy)
-    for (const n of ['adventure','summon','arena','guild','shop','quest','mail','hero','formation','equipment','settings','background','swap','diamond','gold','energy'])
+    for (const n of ['adventure','summon','arena','guild','shop','quest','mail','hero','formation','equipment','background','swap','diamond','gold','energy'])
       this.load.image('icon2-' + n, 'assets/icons-v72/' + n + '.webp?v=72');
+    // v7.9.4 ikon pengaturan = roda gigi emas permata ungu (generate tool)
+    this.load.image('icon2-settings', 'assets/icons-v72/settings-gear.webp?v=794');
     for (const n of ['tome','skill-book','gear-stone','relic-shard','spirit-essence','exclusive-shard','potion','elixir','ether','feather','arena-ticket','chest','fragment','awaken-stone','power-charm','exclusive-card'])
       this.load.image('item2-' + n, 'assets/items-v72/' + n + '.webp?v=72');
     // v7.7 voucher premium: gambar voucher premium asli (generate tool)
@@ -5605,9 +5811,12 @@ class BootScene extends Phaser.Scene {
     // v7.9.3 pose lobby menghadap pemain + avatar chibi 4 hero utama
     // (generate image-gen dari referensi hero asli, rembg u2netp)
     for (const id of MAIN_HEROES){
-      this.load.image('lobby-pose-' + id, 'assets/lobby-pose/' + id + '.webp?v=793');
+      this.load.image('lobby-pose-' + id, 'assets/lobby-pose/' + id + '.webp?v=794');
       this.load.image('avatar-chibi-' + id, 'assets/avatar-chibi/' + id + '.webp?v=793');
     }
+    // v7.9.4 revisi 10:41: Elara figur berdiri utuh baru (pose lobby),
+    // menggantikan battle-figure jongkok gelap di party/lobby/preview.
+    this.load.image('lobby-pose-elara', 'assets/lobby-pose/elara.webp?v=794');
     // --- v7.8 ikon premium gambar asli (Zulfan 00:57: ikon datar
     // generik dilarang) — kunci icon-* lama dipetakan ke art item/
     // gear/spirit hasil generate sesuai maknanya, tanpa SVG datar.
@@ -5771,13 +5980,13 @@ class BootScene extends Phaser.Scene {
     // Antrean latar belakang jalan sekarang; Title diluncurkan (bukan
     // start) supaya Boot tetap hidup sebagai tuan rumah loader-nya.
     this.loadDeferred();
-    // v7.8 (Zulfan 00:38): JANGAN mentok di loading/Title menunggu
-    // aset — langsung masuk lobby; download jalan di latar dengan
-    // bar progres + menu terkunci berlabel sampai asetnya siap.
+    // v7.9.4 (Zulfan 09:44): sesudah loading layar logo + tombol Masuk
+    // saja (satu server di belakang layar, tanpa nama server), tap
+    // Masuk ke lobby; download aset jalan di latar.
     fontReady.then(() => {
       this.children.each((c) => c.setVisible(false));
       if (window.__hcDone) window.__hcDone();
-      this.scene.launch('Hub');
+      this.scene.launch('Title');
     });
   }
 }
@@ -5825,7 +6034,7 @@ class TitleScene extends Phaser.Scene {
       if (!HC.hubReady) uiToast(this, T('hubFallback'));
       pendingGo = false;
       ensureSave();
-      AudioMan.ensureMusic(this, 'music-hub');
+      AudioMan.ensureMusic(this, AudioMan.lobbyKey());
       // efek gelap fade dulu, baru masuk lobby akademi sihir
       if (this._fading) return;
       this._fading = true;
@@ -5860,15 +6069,16 @@ class TitleScene extends Phaser.Scene {
       } });
     }
     const mainBtn = uiButton(this, cx, by, Math.min(W - 96, 320), 54,
-      HC.hubReady ? (hasSave ? T('continue') : T('play')) : T('loadingTavern'),
+      HC.hubReady ? (HC.lang === 'id' ? 'Masuk' : 'Enter') : T('loadingTavern'),
       goPlay, { fontSize: 22, display: true, fill: 0x4a2a7a, borderColor: 0xc9a24d, textColor: '#fff7dd', radius: 16 }).setDepth(10);
+    mainBtn.setName('enter-button');
     const mainTxt = mainBtn.list[1];
     if (!HC.hubReady){
       let polls = 0;
       this.time.addEvent({ delay: 400, loop: true, callback: () => {
         if (HC.hubReady){
           if (pendingGo){ goPlay(); return; }
-          if (mainTxt && mainTxt.setText) mainTxt.setText(hasSave ? T('continue') : T('play'));
+          if (mainTxt && mainTxt.setText) mainTxt.setText(HC.lang === 'id' ? 'Masuk' : 'Enter');
           return;
         }
         polls++;
@@ -5876,7 +6086,7 @@ class TitleScene extends Phaser.Scene {
         // 90 dtk (polls 225): fallback — tombol jadi MAIN/LANJUTKAN dan
         // bisa ditekan walau Hub belum lengkap (goPlay lanjut + toast).
         if (polls === 225 && mainTxt && mainTxt.setText)
-          mainTxt.setText(hasSave ? T('continue') : T('play'));
+          mainTxt.setText(HC.lang === 'id' ? 'Masuk' : 'Enter');
       } });
     }
     if (hasSave){
@@ -5909,8 +6119,8 @@ class TitleScene extends Phaser.Scene {
       AudioMan.setMuted(!HC.muted); this.scene.restart();
     }, { fontSize: 14 }).setDepth(10);
     // musik mulai setelah gesture pertama
-    this.input.once('pointerdown', () => AudioMan.ensureMusic(this, 'music-title'));
-    AudioMan.ensureMusic(this, 'music-title');
+    this.input.once('pointerdown', () => AudioMan.ensureMusic(this, 'music-summon'));
+    AudioMan.ensureMusic(this, 'music-summon');
   }
 }
 
@@ -6266,7 +6476,7 @@ class HubScene extends Phaser.Scene {
     // gradasi bawah sangat tipis hanya untuk keterbacaan dock.
     shade.fillGradientStyle(0x070a1c, 0x070a1c, 0x070a1c, 0x070a1c, 0, 0, 0.22, 0.22);
     shade.fillRect(0, H * 0.78, W, H * 0.22);
-    AudioMan.ensureMusic(this, 'music-hub');
+    AudioMan.ensureMusic(this, AudioMan.lobbyKey());
     const party = HC.save.party.filter(id => HC.save.owned[id]);
     if (!HC.prefs) HC.prefs = {};
     // v4.1: yang duduk di lobby = 4 hero FORMASI (slot 0/1 depan, 2/3 belakang).
@@ -6308,12 +6518,12 @@ class HubScene extends Phaser.Scene {
     // ===== v7.2 lobby satu hero besar (referensi Behance Subculture RPG,
     // perintah Zulfan 21:17): hero dominan kiri/tengah, panel menu kanan,
     // tombol ganti hero semi-transparan di tepi kanan. Tanpa bartender/NPC.
-    const heroX = land ? W * 0.30 : W * 0.34;
+    const heroX = land ? W * 0.27 : W * 0.34;
     // v7.4 grounding: kaki napak di bidang lantai foreground (bukan tepi
     // bawah layar/dock), figur proporsional thd ruangan.
-    const heroFeet = land ? H * 0.905 : H * 0.815;
+    const heroFeet = land ? H - 2 : H * 0.98; // v7.9.4 revisi: kaki figur utuh menapak tepi bawah
     const lobbyScale = Math.min(1.25, Math.max(0.65, (HC.prefs && HC.prefs.lobbyScale) || 1));
-    const heroH = (land ? H * 0.66 : H * 0.53) * lobbyScale;
+    const heroH = (land ? H * 0.94 : H * 0.78) * lobbyScale; // figur UTUH besar, tanpa crop/blur bawah (Zulfan 10:14)
     { // bayangan kontak berlapis tepat di bawah kaki + pantulan cahaya lantai
       const sh = this.add.graphics().setDepth(18);
       sh.fillStyle(_bgDef.glow || 0xffc98a, 0.05); sh.fillEllipse(heroX, heroFeet - heroH * 0.48, heroH * 0.95, heroH * 1.02);
@@ -6332,7 +6542,20 @@ class HubScene extends Phaser.Scene {
     const lobbyPoseKey = this.textures.exists('lobby-pose-' + lobbyId)
       ? 'lobby-pose-' + lobbyId
       : (this.textures.exists(battleFigureKey(lobbyId)) ? battleFigureKey(lobbyId) : null);
+    if (!lobbyPoseKey && !bikiniEq && !(HC._lobbyFigTried || {})[lobbyId]){
+      // hero non-utama: figur transparan utuh dimuat on-demand,
+      // jangan jatuh ke potret kotak.
+      (HC._lobbyFigTried = HC._lobbyFigTried || {})[lobbyId] = true;
+      this.load.image(battleFigureKey(lobbyId),
+        'assets/battle-figures/' + lobbyId + '.webp?v=794');
+      this.load.once('complete', () => {
+        if (this.scene.isActive()) this.scene.restart();
+      });
+      this.load.start();
+    }
     if (!bikiniEq && lobbyPoseKey){
+      // figur asli UTUH apa adanya: tanpa crop setengah badan, tanpa
+      // fade/blur tepi bawah, tepi transparan asli blend background.
       lobbyFig = this.add.image(heroX, heroFeet, lobbyPoseKey).setOrigin(0.5, 1).setDepth(20);
       lobbyFig.setScale(heroH / lobbyFig.height);
       lobbyFig.setName('lobby-hero-' + lobbyId);
@@ -6471,82 +6694,105 @@ class HubScene extends Phaser.Scene {
           AudioMan.sfx(this, 'sfx-click'); this.scene.start(it.scene); });
       });
     }
-    // tombol ganti hero: semi-transparan menempel tepi kanan (agak tersembunyi)
-    const switchBtn = this.add.container(W - 58, H * 0.52).setDepth(60).setAlpha(0.92);
-    {
-      const g = this.add.graphics();
-      g.fillStyle(0x100d16, 0.92); g.fillRoundedRect(-52, -26, 104, 52, 14);
-      g.lineStyle(1.5, 0xc9a24d, 0.85); g.strokeRoundedRect(-52, -26, 104, 52, 14);
-      switchBtn.add(g);
-      if (this.textures.exists('icon2-swap')){
-        const ic = this.add.image(-34, 0, 'icon2-swap'); ic.setScale(30 / ic.width); switchBtn.add(ic);
-      }
-      switchBtn.add(this.add.text(8, 0, HC.lang === 'id' ? 'Ganti\nHero' : 'Change\nHero',
-        { fontFamily: FONT_BODY, fontSize: '12px', fontStyle: 'bold', color: '#fff3d6', align: 'center' }).setOrigin(0.5, 0.5));
-      switchBtn.setSize(104, 52);
-      switchBtn.setInteractive(new Phaser.Geom.Rectangle(-52, -26, 104, 52), Phaser.Geom.Rectangle.Contains);
-      switchBtn.input.cursor = 'pointer';
-      switchBtn.setName('lobby-hero-switch');
-      switchBtn.on('pointerover', () => switchBtn.setAlpha(1));
-      switchBtn.on('pointerout', () => switchBtn.setAlpha(0.92));
-      switchBtn.on('pointerdown', () => { switchBtn.setAlpha(1); openHeroPicker(); });
-    }
     const openHeroPicker = () => {
       if (this._heroPicker) return;
       const ownedIds = rosterSortedHeroes(HC.heroes.filter(h => HC.save.owned[h.id])).map(h => h.id);
-      const c = this.add.container(0, 0).setDepth(900);
-      this._heroPicker = c;
-      const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.62).setOrigin(0, 0).setInteractive();
+      let selected = (HC.prefs.lobbyHero && HC.save.owned[HC.prefs.lobbyHero]) ? HC.prefs.lobbyHero : lobbyId;
+      const c = this.add.container(0, 0).setDepth(950);
+      this._heroPicker = c; c.setName('lobby-hero-picker');
+      const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0, 0).setInteractive();
       c.add(dim);
-      const pw = Math.min(W - 32, land ? 560 : 360);
-      const cols = land ? 6 : 4;
-      const rows = Math.ceil(ownedIds.length / cols);
-      const cellW = pw / cols, cellH = cellW * 1.18;
-      const ph2 = 56 + rows * cellH + 16;
-      const px = (W - pw) / 2, py = Math.max(12, (H - ph2) / 2);
+      const pw = Math.min(W - 32, land ? 880 : 380), ph2 = Math.min(H - 36, 470);
+      const px = (W - pw) / 2, py = (H - ph2) / 2;
       const g = this.add.graphics();
-      g.fillStyle(0x171233, 0.97); g.fillRoundedRect(px, py, pw, ph2, 16);
-      g.lineStyle(1.5, 0xc9a24d, 0.8); g.strokeRoundedRect(px, py, pw, ph2, 16);
+      g.fillStyle(0x100d16, 0.98); g.fillRoundedRect(px, py, pw, ph2, 16);
+      g.lineStyle(1.5, 0xc9a24d, 0.85); g.strokeRoundedRect(px, py, pw, ph2, 16);
       c.add(g);
-      c.add(this.add.text(W / 2, py + 14, HC.lang === 'id' ? 'Pilih Hero Lobby' : 'Choose Lobby Hero',
-        { fontFamily: FONT_DISPLAY, fontSize: '18px', fontStyle: 'bold', color: COLORS.goldLight }).setOrigin(0.5, 0));
-      ownedIds.forEach((id, i) => {
-        const cx = px + cellW * (i % cols) + cellW / 2;
-        const cy2 = py + 56 + cellH * Math.floor(i / cols) + cellH / 2;
-        const cell = this.add.container(cx, cy2);
-        const cg = this.add.graphics();
-        const sel = id === lobbyId;
-        cg.fillStyle(sel ? 0x3a2a12 : 0x23204a, 0.95);
-        cg.fillRoundedRect(-cellW / 2 + 4, -cellH / 2 + 4, cellW - 8, cellH - 8, 10);
-        if (sel){ cg.lineStyle(2.5, 0xffd76a, 1); cg.strokeRoundedRect(-cellW / 2 + 4, -cellH / 2 + 4, cellW - 8, cellH - 8, 10); }
-        cell.add(cg);
-        if (this.textures.exists(portraitKey(id))){
-          const im = this.add.image(0, -10, portraitKey(id));
-          im.setScale(Math.min((cellW - 16) / im.width, (cellH - 42) / im.height));
-          cell.add(im);
+      c.add(this.add.text(px + 24, py + 14, HC.lang === 'id' ? 'Hero Lobby' : 'Lobby Hero',
+        { fontFamily: FONT_DISPLAY, fontSize: '20px', fontStyle: 'bold', color: COLORS.goldLight }));
+      // preview lobby asli: background tavern + figur utuh penuh
+      const pvW = land ? pw * 0.52 : pw - 48, pvH = land ? ph2 - 116 : ph2 * 0.42;
+      const pvX = px + 24, pvY = py + 52;
+      const pv = this.add.container(0, 0); pv.setName('lobby-preview'); c.add(pv);
+      const renderPreview = () => {
+        pv.removeAll(true);
+        const bgKey = this.textures.exists('bg/hub') ? 'bg/hub' : null;
+        if (bgKey){
+          const bg = this.add.image(pvX + pvW / 2, pvY + pvH / 2, bgKey);
+          bg.setScale(Math.max(pvW / bg.width, pvH / bg.height));
+          bg.setCrop((bg.width - pvW / bg.scaleX) / 2, (bg.height - pvH / bg.scaleY) / 2,
+            pvW / bg.scaleX, pvH / bg.scaleY);
+          pv.add(bg);
         }
-        const hd = heroDef(id) || {};
-        cell.add(this.add.text(0, cellH / 2 - 22, hd.name || id, { fontFamily: FONT_BODY,
-          fontSize: '11px', fontStyle: 'bold', color: '#fff3d6', align: 'center',
-          wordWrap: { width: cellW - 10 } }).setOrigin(0.5, 0.5));
-        cell.add(this.add.text(0, cellH / 2 - 9, (hd.rarity || '') + ' Lv' + ((HC.save.owned[id] || {}).lvl || 1),
-          { fontFamily: FONT_BODY, fontSize: '10px', color: rarityColor(hd.rarity) }).setOrigin(0.5, 0.5));
-        cell.setSize(cellW - 8, cellH - 8);
-        cell.setInteractive(new Phaser.Geom.Rectangle(-cellW / 2 + 4, -cellH / 2 + 4, cellW - 8, cellH - 8),
-          Phaser.Geom.Rectangle.Contains);
-        cell.input.cursor = 'pointer';
-        cell.setName('lobby-pick-' + id);
-        cell.on('pointerdown', () => {
-          AudioMan.sfx(this, 'sfx-click');
-          HC.prefs.lobbyHero = id; savePrefs();
-          this._heroPicker = null;
-          this.scene.restart();
+        const poseKey = this.textures.exists('lobby-pose-' + selected) ? 'lobby-pose-' + selected
+          : (this.textures.exists(battleFigureKey(selected)) ? battleFigureKey(selected) : portraitKey(selected));
+        if (this.textures.exists(poseKey)){
+          // preview = lobby asli: figur utuh penuh, tanpa blur/crop bawah
+          const fig = this.add.image(pvX + pvW * 0.34, pvY + pvH - 2,
+            poseKey).setOrigin(0.5, 1);
+          fig.setScale((pvH * 0.94) / fig.height);
+          fig.setName('lobby-preview-fig');
+          pv.add(fig);
+        }
+        const maskG = this.make.graphics({ x: 0, y: 0, add: false });
+        maskG.fillStyle(0xffffff, 1); maskG.fillRoundedRect(pvX, pvY, pvW, pvH, 12);
+        pv.setMask(maskG.createGeometryMask());
+        const frame = this.add.graphics();
+        frame.lineStyle(1.5, 0xc9a24d, 0.8); frame.strokeRoundedRect(pvX, pvY, pvW, pvH, 12);
+        pv.add(frame);
+        pv.add(this.add.text(pvX + 14, pvY + pvH - 30, heroFullName(selected),
+          { fontFamily: FONT_DISPLAY, fontSize: '16px', fontStyle: 'bold', color: '#fff3d6' }));
+      };
+      renderPreview();
+      // daftar hero scroll di kanan preview
+      const listX = land ? px + pw * 0.52 + 44 : px + 24;
+      const listW = land ? pw - (listX - px) - 24 : pw - 48;
+      const listY = land ? py + 52 : py + 64 + pvH;
+      const listH = land ? ph2 - 116 : ph2 - (listY - py) - 64;
+      const rowH = 62;
+      const sc2 = makeVScroll(this, listX, listY, listW, listH, ownedIds.length * rowH + 8, 'lobby-hero-list-scroll');
+      const renderList = () => {
+        sc2.c.removeAll(true);
+        ownedIds.forEach((id, i) => {
+          const y = i * rowH + 4;
+          const cell = this.add.container(0, y);
+          const cg = this.add.graphics();
+          cg.fillStyle(id === selected ? 0x3a2a12 : 0x17121f, 0.97);
+          cg.fillRoundedRect(2, 0, listW - 24, rowH - 8, 12);
+          if (id === selected){ cg.lineStyle(2, 0xffd76a, 0.95); cg.strokeRoundedRect(2, 0, listW - 24, rowH - 8, 12); }
+          cell.add(cg);
+          cell.add(arenaAvatar(this, 38, rowH / 2 - 4, id, 24));
+          const hd = heroDef(id) || {};
+          cell.add(this.add.text(74, 10, heroFullName(id), { fontFamily: FONT_BODY, fontSize: '14px',
+            fontStyle: 'bold', color: '#fff3d6' }));
+          cell.add(this.add.text(74, 32, (hd.rarity || '') + ' Lv' + ((HC.save.owned[id] || {}).lvl || 1)
+            + (id === lobbyId ? (HC.lang === 'id' ? ' · dipakai' : ' · equipped') : ''),
+            { fontFamily: FONT_BODY, fontSize: '11.5px', color: COLORS.textDim }));
+          const zone = this.add.rectangle(listW / 2 - 10, rowH / 2 - 4, listW - 24, rowH - 8, 0xffffff, 0)
+            .setInteractive({ useHandCursor: true });
+          zone.setName('lobby-pick-' + id);
+          zone.on('pointerup', () => {
+            if (this._vscrollMoved > 14) return;
+            selected = id; renderPreview(); renderList();
+          });
+          cell.add(zone);
+          sc2.c.add(cell);
         });
-        c.add(cell);
-      });
-      dim.on('pointerdown', () => { this._heroPicker = null; c.destroy(); });
+      };
+      renderList();
+      c.add(sc2.c);
+      const applyB = uiButton(this, px + pw / 2, py + ph2 - 32, 220, 44,
+        HC.lang === 'id' ? 'Terapkan' : 'Apply', () => {
+          HC.prefs.lobbyHero = selected; savePrefs();
+          this._heroPicker = null; c.destroy();
+          this.scene.restart();
+        }, { fontSize: 15, fill: 0x4a2a7a, borderColor: 0xc9a24d });
+      applyB.setName('lobby-hero-apply'); c.add(applyB);
+      const closeB = uiButton(this, px + pw - 42, py + 26, 44, 40, '\u2715',
+        () => { this._heroPicker = null; c.destroy(); }, { fontSize: 16 });
+      closeB.setName('lobby-hero-picker-close'); c.add(closeB);
+      dim.on('pointerup', () => { this._heroPicker = null; c.destroy(); });
     };
-
     // ===== v7.2 background lobby berbayar diamond + toko (siap monetisasi,
     // tanpa pembayaran uang asli) =====
     const edgeBtn = (yOff, icon, name, cb, label) => {
@@ -6702,7 +6948,7 @@ class HubScene extends Phaser.Scene {
       const c = this.add.container(0, 0).setDepth(900); this._sizePanel = c;
       const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.28).setOrigin(0, 0).setInteractive();
       c.add(dim);
-      const pw = Math.min(W - 32, 380), ph2 = 168, px = W - pw - 124, py = Math.max(60, H * 0.52 - 150);
+      const pw = Math.min(W - 32, 380), ph2 = 168, px = (W - pw) / 2, py = Math.max(60, H - ph2 - 70);
       const g = this.add.graphics();
       g.fillStyle(0x100d16, 0.97); g.fillRoundedRect(px, py, pw, ph2, 16);
       g.lineStyle(1.5, 0xc9a24d, 0.85); g.strokeRoundedRect(px, py, pw, ph2, 16);
@@ -6744,10 +6990,15 @@ class HubScene extends Phaser.Scene {
         this._lobbySizeVal = curVal;
         const fig = this._lobbyFigObj, base = this._lobbyFigBase;
         if (fig && base){
-          const hgt = fig.localBounds ? fig.localBounds.height : fig.height;
-          const targetH = (land ? H * 0.66 : H * 0.53) * sc;
-          fig.setScale(targetH / hgt);
-          fig.y = base.heroFeet;
+          // v7.9.4: tween napas lama menimpa skala slider tiap frame
+          // (bar skala tidak jalan) — matikan, set skala baru, napas ulang.
+          this.tweens.killTweensOf(fig);
+          const targetH = (land ? H * 0.94 : H * 0.78) * sc;
+          const bs2 = targetH / fig.height;
+          fig.setScale(bs2);
+          fig.y = base.heroFeet; fig.x = base.heroX; fig.angle = 0;
+          this.tweens.add({ targets: fig, scaleY: bs2 * 1.012, scaleX: bs2 * 0.996,
+            duration: 1900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         }
       };
       this._applyLobbySize = applyLive;
@@ -6768,7 +7019,7 @@ class HubScene extends Phaser.Scene {
     // v7.9: kolom kanan 4 tombol dihapus (numpuk panel+resource+CTA di
     // screenshot HP Zulfan). Change Hero tetap di tepi; Figure Size,
     // Backdrop, Diamond Shop masuk drawer Menu di bawah.
-    this._lobbySecondary = { openBgPicker, openSizePanel, openDiamondShop };
+    this._lobbySecondary = { openBgPicker, openSizePanel, openDiamondShop, openHeroPicker };
     // v7.9.1: balon sapaan hero lobby dihapus (Zulfan: heronya saja)
     // cahaya ruangan menyatu di atas figur
     const glow = this.add.graphics().setDepth(44);
@@ -7046,7 +7297,8 @@ class HubScene extends Phaser.Scene {
         c.add(this.add.text(px + 104, y + 42, m.body, { fontFamily: FONT_BODY, fontSize: '13px',
           color: COLORS.textDim, wordWrap: { width: pw - 280 } }));
         c.add(this.add.text(px + 104, y + 74,
-          (m.gems ? '◆ ' + m.gems + '  ' : '') + (m.gold ? '● ' + fmt(m.gold) : ''),
+          (m.gems ? '◆ ' + m.gems + '  ' : '') + (m.gold ? '● ' + fmt(m.gold) + '  ' : '')
+          + (m.item ? (m.item === 'voucher-premium' ? 'Voucher Premium' : 'Voucher Normal') + ' ×' + (m.qty || 1) : ''),
           { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold', color: COLORS.goldLight }));
         const claimB = uiButton(this, px + pw - 92, y + 52, 116, 44,
           m.claimed ? (HC.lang === 'id' ? 'Diklaim' : 'Claimed') : (HC.lang === 'id' ? 'Klaim' : 'Claim'),
@@ -7054,6 +7306,7 @@ class HubScene extends Phaser.Scene {
             if (m.claimed) return;
             m.claimed = true;
             HC.save.gems += m.gems || 0; HC.save.gold += m.gold || 0;
+            if (m.item) grantItemV49(m.item, m.qty || 1);
             persist(); AudioMan.sfx(this, 'sfx-coin');
             uiToast(this, HC.lang === 'id' ? 'Hadiah masuk ke akunmu.' : 'Rewards added to your account.');
             this._mailbox = null; c.destroy(); this.scene.restart();
@@ -7068,37 +7321,134 @@ class HubScene extends Phaser.Scene {
     const showSettings = () => {
       const c = this.add.container(0, 0).setDepth(900);
       const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.62).setOrigin(0, 0).setInteractive();
-      const pw = Math.min(W - 48, 420), ph = Math.min(H - 36, 430), px = (W - pw) / 2, py = (H - ph) / 2;
+      const pw = Math.min(W - 48, 420), ph = Math.min(H - 24, 620), px = (W - pw) / 2, py = (H - ph) / 2;
       const panel = uiPanel(this, px, py, pw, ph);
       const title = this.add.text(W / 2, py + 16, '⚙ ' + (HC.lang === 'id' ? 'Pengaturan' : 'Settings'),
         { fontFamily: FONT_DISPLAY, fontSize: '19px', fontStyle: 'bold', color: COLORS.goldLight }).setOrigin(0.5, 0);
-      const langB = uiButton(this, W / 2, py + 82, pw - 48, 46,
+      const langB = uiButton(this, W / 2, py + 66, pw - 48, 46,
         langLabel(), () => { cycleLang(); this.scene.restart(); }, { fontSize: 15 });
-      const muteB = uiButton(this, W / 2, py + 140, pw - 48, 46,
+      const muteB = uiButton(this, W / 2, py + 114, pw - 48, 46,
         HC.muted ? (HC.lang === 'id' ? '♪ Suara: Mati' : '♪ Sound: Off')
                  : (HC.lang === 'id' ? '♪ Suara: Hidup' : '♪ Sound: On'),
         () => { AudioMan.setMuted(!HC.muted); this.scene.restart(); }, { fontSize: 15 });
-      const sizeB = uiButton(this, W / 2, py + 198, pw - 48, 46,
+      const trackB = uiButton(this, W / 2, py + 162, pw - 48, 46,
+        '♪ ' + (HC.lang === 'id' ? 'Soundtrack Lobby: ' : 'Lobby Soundtrack: ')
+        + AudioMan.LOBBY_TRACKS[Math.min(2, Math.max(0, HC.save.lobbyTrack || 0))][1],
+        () => { HC.save.lobbyTrack = ((HC.save.lobbyTrack || 0) + 1) % 3; persist();
+          AudioMan.ensureMusic(this, AudioMan.lobbyKey()); c.destroy(); showSettings(); },
+        { fontSize: 13 });
+      trackB.setName('settings-track-btn'); c.add(trackB);
+      const volPct = Math.round(AudioMan.volume() * 100);
+      const volDown = uiButton(this, W / 2 - 118, py + 210, 52, 44, '−',
+        () => { AudioMan.setVolume(AudioMan.volume() - 0.1); c.destroy(); showSettings(); }, { fontSize: 18 });
+      const volLabel = this.add.text(W / 2, py + 210,
+        (HC.lang === 'id' ? 'Volume Musik ' : 'Music Volume ') + volPct + '%',
+        { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold', color: COLORS.goldLight }).setOrigin(0.5);
+      volLabel.setName('settings-volume-label');
+      const volUp = uiButton(this, W / 2 + 118, py + 210, 52, 44, '+',
+        () => { AudioMan.setVolume(AudioMan.volume() + 0.1); c.destroy(); showSettings(); }, { fontSize: 18 });
+      volDown.setName('settings-volume-down'); volUp.setName('settings-volume-up');
+      c.add([volDown, volLabel, volUp]);
+      const sizeB = uiButton(this, W / 2, py + 258, pw - 48, 46,
         (HC.lang === 'id' ? 'Ukuran Figur Lobby: ' : 'Lobby Figure Size: ')
         + (Math.round(Phaser.Math.Clamp(((HC.prefs.lobbyScale || 1) - 0.65) / 0.60, 0, 1) * 99) + 1) + ' / 100',
         () => { c.destroy(); this._lobbySecondary.openSizePanel(); }, { fontSize: 14 });
       sizeB.setName('settings-size-btn'); c.add(sizeB);
       // v7.9 pindah save antar origin (browser <-> APK update langsung):
       // export/import kode copy-paste, bekerja di web dan APK.
-      const saveB = uiButton(this, W / 2, py + 252, pw - 48, 46,
+      const heroB = uiButton(this, W / 2, py + 306, pw - 48, 46,
+        (HC.lang === 'id' ? 'Ganti Hero Lobby: ' : 'Change Lobby Hero: ') + heroFullName(lobbyId).split(' ')[0],
+        () => { c.destroy(); this._lobbySecondary.openHeroPicker(); }, { fontSize: 14 });
+      heroB.setName('settings-hero-btn'); c.add(heroB);
+      const saveB = uiButton(this, W / 2, py + 354, pw - 48, 46,
         HC.lang === 'id' ? 'Pindah Save (Kode)' : 'Transfer Save (Code)',
         () => { c.destroy(); showSaveTransfer(this); }, { fontSize: 14 });
       saveB.setName('settings-save-transfer-btn'); c.add(saveB);
-      const verT = this.add.text(W / 2, py + ph - 66, 'Hollow Crown v7.9.3',
+      // Mode Demo/Pengembang KHUSUS Zulfan (16 Des 10:17): tombol
+      // TIDAK tampil di pengaturan pemain biasa. Hanya muncul bila
+      // mode demo sedang aktif (untuk keluar) atau sesudah urutan
+      // tap rahasia pada teks versi di bawah ini.
+      let demoB = null;
+      if (isDemo() || HC._devUnlocked){
+        demoB = uiButton(this, W / 2, py + 402, pw - 48, 46,
+          isDemo() ? (HC.lang === 'id' ? 'Keluar Mode Demo' : 'Exit Demo Mode')
+                   : (HC.lang === 'id' ? 'Mode Demo / Pengembang' : 'Demo / Developer Mode'),
+          () => { c.destroy(); toggleDemoMode(this); },
+          { fontSize: 14, fill: isDemo() ? 0x7a2a2a : 0x2a5a3a, borderColor: 0xc9a24d });
+        demoB.setName('settings-demo-btn'); c.add(demoB);
+      }
+      const verT = this.add.text(W / 2, py + ph - 66, 'Hollow Crown v7.9.4' + (isDemo() ? ' · DEMO' : ''),
         { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }).setOrigin(0.5);
       verT.setName('settings-version'); c.add(verT);
+      // urutan rahasia: tap teks versi 7x -> tombol demo muncul
+      const verZone = this.add.rectangle(W / 2, py + ph - 66, 220, 36, 0xffffff, 0)
+        .setInteractive({ useHandCursor: true });
+      verZone.setName('settings-version-zone'); c.add(verZone);
+      let verTaps = 0, verTapAt = 0;
+      verZone.on('pointerup', () => {
+        const now = this.time.now;
+        if (now - verTapAt > 2500) verTaps = 0;
+        verTapAt = now; verTaps++;
+        if (verTaps >= 7 && !HC._devUnlocked){
+          HC._devUnlocked = true;
+          AudioMan.sfx(this, 'sfx-click');
+          c.destroy(); showSettings();
+        }
+      });
       const closeB = uiButton(this, W / 2, py + ph - 36, 130, 42, T('close'),
         () => c.destroy(), { fontSize: 15, fill: 0x141b36 });
       c.add([dim, panel, title, langB, muteB, closeB]);
-      c.bringToTop(sizeB); c.bringToTop(saveB); c.bringToTop(verT);
+      c.bringToTop(trackB); c.bringToTop(volDown); c.bringToTop(volLabel); c.bringToTop(volUp); c.bringToTop(sizeB); c.bringToTop(heroB); c.bringToTop(saveB); if (demoB) c.bringToTop(demoB); c.bringToTop(verT); c.bringToTop(verZone);
       dim.on('pointerup', () => c.destroy());
     };
+    const showAnnounce = () => {
+      if (this._announce) return;
+      const c = this.add.container(0, 0).setDepth(900); this._announce = c;
+      c.setName('announcement-panel');
+      const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.66).setOrigin(0, 0).setInteractive();
+      const pw = Math.min(W - 60, 620), ph = Math.min(H - 50, 440);
+      const px = (W - pw) / 2, py = (H - ph) / 2;
+      c.add([dim, uiPanel(this, px, py, pw, ph, 0x100d16, 0.98)]);
+      c.add(this.add.text(px + 26, py + 18, HC.lang === 'id' ? 'Pengumuman' : 'Announcements',
+        { fontFamily: FONT_DISPLAY, fontSize: '23px', fontStyle: 'bold', color: COLORS.goldLight }));
+      const items = HC.lang === 'id' ? [
+        ['Arena PvP Dibuka', 'War antar lineup pemain: pasang lineup serang dan pertahanan, menang naik poin, kalah turun. Leaderboard lokal per negara dan leaderboard dunia sudah tersedia.'],
+        ['Hadiah Rank Arena', 'Hadiah harian dan mingguan berdasarkan rank: diamond, emas, dan voucher. Klaim dari layar Arena, hadiah dikirim ke mailbox.'],
+        ['Update v7.9.4', 'Summon Premium/Diamond kini ada jaminan SSR paling lambat ke-100 dan UR ke-250, layar summon bersih tanpa tulisan persen. Thorn Court dibuka: Dispatch Utusan, Kebangkitan Mahkota, bangun ulang istana, summon selektif pertama. Sesudah loading cukup tap Masuk untuk ke lobby.'],
+        ['Event Thorn Court', 'Stage event dan hadiah login harian tetap berjalan. Cek menu Live untuk Hollow Pass dan event lore.'],
+      ] : [
+        ['Arena PvP Open', 'Lineup war between players: set attack and defense lineups, win to gain points, lose to drop. Per-country and world leaderboards are live.'],
+        ['Arena Rank Rewards', 'Daily and weekly rewards by rank: diamonds, gold, and vouchers. Claim from the Arena screen, rewards go to your mailbox.'],
+        ['Update v7.9.4', 'Premium/Diamond summon now guarantees an SSR by pull 100 and a UR by pull 250, with no percentages shown. Thorn Court is open: Royal Dispatch, Crown Awakening, court rebuilding, and a first selective summon. After loading, tap Enter to reach the lobby.'],
+        ['Thorn Court Event', 'Event stages and daily login rewards continue. Check Live for the Hollow Pass and lore event.'],
+      ];
+      const rowH = 104;
+      const sc2 = makeVScroll(this, px + 14, py + 58, pw - 28, ph - 78,
+        items.length * rowH + 8, 'announcement-scroll');
+      items.forEach(([t, b], i) => {
+        const y = i * rowH + 4;
+        const g = this.add.graphics();
+        g.fillStyle(0x17121f, 0.95); g.fillRoundedRect(4, y, pw - 60, rowH - 10, 12);
+        g.lineStyle(1.2, 0xc9a24d, 0.55); g.strokeRoundedRect(4, y, pw - 60, rowH - 10, 12);
+        sc2.c.add(g);
+        if (this.textures.exists('item2-tome')){
+          const ic = this.add.image(44, y + 42, 'item2-tome');
+          ic.setScale(52 / Math.max(ic.width, ic.height)); sc2.c.add(ic);
+        }
+        sc2.c.add(this.add.text(82, y + 14, t, { fontFamily: FONT_BODY, fontSize: '16px',
+          fontStyle: 'bold', color: '#fff3d6' }));
+        sc2.c.add(this.add.text(82, y + 40, b, { fontFamily: FONT_BODY, fontSize: '12.5px',
+          color: COLORS.textDim, wordWrap: { width: pw - 170 } }));
+      });
+      c.add(sc2.c);
+      const close = () => { this._announce = null; c.destroy(); };
+      const closeB = uiButton(this, px + pw - 42, py + 28, 44, 40, '\u2715', close, { fontSize: 16 });
+      closeB.setName('announcement-close-btn'); c.add(closeB);
+      dim.on('pointerup', close);
+      HC.prefs.announceSeen794 = true; savePrefs();
+    };
     roundBtn(W - 34, 36, 'icon2-settings', showSettings).setName('lobby-settings-btn');
+    roundBtn(W - 134, 36, 'item2-tome', showAnnounce, !HC.prefs.announceSeen794).setName('lobby-announce-btn');
     roundBtn(W - 84, 36, 'icon2-mail', showMailbox, (HC.save.mailbox || []).some(m => !m.claimed)).setName('lobby-mail-btn');
     applyEnergyRegen();
     const curY = land ? 36 : 84;
@@ -7106,7 +7456,7 @@ class HubScene extends Phaser.Scene {
     const goldC = uiCapsule(this, 0, curY, 'icon2-gold', '●', HC.save.gold, '#ffd54f');
     const enC = uiCapsule(this, 0, curY, 'icon2-energy', '', HC.save.energy + '/' + energyCfg().max, '#cfe8d8');
     [gemsC, goldC, enC].forEach(c => c.setDepth(45));
-    let curX = W - (land ? 122 : 12);
+    let curX = W - (land ? 172 : 12);
     [enC, goldC, gemsC].forEach(c => { curX -= c.getData('w'); c.x = curX; curX -= 7; });
 
     // v4.3 lobby bersih: tanpa nama hero, tanpa list hero, tanpa dialog.
@@ -7186,6 +7536,7 @@ class HubScene extends Phaser.Scene {
       { k: 'bestiary', icon: 'spirit2-thorn-wolf', scene: 'Bestiary' },
       { k: 'idleShort', icon: 'spirit2-mist-owl', idle: true, badge: badges.idle },
       { k: 'liveops', icon: 'icon2-summon', scene: 'LiveOps', label: 'Live' },
+      { label: 'Thorn Court', icon: 'icon-crown', scene: 'Court' },
     ];
     const cols = land ? 6 : 4;
     const rows = Math.ceil(drawerItems.length / cols);
@@ -7301,7 +7652,7 @@ function hcApplySaveCode(code){
       m[1].replace(/-/g, '+').replace(/_/g, '/')))));
     if (!obj || !obj.save || typeof obj.save !== 'object' || !obj.save.owned)
       return { ok: false, err: 'isi' };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(obj.save));
+    localStorage.setItem(saveKey(), JSON.stringify(obj.save));
     // v7.9: ganti juga save di memori — kalau tidak, persist() game
     // yang masih jalan menimpa hasil import sebelum reload (terbukti
     // di uji origin bersih: import 24 hero balik jadi 4 sesudah reload).
@@ -7436,7 +7787,7 @@ class HeroDetailScene extends Phaser.Scene {
     const isMain = MAIN_HEROES.includes(heroId);
     uiSceneBg(this);
     uiTopBar(this, { back: from });
-    AudioMan.ensureMusic(this, 'music-hub');
+    AudioMan.ensureMusic(this, AudioMan.lobbyKey());
 
     const st = heroStats(heroId);
     const lvl = owned ? owned.lvl : 1;
@@ -8018,11 +8369,29 @@ class RosterScene extends Phaser.Scene {
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-hub');
+    AudioMan.ensureMusic(this, AudioMan.lobbyKey());
     const filter = (data && data.filter) || 'all';
     const page = (data && data.page) || 0;
     const reorder = !!(data && data.reorder);
     const selectedId = (data && data.selected) || HC.save.party.find(id => HC.save.owned[id]) || 'elara';
+    // v7.9.4 revisi: art kartu hero owned + baris pertama dimuat
+    // on-demand prioritas, jangan tampil fallback latar judul lama
+    // selagi antrean deferred 200 kartu berjalan.
+    if (!(data && data._cardsTried)){
+      const wantIds = [...new Set([...Object.keys(HC.save.owned), selectedId,
+        ...ROSTER_IDS.slice(0, 16)])];
+      const missing = wantIds.filter(id => !this.textures.exists(cardKey(id)));
+      if (missing.length){
+        for (const id of missing)
+          this.load.image(cardKey(id), 'assets/cards/' + id + '.webp?v=59');
+        this.load.once('complete', () => {
+          if (this.scene.isActive())
+            this.scene.restart({ ...(data || {}), filter, page, reorder,
+              selected: selectedId, _cardsTried: true });
+        });
+        this.load.start();
+      }
+    }
     // Polish: mode susun di landscape (907×510) — strip party 4 baris +
     // filter + grid tidak muat (grid terjepit ch~13px, chip menutupi nama).
     // Di arrange+landscape: strip dipadatkan (rowH 40), filter
@@ -8166,97 +8535,26 @@ class RosterScene extends Phaser.Scene {
       const x = 8 + cw * col + cw/2, y = ch * row + ch/2; const gapX = 12, gapY = 12;
       const owned = HC.save.owned[h.id];
       const cell = this.add.container(x, y);
-      const panel = this.add.graphics();
-      // Potret adaptif: tinggi = ch - 56 (sisakan 56px untuk 3 baris teks),
-      // maks 96px, min 30px; dipusatkan di ruang di atas baris nama.
-      // Dulu potret tetap ~78px di tengah sel → menutupi nama/rarity/CP
-      // bila ch kecil (landscape ch~63, portrait ch~100, susun ch~81).
-      const imgH = Math.max(30, Math.min(96, ch - 56));
-      const imgY = -ch/2 + 6 + imgH/2;
-      if (owned){
-        panel.fillStyle(h.id === selectedId ? 0x3a2a12 : 0x27304a, 0.92); panel.fillRoundedRect(-cw/2 + gapX/2, -ch/2 + gapY/2, cw - gapX, ch - gapY, 10);
-        if (h.id === selectedId){ panel.lineStyle(2.5, 0xffd76a, 1); panel.strokeRoundedRect(-cw/2 + gapX/2, -ch/2 + gapY/2, cw - gapX, ch - gapY, 10); }
-        const img = addCardImage(this, 0, imgY, h.id, cw - 12, imgH + 14);
-        applySkinTint(img, h.id);
-        const nm = this.add.text(0, ch/2 - 38, h.name, { fontFamily: 'Cinzel, Georgia, serif',
-          fontSize: '13px', fontStyle: 'bold', color: COLORS.text, wordWrap: { width: cw - 14 }, align: 'center' }).setOrigin(0.5, 0.5);
-        const rl = this.add.text(0, ch/2 - 22, h.rarity + ' · Lv' + owned.lvl, { fontFamily: 'Cinzel, Georgia, serif',
-          fontSize: '11px', color: rarityColor(h.rarity) }).setOrigin(0.5, 0.5);
-        // CP hero di sel grid roster (9 Des 2026).
-        const cpT = this.add.text(0, ch/2 - 9, 'CP ' + fmt(heroCP(h.id)), { fontFamily: 'Cinzel, Georgia, serif',
-          fontSize: '10px', fontStyle: 'bold', color: COLORS.goldLight }).setOrigin(0.5, 0.5);
-        cell.add([panel, img, nm, rl, cpT]);
-        cell.add(addStarRow(this, cw/2 - 12, -ch/2 + 17, h.id, 13));
-        if (equippedSkin(h.id))
-          cell.add(this.add.text(cw/2 - 14, ch/2 - 47, '✦', {fontFamily:FONT_BODY,fontSize:'12px',fontStyle:'bold',color:'#ffd76a'}).setOrigin(0.5,0.5));
-        { // v5.5 penanda PARTY slot / OWNED di kiri atas sel
-          const slotIdx = formationSlots().indexOf(h.id);
-          const pillTxt = slotIdx >= 0 ? 'PARTY ' + (slotIdx + 1) : 'OWNED';
-          const pillW = slotIdx >= 0 ? 52 : 46;
-          const pill = this.add.graphics();
-          pill.fillStyle(slotIdx >= 0 ? 0xd4af37 : 0x4a2a7a, 0.95);
-          pill.fillRoundedRect(-cw/2 + 8, -ch/2 + 8, pillW, 17, 8);
-          const pillT = this.add.text(-cw/2 + 8 + pillW/2, -ch/2 + 16.5, pillTxt,
-            { fontFamily: FONT_BODY, fontSize: '9.5px', fontStyle: 'bold',
-              color: slotIdx >= 0 ? '#241640' : '#eaffea' }).setOrigin(0.5, 0.5);
-          cell.add([pill, pillT]);
-          const fragN = heroFragmentCount(h.id);
-          if (fragN > 0){
-            const fragT = this.add.text(-cw/2 + 10, -ch/2 + 34, '◆ ' + fragN,
-              { fontFamily: FONT_BODY, fontSize: '10px', fontStyle: 'bold', color: COLORS.goldLight })
-              .setOrigin(0, 0.5).setShadow(0, 1, '#000', 3, true, true);
-            cell.add(fragT);
-          }
-        }
-        if (expeditionHeroBusy(h.id)){
-          const expB = this.add.text(cw/2 - 14, -ch/2 + 16, '🧭', { fontSize: '15px', color: COLORS.goldLight }).setOrigin(0.5, 0.5);
-          cell.add(expB);
-        }
-        if (HC.save.party.includes(h.id)){
-          const badge = this.add.text(cw/2 - 14, -ch/2 + 16, '★', { fontSize: '18px', color: COLORS.goldLight }).setOrigin(0.5, 0.5);
-          cell.add(badge);
-          // Pair Affinity: ♥ emas di bawah ★ bila pasangan hero ini aktif.
-          if (affinityActiveFor(h.id)){
-            const affB = this.add.text(cw/2 - 14, -ch/2 + 38, '♥', { fontSize: '16px', color: COLORS.goldLight }).setOrigin(0.5, 0.5);
-            cell.add(affB);
-          }
-        }
-        cell.setSize(cw - 8, ch - 8);
-        cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, cw - 8, ch - 8),
-          Phaser.Geom.Rectangle.Contains);
-        cell.input.cursor = 'pointer';
-        cell.setName('roster-cell-' + h.id);
-        rosterScroll.c.add(cell);
-        cell.on('pointerup', () => { if (this._vscrollMoved > 14) return; AudioMan.sfx(this, 'sfx-click');
-          if (reorder) this.scene.start('HeroDetail', { heroId: h.id, from: 'Roster' });
-          else this.scene.restart({ filter, page: p, reorder, selected: h.id }); });
-      } else {
-        // v5.4 slot terkunci hidup: cardbg redup + siluet figur gelap +
-        // bintang rarity + elemen/class, bukan kotak ??? kosong.
-        panel.fillStyle(0x10162e, 0.92); panel.fillRoundedRect(-cw/2 + gapX/2, -ch/2 + gapY/2, cw - gapX, ch - gapY, 10);
-        const parts = [panel];
-        const cardL = addCardImage(this, 0, imgY, h.id, cw - 12, imgH + 14);
-        cardL.setAlpha(0.94).setTint(0xaebadd);
-        parts.push(cardL);
-        const stL = this.add.text(0, ch/2 - 47, '⌂ '+familyOf(h.id),
-          { fontFamily: FONT_BODY, fontSize: '9px', color: rarityColor(h.rarity) }).setOrigin(0.5, 0.5);
-        const q = this.add.text(0, ch/2 - 34, '???', { fontFamily: 'Cinzel, Georgia, serif',
-          fontSize: '13px', fontStyle: 'bold', color: '#c9b48a' }).setOrigin(0.5, 0.5);
-        const rl = this.add.text(0, ch/2 - 20, h.rarity + ' · ' + h.class, { fontFamily: 'Cinzel, Georgia, serif',
-          fontSize: '10px', color: rarityColor(h.rarity) }).setOrigin(0.5, 0.5);
-        const el = this.add.text(0, ch/2 - 8, '◆ ' + h.element.toUpperCase(),
-          { fontFamily: FONT_BODY, fontSize: '9px', fontStyle: 'bold', color: elemColor(h.element) }).setOrigin(0.5, 0.5);
-        if (h.id === selectedId){ panel.lineStyle(2.5, 0xffd76a, 1); panel.strokeRoundedRect(-cw/2 + gapX/2, -ch/2 + gapY/2, cw - gapX, ch - gapY, 10); }
-        parts.push(stL, q, rl, el);
-        cell.add(parts);
-        cell.setSize(cw - 8, ch - 8);
-        cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, cw - 8, ch - 8), Phaser.Geom.Rectangle.Contains);
-        cell.input.cursor = 'pointer';
-        cell.setName('roster-cell-' + h.id);
-        rosterScroll.c.add(cell);
-        cell.on('pointerup', () => { if (this._vscrollMoved > 14) return; AudioMan.sfx(this, 'sfx-click');
-          this.scene.restart({ filter, page: p, reorder, selected: h.id }); });
+      const card = makeHeroCard(this, 0, 0, cw - 8, ch - 8, h,
+        { locked: !owned, selected: h.id === selectedId, partyLabel: true, compact: land });
+      cell.add(card);
+      if (owned && equippedSkin(h.id))
+        cell.add(this.add.text(cw/2 - 16, ch/2 - 52, '✦', {fontFamily:FONT_BODY,fontSize:'12px',fontStyle:'bold',color:'#ffd76a'}).setOrigin(0.5,0.5));
+      if (owned && heroFragmentCount(h.id) > 0){
+        const fragT = this.add.text(-cw/2 + 12, -ch/2 + 34, '◆ ' + heroFragmentCount(h.id),
+          { fontFamily: FONT_BODY, fontSize: '10px', fontStyle: 'bold', color: COLORS.goldLight })
+          .setOrigin(0, 0.5).setShadow(0, 1, '#000', 3, true, true);
+        cell.add(fragT);
       }
+      cell.setSize(cw - 8, ch - 8);
+      cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, cw - 8, ch - 8),
+        Phaser.Geom.Rectangle.Contains);
+      cell.input.cursor = 'pointer';
+      cell.setName('roster-cell-' + h.id);
+      rosterScroll.c.add(cell);
+      cell.on('pointerup', () => { if (this._vscrollMoved > 14) return; AudioMan.sfx(this, 'sfx-click');
+        if (reorder && owned) this.scene.start('HeroDetail', { heroId: h.id, from: 'Roster' });
+        else this.scene.restart({ filter, page: p, reorder, selected: h.id }); });
     });
 
     // ===== v7.2 figur hero terpilih BESAR di kanan =====
@@ -8265,33 +8563,36 @@ class RosterScene extends Phaser.Scene {
       const own = HC.save.owned[selectedId];
       const rx = gridW + (W - gridW) / 2;
       const rTop = land ? 92 : 176;
-      const figH = land ? H * 0.60 : H * 0.46;
-      const figFeet = land ? H * 0.97 : H * 0.78;
+      const figH = land ? H * 0.92 : H * 0.70;
+      const figFeet = H - 58;
       const sh = this.add.graphics().setDepth(5);
-      sh.fillStyle(0x000000, 0.42); sh.fillEllipse(rx, figFeet - 4, figH * 0.6, figH * 0.07);
+      sh.fillStyle(0x000000, 0.34); sh.fillEllipse(rx, figFeet + 2, figH * 0.42, figH * 0.045);
       let fig = null;
-      const rigCache = this.cache && this.cache.custom && this.cache.custom.rigby2d;
       const bikiniSel = own && equippedSkin(selectedId) === 'bikini-' + selectedId && BIKINI_ART.includes(selectedId);
-      const useBikiniImg = bikiniSel && !land;
-      if (own && !useBikiniImg && this.add.rigby && rigCache && rigCache.exists((bikiniSel ? 'rigby-bikini-' : 'rigby-lobby-') + selectedId)){
-        try {
-          fig = this.add.rigby(rx, figFeet, (bikiniSel ? 'rigby-bikini-' : 'rigby-lobby-') + selectedId, 'idle');
-          fig.setScale(figH / fig.localBounds.height);
-          fig.setDepth(6);
-        } catch (e) { fig = null; }
+      const poseKey = bikiniSel && this.textures.exists('skin-bikini-' + selectedId)
+        ? 'skin-bikini-' + selectedId
+        : (this.textures.exists('lobby-pose-' + selectedId) ? 'lobby-pose-' + selectedId
+          : (this.textures.exists(battleFigureKey(selectedId)) ? battleFigureKey(selectedId)
+            : portraitKey(selectedId)));
+      if (!this.textures.exists(battleFigureKey(selectedId)) && !bikiniSel
+          && !this.textures.exists('lobby-pose-' + selectedId)){
+        // figur cutout belum turun: muat sekarang, restart sekali
+        this.load.image(battleFigureKey(selectedId),
+          'assets/battle-figures/' + selectedId + '.webp?v=794');
+        this.load.once('complete', () => {
+          if (this.scene.isActive()) this.scene.restart({ filter, page: p, reorder, selected: selectedId });
+        });
+        this.load.start();
       }
-      if (!fig && bikiniSel && this.textures.exists('skin-bikini-' + selectedId)){
-        fig = this.add.image(rx, figFeet, 'skin-bikini-' + selectedId).setOrigin(0.5, 1).setDepth(6);
-        fig.setScale(figH / fig.height);
-      } else if (!fig && !MAIN_HEROES.includes(selectedId) && this.textures.exists(portraitKey(selectedId))){
-        // v7.8 figur langsung blend (cutout transparan), tanpa kotak kartu
-        fig = this.add.image(rx, figFeet, portraitKey(selectedId)).setOrigin(0.5, 1).setDepth(6);
-        fig.setScale(Math.min((figH * 1.12) / fig.height, ((W - gridW) * 1.05) / fig.width));
-        if (!own) fig.setTint(0xaebadd);
-      } else if (!fig && this.textures.exists(cardKey(selectedId))){
-        fig = this.add.image(rx, figFeet, cardKey(selectedId)).setOrigin(0.5, 1).setDepth(6);
-        fig.setScale(figH / fig.height);
-        fig.setCrop(fig.width * 0.06, fig.height * 0.04, fig.width * 0.88, fig.height * 0.92);
+      if (this.textures.exists(poseKey) && poseKey !== portraitKey(selectedId)){
+        // v7.9.4 revisi Zulfan 10:41-10:42: figur UTUH penuh tajam,
+        // tanpa crop setengah badan, tanpa fade/blur tepi bawah.
+        // Kaki menapak di atas baris CP/tombol, wajah bebas UI.
+        const figFeetY = H - 58;
+        fig = this.add.image(rx, figFeetY, poseKey)
+          .setOrigin(0.5, 1).setDepth(6);
+        fig.setScale(Math.min(((figFeetY - rTop - 64)) / fig.height,
+          ((W - gridW) * 0.98) / fig.width));
         if (!own) fig.setTint(0xaebadd);
       }
       if (fig) fig.setName('roster-hero-fig-' + selectedId);
@@ -8355,7 +8656,7 @@ class FormationScene extends Phaser.Scene {
     const W = SW(this), H = SH(this), land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Roster' });
-    AudioMan.ensureMusic(this, 'music-hub');
+    AudioMan.ensureMusic(this, AudioMan.lobbyKey());
     const slots = formationSlots();
     const selected = (data && data.selected != null) ? data.selected : null;
     uiText(this, W/2, land ? 66 : 74, '⚔ ' + T('formation').toUpperCase(), land ? 24 : 28,
@@ -8648,7 +8949,7 @@ class SummonScene extends Phaser.Scene {
     else uiCover(this, 'bg/lobby');
     uiDim(this, 0.28);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-hub');
+    AudioMan.ensureMusic(this, 'music-summon');
     const landS = LAND(this);
     const cx = landS ? W*0.52 : W*0.605; // v7.7 angel geser kanan, bar summon samping kiri
     // v4.8 poster hero UR besar (Elara thornbound) — satu poster banner
@@ -8751,8 +9052,16 @@ class SummonScene extends Phaser.Scene {
         COLORS.goldLight, { origin:0, fontStyle:'bold',
           wordWrap: landS ? undefined : { width: 78 } }).setDepth(6);
       balTxt.setShadow(0,2,'#000',7,true,true);
+      if (this.banner === 'hero' && this.summonMode !== 'normal'){
+        const pity = pityState();
+        const pityTxt = uiText(this, landS ? 10 : 8, landS ? 468 : 656,
+          `SSR ${pity.ssr}/100 · UR ${pity.ur}/250`, 10.5, COLORS.textDim,
+          { origin: 0, fontStyle: 'bold' }).setDepth(6);
+        pityTxt.setName('summon-pity-counter');
+        pityTxt.setShadow(0,2,'#000',7,true,true);
+      }
       if (landS && this.banner === 'hero' && this.summonMode !== 'diamond'){
-        const src = uiText(this, 10, 470, idLang ? 'Sumber voucher: peti quest\nharian terakhir, mingguan,\nachievement'
+        const src = uiText(this, 10, 488, idLang ? 'Sumber voucher: peti quest\nharian terakhir, mingguan,\nachievement'
           : 'Voucher source: final daily\nquest chest, weekly,\nachievements',
           10, COLORS.textDim, { origin:0 }).setDepth(6);
         src.setShadow(0,2,'#000',6,true,true);
@@ -8798,30 +9107,12 @@ class SummonScene extends Phaser.Scene {
     this.tweens.add({ targets: crownTxt, y: crownY - 6, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     uiText(this, cx, crownY + (land ? 42 : 62), HC.lang === 'id' ? 'Panggil pahlawan Eldoria' : 'Call forth a hero of Eldoria',
       16, COLORS.textDim, { origin: 0.5, fontStyle: 'italic' }).setAlpha(0);
-    // rate + pity per banner
+    // v7.9.4 (Zulfan 09:39): tanpa jaminan gacha dan tanpa tulisan
+    // persen/rate di layar summon — rate internal tetap, tidak ditampilkan.
     const bd = BANNERS_V49[this.banner];
-    const p = this.banner === 'hero' ? HC.save.pity : pity2(this.banner);
-    const ratesY = land ? H - 118 : H - 96;
-    const ratesX = land ? W*0.795 : cx;
-    const ratesTxt = (this.banner === 'hero' && this.summonMode === 'normal')
-      ? 'SSR 1.5% · SR 10% · R 38.5% · N 50% · UR 0%'
-      : ['UR','SSR','SR','R','N'].filter(t=>bd.rates[t]>0)
-      .map(t=>t+' '+(bd.rates[t]*100).toFixed(1).replace(/\.0$/,'')+'%').join(' · ');
-    // v7.5 panel rate lama dibuang (syarat QC 16): teks langsung di scene
-    const rt1 = uiText(this, ratesX, ratesY, ratesTxt, land ? 11 : 13.5, COLORS.goldLight, { origin: land ? 0 : 0.5, fontStyle:'bold' }).setDepth(5);
-    rt1.setShadow(0,2,'#000',8,true,true); rt1.setStroke('#1a1030', 4);
-    const rt2 = uiText(this, ratesX, ratesY + 22, T('pity') + ': SR ' + p.sr + '/10 · SSR ' + p.ssr + '/30 · UR ' + p.ur + '/' + bd.pityUr,
-      12.5, COLORS.text, { origin: land ? 0 : 0.5, fontStyle:'bold' }).setDepth(5);
-    rt2.setShadow(0,2,'#000',8,true,true); rt2.setStroke('#1a1030', 4);
     // tombol summon
     const bw = Math.min(150, Math.abs((this._angelPalmR||{x:cx+60}).x-(this._angelPalmL||{x:cx-60}).x) + 14);
     const btnY = Math.max(120, (this._angelPalmsY || H*0.5) - 40);
-    const pityBar=this.add.graphics().setDepth(5); const pbw=land?150:Math.min(W*0.52,360);
-    const pbx = land ? W*0.795 : cx-pbw/2;
-    uiSoftBar(pityBar, pbx, ratesY+44, pbw, 9, Math.min(1,p.ur/bd.pityUr), 0xd9b36c, 0xb07d3c);
-    if (this.textures.exists('icon-crown')){
-      const _pi=this.add.image(pbx-16,ratesY+48,'icon-crown').setDepth(5); _pi.setScale(26/_pi.height);
-    }
     const costLabel = (n) => this.banner !== 'hero' ? (bd.cost*n) + ' ◆'
       : this.summonMode === 'normal' ? n + ' Voucher Normal'
       : this.summonMode === 'diamond' ? (bd.cost*n) + ' ◆' : n + ' Voucher Premium';
@@ -8833,9 +9124,17 @@ class SummonScene extends Phaser.Scene {
     if (land){
       uiButton(this, W*0.38, H - 40, 200, 52, T('summon1'), () => this.runSummon(1), { fontSize: 14, fill: 0x4a2a7a, borderColor: 0xc9a24d }).setDepth(6).setName('summon-btn-1x');
       uiButton(this, W*0.68, H - 40, 200, 52, T('summon10'), () => this.runSummon(10), { fontSize: 14, fill: 0x4a2a7a, borderColor: 0xc9a24d }).setDepth(6).setName('summon-btn-10x');
+      const c1 = uiText(this, W*0.38, H - 82, costLabel(1), 12, COLORS.goldLight, { origin: 0.5, fontStyle:'bold' }).setDepth(6);
+      c1.setShadow(0,2,'#000',8,true,true); c1.setStroke('#1a1030', 4);
+      const c10 = uiText(this, W*0.68, H - 82, costLabel(10), 12, COLORS.goldLight, { origin: 0.5, fontStyle:'bold' }).setDepth(6);
+      c10.setShadow(0,2,'#000',8,true,true); c10.setStroke('#1a1030', 4);
     } else {
       uiButton(this, palmL.x, palmL.y - 46, 108, 52, T('summon1'), () => this.runSummon(1), { fontSize: 13, fill: 0x4a2a7a, borderColor: 0xc9a24d }).setDepth(6).setName('summon-btn-1x');
       uiButton(this, palmR.x, palmR.y - 46, 108, 52, T('summon10'), () => this.runSummon(10), { fontSize: 13, fill: 0x4a2a7a, borderColor: 0xc9a24d }).setDepth(6).setName('summon-btn-10x');
+      const c1 = uiText(this, palmL.x, palmL.y - 86, costLabel(1), 11.5, COLORS.goldLight, { origin: 0.5, fontStyle:'bold' }).setDepth(6);
+      c1.setShadow(0,2,'#000',8,true,true); c1.setStroke('#1a1030', 4);
+      const c10 = uiText(this, palmR.x, palmR.y - 86, costLabel(10), 11.5, COLORS.goldLight, { origin: 0.5, fontStyle:'bold' }).setDepth(6);
+      c10.setShadow(0,2,'#000',8,true,true); c10.setStroke('#1a1030', 4);
     }
   }
   runSummon(count, presetResults){
@@ -9357,46 +9656,38 @@ class SummonScene extends Phaser.Scene {
         color: COLORS.goldLight, align: 'center' }).setOrigin(0.5);
       bt.setShadow(0,2,'#000',5,true,true);
       back.add(bt);
-      // depan kartu
+      // depan kartu: desain kartu hero yang sama dengan tab Party
       const front = this.add.container(0, 0).setVisible(false);
-      const fbg = this.add.graphics();
-      fbg.fillStyle(0x182040, 0.98);
-      fbg.fillRoundedRect(-cardW/2, -cardH/2, cardW, cardH, 12);
-      fbg.lineStyle(2, rarityColorInt(rar), 0.95);
-      fbg.strokeRoundedRect(-cardW/2 + 2, -cardH/2 + 2, cardW - 4, cardH - 4, 11);
-      front.add(fbg);
       if (r.hero){
-        const img = addCardImage(this, 0, -cardH*0.10, r.hero.id, cardW - 8, cardH*0.74);
-        front.add(img);
-      } else if (r.heroId && this.textures.exists(portraitKey(r.heroId))){
-        const img = this.add.image(0, -cardH*0.10, portraitKey(r.heroId));
-        img.setScale(Math.min((cardW-14)/img.width, (cardH*0.72)/img.height));
-        front.add(img);
-      } else if (r.icon && this.textures.exists(r.icon)){
-        const img = this.add.image(0, -cardH*0.12, r.icon);
-        img.setScale(Math.min(cardW*0.62, cardH*0.55) / Math.max(img.width, img.height));
-        front.add(img);
-      }
-      const grad = this.add.graphics();
-      grad.fillGradientStyle(0x0b1026, 0x0b1026, 0x0b1026, 0x0b1026, 0, 0, 0.94, 0.94);
-      grad.fillRect(-cardW/2 + 4, cardH*0.16, cardW - 8, cardH*0.34 - 4);
-      front.add(grad);
-      const nm = this.add.text(0, cardH*0.30, r.hero ? r.hero.name : r.name, {
-        fontFamily: "'Cinzel', Georgia, serif", fontSize: '12.5px', fontStyle: 'bold',
-        color: COLORS.text, align: 'center', wordWrap: { width: cardW - 12 } }).setOrigin(0.5);
-      nm.setShadow(0,2,'#000',5,true,true);
-      const rl = this.add.text(0, cardH*0.30 + 19,
-        '★'.repeat(RARITY_ORDER.indexOf(rar) + 1) + ' ' + rar, {
-        fontFamily: "'Cinzel', Georgia, serif", fontSize: '11px', fontStyle: 'bold',
-        color: rarityColor(rar), align: 'center' }).setOrigin(0.5);
-      rl.setShadow(0,2,'#000',5,true,true);
-      front.add([nm, rl]);
-      if (r.isNew){
-        const nb = this.add.text(-cardW/2 + 8, -cardH/2 + 8, T('new'), {
-          fontFamily: "'Cinzel', Georgia, serif", fontSize: '10px', fontStyle: 'bold',
-          color: COLORS.goldLight }).setOrigin(0, 0);
-        nb.setShadow(0,2,'#000',5,true,true);
-        front.add(nb);
+        front.add(makeHeroCard(this, 0, 0, cardW, cardH, r.hero,
+          { compact: true, badge: r.isNew ? T('new') : null,
+            starOverride: r.starAfter != null ? r.starAfter : undefined }));
+      } else {
+        const fbg = this.add.graphics();
+        fbg.fillGradientStyle(0x241243, 0x1a0f33, 0x0b1026, 0x07040f, 1, 1, 1, 1);
+        fbg.fillRoundedRect(-cardW/2, -cardH/2, cardW, cardH, 12);
+        fbg.lineStyle(2.6, rarityColorInt(rar), 0.98);
+        fbg.strokeRoundedRect(-cardW/2 + 2, -cardH/2 + 2, cardW - 4, cardH - 4, 11);
+        fbg.lineStyle(1.1, 0xc9a24d, 0.85);
+        fbg.strokeRoundedRect(-cardW/2 + 6, -cardH/2 + 6, cardW - 12, cardH - 12, 9);
+        front.add(fbg);
+        const iconKey = r.icon && this.textures.exists(r.icon) ? r.icon
+          : (r.heroId && this.textures.exists(portraitKey(r.heroId)) ? portraitKey(r.heroId) : null);
+        if (iconKey){
+          const img = this.add.image(0, -cardH * 0.12, iconKey);
+          img.setScale(Math.min(cardW * 0.62, cardH * 0.55) / Math.max(img.width, img.height));
+          front.add(img);
+        }
+        const nm = this.add.text(0, cardH * 0.30, r.name, {
+          fontFamily: FONT_DISPLAY, fontSize: '12.5px', fontStyle: 'bold',
+          color: '#fff3d6', align: 'center', wordWrap: { width: cardW - 12 } }).setOrigin(0.5);
+        nm.setShadow(0,2,'#000',5,true,true);
+        const rl = this.add.text(0, cardH * 0.30 + 19,
+          '★'.repeat(RARITY_ORDER.indexOf(rar) + 1) + ' ' + rar, {
+          fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold',
+          color: rarityColor(rar), align: 'center' }).setOrigin(0.5);
+        rl.setShadow(0,2,'#000',5,true,true);
+        front.add([nm, rl]);
       }
       cont.add([back, front]);
       c.add(cont);
@@ -9624,7 +9915,7 @@ class ShopScene extends Phaser.Scene {
     uiSceneBg(this);
     if (this.textures.exists('bg/hub')){ const sb = uiCover(this, 'bg/hub'); sb.setAlpha(0.35); uiDim(this, 0.45); }
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-chapter-1');
     uiText(this, W/2 + (LAND(this)?0:44), 68, T('shop'), 24, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
     // tab
     const landShop = LAND(this);
@@ -9832,7 +10123,7 @@ class EquipmentScene extends Phaser.Scene {
     const backScene = from === 'HeroDetail' ? 'HeroDetail' : from === 'Bag' ? 'Bag' : 'Hub';
     uiTopBar(this, { back: backScene,
       backData: from === 'HeroDetail' ? fromData : {} });
-    AudioMan.ensureMusic(this, 'music-hub');
+    AudioMan.ensureMusic(this, AudioMan.lobbyKey());
     const hero = heroDef(heroId);
     const ownedIds = Object.keys(HC.save.owned);
     const hIdx = Math.max(0, ownedIds.indexOf(heroId));
@@ -10025,7 +10316,7 @@ class QuestsScene extends Phaser.Scene {
     const page = (data && data.page) || 0;
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-chapter-1');
     uiText(this, W/2, 68, T('quests'), 24, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
     // v3.6: tiga tab — Harian / Mingguan / Pencapaian (dulu dua tab 200px).
     [['quests',T('dailyQuests')],['weekly',T('weeklyQuests')],
@@ -10220,7 +10511,7 @@ class BestiaryScene extends Phaser.Scene {
     const page = (data && data.page) || 0;
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-chapter-1');
     uiText(this, W/2, 68, T('bestiaryTitle'), 24, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
     uiButton(this, W/2 - 122, 108, 116, 44, T('bestiaryTab'),
       () => this.scene.restart({ tab: 'bestiary', page: 0 }),
@@ -10309,7 +10600,7 @@ class ChaptersScene extends Phaser.Scene {
     const hard = hardModeOn();
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-chapter-1');
     const landH = LAND(this);
     uiText(this, W/2, landH?108:112, T('chapters'), 22, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
     // Toggle Normal/Hard (Hard Mode, 9 Des 2026): dua tombol mengapit judul —
@@ -10556,7 +10847,7 @@ class HeroChaptersScene extends Phaser.Scene {
     HC.scene = this; ensureSave();
     const W = SW(this), H = SH(this), land = LAND(this);
     uiSceneBg(this); uiTopBar(this, { back: 'Chapters' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-chapter-1');
     uiText(this, W/2, land?92:104, HC.lang==='id'?'Chapter Hero UR/SSR':'UR/SSR Hero Chapters',
       21, COLORS.goldLight, { origin:0.5, fontStyle:'bold' });
     const sel = data && data.heroId;
@@ -10706,7 +10997,7 @@ class SpireScene extends Phaser.Scene {
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-chapter-1');
     // CP + Energy (pola ChaptersScene): strip di antara top bar dan judul.
     this._energyUI = energyBarUI(this, W/2, 62, 160, 'center',
       () => this.scene.restart({ page: this._page }));
@@ -10824,7 +11115,7 @@ class HuntScene extends Phaser.Scene {
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-hunt');
     // CP + Energy (pola SpireScene): strip di antara top bar dan judul.
     this._energyUI = energyBarUI(this, W/2, 62, 160, 'center',
       () => this.scene.restart({ page: this._page }));
@@ -10955,7 +11246,7 @@ class LabyrinthScene extends Phaser.Scene {
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-labyrinth');
     // CP + Energy (pola SpireScene/HuntScene): strip di antara top bar dan judul.
     this._energyUI = energyBarUI(this, W/2, 62, 160, 'center', () => this.scene.restart());
     uiText(this, W - 16, 62, 'CP: ' + fmt(partyCP()), 13, COLORS.goldLight,
@@ -11303,7 +11594,7 @@ class ExpeditionScene extends Phaser.Scene {
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-expedition');
     uiText(this, W/2, 104, T('expeditionTitle'), 21, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
     const hintTxt = HC.expedition ? T('expeditionHint') : T('expeditionNoData');
     // Polish: hint di-anchor ATAS di y=122 (dulu berpusat di y=136) dan
@@ -11551,7 +11842,7 @@ class TalentScene extends Phaser.Scene {
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-chapter-1');
     const branches = talentBranches();
     this._branch = (data && data.branch && talentBranch(data.branch)) ? data.branch
       : (branches[0] ? branches[0].id : 'attack');
@@ -11746,7 +12037,13 @@ class BattleScene extends Phaser.Scene {
     // Labyrinth: stage sintetis dari node battle / boss akhir run aktif.
     // Bila def tidak ada (run sudah berakhir/dibuang), kembali ke layar
     // Labyrinth — jangan battle stage fallback yang salah.
-    if (data && data.labyrinth){
+    this.arenaOpp = (data && data.arena) || null;
+    if (this.arenaOpp){
+      // v7.9.4 Arena PvP: stage sintetis war antar lineup pemain.
+      this.stageId = 'ARENA';
+      this.stage = { id: 'ARENA', arena: true, enemies: [], gold_reward: 0,
+        gems_reward: 0, xp_reward: 0, drop_tier: 'early' };
+    } else if (data && data.labyrinth){
       const def = data.boss ? labBossDef() : labStageDef(data.step, data.nodeIdx);
       if (!def){ this.scene.start('Labyrinth'); return; }
       this.stageId = data.boss ? 'LB' : 'L' + data.step;
@@ -11793,7 +12090,9 @@ class BattleScene extends Phaser.Scene {
     // "🌀 BOSS LABIRIN"); Hunt memakai "Buru · <nama boss>" (pendek — label
     // energy di tengah layar 390 tidak boleh tertabrak); Spire memakai
     // "Lantai N" (bukan "Stage SN").
-    const stageTitle = this.stage.labyrinth
+    const stageTitle = this.stage.arena
+      ? 'ARENA PvP · vs ' + this.arenaOpp.name + ' · CP ' + fmt(this.arenaOpp.cp)
+      : this.stage.labyrinth
       ? '🌀 ' + (this.stage.labyrinthBoss ? T('labyrinthBoss')
         : T('labyrinth') + ' · ' + T('labyrinthFloor') + ' ' + this.stage.labFloor)
       : this.stage.huntId
@@ -11843,8 +12142,8 @@ class BattleScene extends Phaser.Scene {
       this._modalOpen = true;
       uiConfirm(this, HC.lang === 'id' ? 'Kabur dari battle? (tidak ada hadiah)' : 'Flee the battle? (no rewards)', () => {
         this._modalOpen = false;
-        AudioMan.ensureMusic(this, 'music-hub');
-        this.scene.start('Hub');
+        AudioMan.ensureMusic(this, AudioMan.lobbyKey());
+        this.scene.start(this.stage.arena ? 'Arena' : 'Hub');
       }, () => { this._modalOpen = false; });
     }, { fontSize: 13 }).setDepth(21);
     // musik dinamis: stage boss/miniboss → music-boss ("Behind Enemy Lines"),
@@ -11941,7 +12240,9 @@ class BattleScene extends Phaser.Scene {
   }
   buildUnits(){
     this.spirit = 0; // v6.6 bar roh tim 0-100
-    let party = HC.save.party.filter(id => HC.save.owned[id]);
+    let party = (this.stage.arena
+      ? arenaEnsure().attack.filter(id => HC.save.owned[id])
+      : HC.save.party.filter(id => HC.save.owned[id]));
     if (!party.length) party = ['kael'];
     // Ikatan (v3.6 C): skill warisan rank 5 + pasif rank 10 (sekali/battle).
     const inhMap = bondInheritedMap(party);
@@ -11980,7 +12281,29 @@ class BattleScene extends Phaser.Scene {
         }
       }
     }
-    this.enemies = this.stage.enemies.map((eid, i) => {
+    if (this.stage.arena){
+      // Lineup lawan = hero asli, stat diskala ke CP lawan.
+      const opp = this.arenaOpp;
+      const budget = { UR:600, SSR:465, SR:365, R:285, N:220 };
+      const growth = { UR:52, SSR:42, SR:33, R:26, N:20 };
+      const baseCp = opp.lineup.reduce((acc, hid) => {
+        const h = heroDef(hid); if (!h) return acc;
+        return acc + (budget[h.rarity] || 220) + (growth[h.rarity] || 20) * (opp.level - 1);
+      }, 0) || 1;
+      const scale = Math.max(0.35, Math.min(3.2, opp.cp / baseCp));
+      this.enemies = opp.lineup.map((hid, i) => {
+        const h = heroDef(hid) || HC.heroes[0];
+        const g = h.growth_per_level || {};
+        const st = (k) => Math.max(1, Math.round((h.base_stats[k] + (g[k] || 0) * (opp.level - 1)) * scale));
+        return { side: 'enemy', uid: 'e' + i, id: hid, name: h.name, el: h.element,
+          hero: h, lvl: opp.level, maxHp: st('hp'), hp: st('hp'),
+          atk: st('atk'), def: st('def'), spd: st('spd'),
+          fx: {}, shield: 0, guard: false, turn: 0, howl: false, enraged: false,
+          fell: false, boss: false, miniboss: false,
+          shieldMax: 0, shieldCur: 0, weaknesses: [], aura: null, cracked: false,
+          arenaHero: true };
+      });
+    } else this.enemies = this.stage.enemies.map((eid, i) => {
       const e = enemyDef(eid);
       // Spire: stat ter-scale per indeks musuh (spireScaled sejajar dengan
       // enemies). Hard: sama, lewat hardScaled. Labyrinth: sama, lewat
@@ -12038,6 +12361,8 @@ class BattleScene extends Phaser.Scene {
       if (u.side === 'hero') img = this.add.image(0, 0,
         this.textures.exists(battleFigureKey(u.id)) ? battleFigureKey(u.id)
         : u.isMain ? 'fig-' + u.id : portraitKey(u.id));
+      else if (u.arenaHero) img = this.add.image(0, 0,
+        this.textures.exists(battleFigureKey(u.id)) ? battleFigureKey(u.id) : portraitKey(u.id));
       else img = this.add.image(0, 0, enemyTextureKey(u.id));
       // Kartu musuh: backdrop vignette + bingkai emas di belakang potret
       // (tekstur 'enemy-card' dari BootScene). Diterapkan ke SEMUA musuh
@@ -12149,7 +12474,7 @@ class BattleScene extends Phaser.Scene {
       const v = this.views[u.uid]; const p = enemyPos(i);
       v.c.setPosition(p.x, p.y); v.c.setDepth(p.groundY);
       v.dispH = p.dispH; v.groundY = p.groundY;
-      const sc = p.dispH / v.img.height;
+      const sc = (p.dispH / v.img.height) * (v.img.texture.key.startsWith('battle-fig-') ? 1.32 : 1);
       v.img.setScale(sc); v.img.setPosition(0, p.dispH / 2);
       v.baseScale = sc;
       // kartu mengikuti ukuran tampil potret (+16 lebar, +12 tinggi —
@@ -14726,6 +15051,20 @@ class BattleScene extends Phaser.Scene {
     AudioMan.stopMusic();
     AudioMan.sfx(this, 'sfx-victory');
     const st = this.stage;
+    if (st.arena){
+      const a = arenaEnsure();
+      const diff = this.arenaOpp.rating - a.rating;
+      const gain = Math.max(8, Math.min(40, 18 + Math.round(diff / 18)));
+      a.wins++; a.rating += gain;
+      const gold = 150 + gain * 8, gems = 3 + Math.floor(gain / 10);
+      HC.save.gold += gold; HC.save.gems += gems;
+      HC.save.stats.goldEarned += gold;
+      for (const h of this.heroes) HC.save.owned[h.id].battles = (HC.save.owned[h.id].battles || 0) + 1;
+      persist();
+      this.showEndOverlay(true, { arena: true, arenaGain: gain, rwGold: gold, rwGems: gems,
+        xpEach: 0, levelUps: [], materialGot: [] });
+      return;
+    }
     const flawless = this.heroes.every(h => !h.fell);
     const isBoss = st.boss || st.miniboss;
     // hadiah — Hard Mode: first-clear penuh (x2, sudah di hardStageDef);
@@ -14906,6 +15245,15 @@ class BattleScene extends Phaser.Scene {
     this._wdMark(); // D7
     AudioMan.stopMusic();
     AudioMan.sfx(this, 'sfx-defeat');
+    if (this.stage.arena){
+      const a = arenaEnsure();
+      const diff = this.arenaOpp.rating - a.rating;
+      const loss = Math.max(4, Math.min(24, 12 - Math.round(diff / 25)));
+      a.losses++; a.rating = Math.max(600, a.rating - loss);
+      persist();
+      this.showEndOverlay(false, { arena: true, arenaLoss: loss });
+      return;
+    }
     // Labyrinth: kalah di battle mana pun = run BERAKHIR; hadiah yang sudah
     // didapat TETAP dibawa pulang (sudah masuk save saat node dimenangkan).
     if (this.stage.labyrinth) labEndRun('lose');
@@ -14925,7 +15273,16 @@ class BattleScene extends Phaser.Scene {
     const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0, 0);
     const w = Math.min(W - 40, 440);
     const lines = [];
-    if (win){
+    if (info.arena){
+      lines.push(win
+        ? (HC.lang === 'id' ? 'Menang war vs ' : 'War won vs ') + this.arenaOpp.name
+          + ' · +' + info.arenaGain + (HC.lang === 'id' ? ' poin' : ' pts')
+        : (HC.lang === 'id' ? 'Kalah war vs ' : 'War lost vs ') + this.arenaOpp.name
+          + ' · -' + info.arenaLoss + (HC.lang === 'id' ? ' poin' : ' pts'));
+      lines.push((HC.lang === 'id' ? 'Rating sekarang ' : 'Rating now ') + arenaEnsure().rating
+        + ' · ' + arenaRankTier(arenaEnsure().rating));
+      if (win) lines.push('+' + info.rwGold + ' ' + T('gold') + '   +' + info.rwGems + ' ◆');
+    } else if (win){
       lines.push('+' + info.xpEach + ' XP / hero');
       lines.push('+' + (info.rwGold != null ? info.rwGold : this.stage.gold_reward) + ' ' + T('gold') + '   +' + (info.rwGems != null ? info.rwGems : this.stage.gems_reward) + ' ◆');
       if (info.levelUps.length) lines.push('★ ' + info.levelUps.join(', '));
@@ -14997,7 +15354,15 @@ class BattleScene extends Phaser.Scene {
     const bx1 = px + 16 + btnW / 2, bx2 = px + w - 16 - btnW / 2;
     // Posisi overlay untuk smoke test (dibaca window.__HC lewat scene).
     this._endOverlayInfo = { win, lines: lines.length, h, py, by, bx1, bx2, btnW };
-    if (win){
+    if (info.arena){
+      c.add(uiButton(this, bx1, by, btnW, 48, 'Arena', () => {
+        this.scene.start('Arena');
+      }, { fontSize: 15 }));
+      c.add(uiButton(this, bx2, by, btnW, 48, T('hub'), () => {
+        AudioMan.ensureMusic(this, AudioMan.lobbyKey());
+        this.scene.start('Hub');
+      }, { fontSize: 15 }));
+    } else if (win){
       if (this.stage.labyrinth){
         // Labyrinth: Lanjut = kembali ke layar Labyrinth (langkah berikut /
         // ringkasan run selesai); TIDAK ada Ulangi (node sudah selesai dan
@@ -15034,7 +15399,7 @@ class BattleScene extends Phaser.Scene {
         }
       }
       c.add(uiButton(this, bx2, by, btnW, 48, T('hub'), () => {
-        AudioMan.ensureMusic(this, 'music-hub');
+        AudioMan.ensureMusic(this, AudioMan.lobbyKey());
         this.scene.start('Hub');
       }, { fontSize: 15 }));
       if (this.stage.spireFloor){
@@ -15075,7 +15440,7 @@ class BattleScene extends Phaser.Scene {
         }, { fontSize: 15 }));
       }
       c.add(uiButton(this, bx2, by, btnW, 48, T('hub'), () => {
-        AudioMan.ensureMusic(this, 'music-hub');
+        AudioMan.ensureMusic(this, AudioMan.lobbyKey());
         this.scene.start('Hub');
       }, { fontSize: 15 }));
     }
@@ -15167,7 +15532,7 @@ class PrologueScene extends Phaser.Scene {
       { who:'narr', en:'Elara fell that night — but she lived. Her oath became your quest: grow stronger, gather your party, and face the Hollow King again at the final stage. First, learn to fight.', id:'Elara tumbang malam itu — tapi ia hidup. Sumpahnya jadi misimu: jadi lebih kuat, kumpulkan party, hadapi Hollow King lagi di stage akhir. Pertama, belajar bertarung.' },
     ] : ((HC.storyData && HC.storyData.prologue) || []);
     if (!lines.length){ this.time.delayedCall(50, () => this.finishPrologue(replay)); return; }
-    AudioMan.ensureMusic(this, 'music-title');
+    AudioMan.ensureMusic(this, 'music-summon');
     showDialogLines(this, {
       title: (data && data.title) || ('♛ ' + T('prologue')),
       // v5.2 poster baru: Elara Thornvale utuh vs Hollow King, full-screen
@@ -15190,7 +15555,7 @@ class PrologueScene extends Phaser.Scene {
       this.scene.start('Battle', { stageId: this._nextStage, hard: this._nextHard });
       return;
     }
-    AudioMan.ensureMusic(this, 'music-hub');
+    AudioMan.ensureMusic(this, AudioMan.lobbyKey());
     this.scene.start(replay ? 'Title' : 'Hub');
   }
 }
@@ -15208,7 +15573,7 @@ class BondScene extends Phaser.Scene {
     const hero = heroDef(heroId);
     if (!scene || !scene.lines || !scene.lines.length){ this.scene.start(from, fromData); return; }
     const title = (HC.lang === 'id' ? scene.title_id : scene.title_en) || hero.name;
-    AudioMan.ensureMusic(this, 'music-hub');
+    AudioMan.ensureMusic(this, AudioMan.lobbyKey());
     showDialogLines(this, {
       title: '♡ ' + title,
       bg: 'bg/lobby',
@@ -15269,7 +15634,7 @@ class CraftScene extends Phaser.Scene {
     const page = (data && data.page) || 0;
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-chapter-1');
     uiText(this, W/2, 68, T('craftTitle'), 21, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
     // --- strip material (5 jenis): ikon + jumlah dimiliki ---
     const mats = craftMaterials();
@@ -15386,7 +15751,7 @@ class BagScene extends Phaser.Scene {
     const page = (data && data.page) || 0;
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
+    AudioMan.ensureMusic(this, 'music-chapter-1');
     const bagCount = filter === 'items' ? ITEMS_V49.filter(d => d.kind !== 'consumable').length + ' item'
       : filter === 'exclusive' ? (HC.save.exclusiveInv || []).length + ' exclusive'
       : filter === 'spirit' ? (HC.save.spiritsInv || []).length + (HC.lang==='id' ? ' roh' : ' spirits')
@@ -15631,150 +15996,818 @@ class BagScene extends Phaser.Scene {
 
 
 /* ================= v4.9 Arena offline + Guild offline ================= */
+/* ===== v7.9.4 Arena PvP war antar lineup pemain (Zulfan 09:41) =====
+   Belum ada server pemain asli: lawan = bot lineup realistis bergaya
+   pemain (nama/level/CP/lineup hero asli), leaderboard lokal+dunia
+   berisi bot + pemain sendiri. Jujur: bukan pemain asli. */
+function arenaEnsure(){
+  if (!HC.save.arena || typeof HC.save.arena !== 'object')
+    HC.save.arena = { rating: 1000, wins: 0, losses: 0, tickets: 5, date: '' };
+  const a = HC.save.arena;
+  const owned = (HC.save.party || []).filter(id => HC.save.owned[id]);
+  const fill = (arr) => {
+    const out = (Array.isArray(arr) ? arr : []).filter(id => HC.save.owned[id]);
+    for (const id of owned) if (out.length < 4 && !out.includes(id)) out.push(id);
+    return out.slice(0, 4);
+  };
+  a.attack = fill(a.attack);
+  a.defense = fill(a.defense);
+  if (a.rating == null) a.rating = 1000;
+  if (a.tickets == null) a.tickets = 5;
+  return a;
+}
+function arenaRankTier(rating){
+  if (rating >= 2400) return 'Grandmaster';
+  if (rating >= 2000) return 'Master';
+  if (rating >= 1700) return 'Diamond';
+  if (rating >= 1450) return 'Platinum';
+  if (rating >= 1250) return 'Gold';
+  if (rating >= 1100) return 'Silver';
+  return 'Bronze';
+}
+function arenaSeeded(seed){
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+const ARENA_BOT_NAMES = ['RakaPratama','SintaNight','BimaX','DewiLaras','FajarGG','NadiaQueen','RizkyStorm','PutriAyu','GalangRex','MayaLuna','DimasPro','IntanVale','YogaBlade','RaniSora','BagasKnight','TiaEmber','ArifWolf','Larasati','KevinRune','SariMoon','HendraX','WulanStar','RafiDawn','NabilaRex','TegarOwl','VinaHollow','DoniSpark','AlyaThorn','FikriNova','RinaVale','JokoBlade','MiraSakti','PanjiRex','SalsaNight','RudiEmber','TaniaLynx','BimoStorm','DaraQueen','EkoPhantom','LiaFrost','RianCrown','SintaRune','BayuHollow','NisaVale','AgusTitan','RaraMoon','DediSpark','FitriAyu','HadiKnight','LunaPratama','RakaSora','DewiStorm','FajarNight','NadiaRex','BimaLaras','PutriNova','GalangAyu','MayaKnight','RizkyVale','IntanStorm'];
+function arenaBotLineup(rnd, power){
+  const pools = {
+    UR: HC.heroes.filter(h => h.rarity === 'UR').map(h => h.id),
+    SSR: HC.heroes.filter(h => h.rarity === 'SSR').map(h => h.id),
+    SR: HC.heroes.filter(h => h.rarity === 'SR').map(h => h.id),
+    R: HC.heroes.filter(h => h.rarity === 'R').map(h => h.id),
+  };
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const lineup = [];
+  const want = power > 0.85 ? ['UR','SSR','SSR','SR']
+    : power > 0.6 ? ['SSR','SSR','SR','SR']
+    : power > 0.35 ? ['SSR','SR','SR','R'] : ['SR','SR','R','R'];
+  for (const r of want){
+    let id = pick(pools[r] || pools.R);
+    let guard = 0;
+    while (lineup.includes(id) && guard++ < 20) id = pick(pools[r] || pools.R);
+    if (!lineup.includes(id)) lineup.push(id);
+  }
+  return lineup;
+}
+const ARENA_COUNTRIES = [
+  { code:'ID', name:'Indonesia', flag:'\uD83C\uDDEE\uD83C\uDDE9' },
+  { code:'MY', name:'Malaysia', flag:'\uD83C\uDDF2\uD83C\uDDFE' },
+  { code:'SG', name:'Singapore', flag:'\uD83C\uDDF8\uD83C\uDDEC' },
+  { code:'PH', name:'Philippines', flag:'\uD83C\uDDF5\uD83C\uDDED' },
+  { code:'TH', name:'Thailand', flag:'\uD83C\uDDF9\uD83C\uDDED' },
+  { code:'VN', name:'Vietnam', flag:'\uD83C\uDDFB\uD83C\uDDF3' },
+  { code:'JP', name:'Japan', flag:'\uD83C\uDDEF\uD83C\uDDF5' },
+  { code:'KR', name:'South Korea', flag:'\uD83C\uDDF0\uD83C\uDDF7' },
+  { code:'CN', name:'China', flag:'\uD83C\uDDE8\uD83C\uDDF3' },
+  { code:'IN', name:'India', flag:'\uD83C\uDDEE\uD83C\uDDF3' },
+  { code:'AU', name:'Australia', flag:'\uD83C\uDDE6\uD83C\uDDFA' },
+  { code:'US', name:'United States', flag:'\uD83C\uDDFA\uD83C\uDDF8' },
+  { code:'GB', name:'United Kingdom', flag:'\uD83C\uDDEC\uD83C\uDDE7' },
+  { code:'DE', name:'Germany', flag:'\uD83C\uDDE9\uD83C\uDDEA' },
+  { code:'FR', name:'France', flag:'\uD83C\uDDEB\uD83C\uDDF7' },
+  { code:'BR', name:'Brazil', flag:'\uD83C\uDDE7\uD83C\uDDF7' },
+  { code:'MX', name:'Mexico', flag:'\uD83C\uDDF2\uD83C\uDDFD' },
+  { code:'TR', name:'Turkey', flag:'\uD83C\uDDF9\uD83C\uDDF7' },
+  { code:'SA', name:'Saudi Arabia', flag:'\uD83C\uDDF8\uD83C\uDDE6' },
+  { code:'EG', name:'Egypt', flag:'\uD83C\uDDEA\uD83C\uDDEC' },
+];
+function arenaCountry(code){
+  return ARENA_COUNTRIES.find(c => c.code === code) || ARENA_COUNTRIES[0];
+}
+function playerCountry(){
+  if (!HC.save.country) HC.save.country = 'ID';
+  return arenaCountry(HC.save.country);
+}
+function arenaBots(scope, count, countryCode){
+  const day = Math.floor(Date.now() / 86400000);
+  const cc = countryCode || playerCountry().code;
+  const ccSeed = cc.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
+  const rnd = arenaSeeded(day * 7919 + (scope === 'world' ? 104729 : 1299709 + ccSeed * 131));
+  const baseCp = Math.max(600, partyCP());
+  const bots = [];
+  for (let i = 0; i < count; i++){
+    const t = i / Math.max(1, count - 1); // 0 = terkuat
+    const power = 1 - t;
+    const rating = scope === 'world'
+      ? Math.round(3200 - t * 2200 + rnd() * 60)
+      : Math.round(1750 - t * 950 + rnd() * 50);
+    const cp = Math.round(baseCp * (scope === 'world' ? (0.8 + power * 2.4) : (0.65 + power * 1.15)) * (0.92 + rnd() * 0.16));
+    const lineup = arenaBotLineup(rnd, power);
+    const botCountry = scope === 'world'
+      ? ARENA_COUNTRIES[Math.floor(rnd() * ARENA_COUNTRIES.length)] : arenaCountry(cc);
+    bots.push({
+      bot: true, scope, country: botCountry.code, flag: botCountry.flag,
+      name: ARENA_BOT_NAMES[(i * 7 + (scope === 'world' ? 31 : 3)) % ARENA_BOT_NAMES.length],
+      level: Math.max(1, Math.round(4 + power * (scope === 'world' ? 42 : 24) + rnd() * 4)),
+      cp, rating, lineup, avatar: lineup[0],
+    });
+  }
+  return bots;
+}
+function arenaLeaderboard(scope, countryCode){
+  const a = arenaEnsure();
+  const maxLvl = Math.max(1, ...Object.values(HC.save.owned || {}).map(v => v.lvl || 1));
+  const myC = playerCountry();
+  const me = { bot: false, scope, country: myC.code, flag: myC.flag, name: HC.save.playerName || 'Tenguu0', level: maxLvl,
+    cp: partyCP(), rating: a.rating, lineup: a.defense.slice(),
+    avatar: (HC.save.avatarHero && HC.save.owned[HC.save.avatarHero]) ? HC.save.avatarHero : a.defense[0] };
+  const viewC = countryCode || myC.code;
+  const pool = arenaBots(scope, scope === 'world' ? 60 : 40, viewC);
+  const rows = [...pool, ...(scope === 'world' || viewC === myC.code ? [me] : [])]
+    .sort((x, y) => y.rating - x.rating || y.cp - x.cp);
+  rows.forEach((r, i) => { r.rank = i + 1; });
+  return rows;
+}
+function arenaRewards(rating){
+  const tier = arenaRankTier(rating);
+  const table = {
+    Bronze:      { daily: { gems: 10, gold: 500 },   weekly: { gems: 40, gold: 2000, item: 'voucher-normal', qty: 1 } },
+    Silver:      { daily: { gems: 15, gold: 800 },   weekly: { gems: 60, gold: 3000, item: 'voucher-normal', qty: 2 } },
+    Gold:        { daily: { gems: 20, gold: 1200 },  weekly: { gems: 90, gold: 4500, item: 'voucher-premium', qty: 1 } },
+    Platinum:    { daily: { gems: 30, gold: 1800 },  weekly: { gems: 130, gold: 6500, item: 'voucher-premium', qty: 1 } },
+    Diamond:     { daily: { gems: 45, gold: 2600 },  weekly: { gems: 200, gold: 9500, item: 'voucher-premium', qty: 2 } },
+    Master:      { daily: { gems: 65, gold: 3800 },  weekly: { gems: 300, gold: 14000, item: 'voucher-premium', qty: 3 } },
+    Grandmaster: { daily: { gems: 100, gold: 6000 }, weekly: { gems: 500, gold: 22000, item: 'voucher-premium', qty: 5 } },
+  };
+  return { tier, ...(table[tier] || table.Bronze) };
+}
+function arenaAvatar(scene, x, y, heroId, r){
+  const c = scene.add.container(x, y);
+  const key = scene.textures.exists('avatar-chibi-' + heroId) ? 'avatar-chibi-' + heroId
+    : (scene.textures.exists(battleFigureKey(heroId))
+      ? bakeHalfBodyFig(scene, battleFigureKey(heroId), heroId) : portraitKey(heroId));
+  const bg = scene.add.graphics();
+  bg.fillStyle(0x171233, 0.95); bg.fillCircle(0, 0, r);
+  c.add(bg);
+  if (scene.textures.exists(key)){
+    const im = scene.add.image(0, r * 0.12, key);
+    im.setScale((r * 1.9) / Math.max(im.width, im.height));
+    const maskG = scene.make.graphics({ x: 0, y: 0, add: false });
+    maskG.fillStyle(0xffffff, 1); maskG.fillCircle(x, y, r);
+    im.setMask(maskG.createGeometryMask());
+    c.add(im);
+  }
+  const ring = scene.add.graphics();
+  ring.lineStyle(2.2, 0xd4af37, 0.95); ring.strokeCircle(0, 0, r);
+  ring.lineStyle(1, 0x8a6cff, 0.8); ring.strokeCircle(0, 0, r + 2.5);
+  c.add(ring);
+  return c;
+}
 class ArenaScene extends Phaser.Scene {
   constructor(){ super('Arena'); }
-  create(){
+  create(data){
     HC.scene = this; ensureSave();
     const W = SW(this), H = SH(this), land = LAND(this);
+    const tab = (data && data.tab) || 'war';
+    const viewCountry = (data && data.country) || playerCountry().code;
     uiSceneBg(this);
-    if (this.textures.exists('bg/hub')){ const sb = uiCover(this, 'bg/hub'); sb.setAlpha(0.3); uiDim(this, 0.5); }
+    if (this.textures.exists('scene-bg-arena')){ const sb = uiCover(this, 'scene-bg-arena'); sb.setAlpha(0.55); uiDim(this, 0.45); }
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-explore');
-    const a = HC.save.arena;
+    AudioMan.ensureMusic(this, 'music-arena');
+    const a = arenaEnsure();
     const today = questDayKey();
     if (a.date !== today){ a.date = today; a.tickets = Math.max(a.tickets, 5); persist(); }
-    uiMedallion(this, (land ? W/2 : W/2 + 52) - 120, 76, 'item2-arena-ticket', '✦', 26);
-    uiText(this, land ? W/2 : W/2 + 52, 76, 'ARENA', 28, COLORS.goldLight, { origin:0.5, fontStyle:'bold' });
-    uiText(this, W/2, 108,
-      (HC.lang==='id'?'Rating ':'Rating ') + a.rating + ' · ' + a.wins + 'W/' + a.losses + 'L · '
-      + (HC.lang==='id'?'Tiket ':'Tickets ') + a.tickets + ' (+' + itemCountV49('arena-ticket') + ')'
-      + ' · CP ' + fmt(partyCP()),
-      14, COLORS.text, { origin:0.5, fontStyle:'bold' });
-    const names = ['Serigala Fajar','Ksatria Abu','Penyihir Kabut','Pemburu Duri','Ratu Ember','Bayang Hollow','Penjaga Gerbang','Putri Es'];
-    const daySeed = Math.floor(Date.now() / 86400000);
-    const listX = land ? W*0.18 : 16, listW = land ? W*0.64 : W - 32;
-    for (let i = 0; i < 4; i++){
-      const y = 140 + i * 84;
-      const cp = Math.round(partyCP() * (0.75 + i * 0.22) + ((daySeed + i * 13) % 90));
-      const name = names[(daySeed + i * 3) % names.length];
-      uiPanel(this, listX, y, listW, 72);
-      uiMedallion(this, listX + 40, y + 36, portraitKey(['wren','aldric','nyx','vex','asha','morvain','garrick','selene'][names.indexOf(name)] || 'kael'), '✦', 23,
-        rarityColorInt(['R','SR','SSR','UR'][i]));
-      uiText(this, listX + 74, y + 16, name, 16, COLORS.text, { fontStyle:'bold' });
-      uiText(this, listX + 74, y + 40, 'CP ' + fmt(cp) + ' · ' + (HC.lang==='id'?'Hadiah ':'Reward ')
-        + (60 + i*40) + ' ' + T('gold') + (i >= 2 ? ' + ' + (i*3) + ' ◆' : ''),
-        12.5, COLORS.textDim);
-      uiButton(this, listX + listW - 66, y + 36, 104, 42, HC.lang==='id'?'Tantang':'Fight', () => {
-        if (a.tickets <= 0){
-          if (!spendItemV49('arena-ticket', 1)){ uiToast(this, HC.lang==='id'?'Tiket habis, beli di Toko':'No tickets, buy in Shop'); return; }
-        } else a.tickets--;
-        const winChance = Math.max(0.08, Math.min(0.95, 0.5 + (partyCP() - cp) / Math.max(400, cp)));
-        const win = Math.random() < winChance;
-        if (win){
-          a.wins++; a.rating += 12 + i * 6;
-          const gold = 60 + i * 40, gems = i >= 2 ? i * 3 : 0;
-          HC.save.gold += gold; HC.save.gems += gems;
-          HC.save.stats.goldEarned += gold;
-          grantItemV49('guild-token', 1);
-          uiToast(this, (HC.lang==='id'?'MENANG! +':'WIN! +') + gold + ' ' + T('gold') + (gems ? ' +' + gems + ' ◆' : '') + ' +1 Token Guild');
-          AudioMan.sfx(this, 'sfx-victory');
-        } else {
-          a.losses++; a.rating = Math.max(800, a.rating - 8);
-          uiToast(this, HC.lang==='id'?'Kalah. Naikkan CP party dulu.':'Defeat. Raise party CP first.');
-          AudioMan.sfx(this, 'sfx-defeat');
-        }
-        persist();
-        this.time.delayedCall(900, () => this.scene.restart());
-      }, { fontSize:14, fill:0x4a2a7a, borderColor:0xc9a24d });
+    const id = HC.lang === 'id';
+    // judul + status pemain
+    uiMedallion(this, W/2 - 150, 76, 'item2-arena-ticket', '✦', 24);
+    uiText(this, W/2, 76, 'ARENA PvP', 27, COLORS.goldLight, { origin:0.5, fontStyle:'bold' });
+    const localRows = arenaLeaderboard('local');
+    const myLocal = localRows.find(r => !r.bot);
+    uiText(this, W/2, 106,
+      arenaRankTier(a.rating) + ' · ' + a.rating + (id ? ' poin' : ' pts')
+      + ' · ' + a.wins + 'W/' + a.losses + 'L · ' + (id ? 'Tiket ' : 'Tickets ') + a.tickets
+      + ' (+' + itemCountV49('arena-ticket') + ') · CP ' + fmt(partyCP())
+      + ' · ' + (id ? 'Rank lokal #' : 'Local rank #') + myLocal.rank,
+      13.5, COLORS.text, { origin:0.5, fontStyle:'bold' }).setName('arena-status');
+    // panel kiri: lineup + hadiah
+    const lx = 14, lw = land ? 300 : W - 28, ly = 126;
+    uiPanel(this, lx, ly, lw, land ? H - ly - 14 : 300, 0x100d16, 0.94);
+    const lineupRow = (label, ids, y, kind) => {
+      uiText(this, lx + 16, y, label, 13, COLORS.goldLight, { fontStyle:'bold' });
+      ids.forEach((hid, i) => {
+        const cx = lx + 44 + i * 66;
+        const av = arenaAvatar(this, cx, y + 42, hid, 26);
+        av.setName('arena-' + kind + '-' + i);
+        uiText(this, cx, y + 76, (heroDef(hid) || {}).name || hid, 10.5, COLORS.text,
+          { origin:0.5, fontStyle:'bold' });
+        const hit = this.add.rectangle(cx, y + 42, 60, 84, 0xffffff, 0).setInteractive();
+        hit.setName('arena-' + kind + '-slot-' + i);
+        hit.on('pointerup', () => {
+          if (this._vscrollMoved > 14) return;
+          const ownedIds = HC.heroes.filter(h => HC.save.owned[h.id]).map(h => h.id);
+          let idx = ownedIds.indexOf(ids[i]);
+          for (let k = 0; k < ownedIds.length; k++){
+            idx = (idx + 1) % ownedIds.length;
+            if (!ids.includes(ownedIds[idx])) break;
+          }
+          ids[i] = ownedIds[idx];
+          persist(); AudioMan.sfx(this, 'sfx-click');
+          this.scene.restart({ tab });
+        });
+      });
+      uiText(this, lx + 16, y + 92, id ? 'Ketuk slot untuk ganti hero' : 'Tap a slot to swap hero',
+        10.5, COLORS.textDim);
+    };
+    lineupRow(id ? 'LINEUP SERANG' : 'ATTACK LINEUP', a.attack, ly + 14, 'attack');
+    lineupRow(id ? 'LINEUP PERTAHANAN' : 'DEFENSE LINEUP', a.defense, ly + 132, 'defense');
+    // hadiah rank -> mailbox
+    const rw = arenaRewards(a.rating);
+    const ry = ly + 252;
+    uiText(this, lx + 16, ry, (id ? 'HADIAH RANK ' : 'RANK REWARDS ') + rw.tier.toUpperCase(),
+      13, COLORS.goldLight, { fontStyle:'bold' });
+    const rwLine = (label, r) => label + ': ◆' + r.gems + ' · ●' + fmt(r.gold)
+      + (r.item ? ' · ' + (r.item === 'voucher-premium' ? 'Voucher Premium' : 'Voucher Normal') + ' ×' + r.qty : '');
+    uiText(this, lx + 16, ry + 24, rwLine(id ? 'Harian' : 'Daily', rw.daily), 12, COLORS.text);
+    uiText(this, lx + 16, ry + 46, rwLine(id ? 'Mingguan' : 'Weekly', rw.weekly), 12, COLORS.text);
+    const sendReward = (kind) => {
+      const key = kind === 'daily' ? questDayKey() : isoWeekKey(new Date());
+      const field = kind === 'daily' ? 'dailyRewardDate' : 'weeklyRewardWeek';
+      if (a[field] === key){ uiToast(this, id ? 'Sudah dikirim ke mailbox.' : 'Already sent to mailbox.'); return; }
+      a[field] = key;
+      if (!Array.isArray(HC.save.mailbox)) HC.save.mailbox = [];
+      const r = rw[kind];
+      HC.save.mailbox.unshift({
+        id: 'arena-' + kind + '-' + key,
+        title: (id ? 'Hadiah Arena ' : 'Arena Reward ') + (kind === 'daily' ? (id ? 'Harian' : 'Daily') : (id ? 'Mingguan' : 'Weekly')) + ' · ' + rw.tier,
+        body: id ? 'Hadiah rank arena-mu. Klaim dari mailbox ini.' : 'Your arena rank reward. Claim it here.',
+        gems: r.gems, gold: r.gold, item: r.item || null, qty: r.qty || 0, claimed: false,
+      });
+      persist(); AudioMan.sfx(this, 'sfx-coin');
+      uiToast(this, id ? 'Hadiah arena dikirim ke mailbox.' : 'Arena reward sent to mailbox.');
+      this.scene.restart({ tab });
+    };
+    const dailyDone = a.dailyRewardDate === questDayKey();
+    const weeklyDone = a.weeklyRewardWeek === isoWeekKey(new Date());
+    uiButton(this, lx + 82, ry + 84, 140, 40, dailyDone ? (id ? 'Harian ✓' : 'Daily ✓') : (id ? 'Klaim Harian' : 'Claim Daily'),
+      () => sendReward('daily'), { fontSize:12.5, fill:0x4a2a7a, borderColor:0xc9a24d, disabled:dailyDone })
+      .setName('arena-claim-daily');
+    uiButton(this, lx + 232, ry + 84, 140, 40, weeklyDone ? (id ? 'Mingguan ✓' : 'Weekly ✓') : (id ? 'Klaim Mingguan' : 'Claim Weekly'),
+      () => sendReward('weekly'), { fontSize:12.5, fill:0x4a2a7a, borderColor:0xc9a24d, disabled:weeklyDone })
+      .setName('arena-claim-weekly');
+    // panel kanan: tab War / Lokal / Dunia, daftar scroll
+    const rx = land ? lx + lw + 14 : 14;
+    const rw2 = land ? W - rx - 14 : W - 28;
+    const ry2 = land ? ly : ly + 312;
+    const rh = H - ry2 - 14;
+    uiPanel(this, rx, ry2, rw2, rh, 0x100d16, 0.94);
+    [['war', id ? 'War' : 'War'], ['local', id ? 'Leaderboard Lokal' : 'Local Leaderboard'],
+     ['world', id ? 'Leaderboard Dunia' : 'World Leaderboard']].forEach(([tb, label], i) => {
+      const bw = (rw2 - 32) / 3;
+      uiButton(this, rx + 16 + bw / 2 + i * bw, ry2 + 30, bw - 8, 42, label,
+        () => this.scene.restart({ tab: tb }),
+        { fontSize:13, fill: tab === tb ? 0x4a2a7a : 0x141b36, borderColor:0xc9a24d })
+        .setName('arena-tab-' + tb);
+    });
+    let listY = ry2 + 58;
+    if (tab === 'local'){
+      const vc = arenaCountry(viewCountry);
+      uiButton(this, rx + 130, ry2 + 72, 228, 34,
+        vc.flag + ' ' + vc.name + '  \u25BE',
+        () => {
+          const c = this.add.container(0, 0).setDepth(950); c.setName('country-picker');
+          const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0, 0).setInteractive();
+          const pw = Math.min(W - 60, 420), ph = Math.min(H - 50, 440);
+          const px = (W - pw) / 2, py = (H - ph) / 2;
+          c.add([dim, uiPanel(this, px, py, pw, ph, 0x100d16, 0.98)]);
+          c.add(this.add.text(px + 24, py + 16, id ? 'Pilih Negara' : 'Choose Country',
+            { fontFamily: FONT_DISPLAY, fontSize: '20px', fontStyle: 'bold', color: COLORS.goldLight }));
+          const sc2 = makeVScroll(this, px + 14, py + 56, pw - 28, ph - 76,
+            ARENA_COUNTRIES.length * 52 + 8, 'country-list-scroll');
+          ARENA_COUNTRIES.forEach((ct, i2) => {
+            const b = uiButton(this, (pw - 28) / 2, i2 * 52 + 28, pw - 56, 44,
+              ct.flag + '  ' + ct.name + (ct.code === playerCountry().code ? (id ? '  (negara kamu)' : '  (your country)') : ''),
+              () => { if (this._vscrollMoved > 14) return;
+                this.scene.restart({ tab: 'local', country: ct.code }); },
+              { fontSize: 14, fill: ct.code === viewCountry ? 0x4a2a7a : 0x141b36, borderColor: 0xc9a24d });
+            b.setName('country-' + ct.code);
+            sc2.c.add(b);
+          });
+          c.add(sc2.c);
+          const closeB = uiButton(this, px + pw - 42, py + 26, 44, 38, '\u2715',
+            () => c.destroy(), { fontSize: 15 });
+          closeB.setName('country-picker-close'); c.add(closeB);
+          dim.on('pointerup', () => c.destroy());
+        }, { fontSize: 13, fill: 0x141b36, borderColor: 0xc9a24d }).setName('arena-country-picker');
+      uiText(this, rx + 252, ry2 + 72,
+        id ? 'Leaderboard per negara \u00b7 negara kamu: ' + playerCountry().flag + ' ' + playerCountry().name
+           : 'Per-country leaderboard \u00b7 your country: ' + playerCountry().flag + ' ' + playerCountry().name,
+        11.5, COLORS.textDim).setOrigin(0, 0.5);
+      listY = ry2 + 96;
     }
-    uiText(this, W/2, H - 24, HC.lang==='id'
-      ? '5 tiket gratis tiap hari. Menang memberi Token Guild.'
-      : '5 free tickets daily. Wins grant Guild Tokens.',
-      12.5, COLORS.textDim, { origin:0.5 });
+    const listH = rh - (listY - ry2) - 52;
+    const rowH = 76;
+    let rows;
+    if (tab === 'war'){
+      const rnd = arenaSeeded(Math.floor(Date.now() / 86400000) * 31 + a.wins * 7 + a.losses);
+      rows = arenaBots('local', 40)
+        .sort((x, y) => Math.abs(x.rating - a.rating) - Math.abs(y.rating - a.rating))
+        .slice(0, 8)
+        .map((b, i) => ({ ...b, rating: Math.round(a.rating + (i - 3) * 45 + rnd() * 30),
+          cp: Math.round(partyCP() * (0.78 + i * 0.09) * (0.94 + rnd() * 0.12)) }));
+    } else {
+      rows = arenaLeaderboard(tab, viewCountry);
+    }
+    const scroll = makeVScroll(this, rx + 8, listY, rw2 - 16, listH, rows.length * rowH + 8, 'arena-list-scroll');
+    rows.forEach((r, i) => {
+      const y = i * rowH + 4;
+      const c = this.add.container(0, y);
+      const g = this.add.graphics();
+      g.fillStyle(r.bot ? 0x17121f : 0x3a2a12, 0.95);
+      g.fillRoundedRect(4, 0, rw2 - 32, rowH - 8, 12);
+      if (!r.bot){ g.lineStyle(2, 0xffd76a, 0.95); g.strokeRoundedRect(4, 0, rw2 - 32, rowH - 8, 12); }
+      c.add(g);
+      if (tab !== 'war')
+        c.add(this.add.text(18, rowH / 2 - 4, '#' + r.rank, { fontFamily: FONT_DISPLAY,
+          fontSize: '16px', fontStyle: 'bold', color: r.rank <= 3 ? '#ffd76a' : COLORS.text }).setOrigin(0, 0.5));
+      const avX = tab === 'war' ? 42 : 92;
+      c.add(arenaAvatar(this, avX, rowH / 2 - 4, r.avatar, 25));
+      const tx = avX + 40;
+      c.add(this.add.text(tx, 12, (r.flag ? r.flag + ' ' : '') + r.name + (r.bot ? '' : (id ? ' (Kamu)' : ' (You)')),
+        { fontFamily: FONT_BODY, fontSize: '15px', fontStyle: 'bold', color: '#fff3d6' }));
+      c.add(this.add.text(tx, 36, 'Lv' + r.level + ' · CP ' + fmt(r.cp) + ' · ' + r.rating + (id ? ' poin' : ' pts')
+        + ' · ' + arenaRankTier(r.rating),
+        { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }));
+      // mini lineup lawan (figur kecil blend, tanpa kotak)
+      (r.lineup || []).slice(0, 4).forEach((hid, j) => {
+        const key = this.textures.exists(battleFigureKey(hid)) ? battleFigureKey(hid) : portraitKey(hid);
+        if (!this.textures.exists(key)) return;
+        const im = this.add.image(rw2 - (tab === 'war' ? 210 : 120) + j * 34, rowH - 14, key);
+        im.setOrigin(0.5, 1); im.setScale(46 / im.height);
+        c.add(im);
+      });
+      if (tab === 'war'){
+        const btn = uiButton(this, rw2 - 82, rowH / 2 - 4, 104, 44, id ? 'War!' : 'Fight!',
+          () => {
+            if (this._vscrollMoved > 14) return;
+            if (a.tickets <= 0){
+              if (!spendItemV49('arena-ticket', 1)){
+                uiToast(this, id ? 'Tiket habis, beli di Toko' : 'No tickets, buy in Shop'); return;
+              }
+            } else a.tickets--;
+            persist();
+            this.scene.start('Battle', { arena: { name: r.name, level: r.level, cp: r.cp,
+              rating: r.rating, lineup: r.lineup.slice() } });
+          }, { fontSize:14, fill:0x4a2a7a, borderColor:0xc9a24d });
+        btn.setName('arena-fight-' + i);
+        c.add(btn);
+      }
+      c.setName('arena-row-' + (r.bot ? r.name : 'me'));
+      scroll.c.add(c);
+    });
+    // posisi pemain selalu terlihat di bawah daftar
+    const myRow = (tab === 'war' || (tab === 'local' && viewCountry !== playerCountry().code)) ? myLocal : (rows.find(r => !r.bot) || myLocal);
+    const sy = ry2 + rh - 26;
+    const sg = this.add.graphics();
+    sg.fillStyle(0x3a2a12, 0.97); sg.fillRoundedRect(rx + 12, sy - 20, rw2 - 24, 40, 10);
+    sg.lineStyle(1.6, 0xffd76a, 0.9); sg.strokeRoundedRect(rx + 12, sy - 20, rw2 - 24, 40, 10);
+    arenaAvatar(this, rx + 42, sy, myRow.avatar, 16);
+    uiText(this, rx + 68, sy, '#' + myRow.rank + '  ' + (myRow.flag ? myRow.flag + ' ' : '') + myRow.name + ' · Lv' + myRow.level
+      + ' · CP ' + fmt(myRow.cp) + ' · ' + myRow.rating + (id ? ' poin' : ' pts') + ' · ' + arenaRankTier(myRow.rating),
+      13, COLORS.goldLight, { origin:0, fontStyle:'bold' }).setOrigin(0, 0.5).setName('arena-my-rank');
   }
+}
+/* v7.9.4 sistem guild: buat (diamond) / join / keluar, anggota,
+   donasi, toko koin guild, chat, pengumuman, boss mingguan + jarahan,
+   guild war + jarahan, misi. Guild/anggota lain bot bergaya pemain
+   sampai multiplayer asli live. */
+const GUILD_CREATE_COST = 300;
+const GUILD_BOTS = [
+  { name: 'Thornfall Legion', lvl: 8, members: 27, max: 30, cpReq: 1500, leader: 'RakaPratama' },
+  { name: 'Duskhaven Order', lvl: 7, members: 24, max: 30, cpReq: 1200, leader: 'SintaNight' },
+  { name: 'Ravenscar Pact', lvl: 6, members: 21, max: 28, cpReq: 1000, leader: 'BimaX' },
+  { name: 'Emberdeep Clan', lvl: 5, members: 18, max: 25, cpReq: 800, leader: 'DewiLaras' },
+  { name: 'Hollowmere Watch', lvl: 5, members: 16, max: 25, cpReq: 700, leader: 'FajarGG' },
+  { name: 'Grimhold Sentinels', lvl: 4, members: 14, max: 22, cpReq: 500, leader: 'NadiaQueen' },
+  { name: 'Nightvale Circle', lvl: 3, members: 11, max: 20, cpReq: 300, leader: 'RizkyStorm' },
+  { name: 'Ashen Crown', lvl: 9, members: 29, max: 30, cpReq: 2000, leader: 'PutriAyu' },
+];
+function guildEnsure(){
+  if (!HC.save.guild || typeof HC.save.guild !== 'object')
+    HC.save.guild = { lvl: 1, exp: 0, donated: 0, buffs: [], bossDate: '' };
+  const g = HC.save.guild;
+  if (!Array.isArray(g.buffs)) g.buffs = [];
+  if (g.name === undefined) g.name = null;
+  if (g.role === undefined) g.role = null;
+  if (!g.chat) g.chat = [];
+  if (!g.announce) g.announce = '';
+  if (!g.boss) g.boss = { week: '', hp: 0, maxHp: 0, myDamage: 0, claimed: false };
+  if (!g.war) g.war = { week: '', wins: 0, losses: 0, claimed: false };
+  if (!g.missions) g.missions = {};
+  return g;
+}
+function guildMembers(){
+  const g = guildEnsure();
+  const rnd = arenaSeeded((g.name || 'guild').split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7));
+  const count = g.role === 'leader' ? 12 : 18;
+  const rows = [];
+  for (let i = 0; i < count; i++){
+    const lineup = arenaBotLineup(rnd, 1 - i / count);
+    rows.push({ bot: true, name: ARENA_BOT_NAMES[(i * 5 + 2) % ARENA_BOT_NAMES.length],
+      role: i === 0 && g.role !== 'leader' ? 'leader' : (i < 3 ? 'officer' : 'member'),
+      cp: Math.round(partyCP() * (1.6 - i * 0.06) * (0.9 + rnd() * 0.2)),
+      level: Math.max(1, Math.round(20 - i * 0.7 + rnd() * 3)), avatar: lineup[0],
+      country: ARENA_COUNTRIES[Math.floor(rnd() * 8)] });
+  }
+  rows.push({ bot: false, name: HC.save.playerName || 'Tenguu0', role: g.role || 'member',
+    cp: partyCP(), level: Math.max(1, ...Object.values(HC.save.owned || {}).map(v => v.lvl || 1)),
+    avatar: (HC.save.avatarHero && HC.save.owned[HC.save.avatarHero]) ? HC.save.avatarHero : arenaEnsure().defense[0],
+    country: playerCountry() });
+  return rows.sort((a, b) => b.cp - a.cp);
+}
+function guildLootMail(kind, loot){
+  if (!Array.isArray(HC.save.mailbox)) HC.save.mailbox = [];
+  HC.save.mailbox.unshift({
+    id: 'guild-loot-' + kind + '-' + Date.now(),
+    title: (HC.lang === 'id' ? 'Jarahan Guild ' : 'Guild Loot ') + (kind === 'boss' ? 'Boss' : 'War'),
+    body: HC.lang === 'id' ? 'Jarahan guild berdasarkan kontribusimu. Klaim di sini.'
+      : 'Guild loot based on your contribution. Claim it here.',
+    gems: loot.gems, gold: loot.gold, item: loot.item, qty: loot.qty, claimed: false,
+  });
 }
 class GuildScene extends Phaser.Scene {
   constructor(){ super('Guild'); }
-  create(){
+  create(data){
     HC.scene = this; ensureSave();
     const W = SW(this), H = SH(this), land = LAND(this);
+    const id = HC.lang === 'id';
+    const g = guildEnsure();
+    const tab = (data && data.tab) || (g.name ? 'home' : 'join');
     uiSceneBg(this);
     if (this.textures.exists('bg/hub')){ const sb = uiCover(this, 'bg/hub'); sb.setAlpha(0.3); uiDim(this, 0.5); }
     uiTopBar(this, { back: 'Hub' });
-    AudioMan.ensureMusic(this, 'music-hub');
-    const g = HC.save.guild;
-    uiMedallion(this, (land ? W/2 : W/2 + 58) - 150, 76, 'icon2-guild', '✦', 24);
-    uiText(this, land ? W/2 : W/2 + 58, 76, HC.lang==='id'?'GUILD FAJAR':'DAWN GUILD', land ? 27 : 23, COLORS.goldLight, { origin:0.5, fontStyle:'bold' });
-    uiText(this, W/2, 108,
-      'Lv' + g.lvl + ' · EXP ' + g.exp + '/' + (g.lvl*100) + ' · Token ' + itemCountV49('guild-token')
-      + ' · ' + (HC.lang==='id'?'Donasi ':'Donations ') + g.donated,
-      14, COLORS.text, { origin:0.5, fontStyle:'bold' });
-    const listX = land ? W*0.18 : 16, listW = land ? W*0.64 : W - 32;
-    const rows = [
-      { icon:'icon2-gold', title:HC.lang==='id'?'Donasi 100 Emas':'Donate 100 Gold',
-        desc:'+20 EXP guild · +1 Token Guild', btn:HC.lang==='id'?'Donasi':'Donate',
-        cb:() => { if (HC.save.gold < 100){ uiToast(this, T('notEnoughGold')); return; }
-          HC.save.gold -= 100; this.addExp(20); grantItemV49('guild-token', 1); g.donated++; } },
-      { icon:'item2-gear-stone', title:HC.lang==='id'?'Donasi Material ×5':'Donate Materials ×5',
-        desc:'+30 EXP guild · +2 Token Guild', btn:HC.lang==='id'?'Donasi':'Donate',
-        cb:() => { const mid = ['thornwood','ember-coal','frost-crystal','void-shard','dawn-ore'].find(m => materialCount(m) >= 5);
-          if (!mid){ uiToast(this, HC.lang==='id'?'Material kurang':'Not enough materials'); return; }
-          HC.save.materials[mid] = materialCount(mid) - 5; this.addExp(30); grantItemV49('guild-token', 2); g.donated++; } },
-      { icon:'item2-power-charm', title:HC.lang==='id'?'Buff Guild ATK +3%':'Guild Buff ATK +3%',
-        desc:(g.buffs.includes('atk') ? (HC.lang==='id'?'Aktif permanen':'Active permanently') : '5 Token Guild'),
-        btn:g.buffs.includes('atk') ? '✓' : (HC.lang==='id'?'Beli':'Buy'),
-        cb:() => this.buyBuff('atk', 5) },
-      { icon:'item2-elixir', title:HC.lang==='id'?'Buff Guild HP +3%':'Guild Buff HP +3%',
-        desc:(g.buffs.includes('hp') ? (HC.lang==='id'?'Aktif permanen':'Active permanently') : '5 Token Guild'),
-        btn:g.buffs.includes('hp') ? '✓' : (HC.lang==='id'?'Beli':'Buy'),
-        cb:() => this.buyBuff('hp', 5) },
-      { icon:'gear-hollow-aegis', title:HC.lang==='id'?'Buff Guild DEF +3%':'Guild Buff DEF +3%',
-        desc:(g.buffs.includes('def') ? (HC.lang==='id'?'Aktif permanen':'Active permanently') : '5 Token Guild'),
-        btn:g.buffs.includes('def') ? '✓' : (HC.lang==='id'?'Beli':'Buy'),
-        cb:() => this.buyBuff('def', 5) },
-      { icon:'spirit2-hollow-dragon', title:HC.lang==='id'?'Boss Guild Harian':'Daily Guild Boss',
-        desc:g.bossDate === questDayKey()
-          ? (HC.lang==='id'?'Sudah dilawan hari ini':'Fought today')
-          : (HC.lang==='id'?'CP party vs Boss · hadiah gems + token':'Party CP vs Boss · gems + tokens'),
-        btn:HC.lang==='id'?'Lawan':'Fight',
-        cb:() => {
-          if (g.bossDate === questDayKey()){ uiToast(this, HC.lang==='id'?'Besok lagi':'Come back tomorrow'); return; }
-          g.bossDate = questDayKey();
-          const bossCp = 900 + g.lvl * 350;
-          if (partyCP() >= bossCp * 0.8){
-            HC.save.gems += 15; grantItemV49('guild-token', 3); this.addExp(40);
-            uiToast(this, (HC.lang==='id'?'Boss tumbang! +15 ◆ +3 Token':'Boss down! +15 ◆ +3 Tokens'));
-            AudioMan.sfx(this, 'sfx-victory');
-          } else {
-            grantItemV49('guild-token', 1);
-            uiToast(this, HC.lang==='id'?'Boss terlalu kuat, +1 Token hiburan':'Boss too strong, +1 consolation Token');
-            AudioMan.sfx(this, 'sfx-defeat');
-          }
-        } },
-    ];
-    const perPage = 999;
-    rows.slice(0, perPage).forEach((r, i) => {
-      const y = 132 + i * 76;
-      uiPanel(this, listX, y, listW, 66);
-      uiMedallion(this, listX + 38, y + 33, r.icon, '✦', 22);
-      uiText(this, listX + 70, y + 13, r.title, 15, COLORS.text, { fontStyle:'bold', wordWrap:{width:listW-190} });
-      uiText(this, listX + 70, y + 36, r.desc, 12, COLORS.textDim, { wordWrap:{width:listW-190} });
-      uiButton(this, listX + listW - 62, y + 33, 96, 40, r.btn, () => {
-        r.cb(); persist(); AudioMan.sfx(this, 'sfx-coin');
-        this.time.delayedCall(700, () => this.scene.restart());
-      }, { fontSize:13.5, fill:0x4a2a7a, borderColor:0xc9a24d });
+    AudioMan.ensureMusic(this, AudioMan.lobbyKey());
+    if (this.textures.exists('icon2-guild')){
+      const ic = this.add.image(W / 2 - 170, 70, 'icon2-guild');
+      ic.setScale(44 / Math.max(ic.width, ic.height));
+    }
+    uiText(this, W / 2, 70, g.name ? g.name.toUpperCase() : (id ? 'GUILD' : 'GUILD'),
+      26, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' }).setName('guild-title');
+    uiText(this, W / 2, 100,
+      g.name
+        ? 'Lv' + g.lvl + ' · EXP ' + g.exp + '/' + (g.lvl * 100) + ' · '
+          + (id ? 'Koin Guild ' : 'Guild Coins ') + itemCountV49('guild-token')
+          + ' · ' + (g.role === 'leader' ? (id ? 'Ketua' : 'Leader')
+            : g.role === 'officer' ? (id ? 'Wakil' : 'Officer') : (id ? 'Anggota' : 'Member'))
+        : (id ? 'Buat guild sendiri atau gabung guild yang ada' : 'Create your own guild or join an existing one'),
+      13.5, COLORS.text, { origin: 0.5, fontStyle: 'bold' });
+    const tabs = g.name
+      ? [['home', id ? 'Guild' : 'Guild'], ['members', id ? 'Anggota' : 'Members'],
+         ['shop', id ? 'Toko' : 'Shop'], ['chat', 'Chat'], ['event', id ? 'Event' : 'Events']]
+      : [['join', id ? 'Gabung Guild' : 'Join Guild'], ['create', id ? 'Buat Guild' : 'Create Guild']];
+    tabs.forEach(([tb, label], i) => {
+      const bw = Math.min(190, (W - 40) / tabs.length);
+      uiButton(this, W / 2 + (i - (tabs.length - 1) / 2) * bw, 132, bw - 8, 40, label,
+        () => this.scene.restart({ tab: tb }),
+        { fontSize: 13, fill: tab === tb ? 0x4a2a7a : 0x141b36, borderColor: 0xc9a24d })
+        .setName('guild-tab-' + tb);
     });
+    const px = land ? W * 0.14 : 14, pw = land ? W * 0.72 : W - 28;
+    const py = 162, ph = H - py - 16;
+    uiPanel(this, px, py, pw, ph, 0x100d16, 0.94);
+    const roleLabel = (r) => r === 'leader' ? (id ? 'Ketua' : 'Leader')
+      : r === 'officer' ? (id ? 'Wakil' : 'Officer') : (id ? 'Anggota' : 'Member');
+    const scrollRows = (rows, rowH, render, name) => {
+      const sc = makeVScroll(this, px + 10, py + 12, pw - 20, ph - 24,
+        rows.length * rowH + 8, name);
+      rows.forEach((r, i) => {
+        const c = this.add.container(0, i * rowH + 4);
+        const gg = this.add.graphics();
+        gg.fillStyle(r.bot === false ? 0x3a2a12 : 0x17121f, 0.95);
+        gg.fillRoundedRect(2, 0, pw - 44, rowH - 8, 12);
+        if (r.bot === false){ gg.lineStyle(2, 0xffd76a, 0.95); gg.strokeRoundedRect(2, 0, pw - 44, rowH - 8, 12); }
+        c.add(gg);
+        render(c, r, i);
+        sc.c.add(c);
+      });
+      return sc;
+    };
+    if (tab === 'join' && !g.name){
+      scrollRows(GUILD_BOTS, 78, (c, r, i) => {
+        if (this.textures.exists('icon2-guild')){
+          const ic = this.add.image(44, 35, 'icon2-guild');
+          ic.setScale(52 / Math.max(ic.width, ic.height)); c.add(ic);
+        }
+        c.add(this.add.text(84, 10, r.name + '  Lv' + r.lvl,
+          { fontFamily: FONT_BODY, fontSize: '16px', fontStyle: 'bold', color: '#fff3d6' }));
+        c.add(this.add.text(84, 36,
+          (id ? 'Ketua ' : 'Leader ') + r.leader + ' · ' + r.members + '/' + r.max
+          + (id ? ' anggota · Syarat CP ' : ' members · CP req ') + fmt(r.cpReq),
+          { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }));
+        const full = r.members >= r.max;
+        const btn = uiButton(this, pw - 118, 35, 116, 44,
+          full ? (id ? 'Penuh' : 'Full') : (id ? 'Gabung' : 'Join'), () => {
+            if (this._vscrollMoved > 14 || full) return;
+            if (partyCP() < r.cpReq){
+              uiToast(this, (id ? 'CP kurang, syarat ' : 'CP too low, need ') + fmt(r.cpReq)); return;
+            }
+            g.name = r.name; g.lvl = r.lvl; g.role = 'member'; g.exp = 0;
+            g.announce = id ? 'Selamat datang di ' + r.name + '! Donasi harian dan boss mingguan jangan lupa.'
+              : 'Welcome to ' + r.name + '! Daily donations and the weekly boss await.';
+            persist(); AudioMan.sfx(this, 'sfx-victory');
+            uiToast(this, (id ? 'Bergabung dengan ' : 'Joined ') + r.name);
+            this.scene.restart({ tab: 'home' });
+          }, { fontSize: 14, fill: 0x4a2a7a, borderColor: 0xc9a24d, disabled: full });
+        btn.setName('guild-join-' + i); c.add(btn);
+      }, 'guild-join-scroll');
+    } else if (tab === 'create' && !g.name){
+      uiText(this, px + pw / 2, py + 36, id ? 'Buat Guild Kamu' : 'Create Your Guild',
+        22, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
+      uiText(this, px + pw / 2, py + 72,
+        (id ? 'Biaya buat guild: ◆' : 'Guild creation cost: ◆') + GUILD_CREATE_COST
+        + ' · ' + (id ? 'Diamond kamu ◆' : 'Your diamonds ◆') + fmt(HC.save.gems),
+        15, COLORS.text, { origin: 0.5, fontStyle: 'bold' }).setName('guild-create-cost');
+      uiText(this, px + pw / 2, py + 104,
+        id ? 'Kamu jadi ketua. Nama guild bisa diganti dari pengumuman guild.'
+           : 'You become the leader. Rename later from the guild announcement.',
+        12.5, COLORS.textDim, { origin: 0.5 });
+      const names = ['Thornfall Legion', 'Hollow Crown Order', 'Duskhaven Pact', 'Ravenscar Watch'];
+      names.forEach((nm, i) => {
+        const btn = uiButton(this, px + pw / 2, py + 150 + i * 56, Math.min(pw - 80, 420), 46,
+          nm + '  ·  ◆' + GUILD_CREATE_COST, () => {
+            if (HC.save.gems < GUILD_CREATE_COST){
+              uiToast(this, (id ? 'Diamond kurang, butuh ◆' : 'Not enough diamonds, need ◆') + GUILD_CREATE_COST);
+              return;
+            }
+            uiConfirm(this, (id ? 'Buat guild ' : 'Create guild ') + nm + ' ◆' + GUILD_CREATE_COST + '?', () => {
+              if (HC.save.gems < GUILD_CREATE_COST) return;
+              HC.save.gems -= GUILD_CREATE_COST;
+              g.name = nm; g.lvl = 1; g.exp = 0; g.role = 'leader';
+              g.announce = id ? 'Guild baru berdiri. Ajak teman, donasi, dan lawan boss mingguan!'
+                : 'A new guild rises. Invite friends, donate, and fight the weekly boss!';
+              persist(); AudioMan.sfx(this, 'sfx-victory');
+              this.scene.restart({ tab: 'home' });
+            });
+          }, { fontSize: 15, fill: 0x4a2a7a, borderColor: 0xc9a24d });
+        btn.setName('guild-create-' + i);
+      });
+    } else if (tab === 'members'){
+      scrollRows(guildMembers(), 68, (c, r) => {
+        c.add(arenaAvatar(this, 40, 30, r.avatar, 24));
+        c.add(this.add.text(76, 8, (r.country ? r.country.flag + ' ' : '') + r.name
+          + (r.bot ? '' : (id ? ' (Kamu)' : ' (You)')),
+          { fontFamily: FONT_BODY, fontSize: '15px', fontStyle: 'bold', color: '#fff3d6' }));
+        c.add(this.add.text(76, 32, roleLabel(r.role) + ' · Lv' + r.level + ' · CP ' + fmt(r.cp),
+          { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }));
+      }, 'guild-members-scroll');
+    } else if (tab === 'shop'){
+      const items = [
+        { icon: 'item2-arena-ticket', label: 'Voucher Normal', cost: 10, item: 'voucher-normal' },
+        { icon: 'item2-voucher-premium', label: 'Voucher Premium', cost: 30, item: 'voucher-premium' },
+        { icon: 'item2-gear-stone', label: id ? 'Batu Gear ×5' : 'Gear Stone ×5', cost: 8, item: 'gear-stone', qty: 5 },
+        { icon: 'item2-elixir', label: 'Elixir ×3', cost: 12, item: 'elixir', qty: 3 },
+        { icon: 'item2-awaken-stone', label: id ? 'Batu Awakening' : 'Awaken Stone', cost: 25, item: 'awaken-stone' },
+        { icon: 'item2-power-charm', label: id ? 'Buff Guild ATK' : 'Guild ATK Buff', cost: 5, buff: 'atk' },
+        { icon: 'item2-elixir', label: id ? 'Buff Guild HP' : 'Guild HP Buff', cost: 5, buff: 'hp' },
+        { icon: 'gear-hollow-aegis', label: id ? 'Buff Guild DEF' : 'Guild DEF Buff', cost: 5, buff: 'def' },
+      ];
+      scrollRows(items, 72, (c, r, i) => {
+        const key = this.textures.exists(r.icon) ? r.icon : 'icon2-guild';
+        const ic = this.add.image(42, 32, key);
+        ic.setScale(48 / Math.max(ic.width, ic.height)); c.add(ic);
+        c.add(this.add.text(80, 12, r.label,
+          { fontFamily: FONT_BODY, fontSize: '15px', fontStyle: 'bold', color: '#fff3d6' }));
+        c.add(this.add.text(80, 36, r.cost + (id ? ' Koin Guild' : ' Guild Coins')
+          + (r.buff && g.buffs.includes(r.buff) ? (id ? ' · aktif' : ' · active') : ''),
+          { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }));
+        const btn = uiButton(this, pw - 108, 32, 104, 42, id ? 'Beli' : 'Buy', () => {
+          if (this._vscrollMoved > 14) return;
+          if (r.buff && g.buffs.includes(r.buff)) return;
+          if (!spendItemV49('guild-token', r.cost)){
+            uiToast(this, id ? 'Koin Guild kurang' : 'Not enough Guild Coins'); return;
+          }
+          if (r.buff) g.buffs.push(r.buff); else grantItemV49(r.item, r.qty || 1);
+          persist(); AudioMan.sfx(this, 'sfx-coin');
+          this.scene.restart({ tab: 'shop' });
+        }, { fontSize: 13.5, fill: 0x4a2a7a, borderColor: 0xc9a24d,
+             disabled: !!(r.buff && g.buffs.includes(r.buff)) });
+        btn.setName('guild-shop-' + i); c.add(btn);
+      }, 'guild-shop-scroll');
+    } else if (tab === 'chat'){
+      const seed = [
+        { name: 'RakaPratama', text: id ? 'Boss mingguan gas malam ini!' : 'Weekly boss tonight!' },
+        { name: 'SintaNight', text: id ? 'Donasi dulu ya semua' : 'Donate first everyone' },
+        { name: 'BimaX', text: id ? 'Lineup war sudah kupasang' : 'War lineup is set' },
+      ];
+      const msgs = [...seed, ...(g.chat || [])];
+      scrollRows(msgs, 58, (c, r) => {
+        c.add(this.add.text(20, 8, r.name,
+          { fontFamily: FONT_BODY, fontSize: '13px', fontStyle: 'bold', color: COLORS.goldLight }));
+        c.add(this.add.text(20, 28, r.text,
+          { fontFamily: FONT_BODY, fontSize: '13px', color: COLORS.text,
+            wordWrap: { width: pw - 110 } }));
+      }, 'guild-chat-scroll');
+      const quick = id ? ['Siap!', 'Gas boss!', 'Donasi done'] : ['Ready!', 'Boss go!', 'Donated'];
+      quick.forEach((q, i) => {
+        const btn = uiButton(this, px + 110 + i * 170, py + ph - 30, 156, 40, q, () => {
+          g.chat.push({ name: HC.save.playerName || 'Tenguu0', text: q });
+          if (g.chat.length > 30) g.chat = g.chat.slice(-30);
+          persist(); this.scene.restart({ tab: 'chat' });
+        }, { fontSize: 13, fill: 0x141b36, borderColor: 0xc9a24d });
+        btn.setName('guild-chat-quick-' + i);
+      });
+    } else if (tab === 'event'){
+      const week = isoWeekKey(new Date());
+      if (g.boss.week !== week){
+        g.boss = { week, hp: 120000 + g.lvl * 30000, maxHp: 120000 + g.lvl * 30000, myDamage: 0, claimed: false };
+      }
+      if (g.war.week !== week) g.war = { week, wins: 0, losses: 0, claimed: false };
+      const bossPct = Math.max(0, Math.round(g.boss.hp / g.boss.maxHp * 100));
+      const rows = [
+        { icon: 'spirit2-hollow-dragon', title: id ? 'Boss Guild Mingguan' : 'Weekly Guild Boss',
+          desc: (id ? 'HP boss ' : 'Boss HP ') + fmt(Math.max(0, g.boss.hp)) + '/' + fmt(g.boss.maxHp)
+            + ' (' + bossPct + '%) · ' + (id ? 'damage kamu ' : 'your damage ') + fmt(g.boss.myDamage),
+          btn: g.boss.hp <= 0 ? (g.boss.claimed ? '✓' : (id ? 'Jarahan' : 'Loot')) : (id ? 'Serang' : 'Attack'),
+          name: 'guild-boss-btn',
+          cb: () => {
+            if (g.boss.hp <= 0){
+              if (g.boss.claimed) return;
+              g.boss.claimed = true;
+              const share = Math.min(1, g.boss.myDamage / Math.max(1, g.boss.maxHp * 0.25));
+              const loot = { gems: Math.round(30 + share * 70), gold: Math.round(2000 + share * 6000),
+                item: share > 0.6 ? 'voucher-premium' : 'voucher-normal', qty: share > 0.6 ? 2 : 1 };
+              grantItemV49('guild-token', Math.round(5 + share * 15));
+              guildLootMail('boss', loot); persist();
+              this.showLoot(id ? 'Jarahan Boss Guild' : 'Guild Boss Loot', loot, share);
+              return;
+            }
+            const dmg = Math.round(partyCP() * (6 + Math.random() * 4));
+            g.boss.hp -= dmg; g.boss.myDamage += dmg;
+            // anggota guild ikut menyerang
+            g.boss.hp -= Math.round(g.boss.maxHp * 0.18);
+            this.addExp(30); persist();
+            uiToast(this, (id ? 'Damage lineup kamu ' : 'Your lineup damage ') + fmt(dmg));
+            this.scene.restart({ tab: 'event' });
+          } },
+        { icon: 'item2-arena-ticket', title: id ? 'Guild War' : 'Guild War',
+          desc: (id ? 'War antar guild · menang ' : 'Guild vs guild war · wins ') + g.war.wins
+            + ' · ' + (id ? 'kalah ' : 'losses ') + g.war.losses
+            + ' · ' + (id ? 'lineup arena dipakai' : 'uses arena lineups'),
+          btn: id ? 'War!' : 'War!', name: 'guild-war-btn',
+          cb: () => {
+            const opp = GUILD_BOTS[Math.floor(Math.random() * GUILD_BOTS.length)];
+            const myPower = partyCP() * (0.9 + Math.random() * 0.35);
+            const oppPower = opp.cpReq * 1.15 * (0.9 + Math.random() * 0.35);
+            if (myPower >= oppPower){
+              g.war.wins++;
+              const loot = { gems: 25, gold: 3000, item: 'voucher-normal', qty: 1 };
+              grantItemV49('guild-token', 8);
+              guildLootMail('war', loot); persist();
+              this.showLoot((id ? 'Jarahan Guild War vs ' : 'Guild War Loot vs ') + opp.name, loot, 0.8);
+            } else {
+              g.war.losses++; persist();
+              uiToast(this, (id ? 'Kalah war vs ' : 'War lost vs ') + opp.name);
+              this.scene.restart({ tab: 'event' });
+            }
+          } },
+        { icon: 'icon2-quest', title: id ? 'Misi Guild Harian' : 'Daily Guild Mission',
+          desc: id ? 'Donasi 1x hari ini · hadiah 3 Koin Guild + ◆10' : 'Donate once today · 3 Guild Coins + ◆10',
+          btn: g.missions[questDayKey()] ? '✓' : (id ? 'Klaim' : 'Claim'), name: 'guild-mission-daily',
+          cb: () => {
+            if (g.missions[questDayKey()]) return;
+            if (g.donateDate !== questDayKey()){
+              uiToast(this, id ? 'Donasi dulu di tab Guild' : 'Donate first in the Guild tab'); return;
+            }
+            g.missions[questDayKey()] = true;
+            grantItemV49('guild-token', 3); HC.save.gems += 10; persist();
+            this.scene.restart({ tab: 'event' });
+          } },
+        { icon: 'icon2-quest', title: id ? 'Misi Guild Mingguan' : 'Weekly Guild Mission',
+          desc: id ? 'Serang boss guild minggu ini · hadiah Voucher Normal' : 'Attack the guild boss this week · Normal Voucher',
+          btn: g.missions['w' + week] ? '✓' : (id ? 'Klaim' : 'Claim'), name: 'guild-mission-weekly',
+          cb: () => {
+            if (g.missions['w' + week]) return;
+            if (g.boss.myDamage <= 0){
+              uiToast(this, id ? 'Serang boss dulu' : 'Attack the boss first'); return;
+            }
+            g.missions['w' + week] = true;
+            grantItemV49('voucher-normal', 1); persist();
+            this.scene.restart({ tab: 'event' });
+          } },
+      ];
+      scrollRows(rows, 88, (c, r) => {
+        const key = this.textures.exists(r.icon) ? r.icon : 'icon2-guild';
+        const ic = this.add.image(46, 40, key);
+        ic.setScale(56 / Math.max(ic.width, ic.height)); c.add(ic);
+        c.add(this.add.text(88, 12, r.title,
+          { fontFamily: FONT_BODY, fontSize: '16px', fontStyle: 'bold', color: '#fff3d6' }));
+        c.add(this.add.text(88, 40, r.desc,
+          { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim,
+            wordWrap: { width: pw - 260 } }));
+        const btn = uiButton(this, pw - 112, 40, 112, 46, r.btn, () => {
+          if (this._vscrollMoved > 14) return;
+          r.cb();
+        }, { fontSize: 14, fill: 0x4a2a7a, borderColor: 0xc9a24d });
+        btn.setName(r.name); c.add(btn);
+      }, 'guild-event-scroll');
+    } else {
+      // home guild
+      uiText(this, px + 24, py + 18, id ? 'Pengumuman Guild' : 'Guild Announcement',
+        15, COLORS.goldLight, { fontStyle: 'bold' });
+      uiText(this, px + 24, py + 44, g.announce || '-',
+        13, COLORS.text, { wordWrap: { width: pw - 48 } }).setName('guild-announce');
+      const donatedToday = g.donateDate === questDayKey();
+      const rows = [
+        { icon: 'icon2-gold', title: id ? 'Donasi Harian 100 Emas' : 'Daily Donation 100 Gold',
+          desc: donatedToday ? (id ? 'Sudah donasi hari ini' : 'Donated today')
+            : '+20 EXP · +2 ' + (id ? 'Koin Guild' : 'Guild Coins'),
+          btn: id ? 'Donasi' : 'Donate', name: 'guild-donate-btn',
+          cb: () => {
+            if (donatedToday){ uiToast(this, id ? 'Besok lagi' : 'Come back tomorrow'); return; }
+            if (HC.save.gold < 100){ uiToast(this, T('notEnoughGold')); return; }
+            HC.save.gold -= 100; g.donateDate = questDayKey(); g.donated++;
+            this.addExp(20); grantItemV49('guild-token', 2); persist();
+            this.scene.restart({ tab: 'home' });
+          } },
+        { icon: 'item2-gear-stone', title: id ? 'Donasi Material ×5' : 'Donate Materials ×5',
+          desc: '+30 EXP · +3 ' + (id ? 'Koin Guild' : 'Guild Coins'),
+          btn: id ? 'Donasi' : 'Donate', name: 'guild-donate-mat-btn',
+          cb: () => {
+            const mid = ['thornwood','ember-coal','frost-crystal','void-shard','dawn-ore']
+              .find(m => materialCount(m) >= 5);
+            if (!mid){ uiToast(this, id ? 'Material kurang' : 'Not enough materials'); return; }
+            HC.save.materials[mid] = materialCount(mid) - 5;
+            this.addExp(30); grantItemV49('guild-token', 3); persist();
+            this.scene.restart({ tab: 'home' });
+          } },
+        { icon: 'icon2-guild', title: id ? 'Keluar Guild' : 'Leave Guild',
+          desc: id ? 'Keluar dari ' + g.name : 'Leave ' + g.name,
+          btn: id ? 'Keluar' : 'Leave', name: 'guild-leave-btn',
+          cb: () => {
+            uiConfirm(this, (id ? 'Keluar dari guild ' : 'Leave guild ') + g.name + '?', () => {
+              g.name = null; g.role = null; g.chat = []; persist();
+              this.scene.restart({ tab: 'join' });
+            });
+          } },
+      ];
+      const sc = makeVScroll(this, px + 10, py + 96, pw - 20, ph - 110,
+        rows.length * 84 + 8, 'guild-home-scroll');
+      rows.forEach((r, i) => {
+        const c = this.add.container(0, i * 84 + 4);
+        const gg = this.add.graphics();
+        gg.fillStyle(0x17121f, 0.95); gg.fillRoundedRect(2, 0, pw - 44, 76, 12);
+        c.add(gg);
+        const key = this.textures.exists(r.icon) ? r.icon : 'icon2-guild';
+        const ic = this.add.image(44, 38, key);
+        ic.setScale(52 / Math.max(ic.width, ic.height)); c.add(ic);
+        c.add(this.add.text(84, 14, r.title,
+          { fontFamily: FONT_BODY, fontSize: '15px', fontStyle: 'bold', color: '#fff3d6' }));
+        c.add(this.add.text(84, 40, r.desc,
+          { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }));
+        const btn = uiButton(this, pw - 112, 38, 112, 44, r.btn, () => {
+          if (this._vscrollMoved > 14) return;
+          r.cb();
+        }, { fontSize: 13.5, fill: 0x4a2a7a, borderColor: 0xc9a24d });
+        btn.setName(r.name); c.add(btn);
+        sc.c.add(c);
+      });
+    }
+  }
+  showLoot(title, loot, share){
+    const W = SW(this), H = SH(this), id = HC.lang === 'id';
+    const c = this.add.container(0, 0).setDepth(960); c.setName('guild-loot-panel');
+    const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0, 0).setInteractive();
+    const pw = Math.min(W - 60, 560), ph = Math.min(H - 50, 400);
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    c.add([dim, uiPanel(this, px, py, pw, ph, 0x100d16, 0.98)]);
+    if (this.textures.exists('item2-chest')){
+      const ic = this.add.image(px + pw / 2, py + 74, 'item2-chest');
+      ic.setScale(92 / Math.max(ic.width, ic.height)); c.add(ic);
+    }
+    c.add(this.add.text(px + pw / 2, py + 132, title,
+      { fontFamily: FONT_DISPLAY, fontSize: '21px', fontStyle: 'bold', color: COLORS.goldLight })
+      .setOrigin(0.5, 0));
+    c.add(this.add.text(px + pw / 2, py + 164,
+      (id ? 'Kontribusi kamu ' : 'Your contribution ') + Math.round(share * 100)
+      + (id ? ' · jarahan dikirim ke mailbox' : ' · loot sent to mailbox'),
+      { fontFamily: FONT_BODY, fontSize: '13px', color: COLORS.textDim }).setOrigin(0.5, 0));
+    const lines = [
+      ['icon2-diamond', '◆ ' + loot.gems],
+      ['icon2-gold', '● ' + fmt(loot.gold)],
+      [loot.item === 'voucher-premium' ? 'item2-voucher-premium' : 'item2-arena-ticket',
+        (loot.item === 'voucher-premium' ? 'Voucher Premium' : 'Voucher Normal') + ' ×' + loot.qty],
+      ['icon2-guild', (id ? 'Koin Guild masuk inventori' : 'Guild Coins added')],
+    ];
+    lines.forEach(([icon, label], i) => {
+      const x = px + 70 + (i % 2) * (pw / 2 - 40), y = py + 206 + Math.floor(i / 2) * 54;
+      if (this.textures.exists(icon)){
+        const ic = this.add.image(x, y, icon);
+        ic.setScale(40 / Math.max(ic.width, ic.height)); c.add(ic);
+      }
+      c.add(this.add.text(x + 30, y, label,
+        { fontFamily: FONT_BODY, fontSize: '15px', fontStyle: 'bold', color: '#fff3d6' })
+        .setOrigin(0, 0.5));
+    });
+    const closeB = uiButton(this, px + pw / 2, py + ph - 36, 200, 46,
+      id ? 'Ambil' : 'Collect', () => { c.destroy(); this.scene.restart({ tab: 'event' }); },
+      { fontSize: 15, fill: 0x4a2a7a, borderColor: 0xc9a24d });
+    closeB.setName('guild-loot-collect'); c.add(closeB);
+    AudioMan.sfx(this, 'sfx-victory');
   }
   addExp(n){
-    const g = HC.save.guild;
+    const g = guildEnsure();
     g.exp += n;
     while (g.exp >= g.lvl * 100){ g.exp -= g.lvl * 100; g.lvl++; }
-  }
-  buyBuff(key, cost){
-    const g = HC.save.guild;
-    if (g.buffs.includes(key)) return;
-    if (!spendItemV49('guild-token', cost)){ uiToast(this, HC.lang==='id'?'Token Guild kurang':'Not enough Guild Tokens'); return; }
-    g.buffs.push(key);
   }
 }
 
@@ -15923,6 +16956,521 @@ function hcVirtualWidth(){
   const a = window.innerWidth / Math.max(1, window.innerHeight);
   return Math.round(Math.min(1260, Math.max(960, 540 * a)));
 }
+/* ===== v7.9.4 fitur referensi 2-5 (keputusan Zulfan 16 Des 10:20) =====
+   2 Utusan Kerajaan, 3 Kebangkitan Mahkota, 4 Thorn Court,
+   5 Summon selektif + tiket selector SSR. Energy TIDAK ada cadangan:
+   cap 150, luber hilang (keputusan No.1 ditolak Zulfan). */
+function courtState(){
+  const s = HC.save;
+  if (!s.dispatch || !Array.isArray(s.dispatch.slots))
+    s.dispatch = { slots: [null, null, null, null] };
+  while (s.dispatch.slots.length < 4) s.dispatch.slots.push(null);
+  if (!s.crownAwaken || typeof s.crownAwaken !== 'object') s.crownAwaken = {};
+  if (!s.thornCourt || typeof s.thornCourt !== 'object')
+    s.thornCourt = { rooms: { aula: true }, furniture: {}, lastClaim: Date.now() };
+  if (!s.thornCourt.rooms) s.thornCourt.rooms = { aula: true };
+  if (!s.thornCourt.furniture) s.thornCourt.furniture = {};
+  if (!s.thornCourt.lastClaim) s.thornCourt.lastClaim = Date.now();
+  if (!s.selector || typeof s.selector !== 'object')
+    s.selector = { firstDone: false, redraws: 0, ticket: 0, ticketClaimed: false };
+  return s;
+}
+const DISPATCH_DESTS = [
+  { id:'thornwood', idn:'Hutan Duri', en:'Thornwood', icon:'item2-feather', cls:'Rogue', gold:60, mat:'thornwood', matHr:0.5, xp:20 },
+  { id:'archive', idn:'Arsip Fajar', en:'Dawn Archive', icon:'item2-tome', cls:'Mage', gold:45, mat:'dawn-ore', matHr:0.35, xp:35 },
+  { id:'ember', idn:'Tambang Bara', en:'Ember Mine', icon:'item2-gear-stone', cls:'Guardian', gold:80, mat:'ember-coal', matHr:0.5, xp:15 },
+  { id:'chapel', idn:'Kapel Senja', en:'Dusk Chapel', icon:'item2-awaken-stone', cls:'Cleric', gold:50, mat:'void-shard', matHr:0.25, xp:30 },
+];
+const DISPATCH_UNLOCK_LVL = [1, 3, 5, 8];
+function accountMaxLvl(){
+  return Math.max(1, ...Object.values(HC.save.owned || {}).map(v => v.lvl || 1));
+}
+function dispatchAccrued(slot, nowMs){
+  if (!slot || !slot.startedAt) return null;
+  const dest = DISPATCH_DESTS.find(d => d.id === slot.dest) || DISPATCH_DESTS[0];
+  const hours = Math.min(20, Math.max(0, ((nowMs || Date.now()) - slot.startedAt) / 3600000));
+  const bonus = (slot.heroes || []).some(id => (heroDef(id) || {}).class === dest.cls) ? 1.5 : 1;
+  return { dest, hours, bonus,
+    gold: Math.floor(dest.gold * hours * bonus),
+    matQty: Math.floor(dest.matHr * hours * bonus),
+    xp: Math.floor(dest.xp * hours * bonus) };
+}
+function dispatchClaim(i, resend){
+  const s = courtState(); const slot = s.dispatch.slots[i];
+  const acc = dispatchAccrued(slot);
+  if (!acc) return null;
+  s.gold += acc.gold;
+  if (acc.matQty > 0) s.materials[acc.dest.mat] = materialCount(acc.dest.mat) + acc.matQty;
+  for (const id of slot.heroes || []) grantXp(id, acc.xp);
+  if (resend) slot.startedAt = Date.now();
+  else s.dispatch.slots[i] = null;
+  persist();
+  return acc;
+}
+const COURT_ROOMS = [
+  { id:'aula', idn:'Aula Mahkota', en:'Crown Hall', bg:'scene-bg-tavern', gold:0, mat:null, matQty:0, comfort:10 },
+  { id:'perpus', idn:'Perpustakaan', en:'Library', bg:'scene-bg-academy', gold:3000, mat:'thornwood', matQty:10, comfort:15 },
+  { id:'bengkel', idn:'Bengkel', en:'Workshop', bg:'scene-bg-shop', gold:6000, mat:'ember-coal', matQty:10, comfort:20 },
+  { id:'taman', idn:'Taman Duri', en:'Thorn Garden', bg:'scene-bg-adventure', gold:10000, mat:'dawn-ore', matQty:8, comfort:25 },
+  { id:'kapel', idn:'Kapel Senja', en:'Dusk Chapel', bg:'scene-bg-cathedral', gold:16000, mat:'void-shard', matQty:8, comfort:30 },
+];
+const COURT_FURNITURE = [
+  { id:'meja-aula', room:'aula', idn:'Meja Perjamuan', en:'Feast Table', icon:'item2-chest', gold:1500, gems:0, comfort:8 },
+  { id:'singgasana', room:'aula', idn:'Singgasana Duri', en:'Thorn Throne', icon:'icon-crown', gold:0, gems:120, comfort:20 },
+  { id:'rak-arsip', room:'perpus', idn:'Rak Arsip Fajar', en:'Dawn Archive Shelf', icon:'item2-tome', gold:2500, gems:0, comfort:10 },
+  { id:'globe', room:'perpus', idn:'Globe Eldoria', en:'Eldoria Globe', icon:'spirit2-mist-owl', gold:0, gems:90, comfort:16 },
+  { id:'tungku', room:'bengkel', idn:'Tungku Bara', en:'Ember Forge', icon:'item2-gear-stone', gold:3500, gems:0, comfort:12 },
+  { id:'anvil', room:'bengkel', idn:'Landasan Mahkota', en:'Crown Anvil', icon:'icon2-equipment', gold:0, gems:110, comfort:18 },
+  { id:'air-mancur', room:'taman', idn:'Air Mancur Senja', en:'Dusk Fountain', icon:'spirit2-thorn-wolf', gold:5000, gems:0, comfort:14 },
+  { id:'gerbang-duri', room:'taman', idn:'Gerbang Duri Emas', en:'Golden Thorn Gate', icon:'icon2-background', gold:0, gems:150, comfort:24 },
+  { id:'altar', room:'kapel', idn:'Altar Fajar', en:'Dawn Altar', icon:'item2-awaken-stone', gold:7000, gems:0, comfort:16 },
+  { id:'lonceng', room:'kapel', idn:'Lonceng Hollow', en:'Hollow Bell', icon:'icon2-summon', gold:0, gems:180, comfort:28 },
+];
+function courtComfort(){
+  const s = courtState(); let total = 0;
+  for (const r of COURT_ROOMS) if (s.thornCourt.rooms[r.id]) total += r.comfort;
+  for (const f of COURT_FURNITURE) if (s.thornCourt.furniture[f.id]) total += f.comfort;
+  return total;
+}
+function courtAccrued(nowMs){
+  const s = courtState(); const comfort = courtComfort();
+  const hours = Math.min(24, Math.max(0, ((nowMs || Date.now()) - s.thornCourt.lastClaim) / 3600000));
+  return { comfort, hours, gold: Math.floor(comfort * 3 * hours),
+    energy: Math.floor(comfort / 40 * hours) };
+}
+function awakenEligible(h){
+  return h && (['N','R','SR'].includes(h.rarity) || MAIN_HEROES.includes(h.id));
+}
+function awakenVariantSkill(h){
+  const byClass = { Swordsman:'Crownfall Slash', Mage:'Dawn Requiem', Cleric:'Thorn Benediction',
+    Rogue:'Hollow Ambush', Attacker:'Crown Rend', Guardian:'Thorn Bulwark',
+    Healer:'Dawn Renewal', Debuffer:'Hollow Curse', Support:'Crown Anthem' };
+  return byClass[h.class] || 'Crown Awakening';
+}
+function selectorMilestoneDone(){
+  const s = HC.save;
+  return !!(s.cleared && (s.cleared['3-18'] || s.cleared['3-B']))
+    || Object.keys(s.questDays || {}).length >= 7;
+}
+
+class CourtScene extends Phaser.Scene {
+  constructor(){ super('Court'); }
+  create(data){
+    HC.scene = this; ensureSave(); courtState();
+    const W = SW(this), H = SH(this), land = LAND(this);
+    this.tab = (data && data.tab) || 'dispatch';
+    if (data && data.dests) this._dispatchDest = data.dests;
+    uiSceneBg(this); uiTopBar(this, { back: 'Hub' });
+    AudioMan.ensureMusic(this, AudioMan.lobbyKey());
+    const idLang = HC.lang === 'id';
+    uiText(this, W / 2, 66, idLang ? 'ISTANA THORN COURT' : 'THORN COURT', 21,
+      COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' }).setShadow(0, 2, '#000', 6, true, true);
+    const tabs = [
+      ['dispatch', idLang ? 'Utusan Kerajaan' : 'Royal Dispatch', 'item2-feather'],
+      ['awaken', idLang ? 'Kebangkitan Mahkota' : 'Crown Awakening', 'item2-awaken-stone'],
+      ['court', idLang ? 'Bangun Thorn Court' : 'Rebuild Thorn Court', 'icon-crown'],
+      ['selector', idLang ? 'Summon Selektif' : 'Selective Summon', 'item2-voucher-premium'],
+    ];
+    const tabW = Math.min(240, (W - 48) / 4);
+    tabs.forEach(([key, label, icon], i) => {
+      const x = W / 2 + (i - 1.5) * (tabW + 8);
+      const b = uiButton(this, x, 104, tabW, 44, label,
+        () => this.scene.restart({ tab: key }),
+        { fontSize: land ? 13 : 11, fill: this.tab === key ? 0x4a2a7a : 0x27304a });
+      b.setName('court-tab-' + key);
+      if (this.textures.exists(icon)){
+        const im = this.add.image(-tabW / 2 + 24, 0, icon);
+        im.setScale(32 / Math.max(im.width, im.height)); b.add(im);
+        if (b.list[1]) b.list[1].x = 14;
+      }
+    });
+    const top = 140, viewH = H - top - 14;
+    if (this.tab === 'dispatch') this.renderDispatch(W, top, viewH, idLang);
+    else if (this.tab === 'awaken') this.renderAwaken(W, top, viewH, idLang);
+    else if (this.tab === 'court') this.renderCourt(W, top, viewH, idLang);
+    else this.renderSelector(W, top, viewH, idLang, data || {});
+  }
+  rowPanel(c, x, y, w, h){
+    const g = this.add.graphics();
+    g.fillStyle(0x100d16, 0.94); g.fillRoundedRect(x, y, w, h, 14);
+    g.lineStyle(1.3, 0xc9a24d, 0.55); g.strokeRoundedRect(x, y, w, h, 14);
+    c.add(g); return g;
+  }
+  renderDispatch(W, top, viewH, idLang){
+    const s = courtState();
+    uiText(this, W / 2, top + 2, idLang
+      ? 'Kirim 2 hero idle per slot · hadiah menumpuk per jam (maks 20 jam) · hero tetap bisa battle'
+      : 'Send 2 idle heroes per slot · rewards accrue hourly (cap 20h) · heroes can still battle',
+      12.5, COLORS.textDim, { origin: 0.5 }).setShadow(0, 1, '#000', 4, true, true);
+    const rowH = 104, listW = Math.min(W - 40, 980), x0 = (W - listW) / 2;
+    const sc = makeVScroll(this, x0, top + 24, listW, viewH - 24, 4 * rowH + 8, 'dispatch-scroll');
+    s.dispatch.slots.forEach((slot, i) => {
+      const y = i * rowH + 4;
+      this.rowPanel(sc.c, 4, y, listW - 28, rowH - 12);
+      const unlocked = accountMaxLvl() >= DISPATCH_UNLOCK_LVL[i];
+      const dest = slot ? (DISPATCH_DESTS.find(d => d.id === slot.dest) || DISPATCH_DESTS[0])
+        : (DISPATCH_DESTS.find(d => d.id === (this._dispatchDest || {})[i])
+          || DISPATCH_DESTS[i % DISPATCH_DESTS.length]);
+      if (this.textures.exists(dest.icon)){
+        const im = this.add.image(52, y + 46, dest.icon);
+        im.setScale(56 / Math.max(im.width, im.height)); sc.c.add(im);
+      }
+      const title = !unlocked
+        ? (idLang ? `Slot ${i + 1} · terbuka di Lv akun ${DISPATCH_UNLOCK_LVL[i]}` : `Slot ${i + 1} · unlocks at account Lv ${DISPATCH_UNLOCK_LVL[i]}`)
+        : `Slot ${i + 1} · ${idLang ? dest.idn : dest.en}`;
+      sc.c.add(this.add.text(92, y + 12, title, { fontFamily: FONT_DISPLAY, fontSize: '16px',
+        fontStyle: 'bold', color: '#fff3d6' }));
+      let sub;
+      if (!unlocked) sub = idLang ? 'Naikkan level hero tertinggimu untuk membuka slot ini.' : 'Raise your highest hero level to unlock this slot.';
+      else if (slot){
+        const acc = dispatchAccrued(slot);
+        sub = (slot.heroes || []).map(id => (heroDef(id) || {}).name || id).join(' + ')
+          + `\n${acc.hours.toFixed(1)} jam · ${fmt(acc.gold)} gold · ${acc.matQty} ${acc.dest.mat} · ${acc.xp} XP`
+          + (acc.bonus > 1 ? (idLang ? ' · bonus class cocok +50%' : ' · class match bonus +50%') : '');
+      } else sub = idLang
+        ? `Bonus +50% bila ada hero class ${dest.cls} · ${dest.gold} gold/jam`
+        : `+50% bonus with a ${dest.cls} hero · ${dest.gold} gold/hour`;
+      sc.c.add(this.add.text(92, y + 38, sub, { fontFamily: FONT_BODY, fontSize: '12.5px',
+        color: COLORS.textDim, wordWrap: { width: listW - 430 } }));
+      if (!unlocked) return;
+      if (slot){
+        const claimB = uiButton(this, listW - 190, y + 46, 210, 44,
+          idLang ? 'Klaim + Kirim Ulang' : 'Claim + Resend', () => {
+            const acc = dispatchClaim(i, true);
+            uiToast(this, `+${fmt(acc.gold)} gold · +${acc.matQty} ${acc.dest.mat}`);
+            this.scene.restart({ tab: 'dispatch' });
+          }, { fontSize: 13, fill: 0x4a2a7a });
+        claimB.setName('dispatch-claim-' + i); sc.c.add(claimB);
+        const stopB = uiButton(this, listW - 330, y + 46, 60, 44, '✕', () => {
+          dispatchClaim(i, false); this.scene.restart({ tab: 'dispatch' });
+        }, { fontSize: 15 });
+        stopB.setName('dispatch-stop-' + i); sc.c.add(stopB);
+      } else {
+        const destB = uiButton(this, listW - 330, y + 46, 150, 44,
+          idLang ? 'Ganti Tujuan' : 'Change Dest', () => {
+            const cur = DISPATCH_DESTS.findIndex(d => d.id === dest.id);
+            this._dispatchDest = this._dispatchDest || {};
+            this._dispatchDest[i] = DISPATCH_DESTS[(cur + 1) % DISPATCH_DESTS.length].id;
+            this.scene.restart({ tab: 'dispatch', dests: this._dispatchDest });
+          }, { fontSize: 12.5 });
+        destB.setName('dispatch-dest-' + i); sc.c.add(destB);
+        const sendB = uiButton(this, listW - 150, y + 46, 190, 44,
+          idLang ? 'Pilih 2 Hero + Kirim' : 'Pick 2 Heroes + Send',
+          () => this.openDispatchPicker(i, dest), { fontSize: 13, fill: 0x4a2a7a });
+        sendB.setName('dispatch-send-' + i); sc.c.add(sendB);
+      }
+    });
+  }
+  openDispatchPicker(slotIdx, dest){
+    const W = SW(this), H = SH(this), idLang = HC.lang === 'id';
+    const chosen = new Set();
+    const c = this.add.container(0, 0).setDepth(950); c.setName('dispatch-picker');
+    const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0, 0).setInteractive();
+    const pw = Math.min(W - 40, 720), ph = Math.min(H - 40, 460), px = (W - pw) / 2, py = (H - ph) / 2;
+    c.add([dim, uiPanel(this, px, py, pw, ph, 0x100d16, 0.98)]);
+    c.add(this.add.text(px + 24, py + 16,
+      (idLang ? 'Utusan ke ' : 'Dispatch to ') + (idLang ? dest.idn : dest.en)
+      + (idLang ? ' — pilih 2 hero' : ' — pick 2 heroes'),
+      { fontFamily: FONT_DISPLAY, fontSize: '17px', fontStyle: 'bold', color: COLORS.goldLight }));
+    const owned = rosterSortedHeroes(HC.heroes.filter(h => HC.save.owned[h.id]));
+    const rowH = 58;
+    const sc = makeVScroll(this, px + 16, py + 56, pw - 32, ph - 130,
+      owned.length * rowH + 8, 'dispatch-hero-scroll');
+    const renderList = () => {
+      sc.c.removeAll(true);
+      owned.forEach((h, i) => {
+        const y = i * rowH + 4, sel = chosen.has(h.id);
+        const g = this.add.graphics();
+        g.fillStyle(sel ? 0x3a2a12 : 0x17121f, 0.97);
+        g.fillRoundedRect(2, y, pw - 56, rowH - 8, 12);
+        if (sel){ g.lineStyle(2, 0xffd76a, 0.95); g.strokeRoundedRect(2, y, pw - 56, rowH - 8, 12); }
+        sc.c.add(g);
+        sc.c.add(arenaAvatar(this, 40, y + rowH / 2 - 4, h.id, 22));
+        sc.c.add(this.add.text(76, y + 8, `${h.name} · ${h.rarity} ${h.class} · Lv${HC.save.owned[h.id].lvl}`,
+          { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold', color: '#fff3d6' }));
+        sc.c.add(this.add.text(76, y + 30, h.class === dest.cls
+          ? (idLang ? 'Class cocok: bonus +50%' : 'Class match: +50% bonus') : h.element,
+          { fontFamily: FONT_BODY, fontSize: '11.5px', color: COLORS.textDim }));
+        const zone = this.add.rectangle((pw - 32) / 2, y + rowH / 2 - 4, pw - 56, rowH - 8, 0xffffff, 0)
+          .setInteractive({ useHandCursor: true });
+        zone.setName('dispatch-pick-' + h.id);
+        zone.on('pointerup', () => {
+          if (this._vscrollMoved > 14) return;
+          if (sel) chosen.delete(h.id);
+          else if (chosen.size < 2) chosen.add(h.id);
+          renderList();
+        });
+        sc.c.add(zone);
+      });
+    };
+    renderList(); c.add(sc.c);
+    const sendB = uiButton(this, px + pw / 2, py + ph - 36, 240, 46,
+      idLang ? 'Kirim Utusan' : 'Send Dispatch', () => {
+        if (chosen.size !== 2){ uiToast(this, idLang ? 'Pilih tepat 2 hero.' : 'Pick exactly 2 heroes.'); return; }
+        courtState().dispatch.slots[slotIdx] =
+          { dest: dest.id, heroes: [...chosen], startedAt: Date.now() };
+        persist(); c.destroy(); this.scene.restart({ tab: 'dispatch' });
+      }, { fontSize: 15, fill: 0x4a2a7a });
+    sendB.setName('dispatch-confirm'); c.add(sendB);
+    const closeB = uiButton(this, px + pw - 42, py + 28, 44, 40, '✕', () => c.destroy(), { fontSize: 16 });
+    closeB.setName('dispatch-picker-close'); c.add(closeB);
+  }
+  renderAwaken(W, top, viewH, idLang){
+    const s = courtState();
+    const active = Object.values(s.crownAwaken).filter(a => a && a.active && !a.done).length;
+    uiText(this, W / 2, top + 2, idLang
+      ? `Hero rarity rendah + hero utama · maks 2 kebangkitan berjalan (${active}/2) · skill varian + pohon rune 5`
+      : `Low-rarity + main heroes · max 2 awakenings at once (${active}/2) · variant skill + 5-rune tree`,
+      12.5, COLORS.textDim, { origin: 0.5 }).setShadow(0, 1, '#000', 4, true, true);
+    const owned = rosterSortedHeroes(HC.heroes.filter(h => HC.save.owned[h.id] && awakenEligible(h)));
+    const rowH = 96, listW = Math.min(W - 40, 980), x0 = (W - listW) / 2;
+    const sc = makeVScroll(this, x0, top + 24, listW, viewH - 24,
+      Math.max(1, owned.length) * rowH + 8, 'awaken-scroll');
+    if (!owned.length){
+      sc.c.add(this.add.text(listW / 2, 60, idLang ? 'Belum ada hero yang memenuhi syarat.' : 'No eligible hero yet.',
+        { fontFamily: FONT_BODY, fontSize: '14px', color: COLORS.textDim }).setOrigin(0.5));
+      return;
+    }
+    owned.forEach((h, i) => {
+      const y = i * rowH + 4, st = s.crownAwaken[h.id] || {};
+      this.rowPanel(sc.c, 4, y, listW - 28, rowH - 12);
+      sc.c.add(arenaAvatar(this, 52, y + 42, h.id, 30));
+      sc.c.add(this.add.text(96, y + 10,
+        `${h.name} · ${h.rarity} ${h.class} · Lv${HC.save.owned[h.id].lvl}`
+        + (st.done ? (idLang ? ' · BANGKIT' : ' · AWAKENED') : ''),
+        { fontFamily: FONT_DISPLAY, fontSize: '15px', fontStyle: 'bold', color: '#fff3d6' }));
+      const lvlOk = HC.save.owned[h.id].lvl >= 3;
+      const stageOk = (s.clearedCount || Object.keys(s.cleared || {}).length) >= 3;
+      const matOk = materialCount('thornwood') >= 5;
+      const sub = st.done
+        ? `${idLang ? 'Skill varian' : 'Variant skill'}: ${awakenVariantSkill(h)} · Rune ${st.runes || 0}/5 · CP +${60 + (st.runes || 0) * 25}`
+        : `${idLang ? 'Quest' : 'Quests'}: Lv3 ${lvlOk ? '✓' : '✗'} · 3 stage ${stageOk ? '✓' : '✗'} · 5 thornwood ${matOk ? '✓' : '✗'}`
+          + `\n${idLang ? 'Bangkit jadi' : 'Awakens to'}: ${awakenVariantSkill(h)}`;
+      sc.c.add(this.add.text(96, y + 36, sub, { fontFamily: FONT_BODY, fontSize: '12.5px', color: COLORS.textDim }));
+      let label, cb, name;
+      if (st.done && (st.runes || 0) < 5){
+        const n = (st.runes || 0) + 1;
+        label = `${idLang ? 'Rune' : 'Rune'} ${n} · ${fmt(500 * n)} gold`;
+        name = 'awaken-rune-' + h.id;
+        cb = () => {
+          if (s.gold < 500 * n || materialCount('dawn-ore') < 2){
+            uiToast(this, idLang ? 'Gold / dawn-ore kurang.' : 'Not enough gold / dawn-ore.'); return; }
+          s.gold -= 500 * n; s.materials['dawn-ore'] = materialCount('dawn-ore') - 2;
+          st.runes = n; s.crownAwaken[h.id] = st; persist();
+          this.scene.restart({ tab: 'awaken' });
+        };
+      } else if (st.done){ label = idLang ? 'Rune Penuh' : 'Runes Maxed'; name = 'awaken-done-' + h.id; cb = () => {}; }
+      else if (st.active){
+        label = idLang ? 'Selesaikan + Bangkit' : 'Complete + Awaken'; name = 'awaken-complete-' + h.id;
+        cb = () => {
+          if (!lvlOk || !stageOk || !matOk || s.gold < 1000){
+            uiToast(this, idLang ? 'Quest / gold belum cukup.' : 'Quests / gold not enough.'); return; }
+          s.gold -= 1000; s.materials.thornwood = materialCount('thornwood') - 5;
+          s.crownAwaken[h.id] = { done: true, active: false, runes: 0 };
+          persist(); uiToast(this, `${h.name} ${idLang ? 'bangkit!' : 'awakened!'}`);
+          this.scene.restart({ tab: 'awaken' });
+        };
+      } else {
+        label = idLang ? 'Mulai Kebangkitan' : 'Start Awakening'; name = 'awaken-start-' + h.id;
+        cb = () => {
+          if (active >= 2){ uiToast(this, idLang ? 'Maks 2 kebangkitan berjalan.' : 'Max 2 awakenings at once.'); return; }
+          s.crownAwaken[h.id] = { active: true, done: false, runes: 0 };
+          persist(); this.scene.restart({ tab: 'awaken' });
+        };
+      }
+      const b = uiButton(this, listW - 170, y + 42, 230, 46, label, cb,
+        { fontSize: 13, fill: 0x4a2a7a });
+      b.setName(name); sc.c.add(b);
+    });
+  }
+  renderCourt(W, top, viewH, idLang){
+    const s = courtState(); const acc = courtAccrued();
+    uiText(this, W / 2, top + 2, idLang
+      ? `Kemegahan ${acc.comfort} · hasil pasif ${fmt(acc.gold)} gold + ${acc.energy} energy (${acc.hours.toFixed(1)} jam, maks 24) · energy cap 150`
+      : `Grandeur ${acc.comfort} · passive ${fmt(acc.gold)} gold + ${acc.energy} energy (${acc.hours.toFixed(1)}h, cap 24) · energy cap 150`,
+      12.5, COLORS.textDim, { origin: 0.5 }).setShadow(0, 1, '#000', 4, true, true);
+    const claimB = uiButton(this, W - 150, top + 30, 220, 42,
+      idLang ? 'Klaim Hasil Istana' : 'Claim Court Yield', () => {
+        const a = courtAccrued();
+        s.gold += a.gold;
+        s.energy = Math.min(energyCfg().max, (s.energy || 0) + a.energy);
+        s.thornCourt.lastClaim = Date.now(); persist();
+        uiToast(this, `+${fmt(a.gold)} gold · +${a.energy} energy`);
+        this.scene.restart({ tab: 'court' });
+      }, { fontSize: 13, fill: 0x4a2a7a });
+    claimB.setName('court-claim');
+    const rowH = 118, listW = Math.min(W - 40, 980), x0 = (W - listW) / 2;
+    const sc = makeVScroll(this, x0, top + 58, listW, viewH - 58,
+      COURT_ROOMS.length * rowH + 8, 'court-scroll');
+    COURT_ROOMS.forEach((r, i) => {
+      const y = i * rowH + 4, open = !!s.thornCourt.rooms[r.id];
+      this.rowPanel(sc.c, 4, y, listW - 28, rowH - 12);
+      if (this.textures.exists(r.bg)){
+        const im = this.add.image(86, y + 53, r.bg);
+        im.setDisplaySize(148, 92);
+        if (!open) im.setTint(0x555577);
+        sc.c.add(im);
+      }
+      sc.c.add(this.add.text(172, y + 12,
+        `${idLang ? r.idn : r.en} · ${idLang ? 'Kemegahan' : 'Grandeur'} +${r.comfort}`,
+        { fontFamily: FONT_DISPLAY, fontSize: '16px', fontStyle: 'bold', color: '#fff3d6' }));
+      const furn = COURT_FURNITURE.filter(f => f.room === r.id);
+      sc.c.add(this.add.text(172, y + 38, open
+        ? furn.map(f => `${s.thornCourt.furniture[f.id] ? '✓' : '○'} ${idLang ? f.idn : f.en} +${f.comfort}`).join(' · ')
+        : `${fmt(r.gold)} gold${r.mat ? ` + ${r.matQty} ${r.mat}` : ''}`,
+        { fontFamily: FONT_BODY, fontSize: '12.5px', color: COLORS.textDim,
+          wordWrap: { width: listW - 520 } }));
+      if (!open){
+        const b = uiButton(this, listW - 170, y + 53, 230, 46,
+          idLang ? 'Buka Ruangan' : 'Open Room', () => {
+            if (s.gold < r.gold || (r.mat && materialCount(r.mat) < r.matQty)){
+              uiToast(this, idLang ? 'Gold / material kurang.' : 'Not enough gold / materials.'); return; }
+            s.gold -= r.gold;
+            if (r.mat) s.materials[r.mat] = materialCount(r.mat) - r.matQty;
+            s.thornCourt.rooms[r.id] = true; persist();
+            this.scene.restart({ tab: 'court' });
+          }, { fontSize: 13, fill: 0x4a2a7a });
+        b.setName('court-room-' + r.id); sc.c.add(b);
+      } else {
+        furn.forEach((f, j) => {
+          const ownedF = !!s.thornCourt.furniture[f.id];
+          const cost = f.gems ? `${f.gems}◆` : `${fmt(f.gold)} gold`;
+          const b = uiButton(this, listW - 170, y + 32 + j * 44, 230, 40,
+            ownedF ? `✓ ${idLang ? f.idn : f.en}` : `${idLang ? f.idn : f.en} · ${cost}`, () => {
+              if (ownedF) return;
+              if (f.gems && s.gems < f.gems){ uiToast(this, idLang ? 'Diamond kurang.' : 'Not enough diamonds.'); return; }
+              if (f.gold && s.gold < f.gold){ uiToast(this, idLang ? 'Gold kurang.' : 'Not enough gold.'); return; }
+              s.gems -= f.gems || 0; s.gold -= f.gold || 0;
+              s.thornCourt.furniture[f.id] = true; persist();
+              this.scene.restart({ tab: 'court' });
+            }, { fontSize: 12, fill: ownedF ? 0x27304a : 0x4a2a7a });
+          b.setName('court-furn-' + f.id); sc.c.add(b);
+        });
+      }
+    });
+  }
+  renderSelector(W, top, viewH, idLang, data){
+    const s = courtState();
+    const results = data.selResults || null;
+    if (results){
+      uiText(this, W / 2, top + 4, idLang
+        ? `Summon Selektif Pertama · redraw tersisa ${30 - (s.selector.redraws || 0)} · dijamin minimal 1 SSR`
+        : `First Selective Summon · redraws left ${30 - (s.selector.redraws || 0)} · at least 1 SSR guaranteed`,
+        13, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
+      let cardW = Math.min(150, (W - 120) / 5);
+      let cardH = Math.min(cardW * 1.32, (SH(this) - top - 150) / 2 - 6);
+      cardW = cardH / 1.32;
+      results.forEach((hid, i) => {
+        const x = W / 2 + ((i % 5) - 2) * (cardW + 10);
+        const y = top + 44 + cardH / 2 + Math.floor(i / 5) * (cardH + 12);
+        const card = makeHeroCard(this, x, y, cardW, cardH, heroDef(hid), { compact: true });
+        card.setName('selector-card-' + i);
+      });
+      const redrawB = uiButton(this, W / 2 - 150, top + 64 + cardH * 2 + 36, 260, 46,
+        idLang ? 'Redraw Hasil' : 'Redraw Result', () => {
+          if ((s.selector.redraws || 0) >= 30){ uiToast(this, idLang ? 'Redraw habis.' : 'No redraws left.'); return; }
+          s.selector.redraws = (s.selector.redraws || 0) + 1; persist();
+          this.scene.restart({ tab: 'selector', selResults: this.rollSelective() });
+        }, { fontSize: 14 });
+      redrawB.setName('selector-redraw');
+      const keepB = uiButton(this, W / 2 + 150, top + 64 + cardH * 2 + 36, 260, 46,
+        idLang ? 'Kunci Hasil Ini' : 'Keep This Result', () => {
+          for (const hid of results) grantSummonHero(heroDef(hid));
+          s.selector.firstDone = true; persist();
+          uiToast(this, idLang ? 'Hasil summon selektif dikunci!' : 'Selective summon locked in!');
+          this.scene.restart({ tab: 'selector' });
+        }, { fontSize: 14, fill: 0x4a2a7a });
+      keepB.setName('selector-keep');
+      return;
+    }
+    const rowH = 104, listW = Math.min(W - 40, 980), x0 = (W - listW) / 2;
+    const sc = makeVScroll(this, x0, top + 10, listW, viewH - 10, 3 * rowH + 8, 'selector-scroll');
+    // (a) summon selektif pertama
+    this.rowPanel(sc.c, 4, 4, listW - 28, rowH - 12);
+    sc.c.add(this.add.text(28, 16, idLang ? 'Summon Selektif Pertama' : 'First Selective Summon',
+      { fontFamily: FONT_DISPLAY, fontSize: '16px', fontStyle: 'bold', color: '#fff3d6' }));
+    sc.c.add(this.add.text(28, 44, s.selector.firstDone
+      ? (idLang ? 'Sudah dipakai (1x seumur akun).' : 'Already used (once per account).')
+      : (idLang ? '10x gratis, redraw maks 30x, kunci hasil pilihanmu. Dijamin minimal 1 SSR standar.'
+        : 'Free 10x, redraw up to 30x, keep the result you choose. At least 1 standard SSR guaranteed.'),
+      { fontFamily: FONT_BODY, fontSize: '12.5px', color: COLORS.textDim, wordWrap: { width: listW - 360 } }));
+    if (!s.selector.firstDone){
+      const b = uiButton(this, listW - 170, 50, 230, 46, idLang ? 'Mulai Selektif' : 'Start Selective',
+        () => this.scene.restart({ tab: 'selector', selResults: this.rollSelective() }),
+        { fontSize: 14, fill: 0x4a2a7a });
+      b.setName('selector-start'); sc.c.add(b);
+    }
+    // (b) tiket selector SSR milestone
+    const y2 = rowH + 4;
+    this.rowPanel(sc.c, 4, y2, listW - 28, rowH - 12);
+    sc.c.add(this.add.text(28, y2 + 12, idLang ? 'Tiket Selector SSR' : 'SSR Selector Ticket',
+      { fontFamily: FONT_DISPLAY, fontSize: '16px', fontStyle: 'bold', color: '#fff3d6' }));
+    const mile = selectorMilestoneDone();
+    sc.c.add(this.add.text(28, y2 + 40, idLang
+      ? `Milestone: clear chapter 3 atau quest 7 hari · ${mile ? 'tercapai' : 'belum'} · tiket dimiliki: ${s.selector.ticket || 0}`
+      : `Milestone: clear chapter 3 or 7 quest days · ${mile ? 'done' : 'not yet'} · tickets held: ${s.selector.ticket || 0}`,
+      { fontFamily: FONT_BODY, fontSize: '12.5px', color: COLORS.textDim, wordWrap: { width: listW - 360 } }));
+    if (!s.selector.ticketClaimed){
+      const b = uiButton(this, listW - 170, y2 + 46, 230, 46, idLang ? 'Klaim Tiket' : 'Claim Ticket', () => {
+        if (!selectorMilestoneDone()){ uiToast(this, idLang ? 'Milestone belum tercapai.' : 'Milestone not reached yet.'); return; }
+        s.selector.ticket = (s.selector.ticket || 0) + 1;
+        s.selector.ticketClaimed = true; persist();
+        this.scene.restart({ tab: 'selector' });
+      }, { fontSize: 14, fill: 0x4a2a7a });
+      b.setName('selector-claim-ticket'); sc.c.add(b);
+    } else if ((s.selector.ticket || 0) > 0){
+      const b = uiButton(this, listW - 170, y2 + 46, 230, 46, idLang ? 'Pakai Tiket: Pilih SSR' : 'Use Ticket: Pick SSR',
+        () => this.openSelectorPicker(), { fontSize: 13, fill: 0x4a2a7a });
+      b.setName('selector-use-ticket'); sc.c.add(b);
+    }
+  }
+  rollSelective(){
+    const ssrPool = HC.heroes.filter(h => h.rarity === 'SSR');
+    const out = [ssrPool[Math.floor(Math.random() * ssrPool.length)].id];
+    while (out.length < 10){
+      const hid = summonRoll('collab').id; // selektif tidak makan pity
+      if (!out.includes(hid)) out.push(hid);
+    }
+    return out.sort(() => Math.random() - 0.5);
+  }
+  openSelectorPicker(){
+    const W = SW(this), H = SH(this), idLang = HC.lang === 'id';
+    const c = this.add.container(0, 0).setDepth(950); c.setName('selector-picker');
+    const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.74).setOrigin(0, 0).setInteractive();
+    const pw = Math.min(W - 40, 860), ph = Math.min(H - 40, 470), px = (W - pw) / 2, py = (H - ph) / 2;
+    c.add([dim, uiPanel(this, px, py, pw, ph, 0x100d16, 0.98)]);
+    c.add(this.add.text(px + 24, py + 16, idLang ? 'Pilih 1 SSR Standar' : 'Choose 1 Standard SSR',
+      { fontFamily: FONT_DISPLAY, fontSize: '18px', fontStyle: 'bold', color: COLORS.goldLight }));
+    const ssrs = HC.heroes.filter(h => h.rarity === 'SSR');
+    const cols = 5, cardW = (pw - 64) / cols, cardH = cardW * 1.3;
+    const rows = Math.ceil(ssrs.length / cols);
+    const sc = makeVScroll(this, px + 16, py + 56, pw - 32, ph - 76, rows * (cardH + 10) + 8, 'selector-ssr-scroll');
+    ssrs.forEach((h, i) => {
+      const x = 16 + (i % cols) * (cardW + 8) + cardW / 2;
+      const y = Math.floor(i / cols) * (cardH + 10) + cardH / 2 + 4;
+      const card = makeHeroCard(this, x, y, cardW, cardH, h, { compact: true });
+      card.setName('selector-ssr-' + h.id);
+      const zone = this.add.rectangle(x, y, cardW, cardH, 0xffffff, 0)
+        .setInteractive({ useHandCursor: true });
+      zone.setName('selector-pick-' + h.id);
+      zone.on('pointerup', () => {
+        if (this._vscrollMoved > 14) return;
+        uiConfirm(this, (idLang ? 'Ambil ' : 'Take ') + h.name + '?', () => {
+          const s = courtState();
+          if ((s.selector.ticket || 0) <= 0) return;
+          s.selector.ticket--; grantSummonHero(h); persist();
+          uiToast(this, h.name + (idLang ? ' bergabung!' : ' joined!'));
+          c.destroy(); this.scene.restart({ tab: 'selector' });
+        });
+      });
+      sc.c.add([card, zone]);
+    });
+    c.add(sc.c);
+    const closeB = uiButton(this, px + pw - 42, py + 28, 44, 40, '✕', () => c.destroy(), { fontSize: 16 });
+    closeB.setName('selector-picker-close'); c.add(closeB);
+  }
+}
+
 const config = {
   type: Phaser.WEBGL, // v7.1 Rigby2D runtime butuh WebGL
   plugins: (window.RigbyPhaser && window.Phaser)
@@ -15949,7 +17497,7 @@ const config = {
   },
   scene: [BootScene, TitleScene, HubScene, HeroDetailScene, RosterScene,
     SummonScene, ShopScene, EquipmentScene, QuestsScene, BestiaryScene, ChaptersScene, HeroChaptersScene, BattleScene, FormationScene,
-    LiveOpsScene, PrologueScene, BondScene, BagScene, CraftScene, SpireScene, HuntScene, ExpeditionScene, TalentScene, LabyrinthScene, ArenaScene, GuildScene],
+    LiveOpsScene, PrologueScene, BondScene, BagScene, CraftScene, SpireScene, HuntScene, ExpeditionScene, TalentScene, LabyrinthScene, ArenaScene, GuildScene, CourtScene],
   audio: { disableWebAudio: false },
   fps: { target: 60 },
   banner: false,
@@ -16032,6 +17580,13 @@ const config = {
     imprintCost: (id) => imprintFragmentCost(id),
     doImprint: (id) => doImprintWithFragments(id),
     convertFragments: (id, n) => doConvertHeroFragments(id, n || 1),
+    pity: () => ({ ...pityState() }),
+    pitySet: (ssr, ur) => { const p = pityState(); p.ssr = ssr | 0; p.ur = ur | 0; persist(); return { ...p }; },
+    summonMode: (n, mode) => { const r = doSummon(n || 1, mode || 'diamond');
+      return r ? r.map(x => ({ id: x.hero.id, rarity: x.hero.rarity })) : null; },
+    courtState: () => JSON.parse(JSON.stringify({ dispatch: courtState().dispatch,
+      crownAwaken: courtState().crownAwaken, thornCourt: courtState().thornCourt,
+      selector: courtState().selector, comfort: courtComfort() })),
     doSummon: (n) => { const r = doSummon(n || 1);
       return r ? r.map(x => ({ id:x.hero.id, rarity:x.hero.rarity, isNew:x.isNew, starBefore:x.starBefore, starAfter:x.starAfter, starCap:x.starCap, dawnGain:x.dawnGain,
         fragments:x.fragments, fragmentTotal:x.fragmentTotal })) : null; },
