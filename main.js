@@ -6286,19 +6286,8 @@ class HubScene extends Phaser.Scene {
     }
     this._lobbyFigObj = lobbyFig;
     this._lobbyFigBase = { heroH, heroFeet, heroX };
-    // nama + level hero lobby (kiri bawah figur, ala referensi)
-    {
-      const hd = heroDef(lobbyId) || {};
-      const nmY = Math.max(64, heroFeet - heroH - (land ? 62 : 56)); // v7.9 nama+sub utuh di atas kepala
-      const nm = this.add.text(heroX, nmY, (hd.name || lobbyId).toUpperCase(),
-        { fontFamily: FONT_DISPLAY, fontSize: land ? '30px' : '24px', fontStyle: 'bold', color: '#fff3d6' })
-        .setOrigin(0.5, 0).setDepth(30).setShadow(0, 2, '#000', 6, true, true);
-      nm.setName('lobby-hero-name');
-      this.add.text(heroX, nmY + (land ? 36 : 30),
-        (hd.rarity || '') + ' · ' + (hd.class || '') + ' · Lv' + ((HC.save.owned[lobbyId] || {}).lvl || 1) + ' · CP ' + fmt(heroCP(lobbyId)),
-        { fontFamily: FONT_BODY, fontSize: '13px', fontStyle: 'bold', color: COLORS.goldLight })
-        .setOrigin(0.5, 0).setDepth(30).setShadow(0, 1, '#000', 4, true, true);
-    }
+    // v7.9.1 (Zulfan 16 Des 08:36): hero lobby TANPA nama dan
+    // embel-embel apa pun — figur saja yang tampil bersih blend.
 
     // ===== v7.5 lobby interaktif kayak 3D (perintah Zulfan 23:03):
     // figur Rigby2D asli bereaksi disentuh per zona badan + dialog,
@@ -6329,8 +6318,7 @@ class HubScene extends Phaser.Scene {
         const r = REACT[key];
         this._lobbyReact = key;
         if (lobbyFig.play){ try { lobbyFig.play(r.anim, false, 0.08); lobbyFig.queue('idle', true, 0.2); } catch(e){} }
-        const line = r.lines[Math.floor(Math.random() * r.lines.length)];
-        lobbySpeechBubble(this, heroX + heroH * 0.46, figTop + heroH * 0.34, line, -1); // v7.9 bubble di samping badan, bukan di atas nama/CP
+        // v7.9.1: tanpa bubble teks di figur (Zulfan: heronya saja)
         AudioMan.sfx(this, 'sfx-click');
         for (let i = 0; i < 10; i++){
           const sp = this.add.image(pointer.x, pointer.y, 'dot').setDepth(28)
@@ -6712,17 +6700,7 @@ class HubScene extends Phaser.Scene {
     // screenshot HP Zulfan). Change Hero tetap di tepi; Figure Size,
     // Backdrop, Diamond Shop masuk drawer Menu di bawah.
     this._lobbySecondary = { openBgPicker, openSizePanel, openDiamondShop };
-    // balon sapaan hero lobby (perkamen, bergantian)
-    {
-      const tpl = lobbyIdleTemplate(lobbyId);
-      const speak = () => {
-        if (!this.sys.isActive()) return;
-        lobbySpeechBubble(this, Math.min(W - 110, heroX + heroH * 0.46), heroFeet - heroH * 0.66,
-          lobbyLine(lobbyId, tpl === 'calm' ? 'talk' : tpl), -1);
-      };
-      this.time.delayedCall(1600, speak);
-      this.time.addEvent({ delay: 7000, loop: true, callback: speak });
-    }
+    // v7.9.1: balon sapaan hero lobby dihapus (Zulfan: heronya saja)
     // cahaya ruangan menyatu di atas figur
     const glow = this.add.graphics().setDepth(44);
     glow.fillGradientStyle(0xffc98a, 0xffc98a, 0x2a1408, 0x2a1408, 0.08, 0.08, 0.14, 0.14);
@@ -6930,7 +6908,7 @@ class HubScene extends Phaser.Scene {
         HC.lang === 'id' ? 'Pindah Save (Kode)' : 'Transfer Save (Code)',
         () => { c.destroy(); showSaveTransfer(this); }, { fontSize: 14 });
       saveB.setName('settings-save-transfer-btn'); c.add(saveB);
-      const verT = this.add.text(W / 2, py + ph - 66, 'Hollow Crown v7.9',
+      const verT = this.add.text(W / 2, py + ph - 66, 'Hollow Crown v7.9.1',
         { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }).setOrigin(0.5);
       verT.setName('settings-version'); c.add(verT);
       const closeB = uiButton(this, W / 2, py + ph - 36, 130, 42, T('close'),
