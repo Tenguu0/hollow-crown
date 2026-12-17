@@ -1,0 +1,21 @@
+petra.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 286, 2, 75, 202
+arm_r
+bounds: 208, 2, 76, 202
+eye_l
+bounds: 475, 2, 13, 9
+eye_r
+bounds: 490, 2, 13, 9
+head
+bounds: 2, 259, 186, 137
+leg_l
+bounds: 419, 2, 54, 194
+leg_r
+bounds: 363, 2, 54, 198
+tail
+bounds: 2, 2, 204, 255
+torso
+bounds: 190, 259, 109, 181

@@ -1,0 +1,21 @@
+greta.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 236, 252, 65, 197
+arm_r
+bounds: 138, 252, 96, 196
+eye_l
+bounds: 483, 2, 22, 27
+eye_r
+bounds: 483, 31, 22, 27
+head
+bounds: 267, 2, 214, 133
+leg_l
+bounds: 372, 137, 57, 92
+leg_r
+bounds: 303, 137, 67, 187
+tail
+bounds: 2, 2, 263, 248
+torso
+bounds: 2, 252, 134, 176

@@ -1,0 +1,21 @@
+aldric.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 540, 633, 218, 323
+arm_r
+bounds: 311, 633, 227, 323
+eye_l
+bounds: 2, 958, 52, 22
+eye_r
+bounds: 2, 924, 52, 22
+head
+bounds: 2, 413, 539, 218
+leg_l
+bounds: 760, 320, 156, 316
+leg_r
+bounds: 760, 2, 161, 316
+tail
+bounds: 2, 2, 608, 409
+torso
+bounds: 2, 633, 307, 289

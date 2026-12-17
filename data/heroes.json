@@ -5,7 +5,7 @@
   "extracted_on": "2026-12-09",
   "note": "Data literals diekstrak verbatim dari build lama; tidak ada nilai yang dikarang. Field _meta di tiap file menjelaskan sumbernya.",
   "file": "heroes.json",
-  "count": 110,
+  "count": 201,
   "roster_source": "ROSTER110 (110 id) — semua id ditemukan di HEROES",
   "missing_from_heroes": [],
   "extra_in_heroes_not_in_roster": [],
@@ -16,7 +16,8 @@
    "SR": 20,
    "R": 30,
    "N": 40
-  }
+  },
+  "ember_guest": "Fix A 17 Des 2026: ember-guest welfare crossover, noSummon, bukan banner"
  },
  "elements": [
   "fire",
@@ -104,10 +105,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +30% for 3 turns.",
-     "desc_id": "ATK party +30% selama 3 giliran.",
+     "desc_en": "Party ATK +30% for 3 turns. Charge deals 184% damage to ALL enemies.",
+     "desc_id": "ATK party +30% selama 3 giliran. Serbuan 184% damage ke SEMUA musuh.",
      "effects": {
-      "buffPct": 0.3
+      "buffPct": 0.3,
+      "hybridDmg": 1.84,
+      "hybridAoe": true
      }
     }
    ],
@@ -197,11 +200,11 @@
      "mp_cost": 14,
      "cooldown": 2,
      "type": "aoe",
-     "multiplier": 1,
+     "multiplier": 1.67,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "100% wind magic to ALL enemies.",
-     "desc_id": "100% sihir angin ke SEMUA musuh.",
+     "desc_en": "167% wind magic to ALL enemies.",
+     "desc_id": "167% sihir angin ke SEMUA musuh.",
      "effects": {}
     }
    ],
@@ -289,9 +292,11 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Shield one ally (absorb 30) + DEF +20% for 2 turns.",
-     "desc_id": "Perisai satu sekutu (serap 30) + DEF +20% selama 2 giliran.",
-     "effects": {}
+     "desc_en": "Shield one ally (absorb 30) + DEF +20% for 2 turns. Heals party 20% max HP.",
+     "desc_id": "Perisai satu sekutu (serap 30) + DEF +20% selama 2 giliran. Heal party 20% HP maks.",
+     "effects": {
+      "healPartyPct": 0.207
+     }
     }
    ],
    "backstory_en": "Village healer from a hamlet that no longer exists on any map. Her light is small — a candle against the Hollow — but it has never once gone out. She joined the party because 'someone has to keep the candles lit.'",
@@ -385,10 +390,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +25% for 2 turns.",
-     "desc_id": "Evasion party +25% selama 2 giliran.",
+     "desc_en": "Party evasion +25% for 2 turns. Then strikes one enemy for 218% damage.",
+     "desc_id": "Evasion party +25% selama 2 giliran. Lalu menyerang satu musuh 218% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 2.18,
+      "hybridAoe": false
      }
     }
    ],
@@ -478,11 +485,13 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +25% for 2 turns.",
-     "desc_id": "ATK party +25% selama 2 giliran.",
+     "desc_en": "Party ATK +25% for 2 turns. Charge deals 200% damage to ALL enemies.",
+     "desc_id": "ATK party +25% selama 2 giliran. Serbuan 200% damage ke SEMUA musuh.",
      "effects": {
       "buffPct": 0.25,
-      "shieldSelf": 25
+      "shieldSelf": 25,
+      "hybridDmg": 2.0,
+      "hybridAoe": true
      }
     }
    ],
@@ -564,11 +573,11 @@
      "mp_cost": 14,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 2,
+     "multiplier": 2.31,
      "element": "light",
      "icon": "light",
-     "desc_en": "200% light damage to one enemy.",
-     "desc_id": "200% damage light ke satu musuh.",
+     "desc_en": "231% light damage to one enemy.",
+     "desc_id": "231% damage light ke satu musuh.",
      "effects": {}
     }
    ],
@@ -737,10 +746,12 @@
      "multiplier": null,
      "element": null,
      "icon": "void",
-     "desc_en": "Party evasion +30% for 2 turns.",
-     "desc_id": "Evasion party +30% selama 2 giliran.",
+     "desc_en": "Party evasion +30% for 2 turns. Then strikes one enemy for 238% damage.",
+     "desc_id": "Evasion party +30% selama 2 giliran. Lalu menyerang satu musuh 238% damage.",
      "effects": {
-      "evasionPct": 0.3
+      "evasionPct": 0.3,
+      "hybridDmg": 2.38,
+      "hybridAoe": false
      }
     }
    ],
@@ -822,10 +833,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Party regenerates 10% HP per turn, 2 turns.",
-     "desc_id": "Party meregenerasi 10% HP per giliran, 2 giliran.",
+     "desc_en": "Party regenerates 10% HP per turn, 2 turns. Heals party 20% max HP.",
+     "desc_id": "Party meregenerasi 10% HP per giliran, 2 giliran. Heal party 20% HP maks.",
      "effects": {
-      "regenPct": 0.1
+      "regenPct": 0.1,
+      "healPartyPct": 0.207
      }
     }
    ],
@@ -909,11 +921,13 @@
      "multiplier": null,
      "element": null,
      "icon": "debuff",
-     "desc_en": "ALL enemies DEF and SPD down 2 turns. target DEF -15% 2 turns + target SPD -15% 2 turns.",
-     "desc_id": "SEMUA musuh DEF dan SPD turun 2 giliran. DEF target -15% 2 giliran + SPD target -15% 2 giliran.",
+     "desc_en": "ALL enemies DEF and SPD down 2 turns. target DEF -15% 2 turns + target SPD -15% 2 turns. Also deals 181% damage to ALL enemies.",
+     "desc_id": "SEMUA musuh DEF dan SPD turun 2 giliran. DEF target -15% 2 giliran + SPD target -15% 2 giliran. Juga 181% damage ke SEMUA musuh.",
      "effects": {
       "debuffDef": 0.15,
-      "debuffSpd": 0.15
+      "debuffSpd": 0.15,
+      "hybridDmg": 1.81,
+      "hybridAoe": true
      }
     }
    ],
@@ -1081,11 +1095,11 @@
      "mp_cost": 14,
      "cooldown": 2,
      "type": "aoe",
-     "multiplier": 1.3,
+     "multiplier": 1.67,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "130% wind damage to ALL enemies.",
-     "desc_id": "130% damage wind ke SEMUA musuh.",
+     "desc_en": "167% wind damage to ALL enemies.",
+     "desc_id": "167% damage wind ke SEMUA musuh.",
      "effects": {}
     }
    ],
@@ -1167,11 +1181,11 @@
      "mp_cost": 12,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.6,
+     "multiplier": 1.94,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "160% fire damage to one enemy.",
-     "desc_id": "160% damage fire ke satu musuh.",
+     "desc_en": "194% fire damage to one enemy.",
+     "desc_id": "194% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -1255,10 +1269,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +40% 2 turns.",
-     "desc_id": "Evasion diri +40% 2 giliran.",
+     "desc_en": "Self evasion +40% 2 turns. Then strikes one enemy for 199% damage.",
+     "desc_id": "Evasion diri +40% 2 giliran. Lalu menyerang satu musuh 199% damage.",
      "effects": {
-      "evasionPct": 0.4
+      "evasionPct": 0.4,
+      "hybridDmg": 1.99,
+      "hybridAoe": false
      }
     }
    ],
@@ -1346,7 +1362,7 @@
      "desc_id": "120% damage ke musuh acak x2.",
      "effects": {
       "hits": 2,
-      "mult2": 1.2
+      "mult2": 1.21
      }
     }
    ],
@@ -1425,11 +1441,11 @@
      "mp_cost": 11,
      "cooldown": 0,
      "type": "drain",
-     "multiplier": 1.3,
+     "multiplier": 1.84,
      "element": "shadow",
      "icon": "shadow",
-     "desc_en": "130% damage + heal self for half.",
-     "desc_id": "130% damage + sembuhkan diri setengahnya.",
+     "desc_en": "184% damage + heal self for half.",
+     "desc_id": "184% damage + sembuhkan diri setengahnya.",
      "effects": {}
     }
    ],
@@ -1510,11 +1526,11 @@
      "mp_cost": 11,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.9,
+     "multiplier": 1.94,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "190% wind damage to one enemy.",
-     "desc_id": "190% damage wind ke satu musuh.",
+     "desc_en": "194% wind damage to one enemy.",
+     "desc_id": "194% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -1596,10 +1612,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +15% for 2 turns.",
-     "desc_id": "ATK party +15% selama 2 giliran.",
+     "desc_en": "Party ATK +15% for 2 turns. Heals party 10% max HP.",
+     "desc_id": "ATK party +15% selama 2 giliran. Heal party 10% HP maks.",
      "effects": {
-      "buffPct": 0.15
+      "buffPct": 0.15,
+      "healPartyPct": 0.105
      }
     }
    ],
@@ -1763,11 +1780,11 @@
      "mp_cost": 11,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.8,
+     "multiplier": 1.94,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "180% earth damage to one enemy.",
-     "desc_id": "180% damage earth ke satu musuh.",
+     "desc_en": "194% earth damage to one enemy.",
+     "desc_id": "194% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -1848,11 +1865,11 @@
      "mp_cost": 14,
      "cooldown": 2,
      "type": "aoe",
-     "multiplier": 1.2,
+     "multiplier": 1.67,
      "element": "water",
      "icon": "water",
-     "desc_en": "120% water damage to ALL enemies.",
-     "desc_id": "120% damage water ke SEMUA musuh.",
+     "desc_en": "167% water damage to ALL enemies.",
+     "desc_id": "167% damage water ke SEMUA musuh.",
      "effects": {}
     }
    ],
@@ -1934,11 +1951,11 @@
      "mp_cost": 14,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.75,
+     "multiplier": 2.13,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "175% earth damage to one enemy.",
-     "desc_id": "175% damage earth ke satu musuh.",
+     "desc_en": "213% earth damage to one enemy.",
+     "desc_id": "213% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -2022,10 +2039,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +50% 2 turns.",
-     "desc_id": "Evasion diri +50% 2 giliran.",
+     "desc_en": "Self evasion +50% 2 turns. Then strikes one enemy for 218% damage.",
+     "desc_id": "Evasion diri +50% 2 giliran. Lalu menyerang satu musuh 218% damage.",
      "effects": {
-      "evasionPct": 0.5
+      "evasionPct": 0.5,
+      "hybridDmg": 2.18,
+      "hybridAoe": false
      }
     }
    ],
@@ -2104,11 +2123,11 @@
      "mp_cost": 13,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 2,
+     "multiplier": 2.13,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "200% wind damage to one enemy.",
-     "desc_id": "200% damage wind ke satu musuh.",
+     "desc_en": "213% wind damage to one enemy.",
+     "desc_id": "213% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -2190,10 +2209,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Party regenerates 8% HP per turn, 2 turns.",
-     "desc_id": "Party meregenerasi 8% HP per giliran, 2 giliran.",
+     "desc_en": "Party regenerates 8% HP per turn, 2 turns. Heals party 20% max HP.",
+     "desc_id": "Party meregenerasi 8% HP per giliran, 2 giliran. Heal party 20% HP maks.",
      "effects": {
-      "regenPct": 0.08
+      "regenPct": 0.08,
+      "healPartyPct": 0.207
      }
     }
    ],
@@ -2274,11 +2294,11 @@
      "mp_cost": 15,
      "cooldown": 3,
      "type": "aoe",
-     "multiplier": 1.3,
+     "multiplier": 1.67,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "130% fire damage to ALL enemies. burn 10/turn 2 turns.",
-     "desc_id": "130% damage fire ke SEMUA musuh. terbakar 10/giliran 2 giliran.",
+     "desc_en": "167% fire damage to ALL enemies. burn 10/turn 2 turns.",
+     "desc_id": "167% damage fire ke SEMUA musuh. terbakar 10/giliran 2 giliran.",
      "effects": {
       "burn": 10
      }
@@ -2362,11 +2382,11 @@
      "mp_cost": 13,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.85,
+     "multiplier": 2.13,
      "element": "light",
      "icon": "light",
-     "desc_en": "185% light damage to one enemy.",
-     "desc_id": "185% damage light ke satu musuh.",
+     "desc_en": "213% light damage to one enemy.",
+     "desc_id": "213% damage light ke satu musuh.",
      "effects": {}
     }
    ],
@@ -2451,10 +2471,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +20% for 2 turns.",
-     "desc_id": "Evasion party +20% selama 2 giliran.",
+     "desc_en": "Party evasion +20% for 2 turns. Heals party 11% max HP.",
+     "desc_id": "Evasion party +20% selama 2 giliran. Heal party 11% HP maks.",
      "effects": {
-      "evasionPct": 0.2
+      "evasionPct": 0.2,
+      "healPartyPct": 0.115
      }
     }
    ],
@@ -2621,10 +2642,11 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Shield ALL allies 15 + DEF up 2 turns.",
-     "desc_id": "Perisai SEMUA sekutu 15 + DEF naik 2 giliran.",
+     "desc_en": "Shield ALL allies 15 + DEF up 2 turns. Heals party 18% max HP.",
+     "desc_id": "Perisai SEMUA sekutu 15 + DEF naik 2 giliran. Heal party 18% HP maks.",
      "effects": {
-      "shield": 15
+      "shield": 15,
+      "healPartyPct": 0.189
      }
     }
    ],
@@ -2703,11 +2725,11 @@
      "mp_cost": 12,
      "cooldown": 2,
      "type": "aoe",
-     "multiplier": 1.2,
+     "multiplier": 1.38,
      "element": "water",
      "icon": "water",
-     "desc_en": "120% water damage to ALL enemies. target SPD -10% 2 turns.",
-     "desc_id": "120% damage water ke SEMUA musuh. SPD target -10% 2 giliran.",
+     "desc_en": "138% water damage to ALL enemies. target SPD -10% 2 turns.",
+     "desc_id": "138% damage water ke SEMUA musuh. SPD target -10% 2 giliran.",
      "effects": {
       "debuffSpd": 0.1
      }
@@ -2794,10 +2816,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party SPD +15% + MP +5, 2 turns.",
-     "desc_id": "SPD party +15% + MP +5, 2 giliran.",
+     "desc_en": "Party SPD +15% + MP +5, 2 turns. Heals party 10% max HP.",
+     "desc_id": "SPD party +15% + MP +5, 2 giliran. Heal party 10% HP maks.",
      "effects": {
-      "buffPct": 0.15
+      "buffPct": 0.15,
+      "healPartyPct": 0.105
      }
     }
    ],
@@ -2879,11 +2902,11 @@
      "mp_cost": 12,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.6,
+     "multiplier": 1.94,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "160% earth damage to one enemy.",
-     "desc_id": "160% damage earth ke satu musuh.",
+     "desc_en": "194% earth damage to one enemy.",
+     "desc_id": "194% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -2962,11 +2985,11 @@
      "mp_cost": 12,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.7,
+     "multiplier": 1.76,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "170% fire damage to one enemy.",
-     "desc_id": "170% damage fire ke satu musuh.",
+     "desc_en": "176% fire damage to one enemy.",
+     "desc_id": "176% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -3133,9 +3156,12 @@
      "multiplier": null,
      "element": null,
      "icon": "debuff",
-     "desc_en": "ALL enemies DEF and SPD down 2 turns.",
-     "desc_id": "SEMUA musuh DEF dan SPD turun 2 giliran.",
-     "effects": {}
+     "desc_en": "ALL enemies DEF and SPD down 2 turns. Also deals 152% damage to ALL enemies.",
+     "desc_id": "SEMUA musuh DEF dan SPD turun 2 giliran. Juga 152% damage ke SEMUA musuh.",
+     "effects": {
+      "hybridDmg": 1.52,
+      "hybridAoe": true
+     }
     }
    ],
    "backstory_en": "A hedge-witch the villages feared — until her curses were the only thing that slowed the thorns.",
@@ -3218,10 +3244,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +40% 2 turns.",
-     "desc_id": "Evasion diri +40% 2 giliran.",
+     "desc_en": "Self evasion +40% 2 turns. Then strikes one enemy for 180% damage.",
+     "desc_id": "Evasion diri +40% 2 giliran. Lalu menyerang satu musuh 180% damage.",
      "effects": {
-      "evasionPct": 0.4
+      "evasionPct": 0.4,
+      "hybridDmg": 1.8,
+      "hybridAoe": false
      }
     }
    ],
@@ -3303,11 +3331,12 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Party regenerates 5% HP per turn, 2 turns.",
-     "desc_id": "Party meregenerasi 5% HP per giliran, 2 giliran.",
+     "desc_en": "Party regenerates 5% HP per turn, 2 turns. Heals party 10% max HP.",
+     "desc_id": "Party meregenerasi 5% HP per giliran, 2 giliran. Heal party 10% HP maks.",
      "effects": {
       "regenPct": 0.05,
-      "mpGain": 8
+      "mpGain": 8,
+      "healPartyPct": 0.105
      }
     }
    ],
@@ -3386,11 +3415,11 @@
      "mp_cost": 12,
      "cooldown": 2,
      "type": "aoe",
-     "multiplier": 1.3,
+     "multiplier": 1.38,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "130% earth damage to ALL enemies.",
-     "desc_id": "130% damage earth ke SEMUA musuh.",
+     "desc_en": "138% earth damage to ALL enemies.",
+     "desc_id": "138% damage earth ke SEMUA musuh.",
      "effects": {}
     }
    ],
@@ -3469,11 +3498,11 @@
      "mp_cost": 12,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.7,
+     "multiplier": 1.76,
      "element": "light",
      "icon": "light",
-     "desc_en": "170% light damage to one enemy. target SPD -15% 2 turns.",
-     "desc_id": "170% damage light ke satu musuh. SPD target -15% 2 giliran.",
+     "desc_en": "176% light damage to one enemy. target SPD -15% 2 turns.",
+     "desc_id": "176% damage light ke satu musuh. SPD target -15% 2 giliran.",
      "effects": {
       "debuffSpd": 0.15
      }
@@ -3559,10 +3588,12 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Party DEF +15% for 2 turns.",
-     "desc_id": "DEF party +15% selama 2 giliran.",
+     "desc_en": "Party DEF +15% for 2 turns. Slam deals 131% damage to ALL enemies.",
+     "desc_id": "DEF party +15% selama 2 giliran. Hantaman 131% damage ke SEMUA musuh.",
      "effects": {
-      "buffPct": 0.15
+      "buffPct": 0.15,
+      "hybridDmg": 1.31,
+      "hybridAoe": true
      }
     }
    ],
@@ -3646,10 +3677,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +40% 2 turns.",
-     "desc_id": "Evasion diri +40% 2 giliran.",
+     "desc_en": "Self evasion +40% 2 turns. Then strikes one enemy for 180% damage.",
+     "desc_id": "Evasion diri +40% 2 giliran. Lalu menyerang satu musuh 180% damage.",
      "effects": {
-      "evasionPct": 0.4
+      "evasionPct": 0.4,
+      "hybridDmg": 1.8,
+      "hybridAoe": false
      }
     }
    ],
@@ -3728,11 +3761,11 @@
      "mp_cost": 11,
      "cooldown": 0,
      "type": "drain",
-     "multiplier": 1.3,
+     "multiplier": 1.84,
      "element": "shadow",
      "icon": "shadow",
-     "desc_en": "130% damage + heal self for half.",
-     "desc_id": "130% damage + sembuhkan diri setengahnya.",
+     "desc_en": "184% damage + heal self for half.",
+     "desc_id": "184% damage + sembuhkan diri setengahnya.",
      "effects": {}
     }
    ],
@@ -3814,10 +3847,11 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Shield one ally.",
-     "desc_id": "Perisai satu sekutu.",
+     "desc_en": "Shield one ally. Heals party 18% max HP.",
+     "desc_id": "Perisai satu sekutu. Heal party 18% HP maks.",
      "effects": {
-      "shield": 30
+      "shield": 30,
+      "healPartyPct": 0.189
      }
     }
    ],
@@ -3896,11 +3930,11 @@
      "mp_cost": 12,
      "cooldown": 2,
      "type": "aoe",
-     "multiplier": 1.15,
+     "multiplier": 1.38,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "115% wind damage to ALL enemies.",
-     "desc_id": "115% damage wind ke SEMUA musuh.",
+     "desc_en": "138% wind damage to ALL enemies.",
+     "desc_id": "138% damage wind ke SEMUA musuh.",
      "effects": {}
     }
    ],
@@ -3981,7 +4015,7 @@
      "mp_cost": 11,
      "cooldown": 3,
      "type": "healParty",
-     "multiplier": 0.15,
+     "multiplier": 0.25,
      "element": null,
      "icon": "heal",
      "desc_en": "Restore 15% max HP to ALL allies.",
@@ -4069,10 +4103,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +30% for 2 turns.",
-     "desc_id": "Evasion party +30% selama 2 giliran.",
+     "desc_en": "Party evasion +30% for 2 turns. Heals party 18% max HP.",
+     "desc_id": "Evasion party +30% selama 2 giliran. Heal party 18% HP maks.",
      "effects": {
-      "evasionPct": 0.3
+      "evasionPct": 0.3,
+      "healPartyPct": 0.189
      }
     }
    ],
@@ -4154,10 +4189,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +40% 2 turns.",
-     "desc_id": "Evasion diri +40% 2 giliran.",
+     "desc_en": "Self evasion +40% 2 turns. Then strikes one enemy for 199% damage.",
+     "desc_id": "Evasion diri +40% 2 giliran. Lalu menyerang satu musuh 199% damage.",
      "effects": {
-      "evasionPct": 0.4
+      "evasionPct": 0.4,
+      "hybridDmg": 1.99,
+      "hybridAoe": false
      }
     }
    ],
@@ -4241,10 +4278,12 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Party DEF +15% for 2 turns.",
-     "desc_id": "DEF party +15% selama 2 giliran.",
+     "desc_en": "Party DEF +15% for 2 turns. Slam deals 131% damage to ALL enemies.",
+     "desc_id": "DEF party +15% selama 2 giliran. Hantaman 131% damage ke SEMUA musuh.",
      "effects": {
-      "buffPct": 0.15
+      "buffPct": 0.15,
+      "hybridDmg": 1.31,
+      "hybridAoe": true
      }
     }
    ],
@@ -4408,11 +4447,11 @@
      "mp_cost": 9,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.4,
+     "multiplier": 1.76,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "140% earth damage to one enemy.",
-     "desc_id": "140% damage earth ke satu musuh.",
+     "desc_en": "176% earth damage to one enemy.",
+     "desc_id": "176% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -4494,10 +4533,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +25% for 2 turns.",
-     "desc_id": "Evasion party +25% selama 2 giliran.",
+     "desc_en": "Party evasion +25% for 2 turns. Heals party 17% max HP.",
+     "desc_id": "Evasion party +25% selama 2 giliran. Heal party 17% HP maks.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "healPartyPct": 0.171
      }
     }
    ],
@@ -4576,11 +4616,11 @@
      "mp_cost": 9,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.65,
+     "multiplier": 1.76,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "165% fire damage to one enemy.",
-     "desc_id": "165% damage fire ke satu musuh.",
+     "desc_en": "176% fire damage to one enemy.",
+     "desc_id": "176% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -4831,11 +4871,11 @@
      "mp_cost": 9,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.65,
+     "multiplier": 1.76,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "165% earth damage to one enemy.",
-     "desc_id": "165% damage earth ke satu musuh.",
+     "desc_en": "176% earth damage to one enemy.",
+     "desc_id": "176% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -4919,10 +4959,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +30% 2 turns.",
-     "desc_id": "Evasion diri +30% 2 giliran.",
+     "desc_en": "Self evasion +30% 2 turns. Then strikes one enemy for 180% damage.",
+     "desc_id": "Evasion diri +30% 2 giliran. Lalu menyerang satu musuh 180% damage.",
      "effects": {
-      "evasionPct": 0.3
+      "evasionPct": 0.3,
+      "hybridDmg": 1.8,
+      "hybridAoe": false
      }
     }
    ],
@@ -5004,10 +5046,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Cleanse one ally + regenerate 8% HP/turn, 2 turns.",
-     "desc_id": "Bersihkan satu sekutu + regenerasi 8% HP/giliran, 2 giliran.",
+     "desc_en": "Cleanse one ally + regenerate 8% HP/turn, 2 turns. Heals party 17% max HP.",
+     "desc_id": "Bersihkan satu sekutu + regenerasi 8% HP/giliran, 2 giliran. Heal party 17% HP maks.",
      "effects": {
-      "regenPct": 0.08
+      "regenPct": 0.08,
+      "healPartyPct": 0.171
      }
     }
    ],
@@ -5086,11 +5129,11 @@
      "mp_cost": 9,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.65,
+     "multiplier": 1.76,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "165% wind damage to one enemy.",
-     "desc_id": "165% damage wind ke satu musuh.",
+     "desc_en": "176% wind damage to one enemy.",
+     "desc_id": "176% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -5174,10 +5217,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +30% 2 turns.",
-     "desc_id": "Evasion diri +30% 2 giliran.",
+     "desc_en": "Self evasion +30% 2 turns. Then strikes one enemy for 180% damage.",
+     "desc_id": "Evasion diri +30% 2 giliran. Lalu menyerang satu musuh 180% damage.",
      "effects": {
-      "evasionPct": 0.3
+      "evasionPct": 0.3,
+      "hybridDmg": 1.8,
+      "hybridAoe": false
      }
     }
    ],
@@ -5259,10 +5304,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "One ally regenerates 8% HP/turn, 2 turns.",
-     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran.",
+     "desc_en": "One ally regenerates 8% HP/turn, 2 turns. Heals party 15% max HP.",
+     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran. Heal party 15% HP maks.",
      "effects": {
-      "regenPct": 0.08
+      "regenPct": 0.08,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -5343,11 +5389,11 @@
      "mp_cost": 8,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.2,
+     "multiplier": 1.57,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "120% earth damage to one enemy.",
-     "desc_id": "120% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -5426,11 +5472,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "145% fire damage to one enemy.",
-     "desc_id": "145% damage fire ke satu musuh.",
+     "desc_en": "157% fire damage to one enemy.",
+     "desc_id": "157% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -5514,10 +5560,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +10% for 2 turns.",
-     "desc_id": "ATK party +10% selama 2 giliran.",
+     "desc_en": "Party ATK +10% for 2 turns. Heals party 9% max HP.",
+     "desc_id": "ATK party +10% selama 2 giliran. Heal party 9% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.095
      }
     }
    ],
@@ -5599,10 +5646,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +25% 2 turns.",
-     "desc_id": "Evasion diri +25% 2 giliran.",
+     "desc_en": "Self evasion +25% 2 turns. Then strikes one enemy for 161% damage.",
+     "desc_id": "Evasion diri +25% 2 giliran. Lalu menyerang satu musuh 161% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 1.61,
+      "hybridAoe": false
      }
     }
    ],
@@ -5681,11 +5730,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "light",
      "icon": "light",
-     "desc_en": "145% light damage to one enemy.",
-     "desc_id": "145% damage light ke satu musuh.",
+     "desc_en": "157% light damage to one enemy.",
+     "desc_id": "157% damage light ke satu musuh.",
      "effects": {}
     }
    ],
@@ -5764,11 +5813,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "145% earth damage to one enemy.",
-     "desc_id": "145% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -5850,9 +5899,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Cleanse one ally of debuffs.",
-     "desc_id": "Bersihkan debuff satu sekutu.",
-     "effects": {}
+     "desc_en": "Cleanse one ally of debuffs. Heals party 17% max HP.",
+     "desc_id": "Bersihkan debuff satu sekutu. Heal party 17% HP maks.",
+     "effects": {
+      "healPartyPct": 0.171
+     }
     }
    ],
    "backstory_en": "A laundress who washes the party's cloaks between battles.",
@@ -5930,11 +5981,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "shadow",
      "icon": "shadow",
-     "desc_en": "145% shadow damage to one enemy.",
-     "desc_id": "145% damage shadow ke satu musuh.",
+     "desc_en": "157% shadow damage to one enemy.",
+     "desc_id": "157% damage shadow ke satu musuh.",
      "effects": {}
     }
    ],
@@ -6015,11 +6066,11 @@
      "mp_cost": 8,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.2,
+     "multiplier": 1.76,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "120% fire damage to one enemy.",
-     "desc_id": "120% damage fire ke satu musuh.",
+     "desc_en": "176% fire damage to one enemy.",
+     "desc_id": "176% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -6100,7 +6151,7 @@
      "mp_cost": 8,
      "cooldown": 3,
      "type": "healParty",
-     "multiplier": 0.1,
+     "multiplier": 0.23,
      "element": null,
      "icon": "heal",
      "desc_en": "Restore 10% max HP to ALL allies.",
@@ -6183,11 +6234,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "145% wind damage to one enemy.",
-     "desc_id": "145% damage wind ke satu musuh.",
+     "desc_en": "157% wind damage to one enemy.",
+     "desc_id": "157% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -6269,11 +6320,12 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "One ally regenerates 8% HP/turn, 2 turns.",
-     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran.",
+     "desc_en": "One ally regenerates 8% HP/turn, 2 turns. Heals party 15% max HP.",
+     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran. Heal party 15% HP maks.",
      "effects": {
       "regenPct": 0.08,
-      "mpGain": 5
+      "mpGain": 5,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -6352,11 +6404,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "145% fire damage to one enemy.",
-     "desc_id": "145% damage fire ke satu musuh.",
+     "desc_en": "157% fire damage to one enemy.",
+     "desc_id": "157% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -6440,10 +6492,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party SPD +10% + MP +5, 2 turns.",
-     "desc_id": "SPD party +10% + MP +5, 2 giliran.",
+     "desc_en": "Party SPD +10% + MP +5, 2 turns. Heals party 8% max HP.",
+     "desc_id": "SPD party +10% + MP +5, 2 giliran. Heal party 8% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.085
      }
     }
    ],
@@ -6525,10 +6578,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +25% 2 turns.",
-     "desc_id": "Evasion diri +25% 2 giliran.",
+     "desc_en": "Self evasion +25% 2 turns. Then strikes one enemy for 161% damage.",
+     "desc_id": "Evasion diri +25% 2 giliran. Lalu menyerang satu musuh 161% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 1.61,
+      "hybridAoe": false
      }
     }
    ],
@@ -6609,11 +6664,11 @@
      "mp_cost": 8,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.2,
+     "multiplier": 1.57,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "120% earth damage to one enemy.",
-     "desc_id": "120% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -6692,11 +6747,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "145% fire damage to one enemy.",
-     "desc_id": "145% damage fire ke satu musuh.",
+     "desc_en": "157% fire damage to one enemy.",
+     "desc_id": "157% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -6778,11 +6833,12 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "One ally regenerates 8% HP/turn, 2 turns.",
-     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran.",
+     "desc_en": "One ally regenerates 8% HP/turn, 2 turns. Heals party 15% max HP.",
+     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran. Heal party 15% HP maks.",
      "effects": {
       "regenPct": 0.08,
-      "mpGain": 5
+      "mpGain": 5,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -6866,9 +6922,12 @@
      "multiplier": null,
      "element": null,
      "icon": "debuff",
-     "desc_en": "Target SPD -15% for 2 turns.",
-     "desc_id": "SPD target -15% selama 2 giliran.",
-     "effects": {}
+     "desc_en": "Target SPD -15% for 2 turns. Also deals 138% damage to one enemy.",
+     "desc_id": "SPD target -15% selama 2 giliran. Juga 138% damage ke satu musuh.",
+     "effects": {
+      "hybridDmg": 1.38,
+      "hybridAoe": false
+     }
     }
    ],
    "backstory_en": "A retired schoolmistress; her glare still stops fights cold.",
@@ -6949,10 +7008,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +25% 2 turns.",
-     "desc_id": "Evasion diri +25% 2 giliran.",
+     "desc_en": "Self evasion +25% 2 turns. Then strikes one enemy for 161% damage.",
+     "desc_id": "Evasion diri +25% 2 giliran. Lalu menyerang satu musuh 161% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 1.61,
+      "hybridAoe": false
      }
     }
    ],
@@ -7031,11 +7092,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "145% earth damage to one enemy.",
-     "desc_id": "145% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -7116,7 +7177,7 @@
      "mp_cost": 8,
      "cooldown": 3,
      "type": "healParty",
-     "multiplier": 0.1,
+     "multiplier": 0.2,
      "element": null,
      "icon": "heal",
      "desc_en": "Restore 10% max HP to ALL allies.",
@@ -7289,10 +7350,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +25% 2 turns.",
-     "desc_id": "Evasion diri +25% 2 giliran.",
+     "desc_en": "Self evasion +25% 2 turns. Then strikes one enemy for 161% damage.",
+     "desc_id": "Evasion diri +25% 2 giliran. Lalu menyerang satu musuh 161% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 1.61,
+      "hybridAoe": false
      }
     }
    ],
@@ -7371,11 +7434,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "145% wind damage to one enemy.",
-     "desc_id": "145% damage wind ke satu musuh.",
+     "desc_en": "157% wind damage to one enemy.",
+     "desc_id": "157% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -7454,11 +7517,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "water",
      "icon": "water",
-     "desc_en": "145% water damage to one enemy.",
-     "desc_id": "145% damage water ke satu musuh.",
+     "desc_en": "157% water damage to one enemy.",
+     "desc_id": "157% damage water ke satu musuh.",
      "effects": {}
     }
    ],
@@ -7539,11 +7602,11 @@
      "mp_cost": 8,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.2,
+     "multiplier": 1.57,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "120% earth damage to one enemy.",
-     "desc_id": "120% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -7625,10 +7688,11 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Shield one ally.",
-     "desc_id": "Perisai satu sekutu.",
+     "desc_en": "Shield one ally. Heals party 17% max HP.",
+     "desc_id": "Perisai satu sekutu. Heal party 17% HP maks.",
      "effects": {
-      "shield": 15
+      "shield": 15,
+      "healPartyPct": 0.171
      }
     }
    ],
@@ -7707,11 +7771,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "145% fire damage to one enemy.",
-     "desc_id": "145% damage fire ke satu musuh.",
+     "desc_en": "157% fire damage to one enemy.",
+     "desc_id": "157% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -7795,10 +7859,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +10% for 2 turns.",
-     "desc_id": "ATK party +10% selama 2 giliran.",
+     "desc_en": "Party ATK +10% for 2 turns. Heals party 9% max HP.",
+     "desc_id": "ATK party +10% selama 2 giliran. Heal party 9% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.095
      }
     }
    ],
@@ -7877,11 +7942,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "shadow",
      "icon": "shadow",
-     "desc_en": "145% shadow damage to one enemy.",
-     "desc_id": "145% damage shadow ke satu musuh.",
+     "desc_en": "157% shadow damage to one enemy.",
+     "desc_id": "157% damage shadow ke satu musuh.",
      "effects": {}
     }
    ],
@@ -7963,10 +8028,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +20% for 2 turns.",
-     "desc_id": "Evasion party +20% selama 2 giliran.",
+     "desc_en": "Party evasion +20% for 2 turns. Heals party 15% max HP.",
+     "desc_id": "Evasion party +20% selama 2 giliran. Heal party 15% HP maks.",
      "effects": {
-      "evasionPct": 0.2
+      "evasionPct": 0.2,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -8045,11 +8111,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "145% earth damage to one enemy.",
-     "desc_id": "145% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -8130,11 +8196,11 @@
      "mp_cost": 8,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.2,
+     "multiplier": 1.57,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "120% fire damage to one enemy.",
-     "desc_id": "120% damage fire ke satu musuh.",
+     "desc_en": "157% fire damage to one enemy.",
+     "desc_id": "157% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -8216,10 +8282,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +25% 2 turns.",
-     "desc_id": "Evasion diri +25% 2 giliran.",
+     "desc_en": "Self evasion +25% 2 turns. Then strikes one enemy for 161% damage.",
+     "desc_id": "Evasion diri +25% 2 giliran. Lalu menyerang satu musuh 161% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 1.61,
+      "hybridAoe": false
      }
     }
    ],
@@ -8298,11 +8366,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "light",
      "icon": "light",
-     "desc_en": "145% light damage to one enemy.",
-     "desc_id": "145% damage light ke satu musuh.",
+     "desc_en": "157% light damage to one enemy.",
+     "desc_id": "157% damage light ke satu musuh.",
      "effects": {}
     }
    ],
@@ -8386,10 +8454,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +10% for 2 turns.",
-     "desc_id": "Evasion party +10% selama 2 giliran.",
+     "desc_en": "Party evasion +10% for 2 turns. Heals party 8% max HP.",
+     "desc_id": "Evasion party +10% selama 2 giliran. Heal party 8% HP maks.",
      "effects": {
-      "evasionPct": 0.1
+      "evasionPct": 0.1,
+      "healPartyPct": 0.085
      }
     }
    ],
@@ -8555,11 +8624,11 @@
      "mp_cost": 8,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.2,
+     "multiplier": 1.57,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "120% earth damage to one enemy.",
-     "desc_id": "120% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -8638,11 +8707,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "145% wind damage to one enemy.",
-     "desc_id": "145% damage wind ke satu musuh.",
+     "desc_en": "157% wind damage to one enemy.",
+     "desc_id": "157% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -8726,9 +8795,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Cleanse one ally of debuffs.",
-     "desc_id": "Bersihkan debuff satu sekutu.",
-     "effects": {}
+     "desc_en": "Cleanse one ally of debuffs. Heals party 8% max HP.",
+     "desc_id": "Bersihkan debuff satu sekutu. Heal party 8% HP maks.",
+     "effects": {
+      "healPartyPct": 0.085
+     }
     }
    ],
    "backstory_en": "A scrub-girl who keeps the barracks clean and the gossip cleaner.",
@@ -8809,10 +8880,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "One ally regenerates 8% HP/turn, 2 turns.",
-     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran.",
+     "desc_en": "One ally regenerates 8% HP/turn, 2 turns. Heals party 15% max HP.",
+     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran. Heal party 15% HP maks.",
      "effects": {
-      "regenPct": 0.08
+      "regenPct": 0.08,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -8891,11 +8963,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "145% earth damage to one enemy.",
-     "desc_id": "145% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -8974,11 +9046,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "shadow",
      "icon": "shadow",
-     "desc_en": "145% shadow damage to one enemy.",
-     "desc_id": "145% damage shadow ke satu musuh.",
+     "desc_en": "157% shadow damage to one enemy.",
+     "desc_id": "157% damage shadow ke satu musuh.",
      "effects": {}
     }
    ],
@@ -9059,7 +9131,7 @@
      "mp_cost": 8,
      "cooldown": 3,
      "type": "healParty",
-     "multiplier": 0.1,
+     "multiplier": 0.2,
      "element": null,
      "icon": "heal",
      "desc_en": "Restore 10% max HP to ALL allies.",
@@ -9142,11 +9214,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "145% wind damage to one enemy.",
-     "desc_id": "145% damage wind ke satu musuh.",
+     "desc_en": "157% wind damage to one enemy.",
+     "desc_id": "157% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -9225,11 +9297,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "water",
      "icon": "water",
-     "desc_en": "145% water damage to one enemy.",
-     "desc_id": "145% damage water ke satu musuh.",
+     "desc_en": "157% water damage to one enemy.",
+     "desc_id": "157% damage water ke satu musuh.",
      "effects": {}
     }
    ],
@@ -9313,10 +9385,12 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Self shield 20 + DEF up 2 turns.",
-     "desc_id": "Perisai diri 20 + DEF naik 2 giliran.",
+     "desc_en": "Self shield 20 + DEF up 2 turns. Slam deals 119% damage to ALL enemies.",
+     "desc_id": "Perisai diri 20 + DEF naik 2 giliran. Hantaman 119% damage ke SEMUA musuh.",
      "effects": {
-      "shield": 20
+      "shield": 20,
+      "hybridDmg": 1.19,
+      "hybridAoe": true
      }
     }
    ],
@@ -9400,10 +9474,11 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Party DEF +10% for 2 turns.",
-     "desc_id": "DEF party +10% selama 2 giliran.",
+     "desc_en": "Party DEF +10% for 2 turns. Heals party 8% max HP.",
+     "desc_id": "DEF party +10% selama 2 giliran. Heal party 8% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.085
      }
     }
    ],
@@ -9572,9 +9647,12 @@
      "multiplier": null,
      "element": null,
      "icon": "debuff",
-     "desc_en": "ALL enemies DEF and SPD down 2 turns.",
-     "desc_id": "SEMUA musuh DEF dan SPD turun 2 giliran.",
-     "effects": {}
+     "desc_en": "ALL enemies DEF and SPD down 2 turns. Also deals 181% damage to ALL enemies.",
+     "desc_id": "SEMUA musuh DEF dan SPD turun 2 giliran. Juga 181% damage ke SEMUA musuh.",
+     "effects": {
+      "hybridDmg": 1.81,
+      "hybridAoe": true
+     }
     }
    ],
    "backstory_en": "Founder-prophet of the Twilight Cult who sold his own shadow to the Hollow King. Bound by an academy seal, he now fights for the party to steal the Dawn Crown first.",
@@ -9655,11 +9733,11 @@
      "mp_cost": 13,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.85,
+     "multiplier": 2.13,
      "element": "fire",
      "icon": "light",
-     "desc_en": "185% light damage to one enemy.",
-     "desc_id": "185% damage light ke satu musuh.",
+     "desc_en": "213% light damage to one enemy.",
+     "desc_id": "213% damage light ke satu musuh.",
      "effects": {}
     }
    ],
@@ -9738,11 +9816,11 @@
      "mp_cost": 13,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 2,
+     "multiplier": 2.13,
      "element": "shadow",
      "icon": "wind",
-     "desc_en": "200% wind damage to one enemy.",
-     "desc_id": "200% damage wind ke satu musuh.",
+     "desc_en": "213% wind damage to one enemy.",
+     "desc_id": "213% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -9827,10 +9905,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +20% for 2 turns.",
-     "desc_id": "Evasion party +20% selama 2 giliran.",
+     "desc_en": "Party evasion +20% for 2 turns. Heals party 11% max HP.",
+     "desc_id": "Evasion party +20% selama 2 giliran. Heal party 11% HP maks.",
      "effects": {
-      "evasionPct": 0.2
+      "evasionPct": 0.2,
+      "healPartyPct": 0.115
      }
     }
    ],
@@ -9912,10 +9991,11 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Shield ALL allies 15 + DEF up 2 turns.",
-     "desc_id": "Perisai SEMUA sekutu 15 + DEF naik 2 giliran.",
+     "desc_en": "Shield ALL allies 15 + DEF up 2 turns. Heals party 20% max HP.",
+     "desc_id": "Perisai SEMUA sekutu 15 + DEF naik 2 giliran. Heal party 20% HP maks.",
      "effects": {
-      "shield": 15
+      "shield": 15,
+      "healPartyPct": 0.207
      }
     }
    ],
@@ -9999,10 +10079,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +25% for 2 turns.",
-     "desc_id": "Evasion party +25% selama 2 giliran.",
+     "desc_en": "Party evasion +25% for 2 turns. Then strikes one enemy for 218% damage.",
+     "desc_id": "Evasion party +25% selama 2 giliran. Lalu menyerang satu musuh 218% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 2.18,
+      "hybridAoe": false
      }
     }
    ],
@@ -10086,10 +10168,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +50% 2 turns.",
-     "desc_id": "Evasion diri +50% 2 giliran.",
+     "desc_en": "Self evasion +50% 2 turns. Then strikes one enemy for 218% damage.",
+     "desc_id": "Evasion diri +50% 2 giliran. Lalu menyerang satu musuh 218% damage.",
      "effects": {
-      "evasionPct": 0.5
+      "evasionPct": 0.5,
+      "hybridDmg": 2.18,
+      "hybridAoe": false
      }
     }
    ],
@@ -10170,11 +10254,11 @@
      "mp_cost": 15,
      "cooldown": 3,
      "type": "aoe",
-     "multiplier": 1.3,
+     "multiplier": 1.67,
      "element": "shadow",
      "icon": "fire",
-     "desc_en": "130% fire damage to ALL enemies. burn 10/turn 2 turns.",
-     "desc_id": "130% damage fire ke SEMUA musuh. terbakar 10/giliran 2 giliran.",
+     "desc_en": "167% fire damage to ALL enemies. burn 10/turn 2 turns.",
+     "desc_id": "167% damage fire ke SEMUA musuh. terbakar 10/giliran 2 giliran.",
      "effects": {
       "burn": 10
      }
@@ -10258,11 +10342,11 @@
      "mp_cost": 13,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.85,
+     "multiplier": 2.13,
      "element": "light",
      "icon": "light",
-     "desc_en": "185% light damage to one enemy.",
-     "desc_id": "185% damage light ke satu musuh.",
+     "desc_en": "213% light damage to one enemy.",
+     "desc_id": "213% damage light ke satu musuh.",
      "effects": {}
     }
    ],
@@ -10347,10 +10431,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +20% for 2 turns.",
-     "desc_id": "Evasion party +20% selama 2 giliran.",
+     "desc_en": "Party evasion +20% for 2 turns. Heals party 11% max HP.",
+     "desc_id": "Evasion party +20% selama 2 giliran. Heal party 11% HP maks.",
      "effects": {
-      "evasionPct": 0.2
+      "evasionPct": 0.2,
+      "healPartyPct": 0.115
      }
     }
    ],
@@ -10438,7 +10523,7 @@
      "desc_id": "120% damage ke musuh acak x2.",
      "effects": {
       "hits": 2,
-      "mult2": 1.2
+      "mult2": 1.32
      }
     }
    ],
@@ -10517,11 +10602,11 @@
      "mp_cost": 11,
      "cooldown": 0,
      "type": "drain",
-     "multiplier": 1.3,
+     "multiplier": 1.84,
      "element": "fire",
      "icon": "shadow",
-     "desc_en": "130% damage + heal self for half.",
-     "desc_id": "130% damage + sembuhkan diri setengahnya.",
+     "desc_en": "184% damage + heal self for half.",
+     "desc_id": "184% damage + sembuhkan diri setengahnya.",
      "effects": {}
     }
    ],
@@ -10602,11 +10687,11 @@
      "mp_cost": 11,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.9,
+     "multiplier": 1.94,
      "element": "void",
      "icon": "wind",
-     "desc_en": "190% wind damage to one enemy.",
-     "desc_id": "190% damage wind ke satu musuh.",
+     "desc_en": "194% wind damage to one enemy.",
+     "desc_id": "194% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -10688,10 +10773,11 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Shield ALL allies 15 + DEF up 2 turns.",
-     "desc_id": "Perisai SEMUA sekutu 15 + DEF naik 2 giliran.",
+     "desc_en": "Shield ALL allies 15 + DEF up 2 turns. Heals party 18% max HP.",
+     "desc_id": "Perisai SEMUA sekutu 15 + DEF naik 2 giliran. Heal party 18% HP maks.",
      "effects": {
-      "shield": 15
+      "shield": 15,
+      "healPartyPct": 0.189
      }
     }
    ],
@@ -10775,10 +10861,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +40% 2 turns.",
-     "desc_id": "Evasion diri +40% 2 giliran.",
+     "desc_en": "Self evasion +40% 2 turns. Then strikes one enemy for 199% damage.",
+     "desc_id": "Evasion diri +40% 2 giliran. Lalu menyerang satu musuh 199% damage.",
      "effects": {
-      "evasionPct": 0.4
+      "evasionPct": 0.4,
+      "hybridDmg": 1.99,
+      "hybridAoe": false
      }
     }
    ],
@@ -10860,10 +10948,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +15% for 2 turns.",
-     "desc_id": "ATK party +15% selama 2 giliran.",
+     "desc_en": "Party ATK +15% for 2 turns. Heals party 10% max HP.",
+     "desc_id": "ATK party +15% selama 2 giliran. Heal party 10% HP maks.",
      "effects": {
-      "buffPct": 0.15
+      "buffPct": 0.15,
+      "healPartyPct": 0.105
      }
     }
    ],
@@ -10947,9 +11036,12 @@
      "multiplier": null,
      "element": null,
      "icon": "debuff",
-     "desc_en": "Target SPD -15% for 2 turns.",
-     "desc_id": "SPD target -15% selama 2 giliran.",
-     "effects": {}
+     "desc_en": "Target SPD -15% for 2 turns. Also deals 152% damage to one enemy.",
+     "desc_id": "SPD target -15% selama 2 giliran. Juga 152% damage ke satu musuh.",
+     "effects": {
+      "hybridDmg": 1.52,
+      "hybridAoe": false
+     }
     }
    ],
    "backstory_en": "Dorian's former partner, sent to finish his contract on Lyra. She defected after tasting the rectorate's poison meant for her own cup.",
@@ -11027,11 +11119,11 @@
      "mp_cost": 11,
      "cooldown": 0,
      "type": "drain",
-     "multiplier": 1.3,
+     "multiplier": 1.84,
      "element": "light",
      "icon": "shadow",
-     "desc_en": "130% damage + heal self for half.",
-     "desc_id": "130% damage + sembuhkan diri setengahnya.",
+     "desc_en": "184% damage + heal self for half.",
+     "desc_id": "184% damage + sembuhkan diri setengahnya.",
      "effects": {}
     }
    ],
@@ -11116,10 +11208,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party SPD +15% + MP +5, 2 turns.",
-     "desc_id": "SPD party +15% + MP +5, 2 giliran.",
+     "desc_en": "Party SPD +15% + MP +5, 2 turns. Heals party 10% max HP.",
+     "desc_id": "SPD party +15% + MP +5, 2 giliran. Heal party 10% HP maks.",
      "effects": {
-      "buffPct": 0.15
+      "buffPct": 0.15,
+      "healPartyPct": 0.105
      }
     }
    ],
@@ -11203,10 +11296,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +40% 2 turns.",
-     "desc_id": "Evasion diri +40% 2 giliran.",
+     "desc_en": "Self evasion +40% 2 turns. Then strikes one enemy for 199% damage.",
+     "desc_id": "Evasion diri +40% 2 giliran. Lalu menyerang satu musuh 199% damage.",
      "effects": {
-      "evasionPct": 0.4
+      "evasionPct": 0.4,
+      "hybridDmg": 1.99,
+      "hybridAoe": false
      }
     }
    ],
@@ -11288,11 +11383,11 @@
      "mp_cost": 12,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.6,
+     "multiplier": 1.94,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "160% earth damage to one enemy.",
-     "desc_id": "160% damage earth ke satu musuh.",
+     "desc_en": "194% earth damage to one enemy.",
+     "desc_id": "194% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -11371,11 +11466,11 @@
      "mp_cost": 11,
      "cooldown": 0,
      "type": "drain",
-     "multiplier": 1.3,
+     "multiplier": 1.84,
      "element": "fire",
      "icon": "shadow",
-     "desc_en": "130% damage + heal self for half.",
-     "desc_id": "130% damage + sembuhkan diri setengahnya.",
+     "desc_en": "184% damage + heal self for half.",
+     "desc_id": "184% damage + sembuhkan diri setengahnya.",
      "effects": {}
     }
    ],
@@ -11454,11 +11549,11 @@
      "mp_cost": 11,
      "cooldown": 0,
      "type": "drain",
-     "multiplier": 1.3,
+     "multiplier": 1.84,
      "element": "water",
      "icon": "shadow",
-     "desc_en": "130% damage + heal self for half.",
-     "desc_id": "130% damage + sembuhkan diri setengahnya.",
+     "desc_en": "184% damage + heal self for half.",
+     "desc_id": "184% damage + sembuhkan diri setengahnya.",
      "effects": {}
     }
    ],
@@ -11546,7 +11641,7 @@
      "desc_id": "120% damage ke musuh acak x2.",
      "effects": {
       "hits": 2,
-      "mult2": 1.2
+      "mult2": 1.21
      }
     }
    ],
@@ -11630,9 +11725,12 @@
      "multiplier": null,
      "element": null,
      "icon": "debuff",
-     "desc_en": "Target SPD -15% for 2 turns.",
-     "desc_id": "SPD target -15% selama 2 giliran.",
-     "effects": {}
+     "desc_en": "Target SPD -15% for 2 turns. Also deals 152% damage to one enemy.",
+     "desc_id": "SPD target -15% selama 2 giliran. Juga 152% damage ke satu musuh.",
+     "effects": {
+      "hybridDmg": 1.52,
+      "hybridAoe": false
+     }
     }
    ],
    "backstory_en": "Hester, Sorcha, and Nora's cousin who speaks with the dead of Greyacre. The cult pays her; the dead tell her to warn the party.",
@@ -11712,11 +11810,11 @@
      "mp_cost": 11,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.9,
+     "multiplier": 1.94,
      "element": "wind",
      "icon": "wind",
-     "desc_en": "190% wind damage to one enemy.",
-     "desc_id": "190% damage wind ke satu musuh.",
+     "desc_en": "194% wind damage to one enemy.",
+     "desc_id": "194% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -11801,10 +11899,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party SPD +15% + MP +5, 2 turns.",
-     "desc_id": "SPD party +15% + MP +5, 2 giliran.",
+     "desc_en": "Party SPD +15% + MP +5, 2 turns. Heals party 10% max HP.",
+     "desc_id": "SPD party +15% + MP +5, 2 giliran. Heal party 10% HP maks.",
      "effects": {
-      "buffPct": 0.15
+      "buffPct": 0.15,
+      "healPartyPct": 0.105
      }
     }
    ],
@@ -11883,11 +11982,11 @@
      "mp_cost": 11,
      "cooldown": 0,
      "type": "drain",
-     "multiplier": 1.3,
+     "multiplier": 1.84,
      "element": "shadow",
      "icon": "shadow",
-     "desc_en": "130% damage + heal self for half.",
-     "desc_id": "130% damage + sembuhkan diri setengahnya.",
+     "desc_en": "184% damage + heal self for half.",
+     "desc_id": "184% damage + sembuhkan diri setengahnya.",
      "effects": {}
     }
    ],
@@ -11968,11 +12067,11 @@
      "mp_cost": 11,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.9,
+     "multiplier": 1.94,
      "element": "fire",
      "icon": "wind",
-     "desc_en": "190% wind damage to one enemy.",
-     "desc_id": "190% damage wind ke satu musuh.",
+     "desc_en": "194% wind damage to one enemy.",
+     "desc_id": "194% damage wind ke satu musuh.",
      "effects": {}
     }
    ],
@@ -12054,10 +12153,11 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Shield ALL allies 15 + DEF up 2 turns.",
-     "desc_id": "Perisai SEMUA sekutu 15 + DEF naik 2 giliran.",
+     "desc_en": "Shield ALL allies 15 + DEF up 2 turns. Heals party 18% max HP.",
+     "desc_id": "Perisai SEMUA sekutu 15 + DEF naik 2 giliran. Heal party 18% HP maks.",
      "effects": {
-      "shield": 15
+      "shield": 15,
+      "healPartyPct": 0.189
      }
     }
    ],
@@ -12141,9 +12241,12 @@
      "multiplier": null,
      "element": null,
      "icon": "debuff",
-     "desc_en": "Target SPD -15% for 2 turns.",
-     "desc_id": "SPD target -15% selama 2 giliran.",
-     "effects": {}
+     "desc_en": "Target SPD -15% for 2 turns. Also deals 152% damage to one enemy.",
+     "desc_id": "SPD target -15% selama 2 giliran. Juga 152% damage ke satu musuh.",
+     "effects": {
+      "hybridDmg": 1.52,
+      "hybridAoe": false
+     }
     }
    ],
    "backstory_en": "Osric, Vesper, and Hilda's brother, planted in the Twilight Cult by the council. Morvain knows, and feeds him lies to carry home.",
@@ -12226,10 +12329,12 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Self shield 20 + DEF up 2 turns.",
-     "desc_id": "Perisai diri 20 + DEF naik 2 giliran.",
+     "desc_en": "Self shield 20 + DEF up 2 turns. Slam deals 119% damage to ALL enemies.",
+     "desc_id": "Perisai diri 20 + DEF naik 2 giliran. Hantaman 119% damage ke SEMUA musuh.",
      "effects": {
-      "shield": 20
+      "shield": 20,
+      "hybridDmg": 1.19,
+      "hybridAoe": true
      }
     }
    ],
@@ -12483,10 +12588,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +30% 2 turns.",
-     "desc_id": "Evasion diri +30% 2 giliran.",
+     "desc_en": "Self evasion +30% 2 turns. Then strikes one enemy for 180% damage.",
+     "desc_id": "Evasion diri +30% 2 giliran. Lalu menyerang satu musuh 180% damage.",
      "effects": {
-      "evasionPct": 0.3
+      "evasionPct": 0.3,
+      "hybridDmg": 1.8,
+      "hybridAoe": false
      }
     }
    ],
@@ -12653,10 +12760,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +10% for 2 turns.",
-     "desc_id": "ATK party +10% selama 2 giliran.",
+     "desc_en": "Party ATK +10% for 2 turns. Heals party 9% max HP.",
+     "desc_id": "ATK party +10% selama 2 giliran. Heal party 9% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.095
      }
     }
    ],
@@ -12740,10 +12848,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +10% for 2 turns.",
-     "desc_id": "ATK party +10% selama 2 giliran.",
+     "desc_en": "Party ATK +10% for 2 turns. Heals party 9% max HP.",
+     "desc_id": "ATK party +10% selama 2 giliran. Heal party 9% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.095
      }
     }
    ],
@@ -12827,10 +12936,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +40% 2 turns.",
-     "desc_id": "Evasion diri +40% 2 giliran.",
+     "desc_en": "Self evasion +40% 2 turns. Then strikes one enemy for 180% damage.",
+     "desc_id": "Evasion diri +40% 2 giliran. Lalu menyerang satu musuh 180% damage.",
      "effects": {
-      "evasionPct": 0.4
+      "evasionPct": 0.4,
+      "hybridDmg": 1.8,
+      "hybridAoe": false
      }
     }
    ],
@@ -12995,9 +13106,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Cleanse one ally of debuffs.",
-     "desc_id": "Bersihkan debuff satu sekutu.",
-     "effects": {}
+     "desc_en": "Cleanse one ally of debuffs. Heals party 17% max HP.",
+     "desc_id": "Bersihkan debuff satu sekutu. Heal party 17% HP maks.",
+     "effects": {
+      "healPartyPct": 0.171
+     }
     }
    ],
    "backstory_en": "Brunhild's sister who patches miners and once amputated a thornbound arm to save the miner inside it.",
@@ -13080,10 +13193,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +30% 2 turns.",
-     "desc_id": "Evasion diri +30% 2 giliran.",
+     "desc_en": "Self evasion +30% 2 turns. Then strikes one enemy for 180% damage.",
+     "desc_id": "Evasion diri +30% 2 giliran. Lalu menyerang satu musuh 180% damage.",
      "effects": {
-      "evasionPct": 0.3
+      "evasionPct": 0.3,
+      "hybridDmg": 1.8,
+      "hybridAoe": false
      }
     }
    ],
@@ -13165,9 +13280,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Cleanse one ally of debuffs.",
-     "desc_id": "Bersihkan debuff satu sekutu.",
-     "effects": {}
+     "desc_en": "Cleanse one ally of debuffs. Heals party 17% max HP.",
+     "desc_id": "Bersihkan debuff satu sekutu. Heal party 17% HP maks.",
+     "effects": {
+      "healPartyPct": 0.171
+     }
     }
    ],
    "backstory_en": "Isolte and Ragnar's cousin who freezes wounds shut and thaws frozen hearts with soup and stubbornness.",
@@ -13250,10 +13367,12 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Self shield 20 + DEF up 2 turns.",
-     "desc_id": "Perisai diri 20 + DEF naik 2 giliran.",
+     "desc_en": "Self shield 20 + DEF up 2 turns. Slam deals 119% damage to ALL enemies.",
+     "desc_id": "Perisai diri 20 + DEF naik 2 giliran. Hantaman 119% damage ke SEMUA musuh.",
      "effects": {
-      "shield": 20
+      "shield": 20,
+      "hybridDmg": 1.19,
+      "hybridAoe": true
      }
     }
    ],
@@ -13337,10 +13456,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +10% for 2 turns.",
-     "desc_id": "ATK party +10% selama 2 giliran.",
+     "desc_en": "Party ATK +10% for 2 turns. Heals party 9% max HP.",
+     "desc_id": "ATK party +10% selama 2 giliran. Heal party 9% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.095
      }
     }
    ],
@@ -13506,11 +13626,11 @@
      "mp_cost": 12,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.7,
+     "multiplier": 1.76,
      "element": "wind",
      "icon": "fire",
-     "desc_en": "170% fire damage to one enemy.",
-     "desc_id": "170% damage fire ke satu musuh.",
+     "desc_en": "176% fire damage to one enemy.",
+     "desc_id": "176% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -13594,10 +13714,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +10% for 2 turns.",
-     "desc_id": "ATK party +10% selama 2 giliran.",
+     "desc_en": "Party ATK +10% for 2 turns. Heals party 9% max HP.",
+     "desc_id": "ATK party +10% selama 2 giliran. Heal party 9% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.095
      }
     }
    ],
@@ -13676,11 +13797,11 @@
      "mp_cost": 12,
      "cooldown": 2,
      "type": "aoe",
-     "multiplier": 1.2,
+     "multiplier": 1.38,
      "element": "fire",
      "icon": "water",
-     "desc_en": "120% water damage to ALL enemies. target SPD -10% 2 turns.",
-     "desc_id": "120% damage water ke SEMUA musuh. SPD target -10% 2 giliran.",
+     "desc_en": "138% water damage to ALL enemies. target SPD -10% 2 turns.",
+     "desc_id": "138% damage water ke SEMUA musuh. SPD target -10% 2 giliran.",
      "effects": {
       "debuffSpd": 0.1
      }
@@ -13766,10 +13887,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-atk",
-     "desc_en": "Party ATK +10% for 2 turns.",
-     "desc_id": "ATK party +10% selama 2 giliran.",
+     "desc_en": "Party ATK +10% for 2 turns. Heals party 9% max HP.",
+     "desc_id": "ATK party +10% selama 2 giliran. Heal party 9% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.095
      }
     }
    ],
@@ -14023,10 +14145,12 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Self shield 20 + DEF up 2 turns.",
-     "desc_id": "Perisai diri 20 + DEF naik 2 giliran.",
+     "desc_en": "Self shield 20 + DEF up 2 turns. Slam deals 119% damage to ALL enemies.",
+     "desc_id": "Perisai diri 20 + DEF naik 2 giliran. Hantaman 119% damage ke SEMUA musuh.",
      "effects": {
-      "shield": 20
+      "shield": 20,
+      "hybridDmg": 1.19,
+      "hybridAoe": true
      }
     }
    ],
@@ -14105,11 +14229,11 @@
      "mp_cost": 12,
      "cooldown": 2,
      "type": "aoe",
-     "multiplier": 1.2,
+     "multiplier": 1.38,
      "element": "shadow",
      "icon": "water",
-     "desc_en": "120% water damage to ALL enemies. target SPD -10% 2 turns.",
-     "desc_id": "120% damage water ke SEMUA musuh. SPD target -10% 2 giliran.",
+     "desc_en": "138% water damage to ALL enemies. target SPD -10% 2 turns.",
+     "desc_id": "138% damage water ke SEMUA musuh. SPD target -10% 2 giliran.",
      "effects": {
       "debuffSpd": 0.1
      }
@@ -14278,10 +14402,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +40% 2 turns.",
-     "desc_id": "Evasion diri +40% 2 giliran.",
+     "desc_en": "Self evasion +40% 2 turns. Then strikes one enemy for 180% damage.",
+     "desc_id": "Evasion diri +40% 2 giliran. Lalu menyerang satu musuh 180% damage.",
      "effects": {
-      "evasionPct": 0.4
+      "evasionPct": 0.4,
+      "hybridDmg": 1.8,
+      "hybridAoe": false
      }
     }
    ],
@@ -14362,11 +14488,11 @@
      "mp_cost": 8,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.2,
+     "multiplier": 1.76,
      "element": "fire",
      "icon": "fire",
-     "desc_en": "120% fire damage to one enemy.",
-     "desc_id": "120% damage fire ke satu musuh.",
+     "desc_en": "176% fire damage to one enemy.",
+     "desc_id": "176% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -14445,11 +14571,11 @@
      "mp_cost": 12,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.7,
+     "multiplier": 1.76,
      "element": "wind",
      "icon": "fire",
-     "desc_en": "170% fire damage to one enemy.",
-     "desc_id": "170% damage fire ke satu musuh.",
+     "desc_en": "176% fire damage to one enemy.",
+     "desc_id": "176% damage fire ke satu musuh.",
      "effects": {}
     }
    ],
@@ -14618,10 +14744,11 @@
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Shield one ally.",
-     "desc_id": "Perisai satu sekutu.",
+     "desc_en": "Shield one ally. Heals party 17% max HP.",
+     "desc_id": "Perisai satu sekutu. Heal party 17% HP maks.",
      "effects": {
-      "shield": 15
+      "shield": 15,
+      "healPartyPct": 0.171
      }
     }
    ],
@@ -14700,11 +14827,11 @@
      "mp_cost": 9,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.65,
+     "multiplier": 1.76,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "165% earth damage to one enemy.",
-     "desc_id": "165% damage earth ke satu musuh.",
+     "desc_en": "176% earth damage to one enemy.",
+     "desc_id": "176% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -14788,10 +14915,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party SPD +10% + MP +5, 2 turns.",
-     "desc_id": "SPD party +10% + MP +5, 2 giliran.",
+     "desc_en": "Party SPD +10% + MP +5, 2 turns. Heals party 8% max HP.",
+     "desc_id": "SPD party +10% + MP +5, 2 giliran. Heal party 8% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.085
      }
     }
    ],
@@ -14873,10 +15001,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +25% 2 turns.",
-     "desc_id": "Evasion diri +25% 2 giliran.",
+     "desc_en": "Self evasion +25% 2 turns. Then strikes one enemy for 161% damage.",
+     "desc_id": "Evasion diri +25% 2 giliran. Lalu menyerang satu musuh 161% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 1.61,
+      "hybridAoe": false
      }
     }
    ],
@@ -14958,11 +15088,12 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "One ally regenerates 8% HP/turn, 2 turns.",
-     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran.",
+     "desc_en": "One ally regenerates 8% HP/turn, 2 turns. Heals party 15% max HP.",
+     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran. Heal party 15% HP maks.",
      "effects": {
       "regenPct": 0.08,
-      "mpGain": 5
+      "mpGain": 5,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -15044,10 +15175,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +25% 2 turns.",
-     "desc_id": "Evasion diri +25% 2 giliran.",
+     "desc_en": "Self evasion +25% 2 turns. Then strikes one enemy for 161% damage.",
+     "desc_id": "Evasion diri +25% 2 giliran. Lalu menyerang satu musuh 161% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 1.61,
+      "hybridAoe": false
      }
     }
    ],
@@ -15131,9 +15264,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Cleanse one ally of debuffs.",
-     "desc_id": "Bersihkan debuff satu sekutu.",
-     "effects": {}
+     "desc_en": "Cleanse one ally of debuffs. Heals party 8% max HP.",
+     "desc_id": "Bersihkan debuff satu sekutu. Heal party 8% HP maks.",
+     "effects": {
+      "healPartyPct": 0.085
+     }
     }
    ],
    "backstory_en": "Kaida's cook who once poisoned a Thorn Court boarding party with very bad soup, entirely on purpose.",
@@ -15216,10 +15351,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party SPD +10% + MP +5, 2 turns.",
-     "desc_id": "SPD party +10% + MP +5, 2 giliran.",
+     "desc_en": "Party SPD +10% + MP +5, 2 turns. Heals party 8% max HP.",
+     "desc_id": "SPD party +10% + MP +5, 2 giliran. Heal party 8% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.085
      }
     }
    ],
@@ -15303,10 +15439,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +10% for 2 turns.",
-     "desc_id": "Evasion party +10% selama 2 giliran.",
+     "desc_en": "Party evasion +10% for 2 turns. Heals party 8% max HP.",
+     "desc_id": "Evasion party +10% selama 2 giliran. Heal party 8% HP maks.",
      "effects": {
-      "evasionPct": 0.1
+      "evasionPct": 0.1,
+      "healPartyPct": 0.085
      }
     }
    ],
@@ -15388,10 +15525,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "One ally regenerates 8% HP/turn, 2 turns.",
-     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran.",
+     "desc_en": "One ally regenerates 8% HP/turn, 2 turns. Heals party 15% max HP.",
+     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran. Heal party 15% HP maks.",
      "effects": {
-      "regenPct": 0.08
+      "regenPct": 0.08,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -15473,10 +15611,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party evasion +20% for 2 turns.",
-     "desc_id": "Evasion party +20% selama 2 giliran.",
+     "desc_en": "Party evasion +20% for 2 turns. Heals party 15% max HP.",
+     "desc_id": "Evasion party +20% selama 2 giliran. Heal party 15% HP maks.",
      "effects": {
-      "evasionPct": 0.2
+      "evasionPct": 0.2,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -15555,11 +15694,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "145% earth damage to one enemy.",
-     "desc_id": "145% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -15640,7 +15779,7 @@
      "mp_cost": 8,
      "cooldown": 3,
      "type": "healParty",
-     "multiplier": 0.1,
+     "multiplier": 0.2,
      "element": null,
      "icon": "heal",
      "desc_en": "Restore 10% max HP to ALL allies.",
@@ -15728,9 +15867,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Cleanse one ally of debuffs.",
-     "desc_id": "Bersihkan debuff satu sekutu.",
-     "effects": {}
+     "desc_en": "Cleanse one ally of debuffs. Heals party 8% max HP.",
+     "desc_id": "Bersihkan debuff satu sekutu. Heal party 8% HP maks.",
+     "effects": {
+      "healPartyPct": 0.085
+     }
     }
    ],
    "backstory_en": "Sanna's brother who fishes through lake ice and pulls up lost academy relics more often than fish.",
@@ -15810,11 +15951,11 @@
      "mp_cost": 8,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.2,
+     "multiplier": 1.57,
      "element": "shadow",
      "icon": "earth",
-     "desc_en": "120% earth damage to one enemy.",
-     "desc_id": "120% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -15896,10 +16037,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +25% 2 turns.",
-     "desc_id": "Evasion diri +25% 2 giliran.",
+     "desc_en": "Self evasion +25% 2 turns. Then strikes one enemy for 161% damage.",
+     "desc_id": "Evasion diri +25% 2 giliran. Lalu menyerang satu musuh 161% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 1.61,
+      "hybridAoe": false
      }
     }
    ],
@@ -15980,7 +16123,7 @@
      "mp_cost": 8,
      "cooldown": 3,
      "type": "healParty",
-     "multiplier": 0.1,
+     "multiplier": 0.2,
      "element": null,
      "icon": "heal",
      "desc_en": "Restore 10% max HP to ALL allies.",
@@ -16063,11 +16206,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "shadow",
      "icon": "shadow",
-     "desc_en": "145% shadow damage to one enemy.",
-     "desc_id": "145% damage shadow ke satu musuh.",
+     "desc_en": "157% shadow damage to one enemy.",
+     "desc_id": "157% damage shadow ke satu musuh.",
      "effects": {}
     }
    ],
@@ -16149,10 +16292,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "One ally regenerates 8% HP/turn, 2 turns.",
-     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran.",
+     "desc_en": "One ally regenerates 8% HP/turn, 2 turns. Heals party 15% max HP.",
+     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran. Heal party 15% HP maks.",
      "effects": {
-      "regenPct": 0.08
+      "regenPct": 0.08,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -16236,10 +16380,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party SPD +10% + MP +5, 2 turns.",
-     "desc_id": "SPD party +10% + MP +5, 2 giliran.",
+     "desc_en": "Party SPD +10% + MP +5, 2 turns. Heals party 8% max HP.",
+     "desc_id": "SPD party +10% + MP +5, 2 giliran. Heal party 8% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.085
      }
     }
    ],
@@ -16321,10 +16466,12 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Self evasion +25% 2 turns.",
-     "desc_id": "Evasion diri +25% 2 giliran.",
+     "desc_en": "Self evasion +25% 2 turns. Then strikes one enemy for 161% damage.",
+     "desc_id": "Evasion diri +25% 2 giliran. Lalu menyerang satu musuh 161% damage.",
      "effects": {
-      "evasionPct": 0.25
+      "evasionPct": 0.25,
+      "hybridDmg": 1.61,
+      "hybridAoe": false
      }
     }
    ],
@@ -16406,10 +16553,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "One ally regenerates 8% HP/turn, 2 turns.",
-     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran.",
+     "desc_en": "One ally regenerates 8% HP/turn, 2 turns. Heals party 15% max HP.",
+     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran. Heal party 15% HP maks.",
      "effects": {
-      "regenPct": 0.08
+      "regenPct": 0.08,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -16490,11 +16638,11 @@
      "mp_cost": 8,
      "cooldown": 0,
      "type": "dmg",
-     "multiplier": 1.2,
+     "multiplier": 1.57,
      "element": "earth",
      "icon": "earth",
-     "desc_en": "120% earth damage to one enemy.",
-     "desc_id": "120% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -16573,11 +16721,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "shadow",
      "icon": "shadow",
-     "desc_en": "145% shadow damage to one enemy.",
-     "desc_id": "145% damage shadow ke satu musuh.",
+     "desc_en": "157% shadow damage to one enemy.",
+     "desc_id": "157% damage shadow ke satu musuh.",
      "effects": {}
     }
    ],
@@ -16661,9 +16809,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "Cleanse one ally of debuffs.",
-     "desc_id": "Bersihkan debuff satu sekutu.",
-     "effects": {}
+     "desc_en": "Cleanse one ally of debuffs. Heals party 8% max HP.",
+     "desc_id": "Bersihkan debuff satu sekutu. Heal party 8% HP maks.",
+     "effects": {
+      "healPartyPct": 0.085
+     }
     }
    ],
    "backstory_en": "Jago's sister who collects shells that whisper tide warnings and sells them to smugglers and guards alike.",
@@ -16743,7 +16893,7 @@
      "mp_cost": 8,
      "cooldown": 3,
      "type": "healParty",
-     "multiplier": 0.1,
+     "multiplier": 0.2,
      "element": null,
      "icon": "heal",
      "desc_en": "Restore 10% max HP to ALL allies.",
@@ -16826,11 +16976,11 @@
      "mp_cost": 8,
      "cooldown": 2,
      "type": "dmg",
-     "multiplier": 1.45,
+     "multiplier": 1.57,
      "element": "fire",
      "icon": "earth",
-     "desc_en": "145% earth damage to one enemy.",
-     "desc_id": "145% damage earth ke satu musuh.",
+     "desc_en": "157% earth damage to one enemy.",
+     "desc_id": "157% damage earth ke satu musuh.",
      "effects": {}
     }
    ],
@@ -16914,10 +17064,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party SPD +10% + MP +5, 2 turns.",
-     "desc_id": "SPD party +10% + MP +5, 2 giliran.",
+     "desc_en": "Party SPD +10% + MP +5, 2 turns. Heals party 8% max HP.",
+     "desc_id": "SPD party +10% + MP +5, 2 giliran. Heal party 8% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.085
      }
     }
    ],
@@ -16999,10 +17150,11 @@
      "multiplier": null,
      "element": null,
      "icon": "heal",
-     "desc_en": "One ally regenerates 8% HP/turn, 2 turns.",
-     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran.",
+     "desc_en": "One ally regenerates 8% HP/turn, 2 turns. Heals party 15% max HP.",
+     "desc_id": "Satu sekutu meregenerasi 8% HP/giliran, 2 giliran. Heal party 15% HP maks.",
      "effects": {
-      "regenPct": 0.08
+      "regenPct": 0.08,
+      "healPartyPct": 0.153
      }
     }
    ],
@@ -17086,10 +17238,11 @@
      "multiplier": null,
      "element": null,
      "icon": "buff-spd",
-     "desc_en": "Party SPD +10% + MP +5, 2 turns.",
-     "desc_id": "SPD party +10% + MP +5, 2 giliran.",
+     "desc_en": "Party SPD +10% + MP +5, 2 turns. Heals party 8% max HP.",
+     "desc_id": "SPD party +10% + MP +5, 2 giliran. Heal party 8% HP maks.",
      "effects": {
-      "buffPct": 0.1
+      "buffPct": 0.1,
+      "healPartyPct": 0.085
      }
     }
    ],
@@ -17120,6 +17273,86 @@
     }
    ],
    "portrait": "assets/heroes/wick.webp",
+   "starter_owned": false,
+   "main_character": false
+  },
+  {
+   "id": "ember-guest",
+   "name": "Ember",
+   "rarity": "SSR",
+   "rarity_label": "Legend",
+   "element": "fire",
+   "class": "Swordsman",
+   "noSummon": true,
+   "welfare": true,
+   "role": {
+    "en": "Swordsman · Attacker · SSR · Ember from Beyond guest",
+    "id": "Pendekar · Penyerang · SSR · Tamu Ember from Beyond"
+   },
+   "base_stats": {
+    "hp": 176,
+    "atk": 26,
+    "def": 12,
+    "spd": 11,
+    "mp": 26
+   },
+   "growth_per_level": {
+    "hp": 12,
+    "atk": 2,
+    "def": 2,
+    "spd": 1,
+    "mp": 2
+   },
+   "skills": [
+    {
+     "id": "ember-guest-blade",
+     "name": "Guest Blade of Embers",
+     "mp_cost": 8,
+     "cooldown": 0,
+     "type": "dmg",
+     "multiplier": 1.6,
+     "element": "fire",
+     "icon": "fire",
+     "desc_en": "160% fire damage to one enemy.",
+     "desc_id": "160% damage api ke satu musuh.",
+     "effects": {}
+    },
+    {
+     "id": "ember-guest-pyro",
+     "name": "Pyre of the Other Shore",
+     "mp_cost": 14,
+     "cooldown": 2,
+     "type": "aoe",
+     "multiplier": 1.7,
+     "element": "fire",
+     "icon": "fire",
+     "desc_en": "170% fire damage to ALL enemies.",
+     "desc_id": "170% damage api ke SEMUA musuh.",
+     "effects": {}
+    }
+   ],
+   "backstory_en": "A guest blade from EMBERLINE, the sister world beyond the shore. She crossed over for the Ember from Beyond event and stayed to see how this court ends its war.",
+   "backstory_id": "Pendekar tamu dari EMBERLINE, dunia saudara di seberang. Ia menyeberang untuk event Ember from Beyond dan tinggal untuk melihat bagaimana istana ini mengakhiri perangnya.",
+   "bond_title_en": "The Guest Blade",
+   "bond_title_id": "Pedang Tamu",
+   "bond_reward_en": "+5 max HP, Guest Blade of Embers +10% damage",
+   "bond_reward_id": "+5 HP maks, Guest Blade of Embers +10% damage",
+   "bond_stat": {
+    "hp": 5
+   },
+   "bond_dialogue": [
+    {
+     "who": "narr",
+     "en": "Ember plants her burning greatsword in the palace floor and bows, exactly as deep as a guest should and no deeper.",
+     "id": "Ember menancapkan pedang besar membaranya di lantai istana dan membungkuk, persis sedalam tamu seharusnya dan tidak lebih."
+    },
+    {
+     "who": "ember-guest",
+     "en": "In my world we burn our dead kings. Here you crown yours. Show me which of us is right.",
+     "id": "Di duniaku raja mati dibakar. Di sini kalian memahkotainya. Tunjukkan siapa di antara kita yang benar."
+    }
+   ],
+   "portrait": "assets/heroes-cut/ember-guest.webp",
    "starter_owned": false,
    "main_character": false
   }

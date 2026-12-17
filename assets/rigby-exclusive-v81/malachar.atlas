@@ -1,0 +1,19 @@
+malachar.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 313, 670, 225, 326
+arm_r
+bounds: 626, 2, 196, 326
+eye_l
+bounds: 2, 963, 57, 50
+head
+bounds: 2, 415, 435, 253
+leg_l
+bounds: 824, 2, 161, 319
+leg_r
+bounds: 824, 323, 158, 319
+tail
+bounds: 2, 2, 622, 411
+torso
+bounds: 2, 670, 309, 291

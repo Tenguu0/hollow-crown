@@ -1,0 +1,21 @@
+hesper.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 132, 259, 92, 201
+arm_r
+bounds: 226, 259, 92, 200
+eye_l
+bounds: 480, 2, 21, 15
+eye_r
+bounds: 480, 19, 21, 15
+head
+bounds: 242, 2, 236, 137
+leg_l
+bounds: 320, 333, 62, 162
+leg_r
+bounds: 320, 141, 65, 190
+tail
+bounds: 2, 2, 238, 255
+torso
+bounds: 2, 259, 128, 180

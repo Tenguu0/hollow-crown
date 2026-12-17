@@ -1,0 +1,21 @@
+lena.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 121, 325, 113, 165
+arm_r
+bounds: 2, 325, 117, 164
+eye_l
+bounds: 2, 491, 23, 19
+eye_r
+bounds: 27, 491, 23, 19
+head
+bounds: 2, 212, 312, 111
+leg_l
+bounds: 236, 325, 82, 161
+leg_r
+bounds: 316, 152, 74, 161
+tail
+bounds: 2, 2, 309, 208
+torso
+bounds: 316, 2, 166, 148

@@ -1,0 +1,21 @@
+candle.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 165, 342, 117, 128
+arm_r
+bounds: 327, 2, 118, 174
+eye_l
+bounds: 284, 223, 28, 20
+eye_r
+bounds: 284, 245, 28, 20
+head
+bounds: 2, 223, 225, 117
+leg_l
+bounds: 413, 178, 78, 130
+leg_r
+bounds: 327, 178, 84, 170
+tail
+bounds: 2, 2, 323, 219
+torso
+bounds: 2, 342, 161, 155

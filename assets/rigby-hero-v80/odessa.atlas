@@ -1,0 +1,21 @@
+odessa.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 202, 383, 112, 102
+arm_r
+bounds: 2, 273, 115, 170
+eye_l
+bounds: 285, 218, 12, 16
+eye_r
+bounds: 285, 236, 12, 16
+head
+bounds: 303, 156, 197, 115
+leg_l
+bounds: 119, 273, 81, 166
+leg_r
+bounds: 202, 218, 81, 163
+tail
+bounds: 2, 2, 299, 214
+torso
+bounds: 303, 2, 153, 152

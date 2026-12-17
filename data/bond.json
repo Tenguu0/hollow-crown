@@ -233,5 +233,73 @@
    "For a moment they share stories at the Tavern — and their bond grows stronger.",
    "Not many words. Sometimes sitting together in silence is enough."
   ]
+ },
+ "hero_bond": {
+  "note_id": "Bond per-hero Lv1-10 (16 Des 2026): poin menang +6, kalah +2, chapter hero bond_reward x10, item bond drop stage kecil +10/sedang +30/besar +80. Tiap level stat naik + hadiah sekali klaim.",
+  "thresholds": [
+   0,
+   20,
+   50,
+   90,
+   140,
+   200,
+   270,
+   350,
+   440,
+   540
+  ],
+  "gifts": {
+   "bond-gift-s": 10,
+   "bond-gift-m": 30,
+   "bond-gift-l": 80
+  },
+  "rewards": {
+   "2": {
+    "gold": 200
+   },
+   "3": {
+    "gems": 3,
+    "items": {
+     "bond-gift-s": 2
+    }
+   },
+   "4": {
+    "gold": 400
+   },
+   "5": {
+    "gems": 5,
+    "items": {
+     "xp-tome-m": 1
+    }
+   },
+   "6": {
+    "gold": 700,
+    "items": {
+     "bond-gift-m": 1
+    }
+   },
+   "7": {
+    "gems": 8
+   },
+   "8": {
+    "gold": 1200,
+    "items": {
+     "arena-ticket": 2
+    }
+   },
+   "9": {
+    "gems": 12,
+    "items": {
+     "bond-gift-l": 1
+    }
+   },
+   "10": {
+    "gems": 20,
+    "gold": 2000,
+    "items": {
+     "voucher-normal": 1
+    }
+   }
+  }
  }
 }

@@ -1,0 +1,21 @@
+ada.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 167, 2, 55, 191
+arm_r
+bounds: 224, 2, 61, 169
+eye_l
+bounds: 167, 195, 18, 15
+eye_r
+bounds: 167, 212, 18, 15
+head
+bounds: 2, 244, 142, 128
+leg_l
+bounds: 234, 173, 45, 186
+leg_r
+bounds: 281, 173, 44, 185
+tail
+bounds: 2, 2, 163, 240
+torso
+bounds: 146, 244, 86, 171

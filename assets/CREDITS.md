@@ -141,3 +141,13 @@ pad choir/strings aditif, lonceng FM, drum perang sintesis) dan
 dimaster ffmpeg loudnorm -16 LUFS ke Ogg Vorbis. Tanpa sample, tanpa
 layanan AI-music, tanpa rekaman pihak ketiga — milik proyek sendiri.
 Track FreePD lama (`music-title/hub/explore.mp3`) tidak lagi dimuat.
+
+## Musik CC0 OpenGameArt (17 Des 2026, revisi Zulfan default sound)
+
+- Default lobby `music-lobby-1.ogg`: "Medieval: The Old Tower Inn" — RandomMind, CC0 — https://opengameart.org/content/medieval-the-old-tower-inn
+- `music-lobby-2.ogg`: "Contemplation" — Joth, CC0 — https://opengameart.org/content/contemplation-0
+- `music-lobby-3.ogg` + `music-summon.ogg`: "Fantasy Orchestral Theme" — Joth, CC0 — https://opengameart.org/content/fantasy-orchestral-theme
+- `music-chapter-1/2/3.ogg`, expedition, labyrinth: "Fantasy Choir 1/2/3" — cesisco, CC0 — https://opengameart.org/content/fantasy-choir-3-orchestral-pieces
+- `music-battle.ogg` + `music-arena.ogg`: "Battle Theme A" — cynicmusic, CC0 — https://opengameart.org/content/battle-theme-a
+- `music-boss.ogg` + `music-hunt.ogg`: "Epic Boss Battle" — Juhani Junkala (SubspaceAudio), CC0 — https://opengameart.org/content/boss-battle-music
+- Semua di-trim loop + loudnorm -16 LUFS TP -2 (ffmpeg) anti-ngeprek. Lisensi CC0: https://creativecommons.org/publicdomain/zero/1.0/

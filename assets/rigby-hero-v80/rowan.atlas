@@ -1,0 +1,21 @@
+rowan.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 402, 2, 78, 165
+arm_r
+bounds: 2, 211, 90, 62
+eye_l
+bounds: 378, 2, 21, 21
+eye_r
+bounds: 2, 488, 20, 21
+head
+bounds: 251, 151, 149, 111
+leg_l
+bounds: 402, 169, 59, 155
+leg_r
+bounds: 2, 326, 57, 160
+tail
+bounds: 2, 2, 247, 207
+torso
+bounds: 251, 2, 125, 147

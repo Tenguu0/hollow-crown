@@ -1,0 +1,21 @@
+dante.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 312, 147, 89, 160
+arm_r
+bounds: 2, 206, 102, 99
+eye_l
+bounds: 475, 2, 18, 14
+eye_r
+bounds: 455, 2, 18, 14
+head
+bounds: 2, 309, 117, 108
+leg_l
+bounds: 106, 206, 61, 92
+leg_r
+bounds: 403, 147, 70, 151
+tail
+bounds: 2, 2, 308, 202
+torso
+bounds: 312, 2, 141, 143

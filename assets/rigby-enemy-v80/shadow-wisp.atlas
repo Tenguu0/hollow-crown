@@ -1,0 +1,13 @@
+shadow-wisp.webp
+size: 256, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 195, 2, 45, 91
+arm_r
+bounds: 2, 302, 74, 149
+head
+bounds: 101, 171, 119, 89
+tail
+bounds: 2, 2, 191, 167
+torso
+bounds: 2, 171, 97, 129

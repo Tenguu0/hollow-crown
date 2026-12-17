@@ -1,0 +1,19 @@
+skye.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 271, 93, 158
+arm_r
+bounds: 393, 111, 96, 158
+eye_l
+bounds: 491, 2, 17, 14
+head
+bounds: 251, 2, 223, 107
+leg_l
+bounds: 164, 204, 63, 156
+leg_r
+bounds: 97, 271, 65, 156
+tail
+bounds: 2, 2, 247, 200
+torso
+bounds: 251, 111, 140, 141

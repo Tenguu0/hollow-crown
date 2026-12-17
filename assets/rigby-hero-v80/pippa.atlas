@@ -1,0 +1,21 @@
+pippa.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 310, 190, 47, 190
+arm_r
+bounds: 190, 2, 70, 190
+eye_l
+bounds: 190, 194, 25, 19
+eye_r
+bounds: 190, 215, 25, 19
+head
+bounds: 2, 245, 153, 129
+leg_l
+bounds: 258, 194, 50, 186
+leg_r
+bounds: 262, 2, 50, 186
+tail
+bounds: 2, 2, 186, 241
+torso
+bounds: 157, 245, 99, 170

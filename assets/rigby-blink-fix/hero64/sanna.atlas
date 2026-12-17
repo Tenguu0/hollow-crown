@@ -1,0 +1,19 @@
+sanna.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 137, 196, 65, 138
+arm_r
+bounds: 370, 108, 87, 153
+eye_l
+bounds: 204, 196, 17, 13
+head
+bounds: 242, 2, 219, 104
+leg_l
+bounds: 2, 263, 66, 149
+leg_r
+bounds: 70, 263, 65, 149
+tail
+bounds: 2, 2, 238, 192
+torso
+bounds: 242, 108, 126, 137

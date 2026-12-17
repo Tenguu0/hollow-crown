@@ -1,0 +1,19 @@
+wick.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 241, 242, 60, 161
+arm_r
+bounds: 140, 242, 99, 189
+eye_l
+bounds: 274, 132, 20, 18
+head
+bounds: 274, 2, 222, 128
+leg_l
+bounds: 369, 132, 62, 130
+leg_r
+bounds: 303, 132, 64, 130
+tail
+bounds: 2, 2, 270, 238
+torso
+bounds: 2, 242, 136, 169

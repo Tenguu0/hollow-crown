@@ -1,0 +1,21 @@
+tam.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 206, 101, 74, 143
+arm_r
+bounds: 282, 101, 75, 130
+eye_l
+bounds: 334, 233, 16, 11
+eye_r
+bounds: 334, 246, 15, 11
+head
+bounds: 206, 2, 195, 97
+leg_l
+bounds: 282, 233, 50, 127
+leg_r
+bounds: 359, 132, 53, 132
+tail
+bounds: 2, 2, 202, 179
+torso
+bounds: 403, 2, 107, 128

@@ -1,0 +1,21 @@
+bryn.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 375, 107, 132
+arm_r
+bounds: 271, 245, 106, 190
+eye_l
+bounds: 456, 2, 18, 11
+eye_r
+bounds: 476, 2, 18, 11
+head
+bounds: 2, 245, 267, 128
+leg_l
+bounds: 379, 174, 75, 186
+leg_r
+bounds: 111, 375, 64, 127
+tail
+bounds: 2, 2, 292, 241
+torso
+bounds: 296, 2, 151, 170

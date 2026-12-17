@@ -1,0 +1,21 @@
+falk.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 275, 88, 149
+arm_r
+bounds: 369, 112, 89, 161
+eye_l
+bounds: 219, 207, 18, 13
+eye_r
+bounds: 219, 222, 18, 13
+head
+bounds: 245, 2, 185, 108
+leg_l
+bounds: 92, 275, 62, 157
+leg_r
+bounds: 156, 207, 61, 152
+tail
+bounds: 2, 2, 241, 203
+torso
+bounds: 245, 112, 122, 144

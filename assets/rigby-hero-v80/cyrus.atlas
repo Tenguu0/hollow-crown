@@ -1,0 +1,21 @@
+cyrus.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 96, 283, 85, 149
+arm_r
+bounds: 2, 283, 92, 185
+eye_l
+bounds: 2, 470, 14, 15
+eye_r
+bounds: 2, 487, 14, 15
+head
+bounds: 324, 2, 179, 125
+leg_l
+bounds: 251, 238, 62, 142
+leg_r
+bounds: 183, 283, 66, 181
+tail
+bounds: 2, 2, 320, 234
+torso
+bounds: 324, 129, 124, 152

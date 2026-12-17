@@ -1,0 +1,19 @@
+thorn-dragon-king.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 246, 139, 89, 158
+arm_r
+bounds: 277, 299, 84, 158
+head
+bounds: 277, 2, 116, 135
+leg_l
+bounds: 337, 148, 92, 144
+leg_r
+bounds: 395, 2, 102, 144
+tail
+bounds: 129, 302, 146, 142
+torso
+bounds: 2, 302, 125, 177
+wing_r
+bounds: 2, 2, 242, 298

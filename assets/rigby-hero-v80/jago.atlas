@@ -1,0 +1,21 @@
+jago.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 313, 117, 195
+arm_r
+bounds: 121, 313, 119, 174
+eye_l
+bounds: 121, 489, 19, 18
+eye_r
+bounds: 142, 489, 19, 18
+head
+bounds: 327, 179, 183, 132
+leg_l
+bounds: 325, 313, 78, 151
+leg_r
+bounds: 242, 250, 81, 180
+tail
+bounds: 2, 2, 323, 246
+torso
+bounds: 327, 2, 163, 175

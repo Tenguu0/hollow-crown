@@ -1,0 +1,21 @@
+nia.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 115, 308, 107, 155
+arm_r
+bounds: 2, 308, 111, 155
+eye_l
+bounds: 256, 200, 15, 11
+eye_r
+bounds: 273, 200, 15, 11
+head
+bounds: 2, 200, 252, 106
+leg_l
+bounds: 224, 308, 78, 153
+leg_r
+bounds: 302, 143, 77, 152
+tail
+bounds: 2, 2, 298, 196
+torso
+bounds: 302, 2, 151, 139

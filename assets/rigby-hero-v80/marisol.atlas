@@ -1,0 +1,21 @@
+marisol.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 238, 259, 92, 202
+arm_r
+bounds: 141, 259, 95, 202
+eye_l
+bounds: 473, 141, 20, 22
+eye_r
+bounds: 473, 165, 20, 22
+head
+bounds: 259, 2, 248, 137
+leg_l
+bounds: 332, 141, 69, 198
+leg_r
+bounds: 403, 141, 68, 198
+tail
+bounds: 2, 2, 255, 255
+torso
+bounds: 2, 259, 137, 181

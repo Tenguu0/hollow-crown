@@ -1,0 +1,21 @@
+vesna.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 276, 97, 132
+arm_r
+bounds: 406, 113, 96, 161
+eye_l
+bounds: 483, 2, 13, 15
+eye_r
+bounds: 483, 19, 13, 15
+head
+bounds: 270, 2, 211, 109
+leg_l
+bounds: 167, 208, 63, 158
+leg_r
+bounds: 101, 276, 64, 158
+tail
+bounds: 2, 2, 266, 204
+torso
+bounds: 270, 113, 134, 144

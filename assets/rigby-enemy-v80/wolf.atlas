@@ -1,0 +1,13 @@
+wolf.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+head
+bounds: 152, 2, 112, 164
+leg_l
+bounds: 373, 2, 109, 130
+leg_r
+bounds: 266, 2, 105, 139
+tail
+bounds: 2, 2, 148, 229
+torso
+bounds: 2, 233, 190, 163

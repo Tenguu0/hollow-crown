@@ -1,0 +1,21 @@
+lilith.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 239, 138, 93, 197
+arm_r
+bounds: 141, 253, 96, 197
+eye_l
+bounds: 490, 2, 16, 10
+eye_r
+bounds: 490, 14, 16, 10
+head
+bounds: 227, 2, 261, 134
+leg_l
+bounds: 334, 138, 59, 193
+leg_r
+bounds: 239, 337, 63, 172
+tail
+bounds: 2, 2, 223, 249
+torso
+bounds: 2, 253, 137, 176

@@ -1,0 +1,21 @@
+fenna.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 242, 245, 101, 151
+arm_r
+bounds: 142, 245, 98, 190
+eye_l
+bounds: 484, 2, 15, 25
+eye_r
+bounds: 484, 29, 15, 25
+head
+bounds: 270, 2, 203, 129
+leg_l
+bounds: 416, 133, 66, 150
+leg_r
+bounds: 345, 133, 69, 174
+tail
+bounds: 2, 2, 266, 241
+torso
+bounds: 2, 245, 138, 170

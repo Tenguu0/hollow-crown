@@ -1,0 +1,17 @@
+goblin.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 246, 85, 143
+arm_r
+bounds: 363, 101, 87, 143
+head
+bounds: 238, 2, 235, 97
+leg_l
+bounds: 2, 391, 64, 119
+leg_r
+bounds: 89, 179, 65, 128
+tail
+bounds: 2, 2, 234, 175
+torso
+bounds: 238, 101, 123, 126

@@ -61,11 +61,11 @@
   "xp": 400
  },
  "entry": {
-  "boss_min_cp": 3550,
+  "boss_min_cp": 32500,
   "boss_rec_level": 9,
   "daily_cap": 3,
   "energy_cost": 15,
-  "rec_cp": 2900,
+  "rec_cp": 29900,
   "rec_level": 6,
   "unlock_stage": "1-B"
  },
@@ -91,31 +91,31 @@
  },
  "node_types": [
   {
-   "icon": "⚔",
+   "icon": "emoji-hunt",
    "name_en": "Battle",
    "name_id": "Battle",
    "type": "battle"
   },
   {
-   "icon": "💰",
+   "icon": "emoji-chest",
    "name_en": "Treasure",
    "name_id": "Harta Karun",
    "type": "treasure"
   },
   {
-   "icon": "🛏",
+   "icon": "emoji-feather",
    "name_en": "Rest",
    "name_id": "Istirahat",
    "type": "rest"
   },
   {
-   "icon": "🛒",
+   "icon": "emoji-gold-coins",
    "name_en": "Wandering Shop",
    "name_id": "Toko Keliling",
    "type": "shop"
   },
   {
-   "icon": "❓",
+   "icon": "emoji-labyrinth",
    "name_en": "Mysterious Chest",
    "name_id": "Peti Misterius",
    "type": "event"

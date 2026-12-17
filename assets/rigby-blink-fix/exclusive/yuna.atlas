@@ -1,0 +1,21 @@
+yuna.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 227, 546, 214, 328
+arm_r
+bounds: 2, 546, 223, 328
+eye_l
+bounds: 965, 2, 57, 50
+eye_r
+bounds: 965, 54, 57, 50
+head
+bounds: 626, 296, 337, 248
+leg_l
+bounds: 443, 419, 162, 321
+leg_r
+bounds: 607, 546, 162, 321
+tail
+bounds: 2, 2, 622, 415
+torso
+bounds: 626, 2, 325, 292

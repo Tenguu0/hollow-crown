@@ -1,0 +1,19 @@
+kara.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 305, 2, 112, 128
+arm_r
+bounds: 159, 328, 111, 166
+eye_l
+bounds: 272, 213, 20, 18
+head
+bounds: 2, 213, 266, 113
+leg_l
+bounds: 419, 2, 81, 162
+leg_r
+bounds: 305, 132, 79, 158
+tail
+bounds: 2, 2, 301, 209
+torso
+bounds: 2, 328, 155, 149

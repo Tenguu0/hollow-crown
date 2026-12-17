@@ -1,0 +1,21 @@
+asha.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 144, 297, 96, 150
+arm_r
+bounds: 242, 297, 96, 149
+eye_l
+bounds: 2, 449, 15, 12
+eye_r
+bounds: 2, 433, 15, 12
+head
+bounds: 2, 193, 259, 102
+leg_l
+bounds: 340, 2, 69, 147
+leg_r
+bounds: 269, 2, 69, 143
+tail
+bounds: 2, 2, 265, 189
+torso
+bounds: 2, 297, 140, 134

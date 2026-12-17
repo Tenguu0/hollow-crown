@@ -1,0 +1,21 @@
+osric.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 393, 141, 99, 88
+arm_r
+bounds: 143, 259, 102, 201
+eye_l
+bounds: 494, 2, 15, 11
+eye_r
+bounds: 494, 15, 15, 11
+head
+bounds: 281, 2, 171, 137
+leg_l
+bounds: 322, 141, 69, 197
+leg_r
+bounds: 247, 259, 73, 197
+tail
+bounds: 2, 2, 277, 255
+torso
+bounds: 2, 259, 139, 180

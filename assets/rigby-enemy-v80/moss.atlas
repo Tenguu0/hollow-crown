@@ -1,0 +1,9 @@
+moss.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+head
+bounds: 2, 285, 272, 121
+tail
+bounds: 2, 161, 292, 122
+torso
+bounds: 2, 2, 289, 157

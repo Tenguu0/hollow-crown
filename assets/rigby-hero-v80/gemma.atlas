@@ -1,0 +1,21 @@
+gemma.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 226, 252, 91, 180
+arm_r
+bounds: 133, 252, 91, 197
+eye_l
+bounds: 379, 137, 13, 18
+eye_r
+bounds: 394, 137, 13, 18
+head
+bounds: 251, 2, 182, 133
+leg_l
+bounds: 319, 137, 58, 193
+leg_r
+bounds: 435, 2, 64, 193
+tail
+bounds: 2, 2, 247, 248
+torso
+bounds: 2, 252, 129, 176

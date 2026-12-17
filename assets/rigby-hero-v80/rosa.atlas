@@ -1,0 +1,21 @@
+rosa.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 390, 2, 96, 158
+arm_r
+bounds: 261, 146, 96, 158
+eye_l
+bounds: 359, 146, 18, 14
+eye_r
+bounds: 488, 2, 18, 14
+head
+bounds: 2, 203, 257, 106
+leg_l
+bounds: 2, 311, 65, 154
+leg_r
+bounds: 359, 162, 60, 103
+tail
+bounds: 2, 2, 250, 199
+torso
+bounds: 254, 2, 134, 142

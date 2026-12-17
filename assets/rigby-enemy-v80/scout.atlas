@@ -1,0 +1,17 @@
+scout.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 331, 2, 3, 136
+arm_r
+bounds: 2, 265, 96, 136
+head
+bounds: 2, 171, 260, 92
+leg_l
+bounds: 284, 2, 45, 128
+leg_r
+bounds: 201, 265, 69, 128
+tail
+bounds: 2, 2, 280, 167
+torso
+bounds: 100, 265, 99, 121

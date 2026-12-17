@@ -1,0 +1,13 @@
+hound.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+head
+bounds: 2, 242, 165, 156
+leg_l
+bounds: 169, 242, 139, 131
+leg_r
+bounds: 2, 400, 153, 110
+tail
+bounds: 2, 2, 191, 238
+torso
+bounds: 195, 2, 244, 155

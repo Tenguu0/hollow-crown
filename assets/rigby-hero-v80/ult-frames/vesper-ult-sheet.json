@@ -1,0 +1,69 @@
+{
+ "image": "vesper-ult-sheet.webp",
+ "frameWidth": 512,
+ "frameHeight": 512,
+ "animations": {
+  "ult": {
+   "frames": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 512,
+     "h": 512,
+     "duration": 0.22
+    },
+    {
+     "x": 512,
+     "y": 0,
+     "w": 512,
+     "h": 512,
+     "duration": 0.22
+    },
+    {
+     "x": 1024,
+     "y": 0,
+     "w": 512,
+     "h": 512,
+     "duration": 0.22
+    },
+    {
+     "x": 1536,
+     "y": 0,
+     "w": 512,
+     "h": 512,
+     "duration": 0.22
+    },
+    {
+     "x": 0,
+     "y": 512,
+     "w": 512,
+     "h": 512,
+     "duration": 0.22
+    },
+    {
+     "x": 512,
+     "y": 512,
+     "w": 512,
+     "h": 512,
+     "duration": 0.22
+    },
+    {
+     "x": 1024,
+     "y": 512,
+     "w": 512,
+     "h": 512,
+     "duration": 0.22
+    },
+    {
+     "x": 1536,
+     "y": 512,
+     "w": 512,
+     "h": 512,
+     "duration": 0.22
+    }
+   ],
+   "loop": false
+  }
+ },
+ "note": "Frame-generate ultimate vesper: Rigby2D skeletal ult render 8 frame + ffmpeg minterpolate video. Background navy untuk cut-in ult."
+}

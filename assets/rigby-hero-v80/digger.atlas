@@ -1,0 +1,21 @@
+digger.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 216, 243, 87, 190
+arm_r
+bounds: 126, 243, 88, 190
+eye_l
+bounds: 454, 2, 19, 15
+eye_r
+bounds: 475, 2, 19, 15
+head
+bounds: 242, 2, 210, 128
+leg_l
+bounds: 305, 132, 63, 186
+leg_r
+bounds: 305, 320, 63, 186
+tail
+bounds: 2, 2, 238, 239
+torso
+bounds: 2, 243, 122, 170

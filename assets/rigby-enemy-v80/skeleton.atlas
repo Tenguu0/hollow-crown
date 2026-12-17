@@ -1,0 +1,17 @@
+skeleton.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 393, 101, 94, 143
+arm_r
+bounds: 2, 246, 93, 143
+head
+bounds: 258, 2, 231, 97
+leg_l
+bounds: 97, 179, 70, 133
+leg_r
+bounds: 169, 179, 69, 122
+tail
+bounds: 2, 2, 254, 175
+torso
+bounds: 258, 101, 133, 126

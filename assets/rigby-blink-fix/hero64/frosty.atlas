@@ -1,0 +1,19 @@
+frosty.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 140, 308, 94, 156
+arm_r
+bounds: 236, 308, 95, 140
+eye_l
+bounds: 2, 466, 18, 14
+head
+bounds: 2, 201, 253, 105
+leg_l
+bounds: 333, 2, 67, 149
+leg_r
+bounds: 265, 153, 51, 146
+tail
+bounds: 2, 2, 261, 197
+torso
+bounds: 2, 308, 136, 139

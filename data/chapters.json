@@ -3187,7 +3187,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 6,
-   "rec_cp": 3000,
+   "rec_cp": 30300,
    "chapter": 2,
    "name_en": "Ember Dunes 0",
    "pre_dialogue": [
@@ -3226,7 +3226,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 6,
-   "rec_cp": 3100,
+   "rec_cp": 30700,
    "chapter": 2,
    "name_en": "Ember Dunes 1"
   },
@@ -3246,7 +3246,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 6,
-   "rec_cp": 3200,
+   "rec_cp": 31100,
    "chapter": 2,
    "name_en": "Ember Dunes 2"
   },
@@ -3267,7 +3267,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 6,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "chapter": 2,
    "name_en": "Ember Dunes 3"
   },
@@ -3287,7 +3287,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 7,
-   "rec_cp": 3400,
+   "rec_cp": 31900,
    "chapter": 2,
    "name_en": "Ember Dunes 4"
   },
@@ -3309,7 +3309,7 @@
    "rec_level": 7,
    "chapter": 2,
    "name_en": "Sand Scout",
-   "min_cp": 3800,
+   "min_cp": 33400,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -3342,7 +3342,7 @@
    "rec_level": 7,
    "chapter": 2,
    "name_en": "Ember Dunes 6",
-   "rec_cp": 3550
+   "rec_cp": 32500
   },
   {
    "id": "2-7",
@@ -3361,7 +3361,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 7,
-   "rec_cp": 3650,
+   "rec_cp": 32800,
    "chapter": 2,
    "name_en": "Ember Dunes 7"
   },
@@ -3381,7 +3381,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 8,
-   "rec_cp": 3750,
+   "rec_cp": 33200,
    "chapter": 2,
    "name_en": "Ember Dunes 8"
   },
@@ -3402,7 +3402,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 8,
-   "rec_cp": 3850,
+   "rec_cp": 33600,
    "chapter": 2,
    "name_en": "Ember Dunes 9"
   },
@@ -3424,7 +3424,7 @@
    "rec_level": 8,
    "chapter": 2,
    "name_en": "Ember Warden",
-   "min_cp": 4350,
+   "min_cp": 35600,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -3458,7 +3458,7 @@
    "rec_level": 8,
    "chapter": 2,
    "name_en": "Ember Dunes 11",
-   "rec_cp": 4050
+   "rec_cp": 34400
   },
   {
    "id": "2-12",
@@ -3476,7 +3476,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 9,
-   "rec_cp": 4150,
+   "rec_cp": 34800,
    "chapter": 2,
    "name_en": "Ember Dunes 12"
   },
@@ -3497,7 +3497,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 9,
-   "rec_cp": 4250,
+   "rec_cp": 35200,
    "chapter": 2,
    "name_en": "Ember Dunes 13"
   },
@@ -3519,7 +3519,7 @@
    "rec_level": 9,
    "chapter": 2,
    "name_en": "Ember Dunes 14",
-   "rec_cp": 4350
+   "rec_cp": 35600
   },
   {
    "id": "2-15",
@@ -3539,7 +3539,7 @@
    "rec_level": 9,
    "chapter": 2,
    "name_en": "Dune Herald",
-   "min_cp": 4850,
+   "min_cp": 37500,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -3572,7 +3572,7 @@
    "rec_level": 10,
    "chapter": 2,
    "name_en": "Ember Dunes 16",
-   "rec_cp": 4500
+   "rec_cp": 36200
   },
   {
    "id": "2-B",
@@ -3590,7 +3590,7 @@
    "rec_level": 10,
    "chapter": 2,
    "name_en": "Cinder King",
-   "min_cp": 5650,
+   "min_cp": 40700,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -3637,7 +3637,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 7,
-   "rec_cp": 3600,
+   "rec_cp": 32700,
    "chapter": 3,
    "name_en": "Frostmere 0",
    "pre_dialogue": [
@@ -3676,7 +3676,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 7,
-   "rec_cp": 3700,
+   "rec_cp": 33000,
    "chapter": 3,
    "name_en": "Frostmere 1"
   },
@@ -3696,7 +3696,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 7,
-   "rec_cp": 3800,
+   "rec_cp": 33400,
    "chapter": 3,
    "name_en": "Frostmere 2"
   },
@@ -3717,7 +3717,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 7,
-   "rec_cp": 3900,
+   "rec_cp": 33800,
    "chapter": 3,
    "name_en": "Frostmere 3"
   },
@@ -3737,7 +3737,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 8,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "chapter": 3,
    "name_en": "Frostmere 4"
   },
@@ -3759,7 +3759,7 @@
    "rec_level": 8,
    "chapter": 3,
    "name_en": "Glacier Warden",
-   "min_cp": 4500,
+   "min_cp": 36200,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -3792,7 +3792,7 @@
    "rec_level": 8,
    "chapter": 3,
    "name_en": "Frostmere 6",
-   "rec_cp": 4200
+   "rec_cp": 35000
   },
   {
    "id": "3-7",
@@ -3811,7 +3811,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 8,
-   "rec_cp": 4300,
+   "rec_cp": 35400,
    "chapter": 3,
    "name_en": "Frostmere 7"
   },
@@ -3831,7 +3831,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 9,
-   "rec_cp": 4400,
+   "rec_cp": 35800,
    "chapter": 3,
    "name_en": "Frostmere 8"
   },
@@ -3852,7 +3852,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 9,
-   "rec_cp": 4500,
+   "rec_cp": 36200,
    "chapter": 3,
    "name_en": "Frostmere 9"
   },
@@ -3874,7 +3874,7 @@
    "rec_level": 9,
    "chapter": 3,
    "name_en": "Frost Herald",
-   "min_cp": 5050,
+   "min_cp": 38300,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -3908,7 +3908,7 @@
    "rec_level": 9,
    "chapter": 3,
    "name_en": "Frostmere 11",
-   "rec_cp": 4650
+   "rec_cp": 36800
   },
   {
    "id": "3-12",
@@ -3926,7 +3926,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 10,
-   "rec_cp": 4750,
+   "rec_cp": 37100,
    "chapter": 3,
    "name_en": "Frostmere 12"
   },
@@ -3947,7 +3947,7 @@
    "boss": false,
    "drop_tier": "early",
    "rec_level": 10,
-   "rec_cp": 4850,
+   "rec_cp": 37500,
    "chapter": 3,
    "name_en": "Frostmere 13"
   },
@@ -3969,7 +3969,7 @@
    "rec_level": 10,
    "chapter": 3,
    "name_en": "Frostmere 14",
-   "rec_cp": 4950
+   "rec_cp": 37900
   },
   {
    "id": "3-15",
@@ -3989,7 +3989,7 @@
    "rec_level": 10,
    "chapter": 3,
    "name_en": "Ice Revenant",
-   "min_cp": 5550,
+   "min_cp": 40300,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -4022,7 +4022,7 @@
    "rec_level": 11,
    "chapter": 3,
    "name_en": "Frostmere 16",
-   "rec_cp": 5150
+   "rec_cp": 38700
   },
   {
    "id": "3-B",
@@ -4040,7 +4040,7 @@
    "rec_level": 11,
    "chapter": 3,
    "name_en": "Frost Queen",
-   "min_cp": 6400,
+   "min_cp": 43600,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -4089,7 +4089,7 @@
    "rec_level": 8,
    "chapter": 4,
    "name_en": "Saltmere Pirates 0",
-   "rec_cp": 4250,
+   "rec_cp": 35200,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -4128,7 +4128,7 @@
    "rec_level": 8,
    "chapter": 4,
    "name_en": "Saltmere Pirates 1",
-   "rec_cp": 4350
+   "rec_cp": 35600
   },
   {
    "id": "4-2",
@@ -4148,7 +4148,7 @@
    "rec_level": 8,
    "chapter": 4,
    "name_en": "Saltmere Pirates 2",
-   "rec_cp": 4450
+   "rec_cp": 36000
   },
   {
    "id": "4-3",
@@ -4169,7 +4169,7 @@
    "rec_level": 8,
    "chapter": 4,
    "name_en": "Saltmere Pirates 3",
-   "rec_cp": 4500
+   "rec_cp": 36200
   },
   {
    "id": "4-4",
@@ -4189,7 +4189,7 @@
    "rec_level": 9,
    "chapter": 4,
    "name_en": "Saltmere Pirates 4",
-   "rec_cp": 4600
+   "rec_cp": 36600
   },
   {
    "id": "4-5",
@@ -4209,7 +4209,7 @@
    "rec_level": 9,
    "chapter": 4,
    "name_en": "Deck Raider",
-   "min_cp": 5200,
+   "min_cp": 38900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -4242,7 +4242,7 @@
    "rec_level": 9,
    "chapter": 4,
    "name_en": "Saltmere Pirates 6",
-   "rec_cp": 4800
+   "rec_cp": 37300
   },
   {
    "id": "4-7",
@@ -4263,7 +4263,7 @@
    "rec_level": 9,
    "chapter": 4,
    "name_en": "Saltmere Pirates 7",
-   "rec_cp": 4900
+   "rec_cp": 37700
   },
   {
    "id": "4-8",
@@ -4283,7 +4283,7 @@
    "rec_level": 10,
    "chapter": 4,
    "name_en": "Saltmere Pirates 8",
-   "rec_cp": 5000
+   "rec_cp": 38100
   },
   {
    "id": "4-9",
@@ -4304,7 +4304,7 @@
    "rec_level": 10,
    "chapter": 4,
    "name_en": "Saltmere Pirates 9",
-   "rec_cp": 5100
+   "rec_cp": 38500
   },
   {
    "id": "4-10",
@@ -4324,7 +4324,7 @@
    "rec_level": 10,
    "chapter": 4,
    "name_en": "Tide Witch",
-   "min_cp": 5700,
+   "min_cp": 40900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -4358,7 +4358,7 @@
    "rec_level": 10,
    "chapter": 4,
    "name_en": "Saltmere Pirates 11",
-   "rec_cp": 5300
+   "rec_cp": 39300
   },
   {
    "id": "4-12",
@@ -4378,7 +4378,7 @@
    "rec_level": 11,
    "chapter": 4,
    "name_en": "Saltmere Pirates 12",
-   "rec_cp": 5400
+   "rec_cp": 39700
   },
   {
    "id": "4-13",
@@ -4399,7 +4399,7 @@
    "rec_level": 11,
    "chapter": 4,
    "name_en": "Saltmere Pirates 13",
-   "rec_cp": 5500
+   "rec_cp": 40100
   },
   {
    "id": "4-14",
@@ -4419,7 +4419,7 @@
    "rec_level": 11,
    "chapter": 4,
    "name_en": "Saltmere Pirates 14",
-   "rec_cp": 5550
+   "rec_cp": 40300
   },
   {
    "id": "4-15",
@@ -4439,7 +4439,7 @@
    "rec_level": 11,
    "chapter": 4,
    "name_en": "Harpoon Captain",
-   "min_cp": 6250,
+   "min_cp": 43000,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -4472,7 +4472,7 @@
    "rec_level": 12,
    "chapter": 4,
    "name_en": "Saltmere Pirates 16",
-   "rec_cp": 5750
+   "rec_cp": 41100
   },
   {
    "id": "4-B",
@@ -4490,7 +4490,7 @@
    "rec_level": 12,
    "chapter": 4,
    "name_en": "Admiral Salt",
-   "min_cp": 7150,
+   "min_cp": 46500,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -4539,7 +4539,7 @@
    "rec_level": 9,
    "chapter": 5,
    "name_en": "Goldmere Vaults 0",
-   "rec_cp": 4850,
+   "rec_cp": 37500,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -4578,7 +4578,7 @@
    "rec_level": 9,
    "chapter": 5,
    "name_en": "Goldmere Vaults 1",
-   "rec_cp": 4950
+   "rec_cp": 37900
   },
   {
    "id": "5-2",
@@ -4598,7 +4598,7 @@
    "rec_level": 9,
    "chapter": 5,
    "name_en": "Goldmere Vaults 2",
-   "rec_cp": 5050
+   "rec_cp": 38300
   },
   {
    "id": "5-3",
@@ -4619,7 +4619,7 @@
    "rec_level": 9,
    "chapter": 5,
    "name_en": "Goldmere Vaults 3",
-   "rec_cp": 5150
+   "rec_cp": 38700
   },
   {
    "id": "5-4",
@@ -4639,7 +4639,7 @@
    "rec_level": 10,
    "chapter": 5,
    "name_en": "Goldmere Vaults 4",
-   "rec_cp": 5250
+   "rec_cp": 39100
   },
   {
    "id": "5-5",
@@ -4659,7 +4659,7 @@
    "rec_level": 10,
    "chapter": 5,
    "name_en": "Coin Golem",
-   "min_cp": 5850,
+   "min_cp": 41500,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -4692,7 +4692,7 @@
    "rec_level": 10,
    "chapter": 5,
    "name_en": "Goldmere Vaults 6",
-   "rec_cp": 5450
+   "rec_cp": 39900
   },
   {
    "id": "5-7",
@@ -4713,7 +4713,7 @@
    "rec_level": 10,
    "chapter": 5,
    "name_en": "Goldmere Vaults 7",
-   "rec_cp": 5500
+   "rec_cp": 40100
   },
   {
    "id": "5-8",
@@ -4733,7 +4733,7 @@
    "rec_level": 11,
    "chapter": 5,
    "name_en": "Goldmere Vaults 8",
-   "rec_cp": 5600
+   "rec_cp": 40500
   },
   {
    "id": "5-9",
@@ -4754,7 +4754,7 @@
    "rec_level": 11,
    "chapter": 5,
    "name_en": "Goldmere Vaults 9",
-   "rec_cp": 5700
+   "rec_cp": 40900
   },
   {
    "id": "5-10",
@@ -4774,7 +4774,7 @@
    "rec_level": 11,
    "chapter": 5,
    "name_en": "Ledger Assassin",
-   "min_cp": 6400,
+   "min_cp": 43600,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -4808,7 +4808,7 @@
    "rec_level": 11,
    "chapter": 5,
    "name_en": "Goldmere Vaults 11",
-   "rec_cp": 5900
+   "rec_cp": 41600
   },
   {
    "id": "5-12",
@@ -4828,7 +4828,7 @@
    "rec_level": 12,
    "chapter": 5,
    "name_en": "Goldmere Vaults 12",
-   "rec_cp": 6000
+   "rec_cp": 42000
   },
   {
    "id": "5-13",
@@ -4849,7 +4849,7 @@
    "rec_level": 12,
    "chapter": 5,
    "name_en": "Goldmere Vaults 13",
-   "rec_cp": 6100
+   "rec_cp": 42400
   },
   {
    "id": "5-14",
@@ -4869,7 +4869,7 @@
    "rec_level": 12,
    "chapter": 5,
    "name_en": "Goldmere Vaults 14",
-   "rec_cp": 6200
+   "rec_cp": 42800
   },
   {
    "id": "5-15",
@@ -4889,7 +4889,7 @@
    "rec_level": 12,
    "chapter": 5,
    "name_en": "Gold Warden",
-   "min_cp": 6900,
+   "min_cp": 45600,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -4922,7 +4922,7 @@
    "rec_level": 13,
    "chapter": 5,
    "name_en": "Goldmere Vaults 16",
-   "rec_cp": 6400
+   "rec_cp": 43600
   },
   {
    "id": "5-B",
@@ -4940,7 +4940,7 @@
    "rec_level": 13,
    "chapter": 5,
    "name_en": "Vault Tyrant",
-   "min_cp": 7900,
+   "min_cp": 49500,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -4989,7 +4989,7 @@
    "rec_level": 10,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 0",
-   "rec_cp": 5500,
+   "rec_cp": 40100,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -5028,7 +5028,7 @@
    "rec_level": 10,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 1",
-   "rec_cp": 5600
+   "rec_cp": 40500
   },
   {
    "id": "6-2",
@@ -5048,7 +5048,7 @@
    "rec_level": 10,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 2",
-   "rec_cp": 5650
+   "rec_cp": 40700
   },
   {
    "id": "6-3",
@@ -5069,7 +5069,7 @@
    "rec_level": 10,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 3",
-   "rec_cp": 5750
+   "rec_cp": 41100
   },
   {
    "id": "6-4",
@@ -5089,7 +5089,7 @@
    "rec_level": 11,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 4",
-   "rec_cp": 5850
+   "rec_cp": 41500
   },
   {
    "id": "6-5",
@@ -5109,7 +5109,7 @@
    "rec_level": 11,
    "chapter": 6,
    "name_en": "Alley Cutpurse",
-   "min_cp": 6550,
+   "min_cp": 44200,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -5142,7 +5142,7 @@
    "rec_level": 11,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 6",
-   "rec_cp": 6050
+   "rec_cp": 42200
   },
   {
    "id": "6-7",
@@ -5163,7 +5163,7 @@
    "rec_level": 11,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 7",
-   "rec_cp": 6150
+   "rec_cp": 42600
   },
   {
    "id": "6-8",
@@ -5183,7 +5183,7 @@
    "rec_level": 12,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 8",
-   "rec_cp": 6250
+   "rec_cp": 43000
   },
   {
    "id": "6-9",
@@ -5204,7 +5204,7 @@
    "rec_level": 12,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 9",
-   "rec_cp": 6350
+   "rec_cp": 43400
   },
   {
    "id": "6-10",
@@ -5224,7 +5224,7 @@
    "rec_level": 12,
    "chapter": 6,
    "name_en": "Rooftop Archer",
-   "min_cp": 7050,
+   "min_cp": 46100,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -5258,7 +5258,7 @@
    "rec_level": 12,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 11",
-   "rec_cp": 6500
+   "rec_cp": 44000
   },
   {
    "id": "6-12",
@@ -5278,7 +5278,7 @@
    "rec_level": 13,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 12",
-   "rec_cp": 6600
+   "rec_cp": 44400
   },
   {
    "id": "6-13",
@@ -5299,7 +5299,7 @@
    "rec_level": 13,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 13",
-   "rec_cp": 6700
+   "rec_cp": 44800
   },
   {
    "id": "6-14",
@@ -5319,7 +5319,7 @@
    "rec_level": 13,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 14",
-   "rec_cp": 6800
+   "rec_cp": 45200
   },
   {
    "id": "6-15",
@@ -5339,7 +5339,7 @@
    "rec_level": 13,
    "chapter": 6,
    "name_en": "Vault Runner",
-   "min_cp": 7600,
+   "min_cp": 48300,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -5372,7 +5372,7 @@
    "rec_level": 14,
    "chapter": 6,
    "name_en": "Ravenmoor Heist 16",
-   "rec_cp": 7000
+   "rec_cp": 46000
   },
   {
    "id": "6-B",
@@ -5390,7 +5390,7 @@
    "rec_level": 14,
    "chapter": 6,
    "name_en": "Raven Matriarch",
-   "min_cp": 8650,
+   "min_cp": 52400,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -5439,7 +5439,7 @@
    "rec_level": 11,
    "chapter": 7,
    "name_en": "Nocturne Contract 0",
-   "rec_cp": 6100,
+   "rec_cp": 42400,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -5478,7 +5478,7 @@
    "rec_level": 11,
    "chapter": 7,
    "name_en": "Nocturne Contract 1",
-   "rec_cp": 6200
+   "rec_cp": 42800
   },
   {
    "id": "7-2",
@@ -5498,7 +5498,7 @@
    "rec_level": 11,
    "chapter": 7,
    "name_en": "Nocturne Contract 2",
-   "rec_cp": 6300
+   "rec_cp": 43200
   },
   {
    "id": "7-3",
@@ -5519,7 +5519,7 @@
    "rec_level": 11,
    "chapter": 7,
    "name_en": "Nocturne Contract 3",
-   "rec_cp": 6400
+   "rec_cp": 43600
   },
   {
    "id": "7-4",
@@ -5539,7 +5539,7 @@
    "rec_level": 12,
    "chapter": 7,
    "name_en": "Nocturne Contract 4",
-   "rec_cp": 6500
+   "rec_cp": 44000
   },
   {
    "id": "7-5",
@@ -5559,7 +5559,7 @@
    "rec_level": 12,
    "chapter": 7,
    "name_en": "Silent Blade",
-   "min_cp": 7250,
+   "min_cp": 46900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -5592,7 +5592,7 @@
    "rec_level": 12,
    "chapter": 7,
    "name_en": "Nocturne Contract 6",
-   "rec_cp": 6650
+   "rec_cp": 44600
   },
   {
    "id": "7-7",
@@ -5613,7 +5613,7 @@
    "rec_level": 12,
    "chapter": 7,
    "name_en": "Nocturne Contract 7",
-   "rec_cp": 6750
+   "rec_cp": 45000
   },
   {
    "id": "7-8",
@@ -5633,7 +5633,7 @@
    "rec_level": 13,
    "chapter": 7,
    "name_en": "Nocturne Contract 8",
-   "rec_cp": 6850
+   "rec_cp": 45400
   },
   {
    "id": "7-9",
@@ -5654,7 +5654,7 @@
    "rec_level": 13,
    "chapter": 7,
    "name_en": "Nocturne Contract 9",
-   "rec_cp": 6950
+   "rec_cp": 45800
   },
   {
    "id": "7-10",
@@ -5674,7 +5674,7 @@
    "rec_level": 13,
    "chapter": 7,
    "name_en": "Poison Adept",
-   "min_cp": 7750,
+   "min_cp": 48900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -5708,7 +5708,7 @@
    "rec_level": 13,
    "chapter": 7,
    "name_en": "Nocturne Contract 11",
-   "rec_cp": 7150
+   "rec_cp": 46500
   },
   {
    "id": "7-12",
@@ -5728,7 +5728,7 @@
    "rec_level": 14,
    "chapter": 7,
    "name_en": "Nocturne Contract 12",
-   "rec_cp": 7250
+   "rec_cp": 46900
   },
   {
    "id": "7-13",
@@ -5749,7 +5749,7 @@
    "rec_level": 14,
    "chapter": 7,
    "name_en": "Nocturne Contract 13",
-   "rec_cp": 7350
+   "rec_cp": 47300
   },
   {
    "id": "7-14",
@@ -5769,7 +5769,7 @@
    "rec_level": 14,
    "chapter": 7,
    "name_en": "Nocturne Contract 14",
-   "rec_cp": 7450
+   "rec_cp": 47700
   },
   {
    "id": "7-15",
@@ -5789,7 +5789,7 @@
    "rec_level": 14,
    "chapter": 7,
    "name_en": "Shadow Duelist",
-   "min_cp": 8300,
+   "min_cp": 51000,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -5822,7 +5822,7 @@
    "rec_level": 15,
    "chapter": 7,
    "name_en": "Nocturne Contract 16",
-   "rec_cp": 7600
+   "rec_cp": 48300
   },
   {
    "id": "7-B",
@@ -5840,7 +5840,7 @@
    "rec_level": 15,
    "chapter": 7,
    "name_en": "Nocturne Master",
-   "min_cp": 9400,
+   "min_cp": 55300,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -5889,7 +5889,7 @@
    "rec_level": 12,
    "chapter": 8,
    "name_en": "Corvath Prophecy 0",
-   "rec_cp": 6700,
+   "rec_cp": 44800,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -5928,7 +5928,7 @@
    "rec_level": 12,
    "chapter": 8,
    "name_en": "Corvath Prophecy 1",
-   "rec_cp": 6800
+   "rec_cp": 45200
   },
   {
    "id": "8-2",
@@ -5948,7 +5948,7 @@
    "rec_level": 12,
    "chapter": 8,
    "name_en": "Corvath Prophecy 2",
-   "rec_cp": 6900
+   "rec_cp": 45600
   },
   {
    "id": "8-3",
@@ -5969,7 +5969,7 @@
    "rec_level": 12,
    "chapter": 8,
    "name_en": "Corvath Prophecy 3",
-   "rec_cp": 7000
+   "rec_cp": 46000
   },
   {
    "id": "8-4",
@@ -5989,7 +5989,7 @@
    "rec_level": 13,
    "chapter": 8,
    "name_en": "Corvath Prophecy 4",
-   "rec_cp": 7100
+   "rec_cp": 46300
   },
   {
    "id": "8-5",
@@ -6009,7 +6009,7 @@
    "rec_level": 13,
    "chapter": 8,
    "name_en": "Cult Acolyte",
-   "min_cp": 7900,
+   "min_cp": 49500,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -6042,7 +6042,7 @@
    "rec_level": 13,
    "chapter": 8,
    "name_en": "Corvath Prophecy 6",
-   "rec_cp": 7300
+   "rec_cp": 47100
   },
   {
    "id": "8-7",
@@ -6063,7 +6063,7 @@
    "rec_level": 13,
    "chapter": 8,
    "name_en": "Corvath Prophecy 7",
-   "rec_cp": 7400
+   "rec_cp": 47500
   },
   {
    "id": "8-8",
@@ -6083,7 +6083,7 @@
    "rec_level": 14,
    "chapter": 8,
    "name_en": "Corvath Prophecy 8",
-   "rec_cp": 7500
+   "rec_cp": 47900
   },
   {
    "id": "8-9",
@@ -6104,7 +6104,7 @@
    "rec_level": 14,
    "chapter": 8,
    "name_en": "Corvath Prophecy 9",
-   "rec_cp": 7600
+   "rec_cp": 48300
   },
   {
    "id": "8-10",
@@ -6124,7 +6124,7 @@
    "rec_level": 14,
    "chapter": 8,
    "name_en": "Dusk Oracle",
-   "min_cp": 8450,
+   "min_cp": 51600,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -6158,7 +6158,7 @@
    "rec_level": 14,
    "chapter": 8,
    "name_en": "Corvath Prophecy 11",
-   "rec_cp": 7750
+   "rec_cp": 48900
   },
   {
    "id": "8-12",
@@ -6178,7 +6178,7 @@
    "rec_level": 15,
    "chapter": 8,
    "name_en": "Corvath Prophecy 12",
-   "rec_cp": 7850
+   "rec_cp": 49300
   },
   {
    "id": "8-13",
@@ -6199,7 +6199,7 @@
    "rec_level": 15,
    "chapter": 8,
    "name_en": "Corvath Prophecy 13",
-   "rec_cp": 7950
+   "rec_cp": 49700
   },
   {
    "id": "8-14",
@@ -6219,7 +6219,7 @@
    "rec_level": 15,
    "chapter": 8,
    "name_en": "Corvath Prophecy 14",
-   "rec_cp": 8050
+   "rec_cp": 50100
   },
   {
    "id": "8-15",
@@ -6239,7 +6239,7 @@
    "rec_level": 15,
    "chapter": 8,
    "name_en": "Thorn Apostle",
-   "min_cp": 8950,
+   "min_cp": 53600,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -6272,7 +6272,7 @@
    "rec_level": 16,
    "chapter": 8,
    "name_en": "Corvath Prophecy 16",
-   "rec_cp": 8250
+   "rec_cp": 50800
   },
   {
    "id": "8-B",
@@ -6290,7 +6290,7 @@
    "rec_level": 16,
    "chapter": 8,
    "name_en": "Prophet Corvath",
-   "min_cp": 10150,
+   "min_cp": 58300,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -6339,7 +6339,7 @@
    "rec_level": 13,
    "chapter": 9,
    "name_en": "Vayne Rebellion 0",
-   "rec_cp": 7350,
+   "rec_cp": 47300,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -6378,7 +6378,7 @@
    "rec_level": 13,
    "chapter": 9,
    "name_en": "Vayne Rebellion 1",
-   "rec_cp": 7450
+   "rec_cp": 47700
   },
   {
    "id": "9-2",
@@ -6398,7 +6398,7 @@
    "rec_level": 13,
    "chapter": 9,
    "name_en": "Vayne Rebellion 2",
-   "rec_cp": 7550
+   "rec_cp": 48100
   },
   {
    "id": "9-3",
@@ -6419,7 +6419,7 @@
    "rec_level": 13,
    "chapter": 9,
    "name_en": "Vayne Rebellion 3",
-   "rec_cp": 7600
+   "rec_cp": 48300
   },
   {
    "id": "9-4",
@@ -6439,7 +6439,7 @@
    "rec_level": 14,
    "chapter": 9,
    "name_en": "Vayne Rebellion 4",
-   "rec_cp": 7700
+   "rec_cp": 48700
   },
   {
    "id": "9-5",
@@ -6459,7 +6459,7 @@
    "rec_level": 14,
    "chapter": 9,
    "name_en": "Hellhound Alpha",
-   "min_cp": 8600,
+   "min_cp": 52200,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -6492,7 +6492,7 @@
    "rec_level": 14,
    "chapter": 9,
    "name_en": "Vayne Rebellion 6",
-   "rec_cp": 7900
+   "rec_cp": 49500
   },
   {
    "id": "9-7",
@@ -6513,7 +6513,7 @@
    "rec_level": 14,
    "chapter": 9,
    "name_en": "Vayne Rebellion 7",
-   "rec_cp": 8000
+   "rec_cp": 49900
   },
   {
    "id": "9-8",
@@ -6533,7 +6533,7 @@
    "rec_level": 15,
    "chapter": 9,
    "name_en": "Vayne Rebellion 8",
-   "rec_cp": 8100
+   "rec_cp": 50300
   },
   {
    "id": "9-9",
@@ -6554,7 +6554,7 @@
    "rec_level": 15,
    "chapter": 9,
    "name_en": "Vayne Rebellion 9",
-   "rec_cp": 8200
+   "rec_cp": 50600
   },
   {
    "id": "9-10",
@@ -6574,7 +6574,7 @@
    "rec_level": 15,
    "chapter": 9,
    "name_en": "Demon Duelist",
-   "min_cp": 9100,
+   "min_cp": 54200,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -6608,7 +6608,7 @@
    "rec_level": 15,
    "chapter": 9,
    "name_en": "Vayne Rebellion 11",
-   "rec_cp": 8400
+   "rec_cp": 51400
   },
   {
    "id": "9-12",
@@ -6628,7 +6628,7 @@
    "rec_level": 16,
    "chapter": 9,
    "name_en": "Vayne Rebellion 12",
-   "rec_cp": 8500
+   "rec_cp": 51800
   },
   {
    "id": "9-13",
@@ -6649,7 +6649,7 @@
    "rec_level": 16,
    "chapter": 9,
    "name_en": "Vayne Rebellion 13",
-   "rec_cp": 8600
+   "rec_cp": 52200
   },
   {
    "id": "9-14",
@@ -6669,7 +6669,7 @@
    "rec_level": 16,
    "chapter": 9,
    "name_en": "Vayne Rebellion 14",
-   "rec_cp": 8650
+   "rec_cp": 52400
   },
   {
    "id": "9-15",
@@ -6689,7 +6689,7 @@
    "rec_level": 16,
    "chapter": 9,
    "name_en": "Gate Keeper",
-   "min_cp": 9650,
+   "min_cp": 56300,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -6722,7 +6722,7 @@
    "rec_level": 17,
    "chapter": 9,
    "name_en": "Vayne Rebellion 16",
-   "rec_cp": 8850
+   "rec_cp": 53200
   },
   {
    "id": "9-B",
@@ -6740,7 +6740,7 @@
    "rec_level": 17,
    "chapter": 9,
    "name_en": "Vayne Patriarch",
-   "min_cp": 10950,
+   "min_cp": 61400,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -6789,7 +6789,7 @@
    "rec_level": 14,
    "chapter": 10,
    "name_en": "Thornvale Schism 0",
-   "rec_cp": 7950,
+   "rec_cp": 49700,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -6828,7 +6828,7 @@
    "rec_level": 14,
    "chapter": 10,
    "name_en": "Thornvale Schism 1",
-   "rec_cp": 8050
+   "rec_cp": 50100
   },
   {
    "id": "10-2",
@@ -6848,7 +6848,7 @@
    "rec_level": 14,
    "chapter": 10,
    "name_en": "Thornvale Schism 2",
-   "rec_cp": 8150
+   "rec_cp": 50400
   },
   {
    "id": "10-3",
@@ -6869,7 +6869,7 @@
    "rec_level": 14,
    "chapter": 10,
    "name_en": "Thornvale Schism 3",
-   "rec_cp": 8250
+   "rec_cp": 50800
   },
   {
    "id": "10-4",
@@ -6889,7 +6889,7 @@
    "rec_level": 15,
    "chapter": 10,
    "name_en": "Thornvale Schism 4",
-   "rec_cp": 8350
+   "rec_cp": 51200
   },
   {
    "id": "10-5",
@@ -6909,7 +6909,7 @@
    "rec_level": 15,
    "chapter": 10,
    "name_en": "Thorn Bailiff",
-   "min_cp": 9300,
+   "min_cp": 54900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -6942,7 +6942,7 @@
    "rec_level": 15,
    "chapter": 10,
    "name_en": "Thornvale Schism 6",
-   "rec_cp": 8550
+   "rec_cp": 52000
   },
   {
    "id": "10-7",
@@ -6963,7 +6963,7 @@
    "rec_level": 15,
    "chapter": 10,
    "name_en": "Thornvale Schism 7",
-   "rec_cp": 8600
+   "rec_cp": 52200
   },
   {
    "id": "10-8",
@@ -6983,7 +6983,7 @@
    "rec_level": 16,
    "chapter": 10,
    "name_en": "Thornvale Schism 8",
-   "rec_cp": 8700
+   "rec_cp": 52600
   },
   {
    "id": "10-9",
@@ -7004,7 +7004,7 @@
    "rec_level": 16,
    "chapter": 10,
    "name_en": "Thornvale Schism 9",
-   "rec_cp": 8800
+   "rec_cp": 53000
   },
   {
    "id": "10-10",
@@ -7024,7 +7024,7 @@
    "rec_level": 16,
    "chapter": 10,
    "name_en": "Oath Breaker",
-   "min_cp": 9800,
+   "min_cp": 56900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -7058,7 +7058,7 @@
    "rec_level": 16,
    "chapter": 10,
    "name_en": "Thornvale Schism 11",
-   "rec_cp": 9000
+   "rec_cp": 53800
   },
   {
    "id": "10-12",
@@ -7078,7 +7078,7 @@
    "rec_level": 17,
    "chapter": 10,
    "name_en": "Thornvale Schism 12",
-   "rec_cp": 9100
+   "rec_cp": 54200
   },
   {
    "id": "10-13",
@@ -7099,7 +7099,7 @@
    "rec_level": 17,
    "chapter": 10,
    "name_en": "Thornvale Schism 13",
-   "rec_cp": 9200
+   "rec_cp": 54600
   },
   {
    "id": "10-14",
@@ -7119,7 +7119,7 @@
    "rec_level": 17,
    "chapter": 10,
    "name_en": "Thornvale Schism 14",
-   "rec_cp": 9300
+   "rec_cp": 54900
   },
   {
    "id": "10-15",
@@ -7139,7 +7139,7 @@
    "rec_level": 17,
    "chapter": 10,
    "name_en": "Vale Warden",
-   "min_cp": 10300,
+   "min_cp": 58900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -7172,7 +7172,7 @@
    "rec_level": 18,
    "chapter": 10,
    "name_en": "Thornvale Schism 16",
-   "rec_cp": 9500
+   "rec_cp": 55700
   },
   {
    "id": "10-B",
@@ -7190,7 +7190,7 @@
    "rec_level": 18,
    "chapter": 10,
    "name_en": "Council Inquisitor",
-   "min_cp": 11700,
+   "min_cp": 64300,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -7239,7 +7239,7 @@
    "rec_level": 15,
    "chapter": 11,
    "name_en": "Academy of Mirrors 0",
-   "rec_cp": 8600,
+   "rec_cp": 52200,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -7278,7 +7278,7 @@
    "rec_level": 15,
    "chapter": 11,
    "name_en": "Academy of Mirrors 1",
-   "rec_cp": 8700
+   "rec_cp": 52600
   },
   {
    "id": "11-2",
@@ -7298,7 +7298,7 @@
    "rec_level": 15,
    "chapter": 11,
    "name_en": "Academy of Mirrors 2",
-   "rec_cp": 8750
+   "rec_cp": 52800
   },
   {
    "id": "11-3",
@@ -7319,7 +7319,7 @@
    "rec_level": 15,
    "chapter": 11,
    "name_en": "Academy of Mirrors 3",
-   "rec_cp": 8850
+   "rec_cp": 53200
   },
   {
    "id": "11-4",
@@ -7339,7 +7339,7 @@
    "rec_level": 16,
    "chapter": 11,
    "name_en": "Academy of Mirrors 4",
-   "rec_cp": 8950
+   "rec_cp": 53600
   },
   {
    "id": "11-5",
@@ -7359,7 +7359,7 @@
    "rec_level": 16,
    "chapter": 11,
    "name_en": "Mirror Self",
-   "min_cp": 9950,
+   "min_cp": 57500,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -7392,7 +7392,7 @@
    "rec_level": 16,
    "chapter": 11,
    "name_en": "Academy of Mirrors 6",
-   "rec_cp": 9150
+   "rec_cp": 54400
   },
   {
    "id": "11-7",
@@ -7413,7 +7413,7 @@
    "rec_level": 16,
    "chapter": 11,
    "name_en": "Academy of Mirrors 7",
-   "rec_cp": 9250
+   "rec_cp": 54800
   },
   {
    "id": "11-8",
@@ -7433,7 +7433,7 @@
    "rec_level": 17,
    "chapter": 11,
    "name_en": "Academy of Mirrors 8",
-   "rec_cp": 9350
+   "rec_cp": 55100
   },
   {
    "id": "11-9",
@@ -7454,7 +7454,7 @@
    "rec_level": 17,
    "chapter": 11,
    "name_en": "Academy of Mirrors 9",
-   "rec_cp": 9450
+   "rec_cp": 55500
   },
   {
    "id": "11-10",
@@ -7474,7 +7474,7 @@
    "rec_level": 17,
    "chapter": 11,
    "name_en": "Glass Knight",
-   "min_cp": 10500,
+   "min_cp": 59600,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -7508,7 +7508,7 @@
    "rec_level": 17,
    "chapter": 11,
    "name_en": "Academy of Mirrors 11",
-   "rec_cp": 9600
+   "rec_cp": 56100
   },
   {
    "id": "11-12",
@@ -7528,7 +7528,7 @@
    "rec_level": 18,
    "chapter": 11,
    "name_en": "Academy of Mirrors 12",
-   "rec_cp": 9700
+   "rec_cp": 56500
   },
   {
    "id": "11-13",
@@ -7549,7 +7549,7 @@
    "rec_level": 18,
    "chapter": 11,
    "name_en": "Academy of Mirrors 13",
-   "rec_cp": 9800
+   "rec_cp": 56900
   },
   {
    "id": "11-14",
@@ -7569,7 +7569,7 @@
    "rec_level": 18,
    "chapter": 11,
    "name_en": "Academy of Mirrors 14",
-   "rec_cp": 9900
+   "rec_cp": 57300
   },
   {
    "id": "11-15",
@@ -7589,7 +7589,7 @@
    "rec_level": 18,
    "chapter": 11,
    "name_en": "Echo Mage",
-   "min_cp": 11000,
+   "min_cp": 61600,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -7622,7 +7622,7 @@
    "rec_level": 19,
    "chapter": 11,
    "name_en": "Academy of Mirrors 16",
-   "rec_cp": 10100
+   "rec_cp": 58100
   },
   {
    "id": "11-B",
@@ -7640,7 +7640,7 @@
    "rec_level": 19,
    "chapter": 11,
    "name_en": "Mirror Dean",
-   "min_cp": 12450,
+   "min_cp": 67300,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -7689,7 +7689,7 @@
    "rec_level": 16,
    "chapter": 12,
    "name_en": "Sunken Bell 0",
-   "rec_cp": 9200,
+   "rec_cp": 54600,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -7728,7 +7728,7 @@
    "rec_level": 16,
    "chapter": 12,
    "name_en": "Sunken Bell 1",
-   "rec_cp": 9300
+   "rec_cp": 54900
   },
   {
    "id": "12-2",
@@ -7748,7 +7748,7 @@
    "rec_level": 16,
    "chapter": 12,
    "name_en": "Sunken Bell 2",
-   "rec_cp": 9400
+   "rec_cp": 55300
   },
   {
    "id": "12-3",
@@ -7769,7 +7769,7 @@
    "rec_level": 16,
    "chapter": 12,
    "name_en": "Sunken Bell 3",
-   "rec_cp": 9500
+   "rec_cp": 55700
   },
   {
    "id": "12-4",
@@ -7789,7 +7789,7 @@
    "rec_level": 17,
    "chapter": 12,
    "name_en": "Sunken Bell 4",
-   "rec_cp": 9600
+   "rec_cp": 56100
   },
   {
    "id": "12-5",
@@ -7809,7 +7809,7 @@
    "rec_level": 17,
    "chapter": 12,
    "name_en": "Drowned Acolyte",
-   "min_cp": 10650,
+   "min_cp": 60200,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -7842,7 +7842,7 @@
    "rec_level": 17,
    "chapter": 12,
    "name_en": "Sunken Bell 6",
-   "rec_cp": 9750
+   "rec_cp": 56700
   },
   {
    "id": "12-7",
@@ -7863,7 +7863,7 @@
    "rec_level": 17,
    "chapter": 12,
    "name_en": "Sunken Bell 7",
-   "rec_cp": 9850
+   "rec_cp": 57100
   },
   {
    "id": "12-8",
@@ -7883,7 +7883,7 @@
    "rec_level": 18,
    "chapter": 12,
    "name_en": "Sunken Bell 8",
-   "rec_cp": 9950
+   "rec_cp": 57500
   },
   {
    "id": "12-9",
@@ -7904,7 +7904,7 @@
    "rec_level": 18,
    "chapter": 12,
    "name_en": "Sunken Bell 9",
-   "rec_cp": 10050
+   "rec_cp": 57900
   },
   {
    "id": "12-10",
@@ -7924,7 +7924,7 @@
    "rec_level": 18,
    "chapter": 12,
    "name_en": "Tide Revenant",
-   "min_cp": 11150,
+   "min_cp": 62200,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -7958,7 +7958,7 @@
    "rec_level": 18,
    "chapter": 12,
    "name_en": "Sunken Bell 11",
-   "rec_cp": 10250
+   "rec_cp": 58700
   },
   {
    "id": "12-12",
@@ -7978,7 +7978,7 @@
    "rec_level": 19,
    "chapter": 12,
    "name_en": "Sunken Bell 12",
-   "rec_cp": 10350
+   "rec_cp": 59100
   },
   {
    "id": "12-13",
@@ -7999,7 +7999,7 @@
    "rec_level": 19,
    "chapter": 12,
    "name_en": "Sunken Bell 13",
-   "rec_cp": 10450
+   "rec_cp": 59400
   },
   {
    "id": "12-14",
@@ -8019,7 +8019,7 @@
    "rec_level": 19,
    "chapter": 12,
    "name_en": "Sunken Bell 14",
-   "rec_cp": 10550
+   "rec_cp": 59800
   },
   {
    "id": "12-15",
@@ -8039,7 +8039,7 @@
    "rec_level": 19,
    "chapter": 12,
    "name_en": "Choir Wraith",
-   "min_cp": 11700,
+   "min_cp": 64300,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -8072,7 +8072,7 @@
    "rec_level": 20,
    "chapter": 12,
    "name_en": "Sunken Bell 16",
-   "rec_cp": 10700
+   "rec_cp": 60400
   },
   {
    "id": "12-B",
@@ -8090,7 +8090,7 @@
    "rec_level": 20,
    "chapter": 12,
    "name_en": "Bell Keeper",
-   "min_cp": 13200,
+   "min_cp": 70200,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -8139,7 +8139,7 @@
    "rec_level": 17,
    "chapter": 13,
    "name_en": "Ashen Library 0",
-   "rec_cp": 9800,
+   "rec_cp": 56900,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -8178,7 +8178,7 @@
    "rec_level": 17,
    "chapter": 13,
    "name_en": "Ashen Library 1",
-   "rec_cp": 9900
+   "rec_cp": 57300
   },
   {
    "id": "13-2",
@@ -8198,7 +8198,7 @@
    "rec_level": 17,
    "chapter": 13,
    "name_en": "Ashen Library 2",
-   "rec_cp": 10000
+   "rec_cp": 57700
   },
   {
    "id": "13-3",
@@ -8219,7 +8219,7 @@
    "rec_level": 17,
    "chapter": 13,
    "name_en": "Ashen Library 3",
-   "rec_cp": 10100
+   "rec_cp": 58100
   },
   {
    "id": "13-4",
@@ -8239,7 +8239,7 @@
    "rec_level": 18,
    "chapter": 13,
    "name_en": "Ashen Library 4",
-   "rec_cp": 10200
+   "rec_cp": 58500
   },
   {
    "id": "13-5",
@@ -8259,7 +8259,7 @@
    "rec_level": 18,
    "chapter": 13,
    "name_en": "Ember Scribe",
-   "min_cp": 11300,
+   "min_cp": 62800,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -8292,7 +8292,7 @@
    "rec_level": 18,
    "chapter": 13,
    "name_en": "Ashen Library 6",
-   "rec_cp": 10400
+   "rec_cp": 59300
   },
   {
    "id": "13-7",
@@ -8313,7 +8313,7 @@
    "rec_level": 18,
    "chapter": 13,
    "name_en": "Ashen Library 7",
-   "rec_cp": 10500
+   "rec_cp": 59600
   },
   {
    "id": "13-8",
@@ -8333,7 +8333,7 @@
    "rec_level": 19,
    "chapter": 13,
    "name_en": "Ashen Library 8",
-   "rec_cp": 10600
+   "rec_cp": 60000
   },
   {
    "id": "13-9",
@@ -8354,7 +8354,7 @@
    "rec_level": 19,
    "chapter": 13,
    "name_en": "Ashen Library 9",
-   "rec_cp": 10700
+   "rec_cp": 60400
   },
   {
    "id": "13-10",
@@ -8374,7 +8374,7 @@
    "rec_level": 19,
    "chapter": 13,
    "name_en": "Page Golem",
-   "min_cp": 11850,
+   "min_cp": 64900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -8408,7 +8408,7 @@
    "rec_level": 19,
    "chapter": 13,
    "name_en": "Ashen Library 11",
-   "rec_cp": 10850
+   "rec_cp": 61000
   },
   {
    "id": "13-12",
@@ -8428,7 +8428,7 @@
    "rec_level": 20,
    "chapter": 13,
    "name_en": "Ashen Library 12",
-   "rec_cp": 10950
+   "rec_cp": 61400
   },
   {
    "id": "13-13",
@@ -8449,7 +8449,7 @@
    "rec_level": 20,
    "chapter": 13,
    "name_en": "Ashen Library 13",
-   "rec_cp": 11050
+   "rec_cp": 61800
   },
   {
    "id": "13-14",
@@ -8469,7 +8469,7 @@
    "rec_level": 20,
    "chapter": 13,
    "name_en": "Ashen Library 14",
-   "rec_cp": 11150
+   "rec_cp": 62200
   },
   {
    "id": "13-15",
@@ -8489,7 +8489,7 @@
    "rec_level": 20,
    "chapter": 13,
    "name_en": "Ink Revenant",
-   "min_cp": 12350,
+   "min_cp": 66900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -8522,7 +8522,7 @@
    "rec_level": 21,
    "chapter": 13,
    "name_en": "Ashen Library 16",
-   "rec_cp": 11350
+   "rec_cp": 63000
   },
   {
    "id": "13-B",
@@ -8540,7 +8540,7 @@
    "rec_level": 21,
    "chapter": 13,
    "name_en": "Ash Librarian",
-   "min_cp": 13950,
+   "min_cp": 73100,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -8589,7 +8589,7 @@
    "rec_level": 18,
    "chapter": 14,
    "name_en": "Stormspire Trials 0",
-   "rec_cp": 10450,
+   "rec_cp": 59400,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -8628,7 +8628,7 @@
    "rec_level": 18,
    "chapter": 14,
    "name_en": "Stormspire Trials 1",
-   "rec_cp": 10550
+   "rec_cp": 59800
   },
   {
    "id": "14-2",
@@ -8648,7 +8648,7 @@
    "rec_level": 18,
    "chapter": 14,
    "name_en": "Stormspire Trials 2",
-   "rec_cp": 10650
+   "rec_cp": 60200
   },
   {
    "id": "14-3",
@@ -8669,7 +8669,7 @@
    "rec_level": 18,
    "chapter": 14,
    "name_en": "Stormspire Trials 3",
-   "rec_cp": 10700
+   "rec_cp": 60400
   },
   {
    "id": "14-4",
@@ -8689,7 +8689,7 @@
    "rec_level": 19,
    "chapter": 14,
    "name_en": "Stormspire Trials 4",
-   "rec_cp": 10800
+   "rec_cp": 60800
   },
   {
    "id": "14-5",
@@ -8709,7 +8709,7 @@
    "rec_level": 19,
    "chapter": 14,
    "name_en": "Gale Knight",
-   "min_cp": 12000,
+   "min_cp": 65500,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -8742,7 +8742,7 @@
    "rec_level": 19,
    "chapter": 14,
    "name_en": "Stormspire Trials 6",
-   "rec_cp": 11000
+   "rec_cp": 61600
   },
   {
    "id": "14-7",
@@ -8763,7 +8763,7 @@
    "rec_level": 19,
    "chapter": 14,
    "name_en": "Stormspire Trials 7",
-   "rec_cp": 11100
+   "rec_cp": 62000
   },
   {
    "id": "14-8",
@@ -8783,7 +8783,7 @@
    "rec_level": 20,
    "chapter": 14,
    "name_en": "Stormspire Trials 8",
-   "rec_cp": 11200
+   "rec_cp": 62400
   },
   {
    "id": "14-9",
@@ -8804,7 +8804,7 @@
    "rec_level": 20,
    "chapter": 14,
    "name_en": "Stormspire Trials 9",
-   "rec_cp": 11300
+   "rec_cp": 62800
   },
   {
    "id": "14-10",
@@ -8824,7 +8824,7 @@
    "rec_level": 20,
    "chapter": 14,
    "name_en": "Sky Archer",
-   "min_cp": 12550,
+   "min_cp": 67700,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -8858,7 +8858,7 @@
    "rec_level": 20,
    "chapter": 14,
    "name_en": "Stormspire Trials 11",
-   "rec_cp": 11500
+   "rec_cp": 63600
   },
   {
    "id": "14-12",
@@ -8878,7 +8878,7 @@
    "rec_level": 21,
    "chapter": 14,
    "name_en": "Stormspire Trials 12",
-   "rec_cp": 11600
+   "rec_cp": 63900
   },
   {
    "id": "14-13",
@@ -8899,7 +8899,7 @@
    "rec_level": 21,
    "chapter": 14,
    "name_en": "Stormspire Trials 13",
-   "rec_cp": 11700
+   "rec_cp": 64300
   },
   {
    "id": "14-14",
@@ -8919,7 +8919,7 @@
    "rec_level": 21,
    "chapter": 14,
    "name_en": "Stormspire Trials 14",
-   "rec_cp": 11750
+   "rec_cp": 64500
   },
   {
    "id": "14-15",
@@ -8939,7 +8939,7 @@
    "rec_level": 21,
    "chapter": 14,
    "name_en": "Tempest Sage",
-   "min_cp": 13050,
+   "min_cp": 69600,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -8972,7 +8972,7 @@
    "rec_level": 22,
    "chapter": 14,
    "name_en": "Stormspire Trials 16",
-   "rec_cp": 11950
+   "rec_cp": 65300
   },
   {
    "id": "14-B",
@@ -8990,7 +8990,7 @@
    "rec_level": 22,
    "chapter": 14,
    "name_en": "Storm Examiner",
-   "min_cp": 14700,
+   "min_cp": 76100,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -9039,7 +9039,7 @@
    "rec_level": 19,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 0",
-   "rec_cp": 11050,
+   "rec_cp": 61800,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -9078,7 +9078,7 @@
    "rec_level": 19,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 1",
-   "rec_cp": 11150
+   "rec_cp": 62200
   },
   {
    "id": "15-2",
@@ -9098,7 +9098,7 @@
    "rec_level": 19,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 2",
-   "rec_cp": 11250
+   "rec_cp": 62600
   },
   {
    "id": "15-3",
@@ -9119,7 +9119,7 @@
    "rec_level": 19,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 3",
-   "rec_cp": 11350
+   "rec_cp": 63000
   },
   {
    "id": "15-4",
@@ -9139,7 +9139,7 @@
    "rec_level": 20,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 4",
-   "rec_cp": 11450
+   "rec_cp": 63400
   },
   {
    "id": "15-5",
@@ -9159,7 +9159,7 @@
    "rec_level": 20,
    "chapter": 15,
    "name_en": "Shadowless Monk",
-   "min_cp": 12700,
+   "min_cp": 68200,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -9192,7 +9192,7 @@
    "rec_level": 20,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 6",
-   "rec_cp": 11650
+   "rec_cp": 64100
   },
   {
    "id": "15-7",
@@ -9213,7 +9213,7 @@
    "rec_level": 20,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 7",
-   "rec_cp": 11700
+   "rec_cp": 64300
   },
   {
    "id": "15-8",
@@ -9233,7 +9233,7 @@
    "rec_level": 21,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 8",
-   "rec_cp": 11800
+   "rec_cp": 64700
   },
   {
    "id": "15-9",
@@ -9254,7 +9254,7 @@
    "rec_level": 21,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 9",
-   "rec_cp": 11900
+   "rec_cp": 65100
   },
   {
    "id": "15-10",
@@ -9274,7 +9274,7 @@
    "rec_level": 21,
    "chapter": 15,
    "name_en": "Void Pilgrim",
-   "min_cp": 13200,
+   "min_cp": 70200,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -9308,7 +9308,7 @@
    "rec_level": 21,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 11",
-   "rec_cp": 12100
+   "rec_cp": 65900
   },
   {
    "id": "15-12",
@@ -9328,7 +9328,7 @@
    "rec_level": 22,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 12",
-   "rec_cp": 12200
+   "rec_cp": 66300
   },
   {
    "id": "15-13",
@@ -9349,7 +9349,7 @@
    "rec_level": 22,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 13",
-   "rec_cp": 12300
+   "rec_cp": 66700
   },
   {
    "id": "15-14",
@@ -9369,7 +9369,7 @@
    "rec_level": 22,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 14",
-   "rec_cp": 12400
+   "rec_cp": 67100
   },
   {
    "id": "15-15",
@@ -9389,7 +9389,7 @@
    "rec_level": 22,
    "chapter": 15,
    "name_en": "Eclipse Priest",
-   "min_cp": 13750,
+   "min_cp": 72400,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -9422,7 +9422,7 @@
    "rec_level": 23,
    "chapter": 15,
    "name_en": "Dusk Pilgrimage 16",
-   "rec_cp": 12600
+   "rec_cp": 67900
   },
   {
    "id": "15-B",
@@ -9440,7 +9440,7 @@
    "rec_level": 23,
    "chapter": 15,
    "name_en": "Dusk Hierophant",
-   "min_cp": 15450,
+   "min_cp": 79000,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -9489,7 +9489,7 @@
    "rec_level": 20,
    "chapter": 16,
    "name_en": "Crown of Thorns 0",
-   "rec_cp": 11700,
+   "rec_cp": 64300,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -9528,7 +9528,7 @@
    "rec_level": 20,
    "chapter": 16,
    "name_en": "Crown of Thorns 1",
-   "rec_cp": 11800
+   "rec_cp": 64700
   },
   {
    "id": "16-2",
@@ -9548,7 +9548,7 @@
    "rec_level": 20,
    "chapter": 16,
    "name_en": "Crown of Thorns 2",
-   "rec_cp": 11850
+   "rec_cp": 64900
   },
   {
    "id": "16-3",
@@ -9569,7 +9569,7 @@
    "rec_level": 20,
    "chapter": 16,
    "name_en": "Crown of Thorns 3",
-   "rec_cp": 11950
+   "rec_cp": 65300
   },
   {
    "id": "16-4",
@@ -9589,7 +9589,7 @@
    "rec_level": 21,
    "chapter": 16,
    "name_en": "Crown of Thorns 4",
-   "rec_cp": 12050
+   "rec_cp": 65700
   },
   {
    "id": "16-5",
@@ -9609,7 +9609,7 @@
    "rec_level": 21,
    "chapter": 16,
    "name_en": "Court Champion",
-   "min_cp": 13350,
+   "min_cp": 70800,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -9642,7 +9642,7 @@
    "rec_level": 21,
    "chapter": 16,
    "name_en": "Crown of Thorns 6",
-   "rec_cp": 12250
+   "rec_cp": 66500
   },
   {
    "id": "16-7",
@@ -9663,7 +9663,7 @@
    "rec_level": 21,
    "chapter": 16,
    "name_en": "Crown of Thorns 7",
-   "rec_cp": 12350
+   "rec_cp": 66900
   },
   {
    "id": "16-8",
@@ -9683,7 +9683,7 @@
    "rec_level": 22,
    "chapter": 16,
    "name_en": "Crown of Thorns 8",
-   "rec_cp": 12450
+   "rec_cp": 67300
   },
   {
    "id": "16-9",
@@ -9704,7 +9704,7 @@
    "rec_level": 22,
    "chapter": 16,
    "name_en": "Crown of Thorns 9",
-   "rec_cp": 12550
+   "rec_cp": 67700
   },
   {
    "id": "16-10",
@@ -9724,7 +9724,7 @@
    "rec_level": 22,
    "chapter": 16,
    "name_en": "Thorn Confessor",
-   "min_cp": 13900,
+   "min_cp": 72900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -9758,7 +9758,7 @@
    "rec_level": 22,
    "chapter": 16,
    "name_en": "Crown of Thorns 11",
-   "rec_cp": 12700
+   "rec_cp": 68200
   },
   {
    "id": "16-12",
@@ -9778,7 +9778,7 @@
    "rec_level": 23,
    "chapter": 16,
    "name_en": "Crown of Thorns 12",
-   "rec_cp": 12800
+   "rec_cp": 68600
   },
   {
    "id": "16-13",
@@ -9799,7 +9799,7 @@
    "rec_level": 23,
    "chapter": 16,
    "name_en": "Crown of Thorns 13",
-   "rec_cp": 12900
+   "rec_cp": 69000
   },
   {
    "id": "16-14",
@@ -9819,7 +9819,7 @@
    "rec_level": 23,
    "chapter": 16,
    "name_en": "Crown of Thorns 14",
-   "rec_cp": 13000
+   "rec_cp": 69400
   },
   {
    "id": "16-15",
@@ -9839,7 +9839,7 @@
    "rec_level": 23,
    "chapter": 16,
    "name_en": "Royal Executioner",
-   "min_cp": 14400,
+   "min_cp": 74900,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -9872,7 +9872,7 @@
    "rec_level": 24,
    "chapter": 16,
    "name_en": "Crown of Thorns 16",
-   "rec_cp": 13200
+   "rec_cp": 70200
   },
   {
    "id": "16-B",
@@ -9890,7 +9890,7 @@
    "rec_level": 24,
    "chapter": 16,
    "name_en": "False Heir",
-   "min_cp": 16200,
+   "min_cp": 81900,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -9939,7 +9939,7 @@
    "rec_level": 21,
    "chapter": 17,
    "name_en": "Dawn Rebellion 0",
-   "rec_cp": 12300,
+   "rec_cp": 66700,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -9978,7 +9978,7 @@
    "rec_level": 21,
    "chapter": 17,
    "name_en": "Dawn Rebellion 1",
-   "rec_cp": 12400
+   "rec_cp": 67100
   },
   {
    "id": "17-2",
@@ -9998,7 +9998,7 @@
    "rec_level": 21,
    "chapter": 17,
    "name_en": "Dawn Rebellion 2",
-   "rec_cp": 12500
+   "rec_cp": 67500
   },
   {
    "id": "17-3",
@@ -10019,7 +10019,7 @@
    "rec_level": 21,
    "chapter": 17,
    "name_en": "Dawn Rebellion 3",
-   "rec_cp": 12600
+   "rec_cp": 67900
   },
   {
    "id": "17-4",
@@ -10039,7 +10039,7 @@
    "rec_level": 22,
    "chapter": 17,
    "name_en": "Dawn Rebellion 4",
-   "rec_cp": 12700
+   "rec_cp": 68200
   },
   {
    "id": "17-5",
@@ -10059,7 +10059,7 @@
    "rec_level": 22,
    "chapter": 17,
    "name_en": "Hollow Captain",
-   "min_cp": 14050,
+   "min_cp": 73500,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -10092,7 +10092,7 @@
    "rec_level": 22,
    "chapter": 17,
    "name_en": "Dawn Rebellion 6",
-   "rec_cp": 12850
+   "rec_cp": 68800
   },
   {
    "id": "17-7",
@@ -10113,7 +10113,7 @@
    "rec_level": 22,
    "chapter": 17,
    "name_en": "Dawn Rebellion 7",
-   "rec_cp": 12950
+   "rec_cp": 69200
   },
   {
    "id": "17-8",
@@ -10133,7 +10133,7 @@
    "rec_level": 23,
    "chapter": 17,
    "name_en": "Dawn Rebellion 8",
-   "rec_cp": 13050
+   "rec_cp": 69600
   },
   {
    "id": "17-9",
@@ -10154,7 +10154,7 @@
    "rec_level": 23,
    "chapter": 17,
    "name_en": "Dawn Rebellion 9",
-   "rec_cp": 13150
+   "rec_cp": 70000
   },
   {
    "id": "17-10",
@@ -10174,7 +10174,7 @@
    "rec_level": 23,
    "chapter": 17,
    "name_en": "Dawn Traitor",
-   "min_cp": 14600,
+   "min_cp": 75700,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -10208,7 +10208,7 @@
    "rec_level": 23,
    "chapter": 17,
    "name_en": "Dawn Rebellion 11",
-   "rec_cp": 13350
+   "rec_cp": 70800
   },
   {
    "id": "17-12",
@@ -10228,7 +10228,7 @@
    "rec_level": 24,
    "chapter": 17,
    "name_en": "Dawn Rebellion 12",
-   "rec_cp": 13450
+   "rec_cp": 71200
   },
   {
    "id": "17-13",
@@ -10249,7 +10249,7 @@
    "rec_level": 24,
    "chapter": 17,
    "name_en": "Dawn Rebellion 13",
-   "rec_cp": 13550
+   "rec_cp": 71600
   },
   {
    "id": "17-14",
@@ -10269,7 +10269,7 @@
    "rec_level": 24,
    "chapter": 17,
    "name_en": "Dawn Rebellion 14",
-   "rec_cp": 13650
+   "rec_cp": 72000
   },
   {
    "id": "17-15",
@@ -10289,7 +10289,7 @@
    "rec_level": 24,
    "chapter": 17,
    "name_en": "Siege Warden",
-   "min_cp": 15100,
+   "min_cp": 77600,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -10322,7 +10322,7 @@
    "rec_level": 25,
    "chapter": 17,
    "name_en": "Dawn Rebellion 16",
-   "rec_cp": 13800
+   "rec_cp": 72600
   },
   {
    "id": "17-B",
@@ -10340,7 +10340,7 @@
    "rec_level": 25,
    "chapter": 17,
    "name_en": "Hollow General",
-   "min_cp": 17000,
+   "min_cp": 85100,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -10387,7 +10387,7 @@
    "boss": false,
    "drop_tier": "late",
    "rec_level": 22,
-   "rec_cp": 12900,
+   "rec_cp": 69000,
    "chapter": 18,
    "name_en": "The Hollow 0",
    "pre_dialogue": [
@@ -10426,7 +10426,7 @@
    "boss": false,
    "drop_tier": "late",
    "rec_level": 22,
-   "rec_cp": 13000,
+   "rec_cp": 69400,
    "chapter": 18,
    "name_en": "The Hollow 1"
   },
@@ -10446,7 +10446,7 @@
    "boss": false,
    "drop_tier": "late",
    "rec_level": 22,
-   "rec_cp": 13100,
+   "rec_cp": 69800,
    "chapter": 18,
    "name_en": "The Hollow 2"
   },
@@ -10467,7 +10467,7 @@
    "boss": false,
    "drop_tier": "late",
    "rec_level": 22,
-   "rec_cp": 13200,
+   "rec_cp": 70200,
    "chapter": 18,
    "name_en": "The Hollow 3"
   },
@@ -10489,7 +10489,7 @@
    "rec_level": 23,
    "chapter": 18,
    "name_en": "The Hollow 4",
-   "rec_cp": 13300
+   "rec_cp": 70600
   },
   {
    "id": "F-5",
@@ -10509,7 +10509,7 @@
    "rec_level": 23,
    "chapter": 18,
    "name_en": "Hollow Knight",
-   "min_cp": 14750,
+   "min_cp": 76300,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -10542,7 +10542,7 @@
    "rec_level": 23,
    "chapter": 18,
    "name_en": "The Hollow 6",
-   "rec_cp": 13500
+   "rec_cp": 71400
   },
   {
    "id": "F-7",
@@ -10563,7 +10563,7 @@
    "rec_level": 23,
    "chapter": 18,
    "name_en": "The Hollow 7",
-   "rec_cp": 13600
+   "rec_cp": 71800
   },
   {
    "id": "F-8",
@@ -10583,7 +10583,7 @@
    "rec_level": 24,
    "chapter": 18,
    "name_en": "The Hollow 8",
-   "rec_cp": 13700
+   "rec_cp": 72200
   },
   {
    "id": "F-9",
@@ -10604,7 +10604,7 @@
    "rec_level": 24,
    "chapter": 18,
    "name_en": "The Hollow 9",
-   "rec_cp": 13800
+   "rec_cp": 72600
   },
   {
    "id": "F-10",
@@ -10624,7 +10624,7 @@
    "rec_level": 24,
    "chapter": 18,
    "name_en": "Void Herald",
-   "min_cp": 15250,
+   "min_cp": 78200,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -10658,7 +10658,7 @@
    "rec_level": 24,
    "chapter": 18,
    "name_en": "The Hollow 11",
-   "rec_cp": 13950
+   "rec_cp": 73100
   },
   {
    "id": "F-12",
@@ -10678,7 +10678,7 @@
    "rec_level": 25,
    "chapter": 18,
    "name_en": "The Hollow 12",
-   "rec_cp": 14050
+   "rec_cp": 73500
   },
   {
    "id": "F-13",
@@ -10699,7 +10699,7 @@
    "rec_level": 25,
    "chapter": 18,
    "name_en": "The Hollow 13",
-   "rec_cp": 14150
+   "rec_cp": 73900
   },
   {
    "id": "F-14",
@@ -10719,7 +10719,7 @@
    "rec_level": 25,
    "chapter": 18,
    "name_en": "The Hollow 14",
-   "rec_cp": 14250
+   "rec_cp": 74300
   },
   {
    "id": "F-15",
@@ -10739,7 +10739,7 @@
    "rec_level": 25,
    "chapter": 18,
    "name_en": "Throne Warden",
-   "min_cp": 15800,
+   "min_cp": 80400,
    "pre_dialogue": [
     {
      "who": "ryn",
@@ -10772,7 +10772,7 @@
    "rec_level": 26,
    "chapter": 18,
    "name_en": "The Hollow 16",
-   "rec_cp": 14450
+   "rec_cp": 75100
   },
   {
    "id": "F-B",
@@ -10790,7 +10790,7 @@
    "rec_level": 26,
    "chapter": 18,
    "name_en": "Hollow King",
-   "min_cp": 17750,
+   "min_cp": 88000,
    "pre_dialogue": [
     {
      "who": "narr",
@@ -10842,7 +10842,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "kael",
     "qty": 3
@@ -10876,7 +10876,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "kael",
     "qty": 3
@@ -10911,7 +10911,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "kael",
     "qty": 3
@@ -10950,7 +10950,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "kael",
     "qty": 3
@@ -10984,7 +10984,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "kael",
     "qty": 6
@@ -11031,7 +11031,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "lyra",
     "qty": 3
@@ -11065,7 +11065,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "lyra",
     "qty": 3
@@ -11100,7 +11100,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "lyra",
     "qty": 3
@@ -11139,7 +11139,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "lyra",
     "qty": 3
@@ -11173,7 +11173,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "lyra",
     "qty": 6
@@ -11220,7 +11220,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "mira",
     "qty": 3
@@ -11254,7 +11254,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "mira",
     "qty": 3
@@ -11289,7 +11289,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "mira",
     "qty": 3
@@ -11328,7 +11328,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "mira",
     "qty": 3
@@ -11362,7 +11362,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "mira",
     "qty": 6
@@ -11409,7 +11409,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "ryn",
     "qty": 3
@@ -11443,7 +11443,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "ryn",
     "qty": 3
@@ -11478,7 +11478,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "ryn",
     "qty": 3
@@ -11517,7 +11517,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "ryn",
     "qty": 3
@@ -11551,7 +11551,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "ryn",
     "qty": 6
@@ -11598,7 +11598,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "elara",
     "qty": 3
@@ -11632,7 +11632,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "elara",
     "qty": 3
@@ -11667,7 +11667,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "elara",
     "qty": 3
@@ -11706,7 +11706,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "elara",
     "qty": 3
@@ -11740,7 +11740,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "elara",
     "qty": 6
@@ -11787,7 +11787,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "aldric",
     "qty": 3
@@ -11821,7 +11821,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "aldric",
     "qty": 3
@@ -11856,7 +11856,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "aldric",
     "qty": 3
@@ -11895,7 +11895,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "aldric",
     "qty": 3
@@ -11929,7 +11929,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "aldric",
     "qty": 6
@@ -11976,7 +11976,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "aurel",
     "qty": 3
@@ -12010,7 +12010,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "aurel",
     "qty": 3
@@ -12045,7 +12045,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "aurel",
     "qty": 3
@@ -12084,7 +12084,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "aurel",
     "qty": 3
@@ -12118,7 +12118,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "aurel",
     "qty": 6
@@ -12165,7 +12165,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "nyx",
     "qty": 3
@@ -12199,7 +12199,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "nyx",
     "qty": 3
@@ -12234,7 +12234,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "nyx",
     "qty": 3
@@ -12273,7 +12273,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "nyx",
     "qty": 3
@@ -12307,7 +12307,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "nyx",
     "qty": 6
@@ -12354,7 +12354,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "seren",
     "qty": 3
@@ -12388,7 +12388,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "seren",
     "qty": 3
@@ -12423,7 +12423,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "seren",
     "qty": 3
@@ -12462,7 +12462,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "seren",
     "qty": 3
@@ -12496,7 +12496,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "seren",
     "qty": 6
@@ -12543,7 +12543,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "vex",
     "qty": 3
@@ -12577,7 +12577,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "vex",
     "qty": 3
@@ -12612,7 +12612,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "vex",
     "qty": 3
@@ -12651,7 +12651,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "vex",
     "qty": 3
@@ -12685,7 +12685,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "vex",
     "qty": 6
@@ -12732,7 +12732,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "dain",
     "qty": 3
@@ -12766,7 +12766,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "dain",
     "qty": 3
@@ -12801,7 +12801,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "dain",
     "qty": 3
@@ -12840,7 +12840,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "dain",
     "qty": 3
@@ -12874,7 +12874,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "dain",
     "qty": 6
@@ -12921,7 +12921,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "sella",
     "qty": 3
@@ -12955,7 +12955,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "sella",
     "qty": 3
@@ -12990,7 +12990,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "sella",
     "qty": 3
@@ -13029,7 +13029,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "sella",
     "qty": 3
@@ -13063,7 +13063,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "sella",
     "qty": 6
@@ -13110,7 +13110,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "ilya",
     "qty": 3
@@ -13144,7 +13144,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "ilya",
     "qty": 3
@@ -13179,7 +13179,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "ilya",
     "qty": 3
@@ -13218,7 +13218,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "ilya",
     "qty": 3
@@ -13252,7 +13252,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "ilya",
     "qty": 6
@@ -13299,7 +13299,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "corvin",
     "qty": 3
@@ -13333,7 +13333,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "corvin",
     "qty": 3
@@ -13368,7 +13368,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "corvin",
     "qty": 3
@@ -13407,7 +13407,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "corvin",
     "qty": 3
@@ -13441,7 +13441,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "corvin",
     "qty": 6
@@ -13488,7 +13488,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "sable",
     "qty": 3
@@ -13522,7 +13522,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "sable",
     "qty": 3
@@ -13557,7 +13557,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "sable",
     "qty": 3
@@ -13596,7 +13596,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "sable",
     "qty": 3
@@ -13630,7 +13630,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "sable",
     "qty": 6
@@ -13677,7 +13677,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "wren",
     "qty": 3
@@ -13711,7 +13711,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "wren",
     "qty": 3
@@ -13746,7 +13746,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "wren",
     "qty": 3
@@ -13785,7 +13785,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "wren",
     "qty": 3
@@ -13819,7 +13819,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "wren",
     "qty": 6
@@ -13866,7 +13866,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "maren",
     "qty": 3
@@ -13900,7 +13900,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "maren",
     "qty": 3
@@ -13935,7 +13935,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "maren",
     "qty": 3
@@ -13974,7 +13974,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "maren",
     "qty": 3
@@ -14008,7 +14008,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "maren",
     "qty": 6
@@ -14055,7 +14055,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "asha",
     "qty": 3
@@ -14089,7 +14089,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "asha",
     "qty": 3
@@ -14124,7 +14124,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "asha",
     "qty": 3
@@ -14163,7 +14163,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "asha",
     "qty": 3
@@ -14197,7 +14197,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "asha",
     "qty": 6
@@ -14244,7 +14244,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "baldric",
     "qty": 3
@@ -14278,7 +14278,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "baldric",
     "qty": 3
@@ -14313,7 +14313,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "baldric",
     "qty": 3
@@ -14352,7 +14352,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "baldric",
     "qty": 3
@@ -14386,7 +14386,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "baldric",
     "qty": 6
@@ -14433,7 +14433,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "vesper",
     "qty": 3
@@ -14467,7 +14467,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "vesper",
     "qty": 3
@@ -14502,7 +14502,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "vesper",
     "qty": 3
@@ -14541,7 +14541,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "vesper",
     "qty": 3
@@ -14575,7 +14575,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "vesper",
     "qty": 6
@@ -14622,7 +14622,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "seraphine",
     "qty": 3
@@ -14656,7 +14656,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "seraphine",
     "qty": 3
@@ -14691,7 +14691,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "seraphine",
     "qty": 3
@@ -14730,7 +14730,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "seraphine",
     "qty": 3
@@ -14764,7 +14764,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "seraphine",
     "qty": 6
@@ -14811,7 +14811,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "morvain",
     "qty": 3
@@ -14845,7 +14845,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "morvain",
     "qty": 3
@@ -14880,7 +14880,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "morvain",
     "qty": 3
@@ -14919,7 +14919,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "morvain",
     "qty": 3
@@ -14953,7 +14953,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "morvain",
     "qty": 6
@@ -15000,7 +15000,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "isolde",
     "qty": 3
@@ -15034,7 +15034,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "isolde",
     "qty": 3
@@ -15069,7 +15069,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "isolde",
     "qty": 3
@@ -15108,7 +15108,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "isolde",
     "qty": 3
@@ -15142,7 +15142,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "isolde",
     "qty": 6
@@ -15189,7 +15189,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "malachar",
     "qty": 3
@@ -15223,7 +15223,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "malachar",
     "qty": 3
@@ -15258,7 +15258,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "malachar",
     "qty": 3
@@ -15297,7 +15297,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "malachar",
     "qty": 3
@@ -15331,7 +15331,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "malachar",
     "qty": 6
@@ -15378,7 +15378,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "cassian",
     "qty": 3
@@ -15412,7 +15412,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "cassian",
     "qty": 3
@@ -15447,7 +15447,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "cassian",
     "qty": 3
@@ -15486,7 +15486,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "cassian",
     "qty": 3
@@ -15520,7 +15520,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "cassian",
     "qty": 6
@@ -15567,7 +15567,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "aurelia",
     "qty": 3
@@ -15601,7 +15601,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "aurelia",
     "qty": 3
@@ -15636,7 +15636,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "aurelia",
     "qty": 3
@@ -15675,7 +15675,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "aurelia",
     "qty": 3
@@ -15709,7 +15709,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "aurelia",
     "qty": 6
@@ -15756,7 +15756,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "kaida",
     "qty": 3
@@ -15790,7 +15790,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "kaida",
     "qty": 3
@@ -15825,7 +15825,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "kaida",
     "qty": 3
@@ -15864,7 +15864,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "kaida",
     "qty": 3
@@ -15898,7 +15898,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "kaida",
     "qty": 6
@@ -15945,7 +15945,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "dorian",
     "qty": 3
@@ -15979,7 +15979,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "dorian",
     "qty": 3
@@ -16014,7 +16014,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "dorian",
     "qty": 3
@@ -16053,7 +16053,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "dorian",
     "qty": 3
@@ -16087,7 +16087,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "dorian",
     "qty": 6
@@ -16134,7 +16134,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "selene",
     "qty": 3
@@ -16168,7 +16168,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "selene",
     "qty": 3
@@ -16203,7 +16203,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "selene",
     "qty": 3
@@ -16242,7 +16242,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "selene",
     "qty": 3
@@ -16276,7 +16276,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "selene",
     "qty": 6
@@ -16323,7 +16323,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "theron",
     "qty": 3
@@ -16357,7 +16357,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "theron",
     "qty": 3
@@ -16392,7 +16392,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "theron",
     "qty": 3
@@ -16431,7 +16431,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "theron",
     "qty": 3
@@ -16465,7 +16465,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "theron",
     "qty": 6
@@ -16512,7 +16512,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "yuna",
     "qty": 3
@@ -16546,7 +16546,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "yuna",
     "qty": 3
@@ -16581,7 +16581,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "yuna",
     "qty": 3
@@ -16620,7 +16620,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "yuna",
     "qty": 3
@@ -16654,7 +16654,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "yuna",
     "qty": 6
@@ -16701,7 +16701,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 6,
-   "rec_cp": 2950,
+   "rec_cp": 30100,
    "hero_fragment_reward": {
     "hero": "garrick",
     "qty": 3
@@ -16735,7 +16735,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 7,
-   "rec_cp": 3300,
+   "rec_cp": 31500,
    "hero_fragment_reward": {
     "hero": "garrick",
     "qty": 3
@@ -16770,7 +16770,7 @@
    "gems_reward": 8,
    "drop_tier": "midboss",
    "rec_level": 8,
-   "min_cp": 3650,
+   "min_cp": 32800,
    "hero_fragment_reward": {
     "hero": "garrick",
     "qty": 3
@@ -16809,7 +16809,7 @@
    "gems_reward": 8,
    "drop_tier": "mid",
    "rec_level": 9,
-   "rec_cp": 4000,
+   "rec_cp": 34200,
    "hero_fragment_reward": {
     "hero": "garrick",
     "qty": 3
@@ -16843,7 +16843,7 @@
    "gems_reward": 20,
    "drop_tier": "boss",
    "rec_level": 10,
-   "min_cp": 4350,
+   "min_cp": 35600,
    "hero_fragment_reward": {
     "hero": "garrick",
     "qty": 6

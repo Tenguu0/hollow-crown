@@ -1,0 +1,17 @@
+thornarcher.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 234, 94, 136
+arm_r
+bounds: 403, 96, 97, 136
+head
+bounds: 268, 2, 203, 92
+leg_l
+bounds: 2, 372, 74, 128
+leg_r
+bounds: 78, 372, 74, 128
+tail
+bounds: 2, 2, 264, 167
+torso
+bounds: 268, 96, 133, 121

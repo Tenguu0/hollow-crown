@@ -1,0 +1,21 @@
+orlando.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 264, 90, 134
+arm_r
+bounds: 405, 108, 98, 154
+eye_l
+bounds: 231, 198, 9, 8
+eye_r
+bounds: 242, 198, 9, 8
+head
+bounds: 264, 2, 240, 104
+leg_l
+bounds: 165, 198, 64, 117
+leg_r
+bounds: 94, 264, 69, 150
+tail
+bounds: 2, 2, 260, 194
+torso
+bounds: 264, 108, 139, 138

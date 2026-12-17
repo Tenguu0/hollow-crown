@@ -1,0 +1,13 @@
+hollow-demon-king.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 300, 87, 183
+arm_r
+bounds: 370, 114, 91, 184
+head
+bounds: 245, 2, 184, 110
+tail
+bounds: 2, 2, 241, 205
+torso
+bounds: 245, 114, 123, 158

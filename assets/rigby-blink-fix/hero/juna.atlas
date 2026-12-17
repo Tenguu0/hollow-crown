@@ -1,0 +1,19 @@
+juna.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 123, 328, 118, 167
+arm_r
+bounds: 2, 328, 119, 167
+eye_l
+bounds: 279, 214, 22, 19
+head
+bounds: 2, 214, 275, 112
+leg_l
+bounds: 243, 328, 85, 163
+leg_r
+bounds: 330, 153, 81, 163
+tail
+bounds: 2, 2, 326, 210
+torso
+bounds: 330, 2, 172, 149

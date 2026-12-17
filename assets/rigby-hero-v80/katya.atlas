@@ -1,0 +1,21 @@
+katya.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 297, 2, 108, 175
+arm_r
+bounds: 297, 179, 106, 175
+eye_l
+bounds: 155, 491, 19, 18
+eye_r
+bounds: 176, 491, 19, 18
+head
+bounds: 2, 225, 277, 118
+leg_l
+bounds: 155, 356, 69, 133
+leg_r
+bounds: 226, 345, 62, 75
+tail
+bounds: 2, 2, 293, 221
+torso
+bounds: 2, 345, 151, 157

@@ -1,0 +1,21 @@
+cedric.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 243, 244, 99, 183
+arm_r
+bounds: 141, 244, 100, 190
+eye_l
+bounds: 454, 2, 31, 22
+eye_r
+bounds: 454, 26, 31, 22
+head
+bounds: 262, 2, 190, 129
+leg_l
+bounds: 416, 133, 68, 165
+leg_r
+bounds: 344, 133, 70, 182
+tail
+bounds: 2, 2, 258, 240
+torso
+bounds: 2, 244, 137, 171

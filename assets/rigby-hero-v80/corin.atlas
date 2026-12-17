@@ -1,0 +1,21 @@
+corin.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 247, 249, 106, 157
+arm_r
+bounds: 146, 249, 99, 195
+eye_l
+bounds: 2, 425, 26, 18
+eye_r
+bounds: 2, 446, 30, 18
+head
+bounds: 273, 2, 213, 135
+leg_l
+bounds: 430, 139, 64, 190
+leg_r
+bounds: 355, 139, 73, 190
+tail
+bounds: 2, 2, 269, 245
+torso
+bounds: 2, 249, 142, 174

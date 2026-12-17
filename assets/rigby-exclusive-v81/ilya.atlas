@@ -1,0 +1,21 @@
+ilya.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 291, 638, 211, 326
+arm_r
+bounds: 504, 638, 174, 326
+eye_l
+bounds: 982, 2, 14, 10
+eye_r
+bounds: 998, 2, 14, 10
+head
+bounds: 2, 417, 514, 219
+leg_l
+bounds: 680, 2, 150, 320
+leg_r
+bounds: 832, 2, 148, 320
+tail
+bounds: 2, 2, 578, 413
+torso
+bounds: 2, 638, 287, 292

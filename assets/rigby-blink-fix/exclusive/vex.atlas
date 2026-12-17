@@ -1,0 +1,21 @@
+vex.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 308, 675, 220, 330
+arm_r
+bounds: 530, 675, 183, 330
+eye_l
+bounds: 2, 972, 57, 50
+eye_r
+bounds: 61, 972, 57, 50
+head
+bounds: 2, 421, 530, 252
+leg_l
+bounds: 715, 2, 157, 323
+leg_r
+bounds: 609, 327, 156, 323
+tail
+bounds: 2, 2, 605, 417
+torso
+bounds: 2, 675, 304, 295

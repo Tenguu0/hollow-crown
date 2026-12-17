@@ -1,0 +1,13 @@
+hollow-king.webp
+size: 256, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 159, 346, 76, 160
+arm_r
+bounds: 159, 183, 80, 161
+head
+bounds: 2, 324, 155, 96
+tail
+bounds: 2, 2, 210, 179
+torso
+bounds: 2, 183, 109, 139

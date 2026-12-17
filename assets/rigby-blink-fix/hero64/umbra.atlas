@@ -1,0 +1,19 @@
+umbra.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 117, 300, 112, 150
+arm_r
+bounds: 2, 300, 113, 151
+eye_l
+bounds: 290, 278, 20, 18
+head
+bounds: 2, 194, 286, 104
+leg_l
+bounds: 315, 139, 79, 137
+leg_r
+bounds: 231, 300, 81, 145
+tail
+bounds: 2, 2, 311, 190
+torso
+bounds: 315, 2, 162, 135

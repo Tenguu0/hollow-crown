@@ -1,0 +1,3727 @@
+{
+  "_meta": {
+    "description": "Pair dialogues for 36 hero-hero lore/faction/rival pairs. The first 13 preserve affinity.json pair ids, heroes, names, descriptions, and bonuses; 23 pairs are new.",
+    "rank_thresholds": [
+      3,
+      5,
+      7,
+      10
+    ],
+    "lines_per_threshold": 4,
+    "languages": [
+      "en",
+      "id"
+    ],
+    "note": "Platonic/familial/rival bonds only; no child or teen romance."
+  },
+  "pairs": [
+    {
+      "id": "oath-prophecy",
+      "a": "kael",
+      "b": "lyra",
+      "name_en": "Oath & Prophecy",
+      "name_id": "Sumpah & Ramalan",
+      "desc_en": "Kael keeps his oath; Lyra carried the prophecy's last line alone — until Kael said 'we decide together'.",
+      "desc_id": "Kael menjaga sumpahnya; Lyra memikul baris terakhir ramalan sendirian — sampai Kael berkata 'kita putuskan bersama'.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "atk"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "kael",
+            "en": "Lyra, I still don't know how you fight. Show me where you stand.",
+            "id": "Lyra, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "lyra",
+            "en": "Beside you—if deciding our fate together is truly our aim.",
+            "id": "Di sampingmu—jika memutuskan nasib kita bersama sungguh tujuan kita."
+          },
+          {
+            "who": "kael",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "lyra",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "kael",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "lyra",
+            "en": "Because deciding our fate together has taught me your rhythm.",
+            "id": "Karena memutuskan nasib kita bersama telah mengajariku ritmemu."
+          },
+          {
+            "who": "kael",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "lyra",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "kael",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "lyra",
+            "en": "I stayed for deciding our fate together, not for an easy road.",
+            "id": "Aku tinggal demi memutuskan nasib kita bersama, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "kael",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "lyra",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "kael",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "lyra",
+            "en": "For deciding our fate together, and for everyone counting on us.",
+            "id": "Demi memutuskan nasib kita bersama, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "kael",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "lyra",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "candle-sword",
+      "a": "kael",
+      "b": "mira",
+      "name_en": "Candle & Sword",
+      "name_id": "Lilin & Pedang",
+      "desc_en": "When Mira's light went out, Kael shielded its wick; when Kael doubted, Mira reminded him that home is a wait.",
+      "desc_id": "Saat cahaya Mira padam, Kael melindungi sumbunya dengan tangan; saat Kael ragu, Mira mengingatkannya bahwa pulang adalah penantian.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "hp"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "kael",
+            "en": "Mira, I still don't know how you fight. Show me where you stand.",
+            "id": "Mira, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "mira",
+            "en": "Beside you—if keeping a small light alive is truly our aim.",
+            "id": "Di sampingmu—jika menjaga cahaya kecil tetap hidup sungguh tujuan kita."
+          },
+          {
+            "who": "kael",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "mira",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "kael",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "mira",
+            "en": "Because keeping a small light alive has taught me your rhythm.",
+            "id": "Karena menjaga cahaya kecil tetap hidup telah mengajariku ritmemu."
+          },
+          {
+            "who": "kael",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "mira",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "kael",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "mira",
+            "en": "I stayed for keeping a small light alive, not for an easy road.",
+            "id": "Aku tinggal demi menjaga cahaya kecil tetap hidup, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "kael",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "mira",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "kael",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "mira",
+            "en": "For keeping a small light alive, and for everyone counting on us.",
+            "id": "Demi menjaga cahaya kecil tetap hidup, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "kael",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "mira",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "guard-defector",
+      "a": "kael",
+      "b": "ryn",
+      "name_en": "Guard & Defector",
+      "name_id": "Penjaga & Pembelot",
+      "desc_en": "An ex-city guard and an ex-Thorn Court thief — two guards from opposite sides, now watching each other's backs.",
+      "desc_id": "Mantan penjaga kota dan mantan pencuri Thorn Court — dua penjaga dari sisi yang berlawanan, kini menjaga punggung satu sama lain.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "def"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "kael",
+            "en": "Ryn, I still don't know how you fight. Show me where you stand.",
+            "id": "Ryn, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "ryn",
+            "en": "Beside you—if watching each other's backs is truly our aim.",
+            "id": "Di sampingmu—jika saling menjaga punggung sungguh tujuan kita."
+          },
+          {
+            "who": "kael",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "ryn",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "kael",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "ryn",
+            "en": "Because watching each other's backs has taught me your rhythm.",
+            "id": "Karena saling menjaga punggung telah mengajariku ritmemu."
+          },
+          {
+            "who": "kael",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "ryn",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "kael",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "ryn",
+            "en": "I stayed for watching each other's backs, not for an easy road.",
+            "id": "Aku tinggal demi saling menjaga punggung, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "kael",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "ryn",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "kael",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "ryn",
+            "en": "For watching each other's backs, and for everyone counting on us.",
+            "id": "Demi saling menjaga punggung, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "kael",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "ryn",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-light",
+      "a": "lyra",
+      "b": "mira",
+      "name_en": "Page & Light",
+      "name_id": "Halaman & Cahaya",
+      "desc_en": "The last scholar of the Dawn Archive and the healer with a small candle — the prophecy is read by a light that never goes out.",
+      "desc_id": "Cendekiawan terakhir Dawn Archive dan penyembuh berlilin kecil — ramalan dibaca dalam cahaya yang tak pernah padam.",
+      "bonus": {
+        "flat": 2,
+        "stat": "spd"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "lyra",
+            "en": "Mira, I still don't know how you fight. Show me where you stand.",
+            "id": "Mira, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "mira",
+            "en": "Beside you—if reading the prophecy by candlelight is truly our aim.",
+            "id": "Di sampingmu—jika membaca ramalan dalam cahaya lilin sungguh tujuan kita."
+          },
+          {
+            "who": "lyra",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "mira",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "lyra",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "mira",
+            "en": "Because reading the prophecy by candlelight has taught me your rhythm.",
+            "id": "Karena membaca ramalan dalam cahaya lilin telah mengajariku ritmemu."
+          },
+          {
+            "who": "lyra",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "mira",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "lyra",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "mira",
+            "en": "I stayed for reading the prophecy by candlelight, not for an easy road.",
+            "id": "Aku tinggal demi membaca ramalan dalam cahaya lilin, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "lyra",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "mira",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "lyra",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "mira",
+            "en": "For reading the prophecy by candlelight, and for everyone counting on us.",
+            "id": "Demi membaca ramalan dalam cahaya lilin, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "lyra",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "mira",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "storm-shadow",
+      "a": "lyra",
+      "b": "ryn",
+      "name_en": "Storm & Shadow",
+      "name_id": "Badai & Bayangan",
+      "desc_en": "The two fastest heroes in the party: Lyra's Gale Burst and Ryn's Smoke Veil — the storm covers the shadow, the shadow carries the storm.",
+      "desc_id": "Dua hero tercepat di party: Gale Burst Lyra dan Smoke Veil Ryn — badai menutupi bayangan, bayangan mengantar badai.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "atk"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "lyra",
+            "en": "Ryn, I still don't know how you fight. Show me where you stand.",
+            "id": "Ryn, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "ryn",
+            "en": "Beside you—if covering each other in battle is truly our aim.",
+            "id": "Di sampingmu—jika saling menutupi dalam pertempuran sungguh tujuan kita."
+          },
+          {
+            "who": "lyra",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "ryn",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "lyra",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "ryn",
+            "en": "Because covering each other in battle has taught me your rhythm.",
+            "id": "Karena saling menutupi dalam pertempuran telah mengajariku ritmemu."
+          },
+          {
+            "who": "lyra",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "ryn",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "lyra",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "ryn",
+            "en": "I stayed for covering each other in battle, not for an easy road.",
+            "id": "Aku tinggal demi saling menutupi dalam pertempuran, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "lyra",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "ryn",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "lyra",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "ryn",
+            "en": "For covering each other in battle, and for everyone counting on us.",
+            "id": "Demi saling menutupi dalam pertempuran, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "lyra",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "ryn",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "candle-shadow",
+      "a": "mira",
+      "b": "ryn",
+      "name_en": "Candle & Shadow",
+      "name_id": "Lilin & Bayangan",
+      "desc_en": "Ryn trusts no one, but she keeps showing up; Mira keeps one candle lit for her — even for a shadow.",
+      "desc_id": "Ryn tak percaya siapa pun, tapi selalu muncul; Mira menjaga satu lilin menyala untuknya — bahkan untuk bayangan.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "hp"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "mira",
+            "en": "Ryn, I still don't know how you fight. Show me where you stand.",
+            "id": "Ryn, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "ryn",
+            "en": "Beside you—if always showing up for each other is truly our aim.",
+            "id": "Di sampingmu—jika selalu datang untuk satu sama lain sungguh tujuan kita."
+          },
+          {
+            "who": "mira",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "ryn",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "mira",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "ryn",
+            "en": "Because always showing up for each other has taught me your rhythm.",
+            "id": "Karena selalu datang untuk satu sama lain telah mengajariku ritmemu."
+          },
+          {
+            "who": "mira",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "ryn",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "mira",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "ryn",
+            "en": "I stayed for always showing up for each other, not for an easy road.",
+            "id": "Aku tinggal demi selalu datang untuk satu sama lain, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "mira",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "ryn",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "mira",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "ryn",
+            "en": "For always showing up for each other, and for everyone counting on us.",
+            "id": "Demi selalu datang untuk satu sama lain, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "mira",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "ryn",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-thorn",
+      "a": "kael",
+      "b": "elara",
+      "name_en": "Blood & Thorn",
+      "name_id": "Darah & Duri",
+      "desc_en": "Siblings: Kael fights to bring Elara home, not for revenge — Elara fights the Hollow from inside the dark.",
+      "desc_id": "Adik-beradik: Kael bertarung untuk membawa Elara pulang, bukan membalas dendam — Elara melawan Hollow dari dalam kegelapan.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "atk"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "kael",
+            "en": "Elara, I still don't know how you fight. Show me where you stand.",
+            "id": "Elara, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "elara",
+            "en": "Beside you—if coming home as family is truly our aim.",
+            "id": "Di sampingmu—jika pulang sebagai keluarga sungguh tujuan kita."
+          },
+          {
+            "who": "kael",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "elara",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "kael",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "elara",
+            "en": "Because coming home as family has taught me your rhythm.",
+            "id": "Karena pulang sebagai keluarga telah mengajariku ritmemu."
+          },
+          {
+            "who": "kael",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "elara",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "kael",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "elara",
+            "en": "I stayed for coming home as family, not for an easy road.",
+            "id": "Aku tinggal demi pulang sebagai keluarga, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "kael",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "elara",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "kael",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "elara",
+            "en": "For coming home as family, and for everyone counting on us.",
+            "id": "Demi pulang sebagai keluarga, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "kael",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "elara",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-oaths",
+      "a": "aldric",
+      "b": "kael",
+      "name_en": "Two Oaths",
+      "name_id": "Dua Sumpah",
+      "desc_en": "The last commander of the First Knight's guard, who kept his oath a thousand years, and the city guard who swore to bring his sister home.",
+      "desc_id": "Komandan terakhir pengawal First Knight yang menjaga sumpahnya seribu tahun, dan penjaga kota yang bersumpah membawa pulang adiknya.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "def"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "aldric",
+            "en": "Kael, I still don't know how you fight. Show me where you stand.",
+            "id": "Kael, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "kael",
+            "en": "Beside you—if keeping our oaths is truly our aim.",
+            "id": "Di sampingmu—jika menepati sumpah kita sungguh tujuan kita."
+          },
+          {
+            "who": "aldric",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "kael",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "aldric",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "kael",
+            "en": "Because keeping our oaths has taught me your rhythm.",
+            "id": "Karena menepati sumpah kita telah mengajariku ritmemu."
+          },
+          {
+            "who": "aldric",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "kael",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "aldric",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "kael",
+            "en": "I stayed for keeping our oaths, not for an easy road.",
+            "id": "Aku tinggal demi menepati sumpah kita, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "aldric",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "kael",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "aldric",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "kael",
+            "en": "For keeping our oaths, and for everyone counting on us.",
+            "id": "Demi menepati sumpah kita, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "aldric",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "kael",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "last-ember",
+      "a": "aurel",
+      "b": "lyra",
+      "name_en": "Last Ember",
+      "name_id": "Bara Terakhir",
+      "desc_en": "Aurel carries the last ember of the Dawn Crystal in his chest; Lyra knows where the Dawn Shards fell — one ember, one dawn map.",
+      "desc_id": "Aurel membawa bara terakhir Dawn Crystal di dadanya; Lyra tahu di mana Dawn Shard jatuh — bara dan peta fajar yang sama.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "atk"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "aurel",
+            "en": "Lyra, I still don't know how you fight. Show me where you stand.",
+            "id": "Lyra, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "lyra",
+            "en": "Beside you—if guarding the last ember is truly our aim.",
+            "id": "Di sampingmu—jika menjaga bara terakhir sungguh tujuan kita."
+          },
+          {
+            "who": "aurel",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "lyra",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "aurel",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "lyra",
+            "en": "Because guarding the last ember has taught me your rhythm.",
+            "id": "Karena menjaga bara terakhir telah mengajariku ritmemu."
+          },
+          {
+            "who": "aurel",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "lyra",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "aurel",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "lyra",
+            "en": "I stayed for guarding the last ember, not for an easy road.",
+            "id": "Aku tinggal demi menjaga bara terakhir, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "aurel",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "lyra",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "aurel",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "lyra",
+            "en": "For guarding the last ember, and for everyone counting on us.",
+            "id": "Demi menjaga bara terakhir, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "aurel",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "lyra",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-candles",
+      "a": "mira",
+      "b": "brigid",
+      "name_en": "Two Candles",
+      "name_id": "Dua Lilin",
+      "desc_en": "Mira keeps a candle lit because 'someone has to keep the candles lit'; Brigid kept one candle lit through the whole Ruin.",
+      "desc_id": "Mira menjaga lilin tetap menyala karena 'seseorang harus menjaga lilin tetap menyala'; Brigid menjaga satu lilin tetap menyala sepanjang Kehancuran.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "hp"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "mira",
+            "en": "Brigid, I still don't know how you fight. Show me where you stand.",
+            "id": "Brigid, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "brigid",
+            "en": "Beside you—if keeping the candles lit is truly our aim.",
+            "id": "Di sampingmu—jika menjaga lilin tetap menyala sungguh tujuan kita."
+          },
+          {
+            "who": "mira",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "brigid",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "mira",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "brigid",
+            "en": "Because keeping the candles lit has taught me your rhythm.",
+            "id": "Karena menjaga lilin tetap menyala telah mengajariku ritmemu."
+          },
+          {
+            "who": "mira",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "brigid",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "mira",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "brigid",
+            "en": "I stayed for keeping the candles lit, not for an easy road.",
+            "id": "Aku tinggal demi menjaga lilin tetap menyala, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "mira",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "brigid",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "mira",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "brigid",
+            "en": "For keeping the candles lit, and for everyone counting on us.",
+            "id": "Demi menjaga lilin tetap menyala, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "mira",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "brigid",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-healers",
+      "a": "mira",
+      "b": "seren",
+      "name_en": "Two Healers",
+      "name_id": "Dua Penyembuh",
+      "desc_en": "A village cleric of light and a tide priestess from a drowned temple — the sea returned Seren so she could return others, just like Mira.",
+      "desc_id": "Pendeta cahaya desa dan pendeta pasang dari kuil yang tenggelam — laut mengembalikan Seren agar ia bisa mengembalikan orang lain, seperti Mira.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "hp"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "mira",
+            "en": "Seren, I still don't know how you fight. Show me where you stand.",
+            "id": "Seren, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "seren",
+            "en": "Beside you—if bringing others home is truly our aim.",
+            "id": "Di sampingmu—jika mengembalikan orang lain pulang sungguh tujuan kita."
+          },
+          {
+            "who": "mira",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "seren",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "mira",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "seren",
+            "en": "Because bringing others home has taught me your rhythm.",
+            "id": "Karena mengembalikan orang lain pulang telah mengajariku ritmemu."
+          },
+          {
+            "who": "mira",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "seren",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "mira",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "seren",
+            "en": "I stayed for bringing others home, not for an easy road.",
+            "id": "Aku tinggal demi mengembalikan orang lain pulang, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "mira",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "seren",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "mira",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "seren",
+            "en": "For bringing others home, and for everyone counting on us.",
+            "id": "Demi mengembalikan orang lain pulang, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "mira",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "seren",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-thieves",
+      "a": "ryn",
+      "b": "nia",
+      "name_en": "Two Thieves",
+      "name_id": "Dua Pencuri",
+      "desc_en": "Ryn is an ex-Thorn Court thief; Nia is a river thief who steals only from the Thorn Court — and returns half to the poor.",
+      "desc_id": "Ryn mantan pencuri Thorn Court; Nia pencuri sungai yang hanya mencuri dari Thorn Court — dan mengembalikan separuh pada yang miskin.",
+      "bonus": {
+        "flat": 2,
+        "stat": "spd"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "ryn",
+            "en": "Nia, I still don't know how you fight. Show me where you stand.",
+            "id": "Nia, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "nia",
+            "en": "Beside you—if stealing from the Thorn Court is truly our aim.",
+            "id": "Di sampingmu—jika mencuri dari Thorn Court sungguh tujuan kita."
+          },
+          {
+            "who": "ryn",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "nia",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "ryn",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "nia",
+            "en": "Because stealing from the Thorn Court has taught me your rhythm.",
+            "id": "Karena mencuri dari Thorn Court telah mengajariku ritmemu."
+          },
+          {
+            "who": "ryn",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "nia",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "ryn",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "nia",
+            "en": "I stayed for stealing from the Thorn Court, not for an easy road.",
+            "id": "Aku tinggal demi mencuri dari Thorn Court, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "ryn",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "nia",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "ryn",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "nia",
+            "en": "For stealing from the Thorn Court, and for everyone counting on us.",
+            "id": "Demi mencuri dari Thorn Court, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "ryn",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "nia",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "forge-apprentice",
+      "a": "bram",
+      "b": "ansel",
+      "name_en": "Forge & Apprentice",
+      "name_id": "Bengkel & Murid",
+      "desc_en": "The village smith who forged his own armor on the night the thorns came, and the apprentice who finished his master's last sword in a burning forge.",
+      "desc_id": "Pande desa yang menempa zirahnya sendiri pada malam duri datang, dan muridnya yang menyelesaikan pedang terakhir gurunya di bengkel yang terbakar.",
+      "bonus": {
+        "pct": 0.05,
+        "stat": "def"
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "bram",
+            "en": "Ansel, I still don't know how you fight. Show me where you stand.",
+            "id": "Ansel, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "ansel",
+            "en": "Beside you—if finishing our work in the fire is truly our aim.",
+            "id": "Di sampingmu—jika menyelesaikan karya kita dalam api sungguh tujuan kita."
+          },
+          {
+            "who": "bram",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "ansel",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "bram",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "ansel",
+            "en": "Because finishing our work in the fire has taught me your rhythm.",
+            "id": "Karena menyelesaikan karya kita dalam api telah mengajariku ritmemu."
+          },
+          {
+            "who": "bram",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "ansel",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "bram",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "ansel",
+            "en": "I stayed for finishing our work in the fire, not for an easy road.",
+            "id": "Aku tinggal demi menyelesaikan karya kita dalam api, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "bram",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "ansel",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "bram",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "ansel",
+            "en": "For finishing our work in the fire, and for everyone counting on us.",
+            "id": "Demi menyelesaikan karya kita dalam api, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "bram",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "ansel",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "demon-siblings",
+      "a": "seraphine",
+      "b": "malachar",
+      "name_en": "Demon Siblings",
+      "name_id": "Saudara Demon",
+      "desc_en": "The Demon King's daughter and son, bound by rival contracts, test whether blood can outlast the Demon Court.",
+      "desc_id": "Putri dan putra Raja Demon, terikat kontrak yang bersaing, menguji apakah darah bisa bertahan lebih lama dari Demon Court.",
+      "bonus": {
+        "stat": "atk",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "seraphine",
+            "en": "Malachar, I still don't know how you fight. Show me where you stand.",
+            "id": "Malachar, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "malachar",
+            "en": "Beside you—if choosing our own path is truly our aim.",
+            "id": "Di sampingmu—jika memilih jalan kita sendiri sungguh tujuan kita."
+          },
+          {
+            "who": "seraphine",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "malachar",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "seraphine",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "malachar",
+            "en": "Because choosing our own path has taught me your rhythm.",
+            "id": "Karena memilih jalan kita sendiri telah mengajariku ritmemu."
+          },
+          {
+            "who": "seraphine",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "malachar",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "seraphine",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "malachar",
+            "en": "I stayed for choosing our own path, not for an easy road.",
+            "id": "Aku tinggal demi memilih jalan kita sendiri, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "seraphine",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "malachar",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "seraphine",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "malachar",
+            "en": "For choosing our own path, and for everyone counting on us.",
+            "id": "Demi memilih jalan kita sendiri, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "seraphine",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "malachar",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mother-thorn",
+      "a": "isolde",
+      "b": "elara",
+      "name_en": "Mother & Thorn",
+      "name_id": "Ibu & Duri",
+      "desc_en": "Isolde signed away her village believing it would save her children; Elara must decide what forgiveness can still mean.",
+      "desc_id": "Isolde menandatangani penyerahan desanya demi menyelamatkan anak-anaknya; Elara harus memutuskan arti pengampunan yang masih tersisa.",
+      "bonus": {
+        "stat": "hp",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "isolde",
+            "en": "Elara, I still don't know how you fight. Show me where you stand.",
+            "id": "Elara, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "elara",
+            "en": "Beside you—if facing the truth as family is truly our aim.",
+            "id": "Di sampingmu—jika menghadapi kebenaran sebagai keluarga sungguh tujuan kita."
+          },
+          {
+            "who": "isolde",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "elara",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "isolde",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "elara",
+            "en": "Because facing the truth as family has taught me your rhythm.",
+            "id": "Karena menghadapi kebenaran sebagai keluarga telah mengajariku ritmemu."
+          },
+          {
+            "who": "isolde",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "elara",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "isolde",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "elara",
+            "en": "I stayed for facing the truth as family, not for an easy road.",
+            "id": "Aku tinggal demi menghadapi kebenaran sebagai keluarga, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "isolde",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "elara",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "isolde",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "elara",
+            "en": "For facing the truth as family, and for everyone counting on us.",
+            "id": "Demi menghadapi kebenaran sebagai keluarga, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "isolde",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "elara",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "goldmere-siblings",
+      "a": "cassian",
+      "b": "aurelia",
+      "name_en": "Goldmere Siblings",
+      "name_id": "Saudara Goldmere",
+      "desc_en": "Cassian seeks the Dawn Crown for House Goldmere while Aurelia exposes its bribes—siblings divided by the same house.",
+      "desc_id": "Cassian mengejar Dawn Crown untuk House Goldmere sementara Aurelia membongkar suapnya—saudara yang dipisahkan rumah yang sama.",
+      "bonus": {
+        "stat": "def",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "cassian",
+            "en": "Aurelia, I still don't know how you fight. Show me where you stand.",
+            "id": "Aurelia, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "aurelia",
+            "en": "Beside you—if saving Eldoria from corruption is truly our aim.",
+            "id": "Di sampingmu—jika menyelamatkan Eldoria dari korupsi sungguh tujuan kita."
+          },
+          {
+            "who": "cassian",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "aurelia",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "cassian",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "aurelia",
+            "en": "Because saving Eldoria from corruption has taught me your rhythm.",
+            "id": "Karena menyelamatkan Eldoria dari korupsi telah mengajariku ritmemu."
+          },
+          {
+            "who": "cassian",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "aurelia",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "cassian",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "aurelia",
+            "en": "I stayed for saving Eldoria from corruption, not for an easy road.",
+            "id": "Aku tinggal demi menyelamatkan Eldoria dari korupsi, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "cassian",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "aurelia",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "cassian",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "aurelia",
+            "en": "For saving Eldoria from corruption, and for everyone counting on us.",
+            "id": "Demi menyelamatkan Eldoria dari korupsi, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "cassian",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "aurelia",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "saltmere-sisters",
+      "a": "kaida",
+      "b": "marisol",
+      "name_en": "Saltmere Sisters",
+      "name_id": "Saudari Saltmere",
+      "desc_en": "Captain Kaida steals royal shipments; Marisol keeps the fleet's books and secrets, including a hidden Dawn Shard.",
+      "desc_id": "Kapten Kaida mencuri kiriman kerajaan; Marisol menjaga buku dan rahasia armada, termasuk Dawn Shard tersembunyi.",
+      "bonus": {
+        "stat": "spd",
+        "flat": 2
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "kaida",
+            "en": "Marisol, I still don't know how you fight. Show me where you stand.",
+            "id": "Marisol, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "marisol",
+            "en": "Beside you—if keeping our crew free is truly our aim.",
+            "id": "Di sampingmu—jika menjaga kru kita tetap bebas sungguh tujuan kita."
+          },
+          {
+            "who": "kaida",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "marisol",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "kaida",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "marisol",
+            "en": "Because keeping our crew free has taught me your rhythm.",
+            "id": "Karena menjaga kru kita tetap bebas telah mengajariku ritmemu."
+          },
+          {
+            "who": "kaida",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "marisol",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "kaida",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "marisol",
+            "en": "I stayed for keeping our crew free, not for an easy road.",
+            "id": "Aku tinggal demi menjaga kru kita tetap bebas, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "kaida",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "marisol",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "kaida",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "marisol",
+            "en": "For keeping our crew free, and for everyone counting on us.",
+            "id": "Demi menjaga kru kita tetap bebas, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "kaida",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "marisol",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "nocturne-partners",
+      "a": "dorian",
+      "b": "silvana",
+      "name_en": "Nocturne Partners",
+      "name_id": "Rekan Nocturne",
+      "desc_en": "Former Nocturne partners: Dorian warned Lyra instead of killing her, and Silvana defected rather than finish his contract.",
+      "desc_id": "Mantan rekan Nocturne: Dorian memperingatkan Lyra alih-alih membunuhnya, dan Silvana membelot daripada menyelesaikan kontraknya.",
+      "bonus": {
+        "stat": "spd",
+        "flat": 2
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "dorian",
+            "en": "Silvana, I still don't know how you fight. Show me where you stand.",
+            "id": "Silvana, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "silvana",
+            "en": "Beside you—if refusing a murderous contract is truly our aim.",
+            "id": "Di sampingmu—jika menolak kontrak pembunuhan sungguh tujuan kita."
+          },
+          {
+            "who": "dorian",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "silvana",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "dorian",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "silvana",
+            "en": "Because refusing a murderous contract has taught me your rhythm.",
+            "id": "Karena menolak kontrak pembunuhan telah mengajariku ritmemu."
+          },
+          {
+            "who": "dorian",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "silvana",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "dorian",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "silvana",
+            "en": "I stayed for refusing a murderous contract, not for an easy road.",
+            "id": "Aku tinggal demi menolak kontrak pembunuhan, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "dorian",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "silvana",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "dorian",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "silvana",
+            "en": "For refusing a murderous contract, and for everyone counting on us.",
+            "id": "Demi menolak kontrak pembunuhan, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "dorian",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "silvana",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cult-prophets",
+      "a": "morvain",
+      "b": "selene",
+      "name_en": "Cult Prophets",
+      "name_id": "Nabi Kultus",
+      "desc_en": "Morvain sold his shadow to the Hollow King; his daughter Selene secretly feeds names to Lyra to burn the cult down.",
+      "desc_id": "Morvain menjual bayangannya pada Hollow King; putrinya, Selene, diam-diam memberi nama pada Lyra untuk membakar kultus itu.",
+      "bonus": {
+        "stat": "atk",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "morvain",
+            "en": "Selene, I still don't know how you fight. Show me where you stand.",
+            "id": "Selene, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "selene",
+            "en": "Beside you—if ending the Twilight Cult is truly our aim.",
+            "id": "Di sampingmu—jika mengakhiri Twilight Cult sungguh tujuan kita."
+          },
+          {
+            "who": "morvain",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "selene",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "morvain",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "selene",
+            "en": "Because ending the Twilight Cult has taught me your rhythm.",
+            "id": "Karena mengakhiri Twilight Cult telah mengajariku ritmemu."
+          },
+          {
+            "who": "morvain",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "selene",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "morvain",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "selene",
+            "en": "I stayed for ending the Twilight Cult, not for an easy road.",
+            "id": "Aku tinggal demi mengakhiri Twilight Cult, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "morvain",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "selene",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "morvain",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "selene",
+            "en": "For ending the Twilight Cult, and for everyone counting on us.",
+            "id": "Demi mengakhiri Twilight Cult, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "morvain",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "selene",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dawnkeep-gate",
+      "a": "theron",
+      "b": "baldric",
+      "name_en": "Dawnkeep Gate",
+      "name_id": "Gerbang Dawnkeep",
+      "desc_en": "Theron guards the academy gate his father Baldric once abandoned, turning an old shame into a shared watch.",
+      "desc_id": "Theron menjaga gerbang akademi yang dulu ditinggalkan ayahnya, Baldric, mengubah rasa malu lama menjadi penjagaan bersama.",
+      "bonus": {
+        "stat": "def",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "theron",
+            "en": "Baldric, I still don't know how you fight. Show me where you stand.",
+            "id": "Baldric, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "baldric",
+            "en": "Beside you—if holding the gate together is truly our aim.",
+            "id": "Di sampingmu—jika menahan gerbang bersama sungguh tujuan kita."
+          },
+          {
+            "who": "theron",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "baldric",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "theron",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "baldric",
+            "en": "Because holding the gate together has taught me your rhythm.",
+            "id": "Karena menahan gerbang bersama telah mengajariku ritmemu."
+          },
+          {
+            "who": "theron",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "baldric",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "theron",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "baldric",
+            "en": "I stayed for holding the gate together, not for an easy road.",
+            "id": "Aku tinggal demi menahan gerbang bersama, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "theron",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "baldric",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "theron",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "baldric",
+            "en": "For holding the gate together, and for everyone counting on us.",
+            "id": "Demi menahan gerbang bersama, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "theron",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "baldric",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lirra-agents",
+      "a": "yuna",
+      "b": "nadia",
+      "name_en": "Lirra Agents",
+      "name_id": "Agen Lirra",
+      "desc_en": "Double agent Yuna pays her youngest sister Nadia's debts; Nadia repays her by stealing cult supplies.",
+      "desc_id": "Agen ganda Yuna membayar utang adik bungsunya, Nadia; Nadia membalasnya dengan mencuri persediaan kultus.",
+      "bonus": {
+        "stat": "spd",
+        "flat": 2
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "yuna",
+            "en": "Nadia, I still don't know how you fight. Show me where you stand.",
+            "id": "Nadia, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "nadia",
+            "en": "Beside you—if protecting our family is truly our aim.",
+            "id": "Di sampingmu—jika melindungi keluarga kita sungguh tujuan kita."
+          },
+          {
+            "who": "yuna",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "nadia",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "yuna",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "nadia",
+            "en": "Because protecting our family has taught me your rhythm.",
+            "id": "Karena melindungi keluarga kita telah mengajariku ritmemu."
+          },
+          {
+            "who": "yuna",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "nadia",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "yuna",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "nadia",
+            "en": "I stayed for protecting our family, not for an easy road.",
+            "id": "Aku tinggal demi melindungi keluarga kita, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "yuna",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "nadia",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "yuna",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "nadia",
+            "en": "For protecting our family, and for everyone counting on us.",
+            "id": "Demi melindungi keluarga kita, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "yuna",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "nadia",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "deepvein-rivals",
+      "a": "garrick",
+      "b": "emric",
+      "name_en": "Deepvein Rivals",
+      "name_id": "Rival Deepvein",
+      "desc_en": "Garrick lost the Deepvein clan vote to his cousin Emric and fights above ground to prove the mines still need him.",
+      "desc_id": "Garrick kalah dalam pemungutan suara klan Deepvein dari sepupunya, Emric, dan bertarung di permukaan untuk membuktikan tambang masih membutuhkannya.",
+      "bonus": {
+        "stat": "def",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "garrick",
+            "en": "Emric, I still don't know how you fight. Show me where you stand.",
+            "id": "Emric, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "emric",
+            "en": "Beside you—if protecting the Deepvein clan is truly our aim.",
+            "id": "Di sampingmu—jika melindungi klan Deepvein sungguh tujuan kita."
+          },
+          {
+            "who": "garrick",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "emric",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "garrick",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "emric",
+            "en": "Because protecting the Deepvein clan has taught me your rhythm.",
+            "id": "Karena melindungi klan Deepvein telah mengajariku ritmemu."
+          },
+          {
+            "who": "garrick",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "emric",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "garrick",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "emric",
+            "en": "I stayed for protecting the Deepvein clan, not for an easy road.",
+            "id": "Aku tinggal demi melindungi klan Deepvein, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "garrick",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "emric",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "garrick",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "emric",
+            "en": "For protecting the Deepvein clan, and for everyone counting on us.",
+            "id": "Demi melindungi klan Deepvein, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "garrick",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "emric",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "thornvale-fire",
+      "a": "rowena",
+      "b": "farah",
+      "name_en": "Thornvale Fire",
+      "name_id": "Api Thornvale",
+      "desc_en": "Cousins Rowena and Farah escaped the village fire together; one studies dawn-fire, the other's tricks turned real that night.",
+      "desc_id": "Sepupu Rowena dan Farah lolos dari kebakaran desa bersama; satu mempelajari api fajar, trik yang lain menjadi nyata malam itu.",
+      "bonus": {
+        "stat": "atk",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "rowena",
+            "en": "Farah, I still don't know how you fight. Show me where you stand.",
+            "id": "Farah, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "farah",
+            "en": "Beside you—if mastering the fire that spared us is truly our aim.",
+            "id": "Di sampingmu—jika menguasai api yang menyelamatkan kita sungguh tujuan kita."
+          },
+          {
+            "who": "rowena",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "farah",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "rowena",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "farah",
+            "en": "Because mastering the fire that spared us has taught me your rhythm.",
+            "id": "Karena menguasai api yang menyelamatkan kita telah mengajariku ritmemu."
+          },
+          {
+            "who": "rowena",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "farah",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "rowena",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "farah",
+            "en": "I stayed for mastering the fire that spared us, not for an easy road.",
+            "id": "Aku tinggal demi menguasai api yang menyelamatkan kita, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "rowena",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "farah",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "rowena",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "farah",
+            "en": "For mastering the fire that spared us, and for everyone counting on us.",
+            "id": "Demi menguasai api yang menyelamatkan kita, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "rowena",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "farah",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "vayne-outcasts",
+      "a": "lucian",
+      "b": "seraphine",
+      "name_en": "Vayne Outcasts",
+      "name_id": "Buangan Vayne",
+      "desc_en": "Half-siblings Lucian and Seraphine are wanted by neither court, so they make their own place beside humans.",
+      "desc_id": "Saudara seayah Lucian dan Seraphine tidak diinginkan istana mana pun, jadi mereka membuat tempat sendiri di sisi manusia.",
+      "bonus": {
+        "stat": "atk",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "lucian",
+            "en": "Seraphine, I still don't know how you fight. Show me where you stand.",
+            "id": "Seraphine, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "seraphine",
+            "en": "Beside you—if earning a place of our own is truly our aim.",
+            "id": "Di sampingmu—jika memperoleh tempat kita sendiri sungguh tujuan kita."
+          },
+          {
+            "who": "lucian",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "seraphine",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "lucian",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "seraphine",
+            "en": "Because earning a place of our own has taught me your rhythm.",
+            "id": "Karena memperoleh tempat kita sendiri telah mengajariku ritmemu."
+          },
+          {
+            "who": "lucian",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "seraphine",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "lucian",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "seraphine",
+            "en": "I stayed for earning a place of our own, not for an easy road.",
+            "id": "Aku tinggal demi memperoleh tempat kita sendiri, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "lucian",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "seraphine",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "lucian",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "seraphine",
+            "en": "For earning a place of our own, and for everyone counting on us.",
+            "id": "Demi memperoleh tempat kita sendiri, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "lucian",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "seraphine",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "greyacre-kin",
+      "a": "hester",
+      "b": "vesna",
+      "name_en": "Greyacre Kin",
+      "name_id": "Kerabat Greyacre",
+      "desc_en": "Hester's curses slowed the thorns; her cousin Vesna speaks with Greyacre's dead and hears what the cult fears.",
+      "desc_id": "Kutukan Hester memperlambat duri; sepupunya, Vesna, berbicara dengan orang mati Greyacre dan mendengar ketakutan kultus.",
+      "bonus": {
+        "stat": "hp",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "hester",
+            "en": "Vesna, I still don't know how you fight. Show me where you stand.",
+            "id": "Vesna, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "vesna",
+            "en": "Beside you—if turning curses against the Hollow is truly our aim.",
+            "id": "Di sampingmu—jika membalikkan kutukan melawan Hollow sungguh tujuan kita."
+          },
+          {
+            "who": "hester",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "vesna",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "hester",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "vesna",
+            "en": "Because turning curses against the Hollow has taught me your rhythm.",
+            "id": "Karena membalikkan kutukan melawan Hollow telah mengajariku ritmemu."
+          },
+          {
+            "who": "hester",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "vesna",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "hester",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "vesna",
+            "en": "I stayed for turning curses against the Hollow, not for an easy road.",
+            "id": "Aku tinggal demi membalikkan kutukan melawan Hollow, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "hester",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "vesna",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "hester",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "vesna",
+            "en": "For turning curses against the Hollow, and for everyone counting on us.",
+            "id": "Demi membalikkan kutukan melawan Hollow, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "hester",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "vesna",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ravenmoor-roofs",
+      "a": "finnick",
+      "b": "sable2",
+      "name_en": "Ravenmoor Roofs",
+      "name_id": "Atap Ravenmoor",
+      "desc_en": "Finnick forged a pardon for his gang; his apprentice Sable maps every capital roof and gives half her loot to Mira's shrine.",
+      "desc_id": "Finnick memalsukan pengampunan untuk gengnya; muridnya, Sable, memetakan setiap atap ibu kota dan memberi separuh rampasannya ke kuil Mira.",
+      "bonus": {
+        "stat": "spd",
+        "flat": 2
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "finnick",
+            "en": "Sable, I still don't know how you fight. Show me where you stand.",
+            "id": "Sable, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "sable2",
+            "en": "Beside you—if keeping Ravenmoor free is truly our aim.",
+            "id": "Di sampingmu—jika menjaga Ravenmoor tetap bebas sungguh tujuan kita."
+          },
+          {
+            "who": "finnick",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "sable2",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "finnick",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "sable2",
+            "en": "Because keeping Ravenmoor free has taught me your rhythm.",
+            "id": "Karena menjaga Ravenmoor tetap bebas telah mengajariku ritmemu."
+          },
+          {
+            "who": "finnick",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "sable2",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "finnick",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "sable2",
+            "en": "I stayed for keeping Ravenmoor free, not for an easy road.",
+            "id": "Aku tinggal demi menjaga Ravenmoor tetap bebas, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "finnick",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "sable2",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "finnick",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "sable2",
+            "en": "For keeping Ravenmoor free, and for everyone counting on us.",
+            "id": "Demi menjaga Ravenmoor tetap bebas, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "finnick",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "sable2",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "goldmere-spymaster",
+      "a": "hesper",
+      "b": "cassian",
+      "name_en": "Goldmere Spymaster",
+      "name_id": "Mata-mata Goldmere",
+      "desc_en": "Aunt Hesper taught Cassian to lie for House Goldmere; now she serves the party only while it serves her design.",
+      "desc_id": "Bibi Hesper mengajari Cassian berbohong untuk House Goldmere; kini ia melayani party hanya selama itu sesuai rencananya.",
+      "bonus": {
+        "stat": "def",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "hesper",
+            "en": "Cassian, I still don't know how you fight. Show me where you stand.",
+            "id": "Cassian, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "cassian",
+            "en": "Beside you—if outplaying the Royal Council is truly our aim.",
+            "id": "Di sampingmu—jika mengalahkan Royal Council sungguh tujuan kita."
+          },
+          {
+            "who": "hesper",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "cassian",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "hesper",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "cassian",
+            "en": "Because outplaying the Royal Council has taught me your rhythm.",
+            "id": "Karena mengalahkan Royal Council telah mengajariku ritmemu."
+          },
+          {
+            "who": "hesper",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "cassian",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "hesper",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "cassian",
+            "en": "I stayed for outplaying the Royal Council, not for an easy road.",
+            "id": "Aku tinggal demi mengalahkan Royal Council, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "hesper",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "cassian",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "hesper",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "cassian",
+            "en": "For outplaying the Royal Council, and for everyone counting on us.",
+            "id": "Demi mengalahkan Royal Council, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "hesper",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "cassian",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "prophecy-page",
+      "a": "tobias",
+      "b": "lyra",
+      "name_en": "Prophecy Page",
+      "name_id": "Halaman Ramalan",
+      "desc_en": "Tobias catalogs forbidden books and slipped Lyra the prophecy page the rectorate tried to bury.",
+      "desc_id": "Tobias mengatalogkan buku terlarang dan menyelipkan halaman ramalan yang coba dikubur rektorat kepada Lyra.",
+      "bonus": {
+        "stat": "hp",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "tobias",
+            "en": "Lyra, I still don't know how you fight. Show me where you stand.",
+            "id": "Lyra, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "lyra",
+            "en": "Beside you—if protecting the prophecy's truth is truly our aim.",
+            "id": "Di sampingmu—jika melindungi kebenaran ramalan sungguh tujuan kita."
+          },
+          {
+            "who": "tobias",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "lyra",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "tobias",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "lyra",
+            "en": "Because protecting the prophecy's truth has taught me your rhythm.",
+            "id": "Karena melindungi kebenaran ramalan telah mengajariku ritmemu."
+          },
+          {
+            "who": "tobias",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "lyra",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "tobias",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "lyra",
+            "en": "I stayed for protecting the prophecy's truth, not for an easy road.",
+            "id": "Aku tinggal demi melindungi kebenaran ramalan, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "tobias",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "lyra",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "tobias",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "lyra",
+            "en": "For protecting the prophecy's truth, and for everyone counting on us.",
+            "id": "Demi melindungi kebenaran ramalan, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "tobias",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "lyra",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "deepvein-sisters",
+      "a": "brunhild",
+      "b": "hilda2",
+      "name_en": "Deepvein Sisters",
+      "name_id": "Saudari Deepvein",
+      "desc_en": "Brunhild held the mine gate against thornbound miners; her sister Hilda patches miners and saves those she still can.",
+      "desc_id": "Brunhild menahan gerbang tambang melawan penambang thornbound; saudarinya, Hilda, merawat penambang dan menyelamatkan yang masih bisa diselamatkan.",
+      "bonus": {
+        "stat": "hp",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "brunhild",
+            "en": "Hilda, I still don't know how you fight. Show me where you stand.",
+            "id": "Hilda, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "hilda2",
+            "en": "Beside you—if bringing miners home alive is truly our aim.",
+            "id": "Di sampingmu—jika membawa penambang pulang hidup-hidup sungguh tujuan kita."
+          },
+          {
+            "who": "brunhild",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "hilda2",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "brunhild",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "hilda2",
+            "en": "Because bringing miners home alive has taught me your rhythm.",
+            "id": "Karena membawa penambang pulang hidup-hidup telah mengajariku ritmemu."
+          },
+          {
+            "who": "brunhild",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "hilda2",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "brunhild",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "hilda2",
+            "en": "I stayed for bringing miners home alive, not for an easy road.",
+            "id": "Aku tinggal demi membawa penambang pulang hidup-hidup, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "brunhild",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "hilda2",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "brunhild",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "hilda2",
+            "en": "For bringing miners home alive, and for everyone counting on us.",
+            "id": "Demi membawa penambang pulang hidup-hidup, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "brunhild",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "hilda2",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "emberfall-siblings",
+      "a": "cyrus",
+      "b": "yara",
+      "name_en": "Emberfall Siblings",
+      "name_id": "Saudara Emberfall",
+      "desc_en": "Alchemist Cyrus sells dawn-fire to council and cult alike; his sister Yara heals burn victims from both sides.",
+      "desc_id": "Alkemis Cyrus menjual api fajar ke dewan dan kultus; saudarinya, Yara, menyembuhkan korban luka bakar dari kedua pihak.",
+      "bonus": {
+        "stat": "hp",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "cyrus",
+            "en": "Yara, I still don't know how you fight. Show me where you stand.",
+            "id": "Yara, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "yara",
+            "en": "Beside you—if using fire to heal, not harm is truly our aim.",
+            "id": "Di sampingmu—jika memakai api untuk menyembuhkan, bukan melukai sungguh tujuan kita."
+          },
+          {
+            "who": "cyrus",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "yara",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "cyrus",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "yara",
+            "en": "Because using fire to heal, not harm has taught me your rhythm.",
+            "id": "Karena memakai api untuk menyembuhkan, bukan melukai telah mengajariku ritmemu."
+          },
+          {
+            "who": "cyrus",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "yara",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "cyrus",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "yara",
+            "en": "I stayed for using fire to heal, not harm, not for an easy road.",
+            "id": "Aku tinggal demi memakai api untuk menyembuhkan, bukan melukai, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "cyrus",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "yara",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "cyrus",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "yara",
+            "en": "For using fire to heal, not harm, and for everyone counting on us.",
+            "id": "Demi memakai api untuk menyembuhkan, bukan melukai, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "cyrus",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "yara",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "frostmere-siblings",
+      "a": "isolte",
+      "b": "ragnar",
+      "name_en": "Frostmere Siblings",
+      "name_id": "Saudara Frostmere",
+      "desc_en": "Isolte reads prophecy in frozen lake ice; her brother Ragnar now guards the caravans he once raided.",
+      "desc_id": "Isolte membaca ramalan di es danau beku; saudaranya, Ragnar, kini menjaga kafilah yang dulu dirampoknya.",
+      "bonus": {
+        "stat": "def",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "isolte",
+            "en": "Ragnar, I still don't know how you fight. Show me where you stand.",
+            "id": "Ragnar, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "ragnar",
+            "en": "Beside you—if guarding the frozen lake is truly our aim.",
+            "id": "Di sampingmu—jika menjaga danau beku sungguh tujuan kita."
+          },
+          {
+            "who": "isolte",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "ragnar",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "isolte",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "ragnar",
+            "en": "Because guarding the frozen lake has taught me your rhythm.",
+            "id": "Karena menjaga danau beku telah mengajariku ritmemu."
+          },
+          {
+            "who": "isolte",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "ragnar",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "isolte",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "ragnar",
+            "en": "I stayed for guarding the frozen lake, not for an easy road.",
+            "id": "Aku tinggal demi menjaga danau beku, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "isolte",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "ragnar",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "isolte",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "ragnar",
+            "en": "For guarding the frozen lake, and for everyone counting on us.",
+            "id": "Demi menjaga danau beku, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "isolte",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "ragnar",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "aerie-brothers",
+      "a": "orlando",
+      "b": "fen",
+      "name_en": "Aerie Brothers",
+      "name_id": "Saudara Aerie",
+      "desc_en": "Sky lancer Orlando duels thornbound riders above the spires while his brother Fen trusts his falcon's warning eyes.",
+      "desc_id": "Penombak langit Orlando berduel melawan penunggang thornbound di atas menara sementara saudaranya, Fen, percaya mata peringatan falconnya.",
+      "bonus": {
+        "stat": "spd",
+        "flat": 2
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "orlando",
+            "en": "Fen, I still don't know how you fight. Show me where you stand.",
+            "id": "Fen, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "fen",
+            "en": "Beside you—if watching the skies together is truly our aim.",
+            "id": "Di sampingmu—jika mengawasi langit bersama sungguh tujuan kita."
+          },
+          {
+            "who": "orlando",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "fen",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "orlando",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "fen",
+            "en": "Because watching the skies together has taught me your rhythm.",
+            "id": "Karena mengawasi langit bersama telah mengajariku ritmemu."
+          },
+          {
+            "who": "orlando",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "fen",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "orlando",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "fen",
+            "en": "I stayed for watching the skies together, not for an easy road.",
+            "id": "Aku tinggal demi mengawasi langit bersama, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "orlando",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "fen",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "orlando",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "fen",
+            "en": "For watching the skies together, and for everyone counting on us.",
+            "id": "Demi mengawasi langit bersama, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "orlando",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "fen",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "blackstack-sisters",
+      "a": "morgana",
+      "b": "sable",
+      "name_en": "Blackstack Sisters",
+      "name_id": "Saudari Blackstack",
+      "desc_en": "Morgana defected with the Hollow King's stolen library; her sister Sable took one contract only—her own against the Hollow.",
+      "desc_id": "Morgana membelot membawa perpustakaan curian Hollow King; saudarinya, Sable, hanya mengambil satu kontrak—kontraknya sendiri melawan Hollow.",
+      "bonus": {
+        "stat": "atk",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "morgana",
+            "en": "Sable, I still don't know how you fight. Show me where you stand.",
+            "id": "Sable, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "sable",
+            "en": "Beside you—if opening every locked door is truly our aim.",
+            "id": "Di sampingmu—jika membuka setiap pintu terkunci sungguh tujuan kita."
+          },
+          {
+            "who": "morgana",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "sable",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "morgana",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "sable",
+            "en": "Because opening every locked door has taught me your rhythm.",
+            "id": "Karena membuka setiap pintu terkunci telah mengajariku ritmemu."
+          },
+          {
+            "who": "morgana",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "sable",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "morgana",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "sable",
+            "en": "I stayed for opening every locked door, not for an easy road.",
+            "id": "Aku tinggal demi membuka setiap pintu terkunci, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "morgana",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "sable",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "morgana",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "sable",
+            "en": "For opening every locked door, and for everyone counting on us.",
+            "id": "Demi membuka setiap pintu terkunci, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "morgana",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "sable",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cinder-brothers",
+      "a": "dante",
+      "b": "ignis",
+      "name_en": "Cinder Brothers",
+      "name_id": "Saudara Cinder",
+      "desc_en": "Dante duels for coin and villages; his brother Ignis joined the cult to burn the council that taxed their home to ash.",
+      "desc_id": "Dante berduel demi koin dan desa; saudaranya, Ignis, bergabung dengan kultus untuk membakar dewan yang memajaki rumah mereka hingga jadi abu.",
+      "bonus": {
+        "stat": "atk",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "dante",
+            "en": "Ignis, I still don't know how you fight. Show me where you stand.",
+            "id": "Ignis, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "ignis",
+            "en": "Beside you—if saving our brother from the cult is truly our aim.",
+            "id": "Di sampingmu—jika menyelamatkan saudara kita dari kultus sungguh tujuan kita."
+          },
+          {
+            "who": "dante",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "ignis",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "dante",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "ignis",
+            "en": "Because saving our brother from the cult has taught me your rhythm.",
+            "id": "Karena menyelamatkan saudara kita dari kultus telah mengajariku ritmemu."
+          },
+          {
+            "who": "dante",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "ignis",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "dante",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "ignis",
+            "en": "I stayed for saving our brother from the cult, not for an easy road.",
+            "id": "Aku tinggal demi menyelamatkan saudara kita dari kultus, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "dante",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "ignis",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "dante",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "ignis",
+            "en": "For saving our brother from the cult, and for everyone counting on us.",
+            "id": "Demi menyelamatkan saudara kita dari kultus, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "dante",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "ignis",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "vesper-brothers",
+      "a": "kazimir",
+      "b": "viktor",
+      "name_en": "Vesper Brothers",
+      "name_id": "Saudara Vesper",
+      "desc_en": "Kazimir spies inside the Twilight Cult; his brother Viktor took the contract Kazimir refused, and now they hunt each other.",
+      "desc_id": "Kazimir memata-matai Twilight Cult; saudaranya, Viktor, mengambil kontrak yang ditolak Kazimir, dan kini mereka saling memburu.",
+      "bonus": {
+        "stat": "spd",
+        "flat": 2
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "kazimir",
+            "en": "Viktor, I still don't know how you fight. Show me where you stand.",
+            "id": "Viktor, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "viktor",
+            "en": "Beside you—if keeping each other alive is truly our aim.",
+            "id": "Di sampingmu—jika saling menjaga tetap hidup sungguh tujuan kita."
+          },
+          {
+            "who": "kazimir",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "viktor",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "kazimir",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "viktor",
+            "en": "Because keeping each other alive has taught me your rhythm.",
+            "id": "Karena saling menjaga tetap hidup telah mengajariku ritmemu."
+          },
+          {
+            "who": "kazimir",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "viktor",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "kazimir",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "viktor",
+            "en": "I stayed for keeping each other alive, not for an easy road.",
+            "id": "Aku tinggal demi saling menjaga tetap hidup, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "kazimir",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "viktor",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "kazimir",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "viktor",
+            "en": "For keeping each other alive, and for everyone counting on us.",
+            "id": "Demi saling menjaga tetap hidup, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "kazimir",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "viktor",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dawnarchive-apprentice",
+      "a": "minerva",
+      "b": "lyra",
+      "name_en": "Archive Apprentice",
+      "name_id": "Murid Arsip",
+      "desc_en": "Minerva copied the prophecy from memory after the book burned, changing one verse on purpose to mislead the rectorate.",
+      "desc_id": "Minerva menyalin ramalan dari ingatan setelah bukunya terbakar, mengubah satu bait dengan sengaja untuk menyesatkan rektorat.",
+      "bonus": {
+        "stat": "hp",
+        "pct": 0.05
+      },
+      "dialogues": {
+        "3": [
+          {
+            "who": "minerva",
+            "en": "Lyra, I still don't know how you fight. Show me where you stand.",
+            "id": "Lyra, aku belum tahu caramu bertarung. Tunjukkan di mana kau berdiri."
+          },
+          {
+            "who": "lyra",
+            "en": "Beside you—if preserving the true prophecy is truly our aim.",
+            "id": "Di sampingmu—jika melestarikan ramalan yang sebenarnya sungguh tujuan kita."
+          },
+          {
+            "who": "minerva",
+            "en": "Then no secrets when it matters.",
+            "id": "Kalau begitu, tak ada rahasia saat keadaan genting."
+          },
+          {
+            "who": "lyra",
+            "en": "Agreed. Watch my flank, and I'll watch yours.",
+            "id": "Setuju. Jaga sisiku, dan kujaga sisimu."
+          }
+        ],
+        "5": [
+          {
+            "who": "minerva",
+            "en": "You moved before I called. How did you know?",
+            "id": "Kau bergerak sebelum kupanggil. Bagaimana kau tahu?"
+          },
+          {
+            "who": "lyra",
+            "en": "Because preserving the true prophecy has taught me your rhythm.",
+            "id": "Karena melestarikan ramalan yang sebenarnya telah mengajariku ritmemu."
+          },
+          {
+            "who": "minerva",
+            "en": "Careful. Trust makes a fine shield, but a poor hiding place.",
+            "id": "Hati-hati. Kepercayaan adalah perisai yang baik, tapi tempat bersembunyi yang buruk."
+          },
+          {
+            "who": "lyra",
+            "en": "Then we stand in the open, together.",
+            "id": "Kalau begitu kita berdiri terbuka, bersama."
+          }
+        ],
+        "7": [
+          {
+            "who": "minerva",
+            "en": "If this road costs us everything, will you still stay?",
+            "id": "Jika jalan ini merenggut segalanya, maukah kau tetap tinggal?"
+          },
+          {
+            "who": "lyra",
+            "en": "I stayed for preserving the true prophecy, not for an easy road.",
+            "id": "Aku tinggal demi melestarikan ramalan yang sebenarnya, bukan demi jalan yang mudah."
+          },
+          {
+            "who": "minerva",
+            "en": "Then call my name when the thorns close in.",
+            "id": "Kalau begitu panggil namaku saat duri mengepung."
+          },
+          {
+            "who": "lyra",
+            "en": "And you call mine. Neither of us faces it alone.",
+            "id": "Dan kau panggil namaku. Tak satu pun dari kita menghadapinya sendiri."
+          }
+        ],
+        "10": [
+          {
+            "who": "minerva",
+            "en": "Whatever crown or curse waits ahead, we finish this together.",
+            "id": "Apa pun mahkota atau kutukan di depan, kita selesaikan ini bersama."
+          },
+          {
+            "who": "lyra",
+            "en": "For preserving the true prophecy, and for everyone counting on us.",
+            "id": "Demi melestarikan ramalan yang sebenarnya, dan demi semua yang mengandalkan kita."
+          },
+          {
+            "who": "minerva",
+            "en": "No oath binds me stronger than this trust.",
+            "id": "Tak ada sumpah yang mengikatku lebih kuat dari kepercayaan ini."
+          },
+          {
+            "who": "lyra",
+            "en": "Then let dawn witness it. Together, to the end.",
+            "id": "Kalau begitu biar fajar menyaksikannya. Bersama, sampai akhir."
+          }
+        ]
+      }
+    }
+  ]
+}

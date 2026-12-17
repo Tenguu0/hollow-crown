@@ -11,3 +11,6 @@
 - Skill-name fonts in assets/fonts/*.ttf: Google Fonts, SIL OFL 1.1
   (Pirata One, Metamorphous, Cinzel Decorative, New Rocker, Metal Mania,
   Macondo, Almendra Display, Marcellus, Grenze Gotisch).
+- Ultimate cut-in textures assets/fx/ult-wedge-pattern.webp,
+  ult-laser-web.webp, ult-flame-arc.webp: generated for Hollow Crown
+  with Muse image generation, 16 Dec 2026 (raw in assets/ult-fx-raw/).

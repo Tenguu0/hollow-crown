@@ -1,0 +1,23 @@
+frost-queen.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 119, 319, 74, 152
+arm_r
+bounds: 406, 2, 96, 303
+eye_l
+bounds: 232, 295, 9, 9
+eye_r
+bounds: 243, 295, 9, 9
+hair
+bounds: 2, 2, 228, 315
+head
+bounds: 232, 196, 138, 97
+leg_l
+bounds: 237, 307, 38, 118
+leg_r
+bounds: 195, 319, 40, 122
+tail
+bounds: 232, 2, 172, 192
+torso
+bounds: 2, 319, 115, 139

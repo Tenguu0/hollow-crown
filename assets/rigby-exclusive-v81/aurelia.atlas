@@ -1,0 +1,21 @@
+aurelia.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 311, 648, 215, 332
+arm_r
+bounds: 574, 2, 195, 332
+eye_l
+bounds: 2, 982, 73, 34
+eye_r
+bounds: 77, 982, 73, 34
+head
+bounds: 2, 423, 491, 223
+leg_l
+bounds: 771, 329, 150, 325
+leg_r
+bounds: 771, 2, 151, 325
+tail
+bounds: 2, 2, 570, 419
+torso
+bounds: 2, 648, 307, 297

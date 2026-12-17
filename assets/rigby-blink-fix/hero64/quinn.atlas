@@ -1,0 +1,21 @@
+quinn.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 388, 2, 117, 158
+arm_r
+bounds: 275, 227, 111, 177
+eye_l
+bounds: 239, 349, 22, 18
+eye_r
+bounds: 239, 369, 22, 18
+head
+bounds: 2, 227, 271, 120
+leg_l
+bounds: 166, 349, 71, 106
+leg_r
+bounds: 287, 2, 82, 172
+tail
+bounds: 2, 2, 283, 223
+torso
+bounds: 2, 349, 162, 158

@@ -1,0 +1,21 @@
+garrick.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 233, 639, 227, 327
+arm_r
+bounds: 2, 639, 229, 327
+eye_l
+bounds: 936, 2, 77, 42
+eye_r
+bounds: 936, 46, 77, 42
+head
+bounds: 2, 417, 443, 220
+leg_l
+bounds: 462, 417, 156, 320
+leg_r
+bounds: 626, 296, 157, 320
+tail
+bounds: 2, 2, 622, 413
+torso
+bounds: 626, 2, 308, 292

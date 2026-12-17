@@ -1,0 +1,21 @@
+odell.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 275, 92, 152
+arm_r
+bounds: 404, 113, 105, 160
+eye_l
+bounds: 482, 2, 13, 19
+eye_r
+bounds: 497, 2, 12, 19
+head
+bounds: 271, 2, 209, 109
+leg_l
+bounds: 96, 275, 67, 159
+leg_r
+bounds: 165, 208, 62, 151
+tail
+bounds: 2, 2, 267, 204
+torso
+bounds: 271, 113, 131, 144

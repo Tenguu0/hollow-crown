@@ -1,0 +1,21 @@
+joy.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 325, 2, 113, 174
+arm_r
+bounds: 306, 223, 122, 174
+eye_l
+bounds: 325, 178, 22, 21
+eye_r
+bounds: 349, 178, 22, 21
+head
+bounds: 2, 223, 302, 118
+leg_l
+bounds: 440, 2, 69, 170
+leg_r
+bounds: 430, 178, 70, 170
+tail
+bounds: 2, 2, 321, 219
+torso
+bounds: 2, 343, 162, 156

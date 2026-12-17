@@ -1,0 +1,21 @@
+ashling.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 225, 133, 82, 191
+arm_r
+bounds: 2, 244, 81, 190
+eye_l
+bounds: 493, 2, 16, 19
+eye_r
+bounds: 493, 23, 16, 19
+head
+bounds: 225, 2, 154, 129
+leg_l
+bounds: 309, 321, 58, 186
+leg_r
+bounds: 309, 133, 59, 186
+tail
+bounds: 2, 2, 221, 240
+torso
+bounds: 381, 2, 110, 171

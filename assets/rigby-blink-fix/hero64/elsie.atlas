@@ -1,0 +1,21 @@
+elsie.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 180, 2, 61, 191
+arm_r
+bounds: 228, 195, 59, 191
+eye_l
+bounds: 180, 195, 23, 19
+eye_r
+bounds: 180, 216, 23, 19
+head
+bounds: 2, 244, 130, 129
+leg_l
+bounds: 243, 2, 45, 186
+leg_r
+bounds: 289, 190, 45, 186
+tail
+bounds: 2, 2, 176, 240
+torso
+bounds: 134, 244, 92, 171

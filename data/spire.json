@@ -115,9 +115,9 @@
  ],
  "recommended": {
   "boss_label": "Lantai boss/miniboss memakai label 'Minimal CP' (seperti boss stage), lantai biasa 'Disarankan: Lv X · CP Y'. Keduanya soft gate — tombol tetap aktif.",
-  "cp_base": 2550,
+  "cp_base": 36000,
   "cp_formula": "rec_cp(f) = 2900 + 160*(f-1). Kalibrasi: FRESH5 2.927 (lantai 1), MID8 4.529 (lantai ~10), MID9 4.904 (lantai ~13), UPG10 5.693 (lantai ~18), UPG10+ ~6.050 (lantai ~20). Di atas lantai 20, rec_cp melampaui CP maksimal realistis — label tetap tampil sebagai peringatan jujur.",
-  "cp_per_floor": 160,
+  "cp_per_floor": 2200,
   "level_base": 5,
   "level_formula": "rec_level(f) = min(10, 5 + floor((f-1)/2)). Lantai 1: Lv5 (party baru tamat Ch1), lantai 11+: Lv10."
  },

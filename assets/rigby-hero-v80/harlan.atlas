@@ -1,0 +1,21 @@
+harlan.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 131, 252, 88, 197
+arm_r
+bounds: 221, 252, 90, 168
+eye_l
+bounds: 2, 451, 17, 16
+eye_r
+bounds: 2, 430, 17, 16
+head
+bounds: 245, 2, 188, 133
+leg_l
+bounds: 313, 137, 53, 188
+leg_r
+bounds: 435, 2, 62, 193
+tail
+bounds: 2, 2, 241, 248
+torso
+bounds: 2, 252, 127, 176

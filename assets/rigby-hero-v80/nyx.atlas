@@ -1,0 +1,21 @@
+nyx.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 124, 317, 119, 160
+arm_r
+bounds: 2, 317, 120, 160
+eye_l
+bounds: 309, 206, 14, 10
+eye_r
+bounds: 309, 218, 14, 10
+head
+bounds: 2, 206, 305, 109
+leg_l
+bounds: 332, 148, 74, 125
+leg_r
+bounds: 245, 317, 81, 139
+tail
+bounds: 2, 2, 328, 202
+torso
+bounds: 332, 2, 173, 144

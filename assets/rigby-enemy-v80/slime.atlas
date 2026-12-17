@@ -1,0 +1,9 @@
+slime.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+head
+bounds: 2, 298, 275, 127
+tail
+bounds: 2, 168, 281, 128
+torso
+bounds: 2, 2, 285, 164

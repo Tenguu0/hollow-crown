@@ -1,0 +1,17 @@
+ember.webp
+size: 256, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 116, 233, 77, 105
+arm_r
+bounds: 2, 342, 76, 120
+head
+bounds: 2, 150, 184, 81
+leg_l
+bounds: 195, 150, 51, 103
+leg_r
+bounds: 195, 255, 54, 97
+tail
+bounds: 2, 2, 208, 146
+torso
+bounds: 2, 233, 112, 107

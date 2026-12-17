@@ -1,0 +1,21 @@
+noor.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 143, 252, 96, 197
+arm_r
+bounds: 241, 252, 99, 179
+eye_l
+bounds: 485, 2, 19, 20
+eye_r
+bounds: 485, 24, 19, 20
+head
+bounds: 274, 2, 209, 133
+leg_l
+bounds: 342, 137, 71, 193
+leg_r
+bounds: 415, 137, 68, 193
+tail
+bounds: 2, 2, 270, 248
+torso
+bounds: 2, 252, 139, 176

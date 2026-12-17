@@ -1,0 +1,21 @@
+seraphine.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 321, 649, 223, 332
+arm_r
+bounds: 616, 2, 201, 332
+eye_l
+bounds: 978, 2, 34, 25
+eye_r
+bounds: 978, 29, 34, 25
+head
+bounds: 2, 423, 502, 224
+leg_l
+bounds: 819, 329, 156, 325
+leg_r
+bounds: 819, 2, 157, 325
+tail
+bounds: 2, 2, 612, 419
+torso
+bounds: 2, 649, 317, 297

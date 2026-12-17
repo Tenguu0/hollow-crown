@@ -1,0 +1,21 @@
+mabel.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 319, 177, 104, 134
+arm_r
+bounds: 206, 260, 109, 193
+eye_l
+bounds: 466, 2, 15, 23
+eye_r
+bounds: 483, 2, 15, 23
+head
+bounds: 2, 260, 202, 131
+leg_l
+bounds: 388, 313, 67, 189
+leg_r
+bounds: 317, 313, 69, 189
+tail
+bounds: 2, 2, 315, 256
+torso
+bounds: 319, 2, 145, 173

@@ -1,0 +1,19 @@
+vera.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 385, 2, 97, 193
+arm_r
+bounds: 281, 2, 102, 193
+eye_l
+bounds: 484, 2, 20, 18
+head
+bounds: 2, 2, 277, 131
+leg_l
+bounds: 278, 197, 64, 189
+leg_r
+bounds: 344, 372, 67, 134
+tail
+bounds: 2, 135, 274, 244
+torso
+bounds: 344, 197, 148, 173

@@ -1,0 +1,15 @@
+uma.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 140, 249, 130, 128
+arm_r
+bounds: 2, 249, 136, 128
+head
+bounds: 2, 379, 196, 85
+leg_l
+bounds: 256, 2, 145, 127
+leg_r
+bounds: 2, 124, 145, 123
+torso
+bounds: 2, 2, 252, 120

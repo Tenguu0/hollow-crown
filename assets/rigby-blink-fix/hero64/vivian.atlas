@@ -1,0 +1,19 @@
+vivian.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 400, 2, 94, 154
+arm_r
+bounds: 266, 142, 95, 129
+eye_l
+bounds: 363, 142, 17, 14
+head
+bounds: 2, 198, 262, 104
+leg_l
+bounds: 2, 304, 57, 145
+leg_r
+bounds: 61, 304, 52, 147
+tail
+bounds: 2, 2, 257, 194
+torso
+bounds: 261, 2, 137, 138

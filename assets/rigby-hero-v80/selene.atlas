@@ -1,0 +1,21 @@
+selene.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 309, 2, 110, 164
+arm_r
+bounds: 162, 324, 111, 165
+eye_l
+bounds: 2, 491, 12, 11
+eye_r
+bounds: 2, 473, 12, 11
+head
+bounds: 2, 211, 268, 111
+leg_l
+bounds: 421, 151, 76, 144
+leg_r
+bounds: 421, 2, 78, 147
+tail
+bounds: 2, 2, 305, 207
+torso
+bounds: 2, 324, 158, 147

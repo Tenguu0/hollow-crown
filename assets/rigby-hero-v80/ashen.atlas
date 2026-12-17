@@ -1,0 +1,21 @@
+ashen.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 269, 84, 156
+arm_r
+bounds: 360, 110, 85, 157
+eye_l
+bounds: 469, 2, 22, 18
+eye_r
+bounds: 469, 22, 22, 18
+head
+bounds: 235, 2, 232, 106
+leg_l
+bounds: 447, 110, 59, 139
+leg_r
+bounds: 447, 251, 57, 138
+tail
+bounds: 2, 2, 231, 197
+torso
+bounds: 235, 110, 123, 140

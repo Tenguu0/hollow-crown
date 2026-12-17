@@ -1,0 +1,21 @@
+emric.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 248, 95, 154
+arm_r
+bounds: 405, 2, 96, 125
+eye_l
+bounds: 2, 199, 18, 17
+eye_r
+bounds: 2, 218, 18, 17
+head
+bounds: 269, 142, 176, 104
+leg_l
+bounds: 99, 352, 68, 149
+leg_r
+bounds: 99, 199, 68, 151
+tail
+bounds: 2, 2, 265, 195
+torso
+bounds: 269, 2, 134, 138

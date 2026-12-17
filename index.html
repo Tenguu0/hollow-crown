@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#241812">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%99%9B%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/webp" href="assets/crown-seals/seal-crown.webp?v=798">
 <title>HOLLOW CROWN — Eldoria's Last Light</title>
 <!-- v7.9.5 (Zulfan 16 Des 12:00): musik hidup dari awal loading.
      Track title/summon diunduh PALING AWAL, sebelum mesin game dan
@@ -14,7 +14,7 @@
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
 <link rel="preload" as="script" href="assets/lib/phaser.min.js?v=66">
-<link rel="preload" as="script" href="main.js?v=795">
+<link rel="preload" as="script" href="main.js?v=815">
 <link rel="preload" as="image" href="assets/splash/elara-portrait.webp?v=60">
 <link rel="preload" as="image" href="assets/bg/logo-lockup-v792.webp?v=792">
 <style>
@@ -43,6 +43,22 @@
   @font-face{font-family:'Almendra Display';src:url('assets/fonts/AlmendraDisplay-Regular.ttf?v=66') format('truetype');font-display:swap;}
   @font-face{font-family:'Marcellus';src:url('assets/fonts/Marcellus-Regular.ttf?v=66') format('truetype');font-display:swap;}
   @font-face{font-family:'Grenze Gotisch';src:url('assets/fonts/GrenzeGotisch.ttf?v=66') format('truetype');font-display:swap;}
+  @font-face{font-family:'Uncial Antiqua';src:url('assets/fonts/UncialAntiqua.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'MedievalSharp';src:url('assets/fonts/MedievalSharp.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'IM Fell English SC';src:url('assets/fonts/IMFellEnglishSC.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Fondamento';src:url('assets/fonts/Fondamento.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Eagle Lake';src:url('assets/fonts/EagleLake.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Kings';src:url('assets/fonts/Kings.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Trade Winds';src:url('assets/fonts/TradeWinds.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Caesar Dressing';src:url('assets/fonts/CaesarDressing.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Astloch';src:url('assets/fonts/Astloch.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Fruktur';src:url('assets/fonts/Fruktur.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Texturina';src:url('assets/fonts/Texturina.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Viaoda Libre';src:url('assets/fonts/ViaodaLibre.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Bigelow Rules';src:url('assets/fonts/BigelowRules.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Kotta One';src:url('assets/fonts/KottaOne.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Jacquarda Bastarda 9';src:url('assets/fonts/JacquardaBastarda9.woff2?v=7965') format('woff2');font-display:swap;}
+  @font-face{font-family:'Ribeye Marrow';src:url('assets/fonts/RibeyeMarrow.woff2?v=7965') format('woff2');font-display:swap;}
   *{margin:0;padding:0;box-sizing:border-box;}
   html,body{width:100%;height:100%;overflow:hidden;background:#140d09;}
   body{font-family:'Cinzel',Georgia,serif;-webkit-tap-highlight-color:transparent;
@@ -146,7 +162,7 @@
     box-shadow:0 6px 22px rgba(0,0,0,.55);}
   #hc-retry:active{background:#3d2768;}
   /* v7.9.5 indikator musik loading: kecil, menyatu, tanpa kotak tempelan */
-  #hc-music-note{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:11;
+  #hc-music-note{position:fixed;left:14px;top:calc(58px + env(safe-area-inset-top,0px));z-index:11;pointer-events:none;font-size:11px;
     font-family:'Alegreya Sans',sans-serif;font-size:12.5px;letter-spacing:.05em;color:#f0c75e;
     background:rgba(16,10,22,.72);border:1px solid rgba(212,175,55,.55);border-radius:999px;
     padding:6px 13px;text-shadow:0 1px 5px rgba(0,0,0,.9);pointer-events:none;
@@ -166,7 +182,9 @@
   #hc-rotate .hc-phone{display:inline-block;margin-top:26px;font-size:64px;animation:hc-rot 1.8s ease-in-out infinite;}
   @keyframes hc-rot{0%,100%{transform:rotate(0deg);}50%{transform:rotate(90deg);}}
   @media (orientation:portrait){#hc-rotate{display:block;}}
-</style>
+    #hc-dither{position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.018;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");}
+  </style>
 <script>
   /* v7.9.5 early music (Zulfan 16 Des 12:00 "Pastikan music udh idup
      dari awal loading buka gamenya klo bisa"): pemutar musik tunggal
@@ -188,7 +206,7 @@
     var ID = (prefs.lang || save.lang || 'en') === 'id';
     var muted = typeof save.muted === 'boolean' ? save.muted : !!prefs.muted;
     var vol = save.musicVolume == null ? 0.75 : Math.min(1, Math.max(0, save.musicVolume));
-    var lobbyIdx = Math.min(2, Math.max(0, save.lobbyTrack || 0));
+    var lobbyIdx = Math.min(4, Math.max(0, save.lobbyTrack || 0));
     var lobbyKey = 'music-lobby-' + (lobbyIdx + 1);
     var urlOf = function(k){ return 'assets/audio/' + k + '.ogg'; };
 
@@ -221,17 +239,21 @@
     }
     if (!muted){ fetchTrack(wanted); fetchTrack(lobbyKey); } // muted: hemat data, unduh saat unmute
 
+    var lastNoteText = '';
     function setNote(text, cls, hideAfter){
       if (!note) return;
+      // A30: toast yang sama tidak dimunculkan ulang tiap ganti layar
+      if (text === lastNoteText && note.classList.contains('hide')) return;
+      lastNoteText = text;
       note.textContent = text;
       note.className = cls || '';
       clearTimeout(noteTimer);
       if (hideAfter) noteTimer = setTimeout(function(){ note.classList.add('hide'); }, hideAfter);
     }
     function refreshNote(){
-      if (muted) setNote(ID ? '♪ Musik mati (Pengaturan)' : '♪ Music off (Settings)', 'off', 0);
-      else if (!audio.paused) setNote(ID ? '♪ Musik hidup' : '♪ Music on', '', 2600);
-      else setNote(ID ? '♪ Ketuk di mana saja untuk musik' : '♪ Tap anywhere for music', '', 0);
+      if (muted) setNote(ID ? 'Musik mati (Pengaturan)' : 'Music off (Settings)', 'off', 2200); // A30: toast hilang sendiri
+      else if (!audio.paused) setNote(ID ? 'Musik hidup' : 'Music on', '', 1100);
+      else setNote(ID ? 'Ketuk di mana saja untuk musik' : 'Tap anywhere for music', '', 6000);
     }
     function attachNote(){
       if (note || !document.body) return;
@@ -313,11 +335,12 @@
 </script>
 </head>
 <body>
+<div id="hc-dither" aria-hidden="true"></div>
 <div id="hc-rotate" role="alert">
-  <div class="hc-crown">♛</div>
+  <div class="hc-crown"><img src="assets/crown-seals/seal-crown.webp?v=798" alt="" width="54" height="54"></div>
   <h1>HOLLOW CROWN</h1>
   <p>Putar HP kamu ke posisi landscape untuk bermain.<br>Rotate your phone to landscape to play.</p>
-  <span class="hc-phone">▭</span>
+  <span class="hc-phone"></span>
 </div>
 <div id="game"></div>
 <!-- v4.0 sprite anime: battle3d.js/Three.js tidak dimuat lagi -->
@@ -536,7 +559,7 @@
     function loadMain(){
       // v7.1 Rigby2D runtime Phaser (MIT) dimuat sebelum main.js
       loadPlain('assets/lib/rigby-phaser.js?v=72', function(){
-      loadPlain('main.js?v=795',
+      loadPlain('main.js?v=815',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…'); },
         function(){ window.__hcFail && window.__hcFail('Kode game gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
       }, function(){ window.__hcFail && window.__hcFail('Runtime animasi gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });

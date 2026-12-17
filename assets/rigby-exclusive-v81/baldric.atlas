@@ -1,0 +1,21 @@
+baldric.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 320, 648, 225, 332
+arm_r
+bounds: 625, 2, 219, 332
+eye_l
+bounds: 2, 982, 42, 23
+eye_r
+bounds: 2, 946, 42, 23
+head
+bounds: 2, 423, 475, 223
+leg_l
+bounds: 846, 2, 162, 324
+leg_r
+bounds: 846, 328, 155, 324
+tail
+bounds: 2, 2, 621, 419
+torso
+bounds: 2, 648, 316, 296

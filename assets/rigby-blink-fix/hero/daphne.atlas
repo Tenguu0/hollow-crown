@@ -1,0 +1,19 @@
+daphne.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 209, 156, 106, 120
+arm_r
+bounds: 329, 112, 118, 120
+eye_l
+bounds: 2, 239, 22, 19
+head
+bounds: 2, 156, 205, 81
+leg_l
+bounds: 2, 278, 75, 118
+leg_r
+bounds: 2, 398, 75, 103
+tail
+bounds: 2, 2, 325, 152
+torso
+bounds: 329, 2, 161, 108

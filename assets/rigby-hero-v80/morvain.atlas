@@ -1,0 +1,17 @@
+morvain.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 139, 271, 90, 212
+arm_r
+bounds: 304, 359, 99, 146
+head
+bounds: 266, 2, 184, 146
+leg_l
+bounds: 231, 271, 71, 207
+leg_r
+bounds: 304, 150, 71, 207
+tail
+bounds: 2, 2, 262, 267
+torso
+bounds: 2, 271, 135, 190

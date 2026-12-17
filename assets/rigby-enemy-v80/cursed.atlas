@@ -1,0 +1,13 @@
+cursed.webp
+size: 256, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 257, 77, 96
+arm_r
+bounds: 111, 171, 78, 95
+head
+bounds: 2, 111, 174, 58
+tail
+bounds: 2, 2, 200, 107
+torso
+bounds: 2, 171, 107, 84

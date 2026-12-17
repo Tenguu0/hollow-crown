@@ -1,0 +1,21 @@
+fen.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 412, 2, 98, 165
+arm_r
+bounds: 277, 2, 102, 162
+eye_l
+bounds: 347, 291, 12, 9
+eye_r
+bounds: 347, 302, 12, 9
+head
+bounds: 2, 318, 263, 126
+leg_l
+bounds: 277, 169, 68, 145
+leg_r
+bounds: 347, 169, 64, 120
+tail
+bounds: 2, 2, 273, 314
+torso
+bounds: 267, 318, 143, 148

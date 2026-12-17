@@ -1,0 +1,21 @@
+sorcha.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 405, 115, 97, 156
+arm_r
+bounds: 2, 273, 96, 157
+eye_l
+bounds: 499, 2, 10, 9
+eye_r
+bounds: 499, 13, 10, 9
+head
+bounds: 269, 2, 228, 111
+leg_l
+bounds: 100, 273, 69, 153
+leg_r
+bounds: 171, 202, 67, 146
+tail
+bounds: 2, 2, 265, 198
+torso
+bounds: 269, 115, 134, 141

@@ -1,0 +1,21 @@
+ibb.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 320, 145, 117, 91
+arm_r
+bounds: 2, 313, 115, 158
+eye_l
+bounds: 279, 203, 20, 18
+eye_r
+bounds: 252, 203, 20, 18
+head
+bounds: 2, 203, 248, 108
+leg_l
+bounds: 119, 313, 82, 154
+leg_r
+bounds: 203, 313, 74, 101
+tail
+bounds: 2, 2, 316, 199
+torso
+bounds: 320, 2, 169, 141

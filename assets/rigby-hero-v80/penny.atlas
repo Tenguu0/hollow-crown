@@ -1,0 +1,19 @@
+penny.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 421, 2, 70, 190
+arm_r
+bounds: 235, 133, 85, 134
+eye_l
+bounds: 384, 133, 20, 18
+head
+bounds: 235, 2, 184, 129
+leg_l
+bounds: 322, 133, 60, 186
+leg_r
+bounds: 124, 321, 59, 186
+tail
+bounds: 2, 2, 231, 240
+torso
+bounds: 2, 244, 120, 171

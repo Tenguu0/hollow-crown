@@ -1,0 +1,21 @@
+owen.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 277, 109, 173
+arm_r
+bounds: 113, 277, 109, 173
+eye_l
+bounds: 453, 2, 22, 18
+eye_r
+bounds: 477, 2, 22, 18
+head
+bounds: 302, 159, 187, 116
+leg_l
+bounds: 224, 221, 76, 162
+leg_r
+bounds: 302, 277, 73, 136
+tail
+bounds: 2, 2, 298, 217
+torso
+bounds: 302, 2, 149, 155

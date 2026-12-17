@@ -36,7 +36,7 @@
    "chapter_name_id": "Chapter 1 · Thornwood",
    "desc_en": "Hard thornwood from Chapter 1.",
    "desc_id": "Kayu duri keras dari Chapter 1.",
-   "icon": "🌿",
+   "icon": "emoji-thornwood",
    "id": "thornwood",
    "name_en": "Thornwood",
    "name_id": "Kayu Duri"
@@ -47,7 +47,7 @@
    "chapter_name_id": "Chapter 2 · Bukit Bara",
    "desc_en": "Burning coal from Chapter 2.",
    "desc_id": "Bara menyala dari Chapter 2.",
-   "icon": "🔥",
+   "icon": "emoji-ember-coal",
    "id": "ember-coal",
    "name_en": "Ember Coal",
    "name_id": "Bara Ember"
@@ -58,7 +58,7 @@
    "chapter_name_id": "Chapter 3 · Frostmere",
    "desc_en": "Ice crystal from Chapter 3.",
    "desc_id": "Kristal es dari Chapter 3.",
-   "icon": "❄️",
+   "icon": "emoji-frost-crystal",
    "id": "frost-crystal",
    "name_en": "Frost Crystal",
    "name_id": "Kristal Beku"
@@ -69,7 +69,7 @@
    "chapter_name_id": "Chapter Final · The Hollow",
    "desc_en": "A Hollow shard, Final Chapter.",
    "desc_id": "Pecahan Hollow, Chapter Final.",
-   "icon": "🌑",
+   "icon": "emoji-void-shard",
    "id": "void-shard",
    "name_en": "Void Shard",
    "name_id": "Pecahan Void"
@@ -80,7 +80,7 @@
    "chapter_name_id": "Semua chapter",
    "desc_en": "Common ore, every chapter.",
    "desc_id": "Bijih umum, semua chapter.",
-   "icon": "⛏️",
+   "icon": "emoji-dawn-ore",
    "id": "dawn-ore",
    "name_en": "Dawn Ore",
    "name_id": "Bijih Fajar"

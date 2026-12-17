@@ -1,0 +1,21 @@
+boro.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 295, 137, 90, 135
+arm_r
+bounds: 136, 251, 91, 196
+eye_l
+bounds: 473, 2, 28, 27
+eye_r
+bounds: 473, 31, 28, 27
+head
+bounds: 251, 2, 220, 133
+leg_l
+bounds: 295, 274, 57, 192
+leg_r
+bounds: 229, 251, 64, 192
+tail
+bounds: 2, 2, 247, 247
+torso
+bounds: 2, 251, 132, 176

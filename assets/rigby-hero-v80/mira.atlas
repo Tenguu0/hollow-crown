@@ -1,0 +1,21 @@
+mira.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 267, 85, 156
+arm_r
+bounds: 358, 109, 94, 156
+eye_l
+bounds: 2, 200, 20, 22
+eye_r
+bounds: 2, 224, 20, 22
+head
+bounds: 240, 2, 199, 105
+leg_l
+bounds: 454, 2, 56, 152
+leg_r
+bounds: 454, 156, 55, 148
+tail
+bounds: 2, 2, 236, 196
+torso
+bounds: 240, 109, 116, 139

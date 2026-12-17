@@ -1,0 +1,21 @@
+ivo.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 139, 317, 96, 161
+arm_r
+bounds: 237, 317, 96, 160
+eye_l
+bounds: 2, 480, 15, 11
+eye_r
+bounds: 2, 463, 15, 11
+head
+bounds: 2, 207, 248, 108
+leg_l
+bounds: 335, 2, 64, 137
+leg_r
+bounds: 268, 2, 58, 93
+tail
+bounds: 2, 2, 264, 203
+torso
+bounds: 2, 317, 135, 144

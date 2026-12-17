@@ -1,0 +1,21 @@
+nadia.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 281, 86, 164
+arm_r
+bounds: 369, 115, 87, 164
+eye_l
+bounds: 219, 211, 15, 15
+eye_r
+bounds: 219, 228, 15, 15
+head
+bounds: 242, 2, 230, 111
+leg_l
+bounds: 90, 281, 63, 160
+leg_r
+bounds: 155, 211, 62, 160
+tail
+bounds: 2, 2, 238, 207
+torso
+bounds: 242, 115, 125, 146

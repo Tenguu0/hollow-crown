@@ -1,0 +1,21 @@
+finnick.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 2, 258, 97, 145
+arm_r
+bounds: 410, 106, 96, 150
+eye_l
+bounds: 228, 194, 16, 12
+eye_r
+bounds: 246, 194, 16, 12
+head
+bounds: 269, 2, 237, 102
+leg_l
+bounds: 163, 194, 63, 110
+leg_r
+bounds: 101, 194, 60, 117
+tail
+bounds: 2, 2, 265, 190
+torso
+bounds: 269, 106, 139, 134

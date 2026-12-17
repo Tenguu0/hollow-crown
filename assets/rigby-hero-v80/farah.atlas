@@ -1,0 +1,21 @@
+farah.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 316, 2, 115, 179
+arm_r
+bounds: 316, 183, 115, 178
+eye_l
+bounds: 259, 228, 17, 18
+eye_r
+bounds: 278, 228, 17, 18
+head
+bounds: 2, 228, 255, 120
+leg_l
+bounds: 433, 178, 74, 121
+leg_r
+bounds: 433, 2, 77, 174
+tail
+bounds: 2, 2, 312, 224
+torso
+bounds: 2, 350, 165, 160

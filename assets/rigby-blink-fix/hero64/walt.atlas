@@ -1,0 +1,21 @@
+walt.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 258, 233, 87, 145
+arm_r
+bounds: 389, 102, 88, 144
+eye_l
+bounds: 479, 102, 18, 14
+eye_r
+bounds: 479, 118, 18, 14
+head
+bounds: 258, 2, 249, 98
+leg_l
+bounds: 347, 248, 64, 142
+leg_r
+bounds: 413, 248, 64, 142
+tail
+bounds: 2, 2, 254, 236
+torso
+bounds: 258, 102, 129, 129

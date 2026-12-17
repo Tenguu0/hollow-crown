@@ -1,0 +1,21 @@
+corvin.webp
+size: 1024, 1024
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 302, 649, 212, 332
+arm_r
+bounds: 585, 2, 183, 332
+eye_l
+bounds: 2, 983, 27, 23
+eye_r
+bounds: 2, 948, 27, 23
+head
+bounds: 2, 423, 480, 224
+leg_l
+bounds: 770, 329, 150, 325
+leg_r
+bounds: 770, 2, 151, 325
+tail
+bounds: 2, 2, 581, 419
+torso
+bounds: 2, 649, 298, 297

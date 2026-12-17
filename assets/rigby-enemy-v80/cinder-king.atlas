@@ -1,0 +1,17 @@
+cinder-king.webp
+size: 512, 512
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 167, 2, 100, 293
+arm_r
+bounds: 258, 297, 69, 164
+head
+bounds: 2, 378, 166, 110
+leg_l
+bounds: 329, 2, 64, 150
+leg_r
+bounds: 170, 297, 86, 139
+tail
+bounds: 2, 2, 163, 220
+torso
+bounds: 2, 224, 127, 152
