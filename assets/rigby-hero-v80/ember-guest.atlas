@@ -1,0 +1,15 @@
+ember-guest.webp
+size: 2048, 2048
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 922, 626, 431, 897
+arm_r
+bounds: 1355, 626, 429, 897
+head
+bounds: 817, 2, 948, 622
+leg_l
+bounds: 2, 836, 458, 934
+leg_r
+bounds: 462, 836, 458, 934
+torso
+bounds: 2, 2, 813, 832

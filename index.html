@@ -14,7 +14,7 @@
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
 <link rel="preload" as="script" href="assets/lib/phaser.min.js?v=66">
-<link rel="preload" as="script" href="main.js?v=815">
+<link rel="preload" as="script" href="main.js?v=842">
 <link rel="preload" as="image" href="assets/splash/elara-portrait.webp?v=60">
 <link rel="preload" as="image" href="assets/bg/logo-lockup-v792.webp?v=792">
 <style>
@@ -559,7 +559,9 @@
     function loadMain(){
       // v7.1 Rigby2D runtime Phaser (MIT) dimuat sebelum main.js
       loadPlain('assets/lib/rigby-phaser.js?v=72', function(){
-      loadPlain('main.js?v=815',
+      // GSAP 3.12.5 (greensock/GSAP, gratis) — tool gerak kedua selain Rigby2D
+      loadPlain('assets/lib/gsap.min.js?v=3125', function(){}, function(){});
+      loadPlain('main.js?v=842',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…'); },
         function(){ window.__hcFail && window.__hcFail('Kode game gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
       }, function(){ window.__hcFail && window.__hcFail('Runtime animasi gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });

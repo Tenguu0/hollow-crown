@@ -1,0 +1,15 @@
+kael.webp
+size: 1024, 2048
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 677, 2, 323, 768
+arm_r
+bounds: 350, 2, 325, 778
+head
+bounds: 350, 1507, 549, 535
+leg_l
+bounds: 2, 2, 346, 799
+leg_r
+bounds: 2, 803, 346, 799
+torso
+bounds: 350, 782, 606, 723

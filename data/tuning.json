@@ -25,19 +25,19 @@
   "cost_single_gems": 30,
   "cost_x10_gems": 300,
   "rates": {
-   "UR": 0.005,
-   "SSR": 0.03,
+   "UR": 0.0035,
+   "SSR": 0.02,
    "SR": 0.1,
-   "R": 0.365,
+   "R": 0.3765,
    "N": 0.5
   },
   "rates_note": "Per tier, lalu sama rata di dalam tier (summonRates string v3.4).",
   "pity": {
    "SSR": {
-    "within_pulls": 100
+    "within_pulls": 80
    },
    "UR": {
-    "within_pulls": 250
+    "within_pulls": 200
    },
    "scope": "premium/diamond only",
    "reset_rules": "UR reset kedua counter; SSR reset counter SSR."

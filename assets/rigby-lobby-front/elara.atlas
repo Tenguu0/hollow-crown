@@ -1,0 +1,15 @@
+elara.webp
+size: 2048, 2048
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 1419, 639, 416, 926
+arm_r
+bounds: 978, 639, 439, 926
+head
+bounds: 865, 2, 912, 635
+leg_l
+bounds: 2, 863, 486, 952
+leg_r
+bounds: 490, 863, 486, 952
+torso
+bounds: 2, 2, 861, 859

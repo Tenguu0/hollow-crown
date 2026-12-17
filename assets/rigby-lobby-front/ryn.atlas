@@ -1,0 +1,15 @@
+ryn.webp
+size: 1024, 2048
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 326, 1264, 320, 780
+arm_r
+bounds: 2, 1264, 322, 780
+head
+bounds: 2, 728, 650, 534
+leg_l
+bounds: 654, 2, 341, 801
+leg_r
+bounds: 654, 805, 341, 801
+torso
+bounds: 2, 2, 600, 724

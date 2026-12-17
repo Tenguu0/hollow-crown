@@ -742,6 +742,9 @@
     if (kind === 'death') {
       u.dead = true;
       play(fig, 'Death01', { clamp: true, speed: 1 });
+      // fix-1928 monster mati hilang total dimanapun: sesudah animasi
+      // death, figur 3D disembunyikan penuh (revive menampilkannya lagi).
+      setTimeout(function () { if (u.dead && fig.holder) fig.holder.visible = false; }, 1500);
       fxBurst(chestPos(u), 0xb39ddb, 18, 1.1, 0.6);
       impact(); finish(); return;
     }
@@ -870,7 +873,7 @@
   };
   HC3D.revive = function (uid) {
     var u = HC3D.units[uid];
-    if (u) { u.dead = false; idleOf(u.fig); fxRise(u.fig.holder.position, 0xf0c75e); }
+    if (u) { u.dead = false; if (u.fig.holder) u.fig.holder.visible = true; idleOf(u.fig); fxRise(u.fig.holder.position, 0xf0c75e); }
   };
   HC3D.debug = function () {
     var d = { ready: HC3D.ready, failed: HC3D.failed, mode: HC3D.mode,

@@ -1,0 +1,15 @@
+katya.webp
+size: 2048, 2048
+filter: MipMapLinearLinear, Linear
+arm_l
+bounds: 874, 637, 415, 915
+arm_r
+bounds: 1392, 2, 420, 915
+head
+bounds: 773, 2, 617, 633
+leg_l
+bounds: 2, 851, 434, 940
+leg_r
+bounds: 438, 851, 434, 940
+torso
+bounds: 2, 2, 769, 847
