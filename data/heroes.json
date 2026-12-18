@@ -60,8 +60,8 @@
   {
    "id": "kael",
    "name": "Kael",
-   "rarity": "SSR",
-   "rarity_label": "Legend",
+   "rarity": "UR",
+   "rarity_label": "UR",
    "element": "fire",
    "class": "Swordsman",
    "role": {
@@ -69,18 +69,18 @@
     "id": "Pendekar · Penyerang · SSR"
    },
    "base_stats": {
-    "hp": 171,
-    "atk": 24,
-    "def": 13,
-    "spd": 10,
-    "mp": 27
+    "hp": 205,
+    "atk": 38,
+    "def": 16,
+    "spd": 12,
+    "mp": 34
    },
    "growth_per_level": {
-    "hp": 12,
-    "atk": 2,
+    "hp": 14,
+    "atk": 3,
     "def": 2,
     "spd": 1,
-    "mp": 2
+    "mp": 5
    },
    "skills": [
     {
@@ -247,8 +247,8 @@
   {
    "id": "mira",
    "name": "Mira",
-   "rarity": "SSR",
-   "rarity_label": "Legend",
+   "rarity": "UR",
+   "rarity_label": "UR",
    "element": "light",
    "class": "Cleric",
    "role": {
@@ -256,15 +256,15 @@
     "id": "Pendeta · Penyembuh · SSR"
    },
    "base_stats": {
-    "hp": 168,
-    "atk": 17,
-    "def": 13,
-    "spd": 10,
-    "mp": 58
+    "hp": 192,
+    "atk": 23,
+    "def": 15,
+    "spd": 11,
+    "mp": 62
    },
    "growth_per_level": {
-    "hp": 7,
-    "atk": 2,
+    "hp": 14,
+    "atk": 3,
     "def": 2,
     "spd": 1,
     "mp": 5
@@ -275,27 +275,28 @@
      "name": "Healing Light",
      "mp_cost": 10,
      "cooldown": 0,
-     "type": "heal",
-     "multiplier": 0.4,
+     "type": "cleanseHeal",
+     "multiplier": 0.45,
      "element": null,
      "icon": "heal",
-     "desc_en": "Restore 40% max HP to one ally.",
-     "desc_id": "Pulihkan 40% HP maks satu sekutu.",
+     "desc_en": "Restore 45% max HP to one ally and cleanse debuffs.",
+     "desc_id": "Pulihkan 45% HP maks satu sekutu dan bersihkan debuff.",
      "effects": {}
     },
     {
      "id": "ward",
      "name": "Dawn Ward",
-     "mp_cost": 12,
-     "cooldown": 3,
+     "mp_cost": 14,
+     "cooldown": 4,
      "type": "ward",
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Shield one ally (absorb 30) + DEF +20% for 2 turns. Heals party 20% max HP.",
-     "desc_id": "Perisai satu sekutu (serap 30) + DEF +20% selama 2 giliran. Heal party 20% HP maks.",
+     "desc_en": "Big shield + DEF up on one ally. Heals party 30% max HP.",
+     "desc_id": "Perisai besar + DEF naik satu sekutu. Heal party 30% HP maks.",
      "effects": {
-      "healPartyPct": 0.207
+      "shield": 45,
+      "healPartyPct": 0.3
      }
     }
    ],
@@ -817,28 +818,25 @@
      "mp_cost": 10,
      "cooldown": 0,
      "type": "heal",
-     "multiplier": 0.45,
+     "multiplier": 0.6,
      "element": null,
      "icon": "heal",
-     "desc_en": "Restore 45% max HP to one ally.",
-     "desc_id": "Pulihkan 45% HP maks satu sekutu.",
+     "desc_en": "FULL HEAL: restore 60% max HP to one ally.",
+     "desc_id": "FULL HEAL: pulihkan 60% HP maks satu sekutu.",
      "effects": {}
     },
     {
      "id": "moonveil",
      "name": "Moonlit Veil",
-     "mp_cost": 12,
-     "cooldown": 3,
-     "type": "regenParty",
-     "multiplier": null,
+     "mp_cost": 14,
+     "cooldown": 4,
+     "type": "healParty",
+     "multiplier": 0.45,
      "element": null,
      "icon": "heal",
-     "desc_en": "Party regenerates 10% HP per turn, 2 turns. Heals party 20% max HP.",
-     "desc_id": "Party meregenerasi 10% HP per giliran, 2 giliran. Heal party 20% HP maks.",
-     "effects": {
-      "regenPct": 0.1,
-      "healPartyPct": 0.207
-     }
+     "desc_en": "FULL HEAL party 45% max HP.",
+     "desc_id": "FULL HEAL party 45% HP maks.",
+     "effects": {}
     }
    ],
    "backstory_en": "Tide-priestess of a drowned temple; the sea gave her back so she could give others back.",
@@ -2192,28 +2190,31 @@
      "name": "Spring Mend",
      "mp_cost": 10,
      "cooldown": 0,
-     "type": "heal",
-     "multiplier": 0.45,
+     "type": "healBuff",
+     "multiplier": 0.3,
      "element": null,
      "icon": "heal",
-     "desc_en": "Restore 45% max HP to one ally.",
-     "desc_id": "Pulihkan 45% HP maks satu sekutu.",
-     "effects": {}
+     "desc_en": "Restore 30% max HP and ATK +25% for 2 turns (buff healer).",
+     "desc_id": "Pulihkan 30% HP maks dan ATK +25% selama 2 giliran (healer buff).",
+     "effects": {
+      "buffPct": 0.25
+     }
     },
     {
      "id": "stillwaters",
      "name": "Still Waters",
-     "mp_cost": 12,
+     "mp_cost": 13,
      "cooldown": 3,
-     "type": "regenParty",
+     "type": "debuffAll",
      "multiplier": null,
      "element": null,
-     "icon": "heal",
-     "desc_en": "Party regenerates 8% HP per turn, 2 turns. Heals party 20% max HP.",
-     "desc_id": "Party meregenerasi 8% HP per giliran, 2 giliran. Heal party 20% HP maks.",
+     "icon": "debuff",
+     "desc_en": "ALL enemies DEF/SPD down 2 turns (debuff healer). Heals party 20% max HP.",
+     "desc_id": "SEMUA musuh DEF/SPD turun 2 giliran (healer debuff). Heal party 20% HP maks.",
      "effects": {
-      "regenPct": 0.08,
-      "healPartyPct": 0.207
+      "debuffDef": 0.2,
+      "debuffSpd": 0.2,
+      "healPartyPct": 0.2
      }
     }
    ],
@@ -2597,8 +2598,8 @@
   {
    "id": "brigid",
    "name": "Brigid",
-   "rarity": "SR",
-   "rarity_label": "Epic",
+   "rarity": "SSR",
+   "rarity_label": "SSR",
    "element": "light",
    "class": "Healer",
    "role": {
@@ -2606,47 +2607,47 @@
     "id": "Penyembuh · SR"
    },
    "base_stats": {
-    "hp": 133,
-    "atk": 14,
-    "def": 11,
+    "hp": 176,
+    "atk": 18,
+    "def": 14,
     "spd": 9,
-    "mp": 40
+    "mp": 48
    },
    "growth_per_level": {
-    "hp": 12,
-    "atk": 1,
-    "def": 1,
+    "hp": 8,
+    "atk": 2,
+    "def": 2,
     "spd": 1,
-    "mp": 4
+    "mp": 5
    },
    "skills": [
     {
-     "id": "gentleray",
-     "name": "Gentle Ray",
-     "mp_cost": 9,
+     "id": "brigid-mend",
+     "name": "Hearth Mend",
+     "mp_cost": 10,
      "cooldown": 0,
-     "type": "heal",
-     "multiplier": 0.35,
+     "type": "cleanseHeal",
+     "multiplier": 0.4,
      "element": null,
      "icon": "heal",
-     "desc_en": "Restore 35% max HP to one ally.",
-     "desc_id": "Pulihkan 35% HP maks satu sekutu.",
+     "desc_en": "COMBO: restore 40% max HP and cleanse debuffs.",
+     "desc_id": "GABUNGAN: pulihkan 40% HP maks dan bersihkan debuff.",
      "effects": {}
     },
     {
-     "id": "sanctuary",
-     "name": "Sanctuary",
-     "mp_cost": 12,
+     "id": "brigid-hearth",
+     "name": "Hearth Sanctuary",
+     "mp_cost": 13,
      "cooldown": 3,
-     "type": "shieldAll",
+     "type": "regenParty",
      "multiplier": null,
      "element": null,
-     "icon": "shield",
-     "desc_en": "Shield ALL allies 15 + DEF up 2 turns. Heals party 18% max HP.",
-     "desc_id": "Perisai SEMUA sekutu 15 + DEF naik 2 giliran. Heal party 18% HP maks.",
+     "icon": "heal",
+     "desc_en": "COMBO: party regen 10%/turn 2 turns + heal party 25% max HP.",
+     "desc_id": "GABUNGAN: regen party 10%/giliran 2 giliran + heal party 25% HP maks.",
      "effects": {
-      "shield": 15,
-      "healPartyPct": 0.189
+      "regenPct": 0.1,
+      "healPartyPct": 0.25
      }
     }
    ],
@@ -9539,31 +9540,34 @@
    },
    "skills": [
     {
-     "id": "seraphine-solarflare",
-     "name": "Solar Flare",
-     "mp_cost": 16,
+     "id": "seraphine-voidlance",
+     "name": "Void Lance",
+     "mp_cost": 12,
      "cooldown": 0,
-     "type": "aoe",
-     "multiplier": 2.2,
+     "type": "multiRandom",
+     "multiplier": 1.1,
      "element": "void",
-     "icon": "fire",
-     "desc_en": "220% fire damage to ALL enemies.",
-     "desc_id": "220% damage fire ke SEMUA musuh.",
+     "icon": "void",
+     "desc_en": "Void hits rain on random enemies.",
+     "desc_id": "Hujan serangan void ke musuh acak.",
      "effects": {}
     },
     {
-     "id": "seraphine-phoenixvow",
-     "name": "Phoenix Vow",
-     "mp_cost": 18,
+     "id": "seraphine-eclipse",
+     "name": "Eclipse Judgment",
+     "mp_cost": 16,
      "cooldown": 4,
-     "type": "revive",
+     "type": "debuffAll",
      "multiplier": null,
-     "element": null,
-     "icon": "revive",
-     "desc_en": "Revive one fallen ally at 60% HP.",
-     "desc_id": "Hidupkan satu sekutu tumbang dengan 60% HP.",
+     "element": "void",
+     "icon": "debuff",
+     "desc_en": "ALL enemies DEF/SPD down + 200% void damage to ALL enemies.",
+     "desc_id": "SEMUA musuh DEF/SPD turun + 200% damage void ke SEMUA musuh.",
      "effects": {
-      "revivePct": 0.6
+      "debuffDef": 0.25,
+      "debuffSpd": 0.2,
+      "hybridDmg": 2.0,
+      "hybridAoe": true
      }
     }
    ],
@@ -9625,18 +9629,16 @@
    "skills": [
     {
      "id": "morvain-wither",
-     "name": "Wither",
-     "mp_cost": 9,
+     "name": "Wither Drain",
+     "mp_cost": 10,
      "cooldown": 0,
-     "type": "dmg",
-     "multiplier": 1.4,
+     "type": "drain",
+     "multiplier": 1.6,
      "element": "shadow",
      "icon": "debuff",
-     "desc_en": "140% shadow damage to one enemy. target ATK -15% 2 turns.",
-     "desc_id": "140% damage shadow ke satu musuh. ATK target -15% 2 giliran.",
-     "effects": {
-      "debuffAtk": 0.15
-     }
+     "desc_en": "160% shadow drain damage, heal self half dealt.",
+     "desc_id": "160% damage drain shadow, heal diri separuh damage.",
+     "effects": {}
     },
     {
      "id": "morvain-graspingdark",
@@ -9946,8 +9948,8 @@
   {
    "id": "aurelia",
    "name": "Aurelia",
-   "rarity": "SSR",
-   "rarity_label": "Legend",
+   "rarity": "UR",
+   "rarity_label": "UR",
    "element": "light",
    "class": "Healer",
    "role": {
@@ -9955,15 +9957,15 @@
     "id": "Penyembuh · SSR"
    },
    "base_stats": {
-    "hp": 171,
-    "atk": 17,
-    "def": 14,
-    "spd": 10,
-    "mp": 51
+    "hp": 196,
+    "atk": 24,
+    "def": 16,
+    "spd": 11,
+    "mp": 58
    },
    "growth_per_level": {
-    "hp": 7,
-    "atk": 2,
+    "hp": 14,
+    "atk": 3,
     "def": 2,
     "spd": 1,
     "mp": 5
@@ -9974,28 +9976,31 @@
      "name": "Gentle Ray",
      "mp_cost": 9,
      "cooldown": 0,
-     "type": "heal",
-     "multiplier": 0.35,
+     "type": "healBuff",
+     "multiplier": 0.45,
      "element": null,
      "icon": "heal",
-     "desc_en": "Restore 35% max HP to one ally.",
-     "desc_id": "Pulihkan 35% HP maks satu sekutu.",
-     "effects": {}
+     "desc_en": "Restore 45% max HP to one ally and ATK +20% for 2 turns.",
+     "desc_id": "Pulihkan 45% HP maks satu sekutu dan ATK +20% selama 2 giliran.",
+     "effects": {
+      "buffPct": 0.2
+     }
     },
     {
      "id": "aurelia-sanctuary",
-     "name": "Sanctuary",
-     "mp_cost": 12,
-     "cooldown": 3,
+     "name": "Sanctuary of Dawn",
+     "mp_cost": 14,
+     "cooldown": 4,
      "type": "shieldAll",
      "multiplier": null,
      "element": null,
      "icon": "shield",
-     "desc_en": "Shield ALL allies 15 + DEF up 2 turns. Heals party 20% max HP.",
-     "desc_id": "Perisai SEMUA sekutu 15 + DEF naik 2 giliran. Heal party 20% HP maks.",
+     "desc_en": "Shield ALL allies, DEF up, and heal party 35% max HP.",
+     "desc_id": "Perisai SEMUA sekutu, DEF naik, dan heal party 35% HP maks.",
      "effects": {
-      "shield": 15,
-      "healPartyPct": 0.207
+      "shield": 35,
+      "buffDef": 0.25,
+      "healPartyPct": 0.35
      }
     }
    ],
@@ -10383,8 +10388,8 @@
   {
    "id": "yuna",
    "name": "Yuna",
-   "rarity": "SSR",
-   "rarity_label": "Legend",
+   "rarity": "UR",
+   "rarity_label": "UR",
    "element": "water",
    "class": "Support",
    "role": {
@@ -10392,18 +10397,18 @@
     "id": "Pendukung · SSR"
    },
    "base_stats": {
-    "hp": 183,
-    "atk": 20,
-    "def": 12,
-    "spd": 12,
-    "mp": 36
+    "hp": 198,
+    "atk": 30,
+    "def": 15,
+    "spd": 13,
+    "mp": 44
    },
    "growth_per_level": {
-    "hp": 9,
-    "atk": 2,
+    "hp": 14,
+    "atk": 3,
     "def": 2,
     "spd": 1,
-    "mp": 4
+    "mp": 5
    },
    "skills": [
     {
