@@ -5089,6 +5089,7 @@ function doSummonEvent847(count){
         hero = pool[Math.floor(Math.random() * pool.length)];
       }
     }
+    if (typeof destiny863Apply === 'function') hero = destiny863Apply(hero, 'event847'); // v863
     if (hero.rarity === 'UR'){ pity.ur = 0; pity.ssr = 0; }
     else if (hero.rarity === 'SSR'){ pity.ssr = 0; pity.ur++; }
     else { pity.ssr++; pity.ur++; }
@@ -5628,6 +5629,7 @@ function summonRoll(mode){
       if (f.featured && hero.id !== f.featured.id && Math.random() < 0.5)
         hero = heroDef(f.featured.id) || hero;
     }
+    if (typeof destiny863Apply === 'function') hero = destiny863Apply(hero, 'hero'); // v863 Jaminan Destiny
     if (typeof s0051_addSeal === 'function') s0051_addSeal(1); // Segel Mileage tidak hangus
     if (hero.rarity === 'UR'){ pity.ur = 0; pity.ssr = 0; }
     else if (hero.rarity === 'SSR'){ pity.ssr = 0; pity.ur++; }
@@ -27152,7 +27154,7 @@ class CrownScene extends Phaser.Scene {
       expedition1951:'Cooperative Boss Expedition', lessons1951:'Palace Lesson Schedule',
       fate1951:'Hero Fate Episodes', contract2351:'Crown Contract',
       bannertrial2351:'Banner Trials', forge2351:'Forge Planner',
-      salvage2351:'Gear Lock & Auto-Salvage', hunt0051:'Crown Hunt Phase', workshop0051:'Palace Workshop Orders', mileage0051:'Crown Mileage Seals', dualmode0051:'Event: Operation vs Story', training0051:'Two-Phase Training', daily846:'Daily Dungeon', treasure846:'Crown Treasure Map', guarantee846:'Outage Guarantee & Retroactive Claims', kabut848:'Crown Mist Field', bangkit848:'Crown Awakening', banner848:'Long Banner & Chosen Hero', emote848:'Palace Emotes & Guild Board', arsip849:'Strategic Archive', circuit849:'Crown Circuit', repeat849:'Background Repeat', wilayah849:'Territory Conquest', token849:'Palace Shadow Seals', teater850:'Seasonal Crown Theater', library850:'Open Palace Library', draft850:'Heritage Draft', talent850:'Leader Talent — No Cap', cadangan850:'Reserve Squad Filler', kotak851:'Palace Prize Box', over851:'Crown Simulation Overclock', shop851:'Buyback Shop & Batch Forge', bonus851:'Featured Event Bonus', announcer851:'Palace Announcer', muatan854:'Crown Charge', serbuk854:'Powder of Hope Shop', angkat854:'Cap-Lifters', tangga854:'Boss Ladder Claim-All', past855:'Portrait of the Past', odyssey855:'Crown Odyssey', dapur855:'Block Kitchen', lobby855:'One-Glance Lobby', guild855:'Guild War Tiebreak & Arena Season', catatan856:'Hero Records & Palace Paradox', apel856:'Palace Morning Roll Call', asuransi856:'Raid Reward Insurance', weekend856:'Full Crown Weekend', anomali856:'Crown Anomaly', dual859:'Dual Squad Stage', mirrorskin859:'Mirror Interface Skin', archive859:'Archive Memory Film', bosschoice859:'Boss Choice Run', idle859:'Idle Carryover', ujian860:'Equal Trial', eventshop860:'Event Drop & Exchange', skin860:'Dual-Form Skins', pas860:'Crown Season Pass', jurnal861:'Crown Journey Journal', ruang861:'Crown Room', ekstraksi861:'Crown Extraction', cuaca861:'Weather Seals', redeem861:'Redeem Codes', pilihan1251:'Crown Choice Selector', kubus1251:'Crown Cube', musim1251:'Palace Season Umbrella', runshop1251:'In-Run Shop', sayembara1251:'Urgent Bounty & Shop Grace', menara1351:'Class Training Tower', galeri1351:'Thorn Court Gallery', welfare1351:'Guaranteed Welfare & Dress Rights', artefak1351:'Crown Artifact — Choose Skill', absensi1351:'Cumulative Attendance' };
+      salvage2351:'Gear Lock & Auto-Salvage', hunt0051:'Crown Hunt Phase', workshop0051:'Palace Workshop Orders', mileage0051:'Crown Mileage Seals', dualmode0051:'Event: Operation vs Story', training0051:'Two-Phase Training', daily846:'Daily Dungeon', treasure846:'Crown Treasure Map', guarantee846:'Outage Guarantee & Retroactive Claims', kabut848:'Crown Mist Field', bangkit848:'Crown Awakening', banner848:'Long Banner & Chosen Hero', emote848:'Palace Emotes & Guild Board', arsip849:'Strategic Archive', circuit849:'Crown Circuit', repeat849:'Background Repeat', wilayah849:'Territory Conquest', token849:'Palace Shadow Seals', teater850:'Seasonal Crown Theater', library850:'Open Palace Library', draft850:'Heritage Draft', talent850:'Leader Talent — No Cap', cadangan850:'Reserve Squad Filler', kotak851:'Palace Prize Box', over851:'Crown Simulation Overclock', shop851:'Buyback Shop & Batch Forge', bonus851:'Featured Event Bonus', announcer851:'Palace Announcer', muatan854:'Crown Charge', serbuk854:'Powder of Hope Shop', angkat854:'Cap-Lifters', tangga854:'Boss Ladder Claim-All', past855:'Portrait of the Past', odyssey855:'Crown Odyssey', dapur855:'Block Kitchen', lobby855:'One-Glance Lobby', guild855:'Guild War Tiebreak & Arena Season', catatan856:'Hero Records & Palace Paradox', apel856:'Palace Morning Roll Call', asuransi856:'Raid Reward Insurance', weekend856:'Full Crown Weekend', anomali856:'Crown Anomaly', dual859:'Dual Squad Stage', mirrorskin859:'Mirror Interface Skin', archive859:'Archive Memory Film', bosschoice859:'Boss Choice Run', idle859:'Idle Carryover', ujian860:'Equal Trial', eventshop860:'Event Drop & Exchange', skin860:'Dual-Form Skins', pas860:'Crown Season Pass', jurnal861:'Crown Journey Journal', ruang861:'Crown Room', ekstraksi861:'Crown Extraction', cuaca861:'Weather Seals', redeem861:'Redeem Codes', pilihan1251:'Crown Choice Selector', kubus1251:'Crown Cube', musim1251:'Palace Season Umbrella', runshop1251:'In-Run Shop', sayembara1251:'Urgent Bounty & Shop Grace', menara1351:'Class Training Tower', galeri1351:'Thorn Court Gallery', welfare1351:'Guaranteed Welfare & Dress Rights', artefak1351:'Crown Artifact — Choose Skill', absensi1351:'Cumulative Attendance', bab863:'Book II — Start Without Finishing Book I', destiny863:'Destiny Guarantee', pasukan863:'Companion Troop Skins', pulang863:'Homecoming Campaign', rune863:'Rune Split & Merge', ujian863:'Crown Formation Drills', pencuri863:'Relic Thief Hunt' };
     if (typeof CROWN15_ALL !== 'undefined') Object.assign(titles, CROWN15_ALL.titles);
     uiText(this, W/2, 66, titles[mode] || 'Crown', 21, COLORS.goldLight,
       { origin:0.5, fontStyle:'bold' }).setName('crown-title');
@@ -27296,6 +27298,13 @@ class CrownScene extends Phaser.Scene {
       ['welfare1351', s861_t('Welfare Terjamin + Hak Busana','Guaranteed Welfare + Dress Rights'), s861_t('BARU · SSR welfare pasti dari quest · busana sederhana tanpa diamond','NEW · guaranteed SSR welfare from quests · simplified dress, no gems')],
       ['artefak1351', s861_t('Artefak Mahkota Pilih Skill','Crown Artifact — Choose Skill'), s861_t('BARU · 1 slot per hero · skill dipilih, bukan RNG · filter+urutan','NEW · 1 slot per hero · chosen skill, not RNG · filter+sort')],
       ['absensi1351', s861_t('Absensi Kumulatif 21/28','Cumulative Attendance 21/28'), s861_t('BARU · login 21 hari kapan saja · bolong tidak hangus','NEW · log in 21 days any time · gaps never void')],
+      ['bab863', s861_t('Bab II Tanpa Tamat Bab I','Book II Without Finishing Book I'), s861_t('BARU · pintu bab sendiri sesudah tutorial · rekap 60 detik · welfare SSR chapter 1','NEW · own book door after tutorial · 60s recap · SSR welfare from chapter 1')],
+      ['destiny863', s861_t('Jaminan Destiny','Destiny Guarantee'), s861_t('BARU · SSR/UR pertama banner = unggulan belum punya · selector bila semua punya','NEW · first SSR/UR = unowned featured hero · selector if all owned')],
+      ['pasukan863', s861_t('Skin Pasukan Pendamping','Companion Troop Skins'), s861_t('BARU · kosmetik diamond sekelompok figur · tanpa power','NEW · gem cosmetic for a whole troop group · no power')],
+      ['pulang863', s861_t('Kampanye Pulang Istana','Homecoming Campaign'), s861_t('BARU · absen 14+ hari · 7 hari login kumulatif · selector hari terakhir','NEW · away 14+ days · 7 cumulative login days · selector on last day')],
+      ['rune863', s861_t('Pecah/Gabung Rune','Rune Split & Merge'), s861_t('BARU · pecah material turun tingkat · Cahaya+Gelap jadi Rune Hollow','NEW · split materials down · Light+Dark merges into Hollow Rune')],
+      ['ujian863', s861_t('Ujian Formasi Mahkota','Crown Formation Drills'), s861_t('MODE BARU · puzzle tim preset terkunci · gagal tanpa energy','NEW MODE · locked preset-team puzzles · failing costs no energy')],
+      ['pencuri863', s861_t('Perburuan Pencuri Relik','Relic Thief Hunt'), s861_t('MODE BARU · pencuri kabur batas ronde · skor target+faksi','NEW MODE · thief escapes at round limit · target+faction score')],
       ['training0051', s0051_t('Latihan Dua Fase','Two-Phase Training'), s0051_t('Pilih 4 hero · Fase I bonus · Fase II misi + frame','Pick 4 heroes · Phase I bonus · Phase II missions + frame')],
       ['district','Palace District', '6 buildings · upgrade with stage materials · claim small production by hand'],
       ['rerun','BokGak Palace Rerun', rerunWindow().eventOpen ? ('Event open · ' + countdownHonest(rerunWindow().eventEnd)) : 'Scheduled rerun · Hard tier · exchange +7 days'],
@@ -37537,6 +37546,44 @@ function s2351_onVictory(scene){
       + (wv === 5 || wv === 8 ? ' · TITIK SIMPAN wave ' + wv : ''),
       'Gallery wave cleared: +1 Prisma'
       + (wv === 5 || wv === 8 ? ' · CHECKPOINT wave ' + wv : ''))); }
+  if (_cs860 && _cs860.bab863 && typeof s863_state === 'function'){
+    s863_state().bab.ch1Cleared = true; persist();
+    uiToast(scene, s863_t('Bab II Chapter 1 tuntas: hero welfare SSR siap diklaim di Crown',
+      'Book II Chapter 1 cleared: SSR welfare hero ready to claim in Crown')); }
+  if (_cs860 && _cs860.ujian863 && typeof s863_state === 'function'){
+    const v863 = s863_state(); v863.ujian = v863.ujian || { cleared:{} };
+    const u863 = UJIAN863.find(x => x.id === _cs860.ujian863);
+    const alive863 = (scene.heroes || []).filter(h => h.hp > 0).length;
+    const total863 = (scene.heroes || []).length;
+    const ok863 = u863 && (scene.round || 99) <= u863.maxRound
+      && (!u863.noDeath || alive863 >= total863);
+    if (ok863 && !v863.ujian.cleared[u863.id]){
+      v863.ujian.cleared[u863.id] = true; HC.save.gems += u863.gems; persist();
+      uiToast(scene, s863_t('Ujian clear pertama: +' + u863.gems + ' diamond',
+        'Drill first clear: +' + u863.gems + ' gems'));
+    } else if (u863) uiToast(scene, s863_t(
+      'Menang tapi objektif ujian belum terpenuhi (ronde ' + scene.round + '/' + u863.maxRound + ', selamat ' + alive863 + '/' + total863 + ') — ulangi tanpa energy',
+      'Won but drill objective unmet (round ' + scene.round + '/' + u863.maxRound + ', alive ' + alive863 + '/' + total863 + ') — retry free')); }
+  if (_cs860 && _cs860.pencuri863 && typeof s863_state === 'function'){
+    const v863 = s863_state(); v863.pencuri = v863.pencuri || { best:{}, cleared:{} };
+    const p863 = PENCURI863.find(x => x.id === _cs860.pencuri863);
+    if (p863){
+      const alive863 = (scene.heroes || []).filter(h => h.hp > 0).length;
+      const party863 = (HC.save.party || []).filter(id => heroDef(id));
+      const bonus863 = party863.some(id => p863.factions.includes(heroDef(id).class)) ? 50 : 0;
+      const inTime863 = (scene.round || 99) <= p863.escapeRound;
+      const score863 = inTime863
+        ? Math.max(0, (p863.escapeRound - scene.round)) * 100 + alive863 * 25 + bonus863 : 0;
+      if (inTime863 && score863 > (v863.pencuri.best[p863.id] || 0))
+        v863.pencuri.best[p863.id] = score863;
+      if (inTime863 && !v863.pencuri.cleared[p863.id]){
+        v863.pencuri.cleared[p863.id] = true; HC.save.gems += p863.gems; }
+      persist();
+      uiToast(scene, inTime863
+        ? s863_t('Pencuri tertangkap ronde ' + scene.round + ': skor ' + score863,
+                 'Thief caught round ' + scene.round + ': score ' + score863)
+        : s863_t('Pencuri kabur (ronde ' + scene.round + ' > ' + p863.escapeRound + ') — skor 0, coba lagi',
+                 'Thief escaped (round ' + scene.round + ' > ' + p863.escapeRound + ') — score 0, retry')); } }
   const trialBanner = scene._crownData && scene._crownData.trialBanner2351;
   if (trialBanner && !st.trialClaimed[trialBanner]){
     st.trialClaimed[trialBanner] = true; HC.save.gems += 10; persist();
@@ -41966,5 +42013,425 @@ CrownScene.prototype.mode_absensi1351 = function(W, H){
     Object.keys(a.days).sort().join(', ') || '-',
     s861_t('Info','Info'), () => uiToast(this, info.done + '/21 · '
       + s861_t('bolong tidak hangus','gaps never void')), false, null);
+};
+
+/* ===== v863 scan 16:51 (Zulfan: gas semua usulan) =====
+   1 Bab Baru Tanpa Tamat Bab Lama (FEH Book XI)
+   2 Jaminan Destiny (Langrisser) — hook di summonRoll/banner/event
+   3 Skin Pasukan Pendamping (Langrisser Soldier Skins)
+   4 Kampanye Pulang Istana 7 hari kumulatif (Another Eden)
+   5 Pecah/Gabung Rune-Material (Epic Seven 8.8)
+   QC246 aset hilang bukan kotak putih · 247 aspek ikon utuh ·
+   248 resize/split state utuh · 249 HUD clamp ultrawide ·
+   250 hadiah terasa: fly + count-up jujur. */
+function s863_state(){
+  const c = crownEnsure();
+  if (!c.s863) c.s863 = {
+    bab:{ recapSeen:false, ch1Cleared:false, welfareClaimed:false, archiveOpen:false },
+    destiny:{ used:{}, selector:{}, history:[] },
+    pasukan:{ owned:{}, equipped:'', pickIdx:0 },
+    pulang:{ activeUntil:0, startedAt:0, days:{}, claimed:{}, lastCampaignEnd:0, summarySeen:false },
+    rune:{ armed:'' } };
+  return c.s863;
+}
+function s863_t(id, en){ return HC.lang === 'id' ? id : en; }
+/* QC250: klaim hadiah terasa — fly ke counter + count-up angka jujur
+   dari nilai sebelum ke sesudah (bukan angka lompat diam-diam). */
+function s863_rewardFeel(scene, kind, label, from, to){
+  flyReward861(scene, kind, label);
+  const t = uiText(scene, SW(scene)/2, SH(scene)/2 + 44, String(from), 20,
+    COLORS.goldLight, { origin:0.5, fontStyle:'bold' });
+  t.setName('reward-countup863'); t.setDepth(951);
+  const obj = { v: from };
+  scene.tweens.add({ targets:obj, v:to, duration:700, ease:'Quad.easeOut',
+    onUpdate:() => { if (t.active) t.setText(String(Math.round(obj.v))); },
+    onComplete:() => { if (t.active){ t.setText(String(to));
+      scene.time.delayedCall(500, () => { if (t.active) t.destroy(); }); } } });
+  return true;
+}
+/* QC246+247: ikon baris hanya bila tekstur ada; skala preserveAspect
+   (min rasio) — aset hilang tidak pernah jadi kotak putih/melar. */
+function s863_icon(scene, key){
+  return (key && scene.textures && scene.textures.exists(key)) ? key : null;
+}
+
+/* ---- 1. Bab Baru: pintu Bab II sesudah tutorial, tanpa tamat Bab I ---- */
+const BAB863_WELFARE = 'sella';
+CrownScene.prototype.mode_bab863 = function(W, H){
+  const v = s863_state(), b = v.bab;
+  const tutorialDone = !!(HC.save.tutorial860 && HC.save.tutorial860.done)
+    || !!HC.save.introSeen;
+  const book1Cleared = Object.keys(HC.save.cleared || {}).length;
+  this.note(s863_t(
+    'Bab II — Mahkota Berongga bisa dimulai sesudah tutorial, TANPA menamatkan Bab I. Progres Bab I (' + book1Cleared + ' stage tuntas) tetap tersimpan dan hadiah tamatnya tidak hangus. Rekap 60 detik bisa dilewati dan dibuka lagi di arsip.',
+    'Book II — The Hollow Crown can start after the tutorial, WITHOUT finishing Book I. Book I progress (' + book1Cleared + ' stages cleared) stays saved and its completion rewards never expire. The 60-second recap can be skipped and reopened in the archive.'));
+  this.rowBig(s863_t('Rekap Cerita 60 Detik','60-Second Story Recap'),
+    b.recapSeen || b.archiveOpen
+      ? s863_t('Elara merebut Mahkota Berongga dari Raja Thorn; istana retak, faksi-faksi berebut takhta kosong, dan suara dari dalam mahkota mulai memanggil nama para hero. Bab II: siapa yang duduk, siapa yang dikorbankan.',
+               'Elara seized the Hollow Crown from the Thorn King; the palace cracked, factions fight over the empty throne, and a voice inside the crown calls the heroes by name. Book II: who sits, who is sacrificed.')
+      : s863_t('Belum ditonton — panel bergambar + teks pendek, bisa dilewati.','Not watched yet — illustrated panels + short text, skippable.'),
+    b.recapSeen ? s863_t('Buka Arsip','Open Archive') : s863_t('Tonton','Watch'), () => {
+      if (!b.recapSeen){ b.recapSeen = true; uiToast(this, s863_t('Rekap selesai','Recap done')); }
+      else b.archiveOpen = !b.archiveOpen;
+      persist(); this.scene.restart({ mode:'bab863' }); },
+    false, s863_icon(this, 'crown-mode-planner'));
+  const welfare = heroDef(BAB863_WELFARE);
+  this.rowBig(s863_t('Bab II Chapter 1 — Gerbang Retak','Book II Chapter 1 — The Cracked Gate'),
+    s863_t('Stage pembuka Bab II. Menang membuka hero welfare ' + (welfare ? welfare.name : '') + ' SSR pasti. ',
+           'Book II opening stage. Winning unlocks the guaranteed welfare hero ' + (welfare ? welfare.name : '') + ' SSR. ')
+    + (b.ch1Cleared ? s863_t('SUDAH TUNTAS.','CLEARED.') : s863_t('Belum tuntas.','Not cleared yet.')),
+    s863_t('Masuk','Enter'), () => {
+      if (!tutorialDone){ uiToast(this, s863_t('Selesaikan tutorial dulu','Finish the tutorial first')); return; }
+      this.scene.start('Battle', { crownStage:{ id:'BAB863-1',
+        enemies:['warden','ember','scout'], miniboss:true,
+        gold_reward:300, gems_reward:30, xp_reward:80,
+        drop_tier:'mid', bab863:1 },
+        _fromData:{ mode:'bab863', _viaHome:true, _from:'Hub' } }); },
+    !tutorialDone, welfare ? s863_icon(this, 'cardthumb-' + welfare.id) : null);
+  this.rowBig(s863_t('Hero Welfare Bab II: ','Book II Welfare Hero: ') + (welfare ? welfare.name + ' SSR' : ''),
+    b.welfareClaimed ? s863_t('Sudah diklaim masuk koleksi.','Claimed into your collection.')
+      : b.ch1Cleared ? s863_t('Chapter 1 tuntas — klaim sekarang, pasti dapat.','Chapter 1 cleared — claim now, guaranteed.')
+      : s863_t('Terkunci: menangkan Chapter 1 Bab II dulu.','Locked: win Book II Chapter 1 first.'),
+    b.welfareClaimed ? s863_t('Dimiliki','Owned') : s863_t('Klaim','Claim'), () => {
+      if (b.welfareClaimed || !b.ch1Cleared || !welfare){
+        uiToast(this, s863_t('Belum bisa diklaim','Not claimable yet')); return; }
+      const before = Object.keys(HC.save.owned).length;
+      grantSummonHero(welfare); b.welfareClaimed = true; persist();
+      s863_rewardFeel(this, 'gems', welfare.name + ' SSR',
+        before, Object.keys(HC.save.owned).length);
+      this.scene.restart({ mode:'bab863' }); },
+    b.welfareClaimed || !b.ch1Cleared,
+    welfare ? s863_icon(this, 'cardthumb-' + welfare.id) : null);
+  this.rowBig(s863_t('Progres Per Bab','Per-Book Progress'),
+    s863_t('Bab I: ' + book1Cleared + ' stage tuntas (lanjut kapan saja) · Bab II: ' + (b.ch1Cleared ? 'Chapter 1 tuntas' : 'Chapter 1 belum') + ' · tidak ada hadiah yang hangus karena pindah bab.',
+           'Book I: ' + book1Cleared + ' stages cleared (continue anytime) · Book II: ' + (b.ch1Cleared ? 'Chapter 1 cleared' : 'Chapter 1 pending') + ' · no reward expires for switching books.'),
+    s863_t('Ke Chapters','To Chapters'), () => this.scene.start('Chapters', {}),
+    false, s863_icon(this, 'crown-mode-gate'));
+};
+
+/* ---- 2. Jaminan Destiny ---- */
+function destiny863FeaturedIds(bannerKey){
+  try {
+    if (bannerKey === 'event847' && typeof muatan854FeaturedIds === 'function')
+      return muatan854FeaturedIds('event847');
+    if (typeof muatan854FeaturedIds === 'function')
+      return muatan854FeaturedIds('hero');
+  } catch(e){}
+  return [];
+}
+/* SSR/UR pertama banner featured = unggulan belum punya; bila semua
+   unggulan sudah punya, jaminan jadi selector bebas satu unggulan.
+   Satu jaminan per banner per musim featured (kunci = banner+unggulan). */
+function destiny863Apply(hero, bannerKey){
+  try {
+    if (!hero || (hero.rarity !== 'SSR' && hero.rarity !== 'UR')) return hero;
+    const ids = destiny863FeaturedIds(bannerKey).filter(id => heroDef(id));
+    if (!ids.length) return hero;
+    const v = s863_state().destiny;
+    const key = bannerKey + ':' + ids.slice().sort().join(',');
+    if (v.used[key]) return hero;
+    const unowned = ids.filter(id => !HC.save.owned[id]);
+    v.used[key] = true;
+    if (unowned.length){
+      const pick = heroDef(unowned[0]);
+      v.history.push({ key, got:pick.id, at:Date.now() });
+      return pick;
+    }
+    v.selector[key] = ids.slice();
+    v.history.push({ key, selector:ids.slice(), at:Date.now() });
+    return hero;
+  } catch(e){ return hero; }
+}
+CrownScene.prototype.mode_destiny863 = function(W, H){
+  const v = s863_state().destiny;
+  const ids = destiny863FeaturedIds('hero');
+  const feat = ids.map(id => heroDef(id)).filter(Boolean);
+  const key = 'hero:' + ids.slice().sort().join(',');
+  this.note(s863_t(
+    'Jaminan Destiny tertulis di banner: SSR/UR PERTAMA dari banner featured dijamin hero unggulan yang BELUM kamu punya. Bila semua unggulan sudah punya, jaminan berubah jadi selector bebas satu unggulan. Satu jaminan per banner — pity SSR 50 / UR 150 tetap jalan seperti biasa.',
+    'Destiny Guarantee, written on the banner: the FIRST SSR/UR from a featured banner is guaranteed to be a featured hero you do NOT own yet. If you own every featured hero, it becomes a free selector for one featured hero. One guarantee per banner — pity SSR 50 / UR 150 still applies.'));
+  this.rowBig(s863_t('Unggulan Banner Aktif','Active Banner Featured'),
+    feat.length ? feat.map(h => h.name + ' ' + h.rarity + (HC.save.owned[h.id]
+        ? s863_t(' (dimiliki)',' (owned)') : s863_t(' (belum punya)',' (not owned)'))).join(' · ')
+      : s863_t('Tidak ada rate-up aktif saat ini.','No active rate-up right now.'),
+    s863_t('Ke Summon','To Summon'), () => this.scene.start('Summon', { banner:'hero' }),
+    false, feat.length ? s863_icon(this, 'cardthumb-' + feat[0].id) : null);
+  this.rowBig(s863_t('Status Jaminan Banner Ini','This Banner Guarantee'),
+    v.used[key] ? s863_t('Sudah terpakai untuk banner ini.','Already used for this banner.')
+      : s863_t('Masih tersedia — SSR/UR pertamamu pasti unggulan belum punya.','Still available — your first SSR/UR is a guaranteed unowned featured hero.'),
+    v.used[key] ? s863_t('Terpakai','Used') : s863_t('Aktif','Active'),
+    () => uiToast(this, v.used[key]
+      ? s863_t('Jaminan banner ini sudah terpakai','Guarantee already used')
+      : s863_t('Jaminan aktif, gas summon','Guarantee active, go summon')),
+    !!v.used[key], s863_icon(this, 'icon-crown'));
+  const selKeys = Object.keys(v.selector || {});
+  if (selKeys.length){
+    const selIds = v.selector[selKeys[0]];
+    selIds.forEach(id => {
+      const h = heroDef(id); if (!h) return;
+      this.rowBig(s863_t('Selector Destiny: ','Destiny Selector: ') + h.name + ' ' + h.rarity,
+        s863_t('Semua unggulan sudah kamu punya, jadi jaminan jadi pilihan bebas. Pilih satu.','You own every featured hero, so the guarantee became a free choice. Pick one.'),
+        s863_t('Pilih','Choose'), () => {
+          const before = starLv(id);
+          grantSummonHero(h); delete v.selector[selKeys[0]]; persist();
+          s863_rewardFeel(this, 'gems', h.name, before, starLv(id));
+          this.scene.restart({ mode:'destiny863' }); },
+        false, s863_icon(this, 'cardthumb-' + id));
+    });
+  }
+  this.rowBig(s863_t('Riwayat Jaminan','Guarantee History'),
+    v.history.length ? v.history.slice(-5).map(x => x.got
+        ? (heroDef(x.got) ? heroDef(x.got).name : x.got)
+        : s863_t('selector bebas','free selector')).join(' · ')
+      : s863_t('Belum ada jaminan terpakai.','No guarantee used yet.'),
+    null, null, false, s863_icon(this, 'crown-mode-planner'));
+};
+
+/* ---- 3. Skin Pasukan Pendamping ---- */
+const PASUKAN863 = [
+  { id:'parade-winter', gems:120, tint:0xbfe3ff,
+    idn:'Parade Musim Dingin', enn:'Winter Parade',
+    desci:'Seragam parade putih-biru untuk pasukan pendamping + penjaga istana di lobby/battle.',
+    desce:'White-blue parade uniform for companion troops + palace guards in lobby/battle.' },
+  { id:'faction-oath', gems:150, tint:0xffd9a0,
+    idn:'Sumpah Faksi', enn:'Faction Oath',
+    desci:'Seragam resmi warna faksi hero pemimpin; satu skin mengubah sekelompok figur sekaligus.',
+    desce:'Official uniform in the leader hero faction colors; one skin changes a whole group at once.' },
+  { id:'ceremony-armor', gems:200, tint:0xd9c8ff,
+    idn:'Zirah Upacara', enn:'Ceremony Armor',
+    desci:'Zirah upacara ungu-perak untuk pasukan pendamping. Kosmetik murni, tanpa power.',
+    desce:'Violet-silver ceremony armor for companion troops. Pure cosmetic, no power.' },
+];
+function pasukan863Tint(){
+  const eq = s863_state().pasukan.equipped;
+  const sk = PASUKAN863.find(x => x.id === eq);
+  return sk ? sk.tint : null;
+}
+CrownScene.prototype.mode_pasukan863 = function(W, H){
+  const v = s863_state().pasukan;
+  this.note(s863_t(
+    'Skin Pasukan Pendamping: kosmetik diamond untuk spirit/pasukan pendamping dan penjaga istana — satu skin mengubah sekelompok figur sekaligus. Kosmetik murni, tidak menyentuh power, figur seragam resmi.',
+    'Companion Troop Skins: gem cosmetics for companion spirits/troops and palace guards — one skin changes a whole group at once. Pure cosmetic, no power, official uniforms.'));
+  PASUKAN863.forEach(sk => {
+    const owned = !!v.owned[sk.id], equipped = v.equipped === sk.id;
+    this.rowBig(s863_t(sk.idn, sk.enn) + ' — ' + sk.gems + ' diamond',
+      s863_t(sk.desci, sk.desce) + ' · ' + (equipped
+        ? s863_t('TERPASANG','EQUIPPED') : owned
+        ? s863_t('dimiliki','owned') : s863_t('belum dimiliki','not owned'))
+      + s863_t(' · diamond punya ',' · gems owned ') + fmt(HC.save.gems || 0),
+      equipped ? s863_t('Terpasang','Equipped')
+        : owned ? s863_t('Pasang','Equip') : s863_t('Beli','Buy'), () => {
+        if (equipped){ uiToast(this, s863_t('Sudah terpasang','Already equipped')); return; }
+        if (!owned){
+          if ((HC.save.gems || 0) < sk.gems){
+            uiToast(this, s863_t('Diamond kurang','Not enough gems')); return; }
+          const before = HC.save.gems; HC.save.gems -= sk.gems;
+          v.owned[sk.id] = true; v.equipped = sk.id; persist();
+          s863_rewardFeel(this, 'gems', s863_t(sk.idn, sk.enn), before, HC.save.gems);
+        } else { v.equipped = sk.id; persist();
+          uiToast(this, s863_t('Terpasang: ','Equipped: ') + s863_t(sk.idn, sk.enn)); }
+        this.scene.restart({ mode:'pasukan863' }); },
+      equipped, s863_icon(this, 'crown-mode-wardrobe'));
+  });
+  this.rowBig(s863_t('Lepas Skin Pasukan','Remove Troop Skin'),
+    v.equipped ? s863_t('Kembali ke seragam standar.','Back to the standard uniform.')
+      : s863_t('Tidak ada skin terpasang.','No skin equipped.'),
+    s863_t('Lepas','Remove'), () => {
+      if (!v.equipped){ uiToast(this, s863_t('Tidak ada yang terpasang','Nothing equipped')); return; }
+      v.equipped = ''; persist(); this.scene.restart({ mode:'pasukan863' }); },
+    !v.equipped, s863_icon(this, 'crown-mode-wardrobe'));
+};
+
+/* ---- 4. Kampanye Pulang Istana ---- */
+const PULANG863_REWARDS = [
+  { gold:5000 }, { mat:['thornwood',20] }, { energy:true },
+  { mat:['frost-crystal',12] }, { gold:10000 },
+  { mat:['dawn-ore',8] }, { selector:true } ];
+function pulang863Sync(){
+  const v = s863_state().pulang, c = crownEnsure();
+  const last = (c.comeback && c.comeback.lastSeen) || Date.now();
+  const absentDays = Math.floor((Date.now() - last) / 86400000);
+  if (absentDays >= 14 && Date.now() > (v.activeUntil || 0)
+      && Date.now() - (v.lastCampaignEnd || 0) >= 60 * 86400000){
+    v.activeUntil = Date.now() + 14 * 86400000; // jendela klaim 14 hari
+    v.startedAt = Date.now(); v.days = {}; v.claimed = {}; v.summarySeen = false;
+  }
+  if (Date.now() < (v.activeUntil || 0))
+    v.days[new Date().toISOString().slice(0,10)] = true;
+  return v;
+}
+CrownScene.prototype.mode_pulang863 = function(W, H){
+  const v = pulang863Sync();
+  const active = Date.now() < (v.activeUntil || 0);
+  const loginDays = Object.keys(v.days || {}).length;
+  this.note(active
+    ? s863_t('Selamat pulang. Jalur Pulang Istana 7 hari login KUMULATIF (bolong tidak hangus), jendela klaim sampai ' + wibFmt(v.activeUntil) + '. Hari login tercatat: ' + loginDays + '/7. Sekali per periode absen, jeda minimum 60 hari antar kampanye.',
+             'Welcome home. The 7-day Homecoming track counts CUMULATIVE logins (gaps never void), claim window until ' + wibFmt(v.activeUntil) + '. Login days recorded: ' + loginDays + '/7. Once per absence, minimum 60 days between campaigns.')
+    : s863_t('Akun tidak login 14+ hari mendapat jalur Pulang Istana: 7 hari login kumulatif, energy penuh, material tempa, selector hero standar di hari terakhir, dan ringkasan yang berubah. Sekali per periode absen, jeda 60 hari — tidak bisa di-farm dengan sengaja absen.',
+             'Accounts away 14+ days get the Homecoming track: 7 cumulative login days, full energy, forge materials, a standard hero selector on the last day, and a what-changed summary. Once per absence, 60-day gap — cannot be farmed by deliberate absence.'));
+  this.rowBig(s863_t('Yang Berubah Sejak Kamu Pergi','What Changed While You Were Gone'),
+    s863_t('Bab II bisa dimulai tanpa tamat Bab I · Jaminan Destiny di banner featured · Skin Pasukan Pendamping · Pecah/Gabung Rune di bag. Semua diringkas satu layar ini.',
+           'Book II starts without finishing Book I · Destiny Guarantee on featured banners · Companion Troop Skins · Rune split/merge in the bag. All in this one screen.'),
+    v.summarySeen ? s863_t('Sudah Dibaca','Read') : s863_t('Tandai Dibaca','Mark Read'),
+    () => { v.summarySeen = true; persist(); this.scene.restart({ mode:'pulang863' }); },
+    !!v.summarySeen, s863_icon(this, 'crown-mode-planner'));
+  PULANG863_REWARDS.forEach((rw, i) => {
+    const d = i + 1, claimed = !!v.claimed[d];
+    const label = rw.selector ? s863_t('Selector hero standar SSR','Standard SSR hero selector')
+      : rw.energy ? s863_t('Energy penuh 150','Full energy 150')
+      : rw.mat ? rw.mat[1] + ' ' + rw.mat[0]
+      : fmt(rw.gold) + ' gold';
+    this.rowBig(s863_t('Hari Pulang ','Homecoming Day ') + d + ' — ' + label,
+      claimed ? s863_t('Sudah diklaim.','Claimed.')
+        : !active ? s863_t('Kampanye belum aktif (absen 14+ hari).','Campaign not active (away 14+ days).')
+        : loginDays >= d ? s863_t('Siap diklaim.','Ready to claim.')
+        : s863_t('Butuh ' + d + ' hari login kumulatif (sekarang ' + loginDays + ').',
+                 'Needs ' + d + ' cumulative login days (now ' + loginDays + ').'),
+      claimed ? s863_t('Diklaim','Claimed') : s863_t('Klaim','Claim'), () => {
+        if (claimed || !active || loginDays < d){
+          uiToast(this, s863_t('Belum bisa diklaim','Not claimable yet')); return; }
+        v.claimed[d] = true;
+        if (rw.gold){ const before = HC.save.gold || 0;
+          HC.save.gold = before + rw.gold; persist();
+          s863_rewardFeel(this, 'gold', '+' + fmt(rw.gold) + ' gold', before, HC.save.gold); }
+        else if (rw.mat){ HC.save.materials = HC.save.materials || {};
+          const before = materialCount(rw.mat[0]);
+          HC.save.materials[rw.mat[0]] = before + rw.mat[1]; persist();
+          s863_rewardFeel(this, 'gold', '+' + rw.mat[1] + ' ' + rw.mat[0],
+            before, materialCount(rw.mat[0])); }
+        else if (rw.energy){ const before = HC.save.energy || 0;
+          HC.save.energy = 150; persist();
+          s863_rewardFeel(this, 'energy', 'Energy 150', before, 150); }
+        else if (rw.selector){
+          const pool = HC.heroes.filter(h => h.rarity === 'SSR'
+            && !h.eventVariant && !h.noSummon && !HC.save.owned[h.id]);
+          const pick = pool[0] || HC.heroes.find(h => h.rarity === 'SSR' && !h.eventVariant);
+          if (pick){ grantSummonHero(pick); persist();
+            s863_rewardFeel(this, 'gems', pick.name + ' SSR', 0, 1); }
+        }
+        if (d === 7) v.lastCampaignEnd = Date.now();
+        persist(); this.scene.restart({ mode:'pulang863' }); },
+      claimed || !active || loginDays < d,
+      s863_icon(this, 'crown-mode-gate'));
+  });
+};
+
+/* ---- 5. Pecah/Gabung Rune-Material ---- */
+const RUNE863 = [
+  { id:'split-void', from:{ 'void-shard':1 }, to:{ thornwood:3 },
+    idn:'Pecah Void Shard', enn:'Split Void Shard' },
+  { id:'split-frost', from:{ 'frost-crystal':2 }, to:{ thornwood:3 },
+    idn:'Pecah Frost Crystal', enn:'Split Frost Crystal' },
+  { id:'split-dawn', from:{ 'dawn-ore':1 }, to:{ 'ember-coal':2 },
+    idn:'Pecah Dawn Ore', enn:'Split Dawn Ore' },
+  { id:'merge-hollow', from:{ 'dawn-ore':2, 'void-shard':2 }, to:{ 'hollow-rune':1 },
+    idn:'Gabung Rune Hollow (Cahaya+Gelap)', enn:'Merge Hollow Rune (Light+Dark)' },
+  { id:'split-hollow', from:{ 'hollow-rune':1 }, to:{ 'dawn-ore':1, 'void-shard':1 },
+    idn:'Pecah Rune Hollow', enn:'Split Hollow Rune' },
+];
+function rune863Text(obj){
+  return Object.entries(obj).map(([k, n]) => n + ' ' + k
+    + ' (' + s863_t('punya ','owned ') + materialCount(k) + ')').join(' + ');
+}
+CrownScene.prototype.mode_rune863 = function(W, H){
+  const v = s863_state().rune;
+  this.note(s863_t(
+    'Pecah material tingkat tinggi jadi tingkat bawah, atau gabung Cahaya (Dawn Ore) + Gelap (Void Shard) jadi Rune Hollow. Rasio selalu rugi satu arah — loop konversi tidak pernah menciptakan material. Hasil persis tampil sebelum konfirmasi; ketuk sekali untuk siapkan, sekali lagi untuk jalan.',
+    'Split high-tier materials down, or merge Light (Dawn Ore) + Dark (Void Shard) into a Hollow Rune. Ratios always lose one way — conversion loops never create material. Exact results show before confirming; tap once to arm, again to run.'));
+  RUNE863.forEach(cv => {
+    const can = Object.entries(cv.from).every(([k, n]) => materialCount(k) >= n);
+    const armed = v.armed === cv.id;
+    this.rowBig(s863_t(cv.idn, cv.enn),
+      rune863Text(cv.from) + ' → ' + rune863Text(cv.to)
+      + (armed ? s863_t(' · YAKIN? Ketuk Konfirmasi untuk jalan.',' · SURE? Tap Confirm to run.') : ''),
+      armed ? s863_t('Konfirmasi','Confirm') : s863_t('Siapkan','Arm'), () => {
+        if (!can){ uiToast(this, s863_t('Material kurang','Not enough material')); return; }
+        if (!armed){ v.armed = cv.id; persist();
+          this.scene.restart({ mode:'rune863' }); return; }
+        HC.save.materials = HC.save.materials || {};
+        let firstKey = null, before = 0;
+        for (const [k, n] of Object.entries(cv.from))
+          HC.save.materials[k] = materialCount(k) - n;
+        for (const [k, n] of Object.entries(cv.to)){
+          if (!firstKey){ firstKey = k; before = materialCount(k); }
+          HC.save.materials[k] = materialCount(k) + n; }
+        v.armed = ''; persist();
+        s863_rewardFeel(this, 'gold', s863_t(cv.idn, cv.enn),
+          before, materialCount(firstKey));
+        this.scene.restart({ mode:'rune863' }); },
+      !can, s863_icon(this, 'crown-mode-forgequeue'));
+  });
+};
+
+/* ---- Mode baru riset: Ujian Formasi (FEH Tactics Drills) +
+   Perburuan Pencuri Relik (FEH Resonant Battles) ---- */
+const UJIAN863 = [
+  { id:'u1', maxRound:3, noDeath:true, gems:20,
+    idn:'Ujian 1 — Tiga Ronde Bersih', enn:'Drill 1 — Clean Three Rounds',
+    obji:'Menang maks 3 ronde, tidak ada hero tumbang. Tim preset terkunci Lv20.',
+    obje:'Win in max 3 rounds, no hero falls. Preset team locked Lv20.' },
+  { id:'u2', maxRound:4, noDeath:false, gems:25,
+    idn:'Ujian 2 — Bunuh Sebelum Ultimate', enn:'Drill 2 — Kill Before Ultimate',
+    obji:'Menang maks 4 ronde sebelum ultimate musuh siap. Tim preset terkunci Lv20.',
+    obje:'Win in max 4 rounds before enemy ultimates charge. Preset team locked Lv20.' },
+  { id:'u3', maxRound:5, noDeath:true, gems:30,
+    idn:'Ujian 3 — Formasi Tanpa Cela', enn:'Drill 3 — Flawless Formation',
+    obji:'Menang maks 5 ronde, semua hero selamat. Tim preset terkunci Lv25.',
+    obje:'Win in max 5 rounds, everyone survives. Preset team locked Lv25.' },
+];
+function ujian863Team(lv){
+  const pool = HC.heroes.filter(h => !h.eventVariant && h.rarity === 'SSR');
+  const team = pool.slice(0, 4).map(h => h.id);
+  const locked = {}; team.forEach(id => locked[id] = lv);
+  return { team, locked };
+}
+CrownScene.prototype.mode_ujian863 = function(W, H){
+  const v = s863_state(); v.ujian = v.ujian || { cleared:{} };
+  this.note(s863_t(
+    'Ujian Formasi Mahkota: puzzle tim preset terkunci — bukan roster bebas, gagal tanpa energy dan bisa diulang langsung. Hadiah hanya clear pertama. Objektif tertulis sebelum battle, tim tidak bisa diganti diam-diam.',
+    'Crown Formation Drills: locked preset-team puzzles — not your free roster, failing costs no energy and retries are instant. Rewards on first clear only. Objectives are written before battle; the team cannot be swapped silently.'));
+  UJIAN863.forEach((u, i) => {
+    const cleared = !!v.ujian.cleared[u.id];
+    const lv = i === 2 ? 25 : 20;
+    const t = ujian863Team(lv);
+    this.rowBig(s863_t(u.idn, u.enn) + ' — ' + u.gems + ' diamond',
+      s863_t(u.obji, u.obje) + ' ' + s863_t('Tim: ','Team: ')
+      + t.team.map(id => heroDef(id).name).join(', ')
+      + ' · ' + (cleared ? s863_t('SUDAH CLEAR','CLEARED') : s863_t('belum clear','not cleared')),
+      s863_t('Mulai','Start'), () => {
+        this.scene.start('Battle', { partyOverride:t.team, lockedBuild:t.locked,
+          crownStage:{ id:'UJIAN863-' + u.id, enemies:['scout','ember','warden'],
+            miniboss:i === 2, gold_reward:0, gems_reward:0, xp_reward:0,
+            drop_tier:'mid', ujian863:u.id },
+          _fromData:{ mode:'ujian863', _viaHome:true, _from:'Hub' } }); },
+      false, s863_icon(this, 'cardthumb-' + t.team[0]));
+  });
+};
+const PENCURI863 = [
+  { id:'p1', escapeRound:4, gems:25, factions:['Guardian','Mage'],
+    idn:'Pencuri Relik 1 — Kabur Ronde 4', enn:'Relic Thief 1 — Escapes Round 4' },
+  { id:'p2', escapeRound:3, gems:35, factions:['Rogue','Healer'],
+    idn:'Pencuri Relik 2 — Kabur Ronde 3', enn:'Relic Thief 2 — Escapes Round 3' },
+];
+CrownScene.prototype.mode_pencuri863 = function(W, H){
+  const v = s863_state(); v.pencuri = v.pencuri || { best:{}, cleared:{} };
+  this.note(s863_t(
+    'Perburuan Pencuri Relik: pencuri kabur sesudah ronde batas — menang ditentukan prioritas target + batas ronde, bukan membunuh semua musuh. Skor = sisa ronde + hero selamat + bonus faksi bergilir. Target pencuri = musuh miniboss berlabel di battle.',
+    'Relic Thief Hunt: the thief escapes after the round limit — winning is target priority + round limit, not killing everything. Score = rounds left + survivors + rotating faction bonus. The thief is the labelled miniboss in battle.'));
+  PENCURI863.forEach(p => {
+    const party = (HC.save.party || []).filter(id => heroDef(id));
+    const factionBonus = party.some(id => p.factions.includes(heroDef(id).class));
+    this.rowBig(s863_t(p.idn, p.enn) + ' — ' + p.gems + ' diamond',
+      s863_t('Kalahkan pencuri (miniboss) sebelum ronde ' + p.escapeRound + ' berakhir. Bonus faksi musim ini: ' + p.factions.join('/') + (factionBonus ? ' — party kamu MEMENUHI bonus.' : ' — party kamu belum memenuhi bonus.'),
+             'Defeat the thief (miniboss) before round ' + p.escapeRound + ' ends. Rotating faction bonus: ' + p.factions.join('/') + (factionBonus ? ' — your party QUALIFIES.' : ' — your party does not qualify yet.'))
+      + ' · ' + s863_t('skor terbaik ','best score ') + (v.pencuri.best[p.id] || 0),
+      s863_t('Buru','Hunt'), () => {
+        this.scene.start('Battle', { crownStage:{ id:'PENCURI863-' + p.id,
+          enemies:['scout','warden','ember'], miniboss:true,
+          gold_reward:200, gems_reward:0, xp_reward:60,
+          drop_tier:'mid', pencuri863:p.id },
+          _fromData:{ mode:'pencuri863', _viaHome:true, _from:'Hub' } }); },
+      false, s863_icon(this, 'crown-mode-ember'));
+  });
 };
 
