@@ -13,9 +13,7 @@
 <link rel="preload" as="audio" type="audio/ogg" fetchpriority="high" href="assets/audio/music-summon.ogg">
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
-<link rel="preload" as="script" href="assets/lib/phaser.min.js?v=66">
-<link rel="preload" as="script" href="main.js?v=871">
-<link rel="preload" as="image" href="assets/splash/elara-portrait.webp?v=60">
+<link rel="preload" as="script" href="main.js?v=894">
 <link rel="preload" as="image" href="assets/bg/logo-lockup-v792.webp?v=792">
 <style>
   @font-face{
@@ -346,13 +344,13 @@
 <!-- v4.0 sprite anime: battle3d.js/Three.js tidak dimuat lagi -->
 
 <div id="hc-loading" role="status" aria-label="Loading Hollow Crown">
-  <div class="hc-slide full on" data-slide="elara"><div class="hc-sbg" data-splash="elara" style="background-image:url('assets/splash/elara-portrait.webp?v=60')"></div></div>
-  <div class="hc-slide full" data-slide="aldric"><div class="hc-sbg" data-splash="aldric" style="background-image:url('assets/splash/aldric-portrait.webp?v=60')"></div></div>
-  <div class="hc-slide full" data-slide="aurel"><div class="hc-sbg" data-splash="aurel" style="background-image:url('assets/splash/aurel-portrait.webp?v=60')"></div></div>
-  <div class="hc-slide full" data-slide="nyx"><div class="hc-sbg" data-splash="nyx" style="background-image:url('assets/splash/nyx-portrait.webp?v=60')"></div></div>
-  <div class="hc-slide full" data-slide="vex"><div class="hc-sbg" data-splash="vex" style="background-image:url('assets/splash/vex-portrait.webp?v=60')"></div></div>
-  <div class="hc-slide full" data-slide="seraphine"><div class="hc-sbg" data-splash="seraphine" style="background-image:url('assets/splash/seraphine-portrait.webp?v=60')"></div></div>
-  <div class="hc-slide full" data-slide="morvain"><div class="hc-sbg" data-splash="morvain" style="background-image:url('assets/splash/morvain-portrait.webp?v=60')"></div></div>
+  <div class="hc-slide full on" data-slide="elara"><div class="hc-sbg" data-splash="elara"></div></div>
+  <div class="hc-slide full" data-slide="aldric"><div class="hc-sbg" data-splash="aldric"></div></div>
+  <div class="hc-slide full" data-slide="aurel"><div class="hc-sbg" data-splash="aurel"></div></div>
+  <div class="hc-slide full" data-slide="nyx"><div class="hc-sbg" data-splash="nyx"></div></div>
+  <div class="hc-slide full" data-slide="vex"><div class="hc-sbg" data-splash="vex"></div></div>
+  <div class="hc-slide full" data-slide="seraphine"><div class="hc-sbg" data-splash="seraphine"></div></div>
+  <div class="hc-slide full" data-slide="morvain"><div class="hc-sbg" data-splash="morvain"></div></div>
   <div class="hc-shade"></div>
   <span class="hc-ember" style="--x:8%;--t:9s;--d:0s;--sw:26px"></span>
   <span class="hc-ember" style="--x:18%;--t:12s;--d:2.4s;--sw:-18px"></span>
@@ -405,10 +403,15 @@
     root.setAttribute('aria-label', ID ? 'Memuat Hollow Crown' : 'Loading Hollow Crown');
     retryBtn.textContent = ID ? 'COBA LAGI' : 'TRY AGAIN';
     statusEl.textContent = ID ? 'Menyiapkan Eldoria…' : 'Preparing Eldoria…';
-    var setSplash = function(){
+    // fix880 splash loading lazy: hanya slide aktif (+berikutnya
+    // sesaat sebelum tampil), bukan 7 portrait + 7 landscape di awal.
+    var splashUrl = function(el){
       var orient = window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+      return "url('assets/splash/" + el.getAttribute('data-splash') + '-' + orient + ".webp?v=60')";
+    };
+    var setSplash = function(){
       root.querySelectorAll('[data-splash]').forEach(function(el){
-        el.style.backgroundImage = "url('assets/splash/" + el.getAttribute('data-splash') + '-' + orient + ".webp?v=60')";
+        if (el.getAttribute('data-loaded')) el.style.backgroundImage = splashUrl(el);
       });
     };
     setSplash(); window.addEventListener('resize', setSplash);
@@ -439,6 +442,18 @@
     var slideIdx = 0;
     var showSlide = function(i){
       slideEls.forEach(function(el, j){ el.classList.toggle('on', j === i); });
+      var bg = slideEls[i] && slideEls[i].querySelector('[data-splash]');
+      if (bg && !bg.getAttribute('data-loaded')){
+        bg.setAttribute('data-loaded', '1');
+        bg.style.backgroundImage = splashUrl(bg);
+      }
+      var nxt = slideEls[(i + 1) % slideEls.length];
+      var nbg = nxt && nxt.querySelector('[data-splash]');
+      if (nbg && !nbg.getAttribute('data-loaded')) setTimeout(function(){
+        if (finished || nbg.getAttribute('data-loaded')) return;
+        nbg.setAttribute('data-loaded', '1');
+        nbg.style.backgroundImage = splashUrl(nbg);
+      }, 3500);
     };
     showSlide(0);
     var tipTimer = setInterval(function(){
@@ -472,7 +487,15 @@
     var stallTimer = setInterval(function(){
       if (finished || failed){ clearInterval(stallTimer); return; }
       updateSlowText();
-      if (Date.now() - lastProgressAt > 20000){
+      // v874 failsafe: game sudah jalan (Title aktif) tapi overlay
+      // belum selesai -> tutup overlay, jangan kunci pemain di loading.
+      if (window.__HC && window.__HC.game && Date.now() - startAt > 30000){
+        try {
+          var _act = window.__HC.game.scene.getScenes(true).map(function(x){ return x.scene.key; });
+          if (_act.indexOf('Title') >= 0 || _act.indexOf('Hub') >= 0){ window.__hcDone(); return; }
+        } catch(e){}
+      }
+      if (Date.now() - startAt > 45000 || Date.now() - lastProgressAt > 20000){
         retryByStall = true;
         retryBtn.style.display = 'block';
       }
@@ -481,7 +504,7 @@
 
     retryBtn.addEventListener('click', function(){ location.reload(); });
 
-    var MIN_LOAD_MS = 10000; // v7.9.2 nikmati figur UR minimal ~10 dtk
+    var MIN_LOAD_MS = 2500; // v873 restart tidak ditahan 10 dtk; loading nyata tetap tampil
     var realPct = 5;
     var renderPct = function(){
       var cap = Math.min(100, 5 + 95 * (Date.now() - startAt) / MIN_LOAD_MS);
@@ -561,7 +584,7 @@
       loadPlain('assets/lib/rigby-phaser.js?v=72', function(){
       // GSAP 3.12.5 (greensock/GSAP, gratis) — tool gerak kedua selain Rigby2D
       loadPlain('assets/lib/gsap.min.js?v=3125', function(){}, function(){});
-      loadPlain('main.js?v=871',
+      loadPlain('main.js?v=894',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…'); },
         function(){ window.__hcFail && window.__hcFail('Kode game gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });
       }, function(){ window.__hcFail && window.__hcFail('Runtime animasi gagal diunduh. Periksa koneksimu, lalu coba lagi.'); });

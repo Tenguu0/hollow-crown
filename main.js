@@ -19,7 +19,7 @@ const MAX_LEVEL = 10, MAX_GEAR_LVL = 5, MAX_RELIC_LVL = 3, MAX_SKILL_LVL = 3, PA
 const COLORS = {
   bg: 0x0a0614, bg2: 0x12151c, panel: 0x12151c, panel2: 0x12151c,
   gold: 0xd4af37, goldLight: '#f0c75e', goldDark: '#9a7b1e',
-  text: '#f2f0ff', textDim: '#c3cdea', textDark: '#8fa0cc',
+  text: '#f7f5ff', textDim: '#d7e0f7', textDark: '#aebfe6', // fix880 kontras teks sekunder
   hp: 0x4caf50, hpBg: 0x3a0d1e, mp: 0x42a5f5, danger: '#ff6b6b',
   rarity: { N:'#b0bec5', R:'#4fc3f7', SR:'#ba68c8', SSR:'#ffb300', UR:'#ff5252' },
   rarityInt:{ N:0xb0bec5, R:0x4fc3f7, SR:0xba68c8, SSR:0xffb300, UR:0xff5252 },
@@ -126,6 +126,29 @@ function addCardImage(scene, x, y, id, w, h, useThumb){
 /* v7.9.4 kartu hero premium dark fantasy — satu desain untuk tab
    Party/heroes DAN kartu summon terbalik. Frame rarity ganda, figur
    besar full-bleed, plate nama bawah, bintang, class/elemen, label. */
+
+/* v873 ikon class RPG di sebelah hero (generate sheet 3x3). */
+function classIconKey873(cls){
+  const map={Support:'support',Mage:'mage',Attacker:'attacker',Healer:'healer',
+    Rogue:'rogue',Guardian:'guardian',Debuffer:'debuffer',Swordsman:'swordsman',
+    Cleric:'cleric',Warrior:'attacker',Knight:'guardian',Ranger:'rogue',Archer:'rogue'};
+  return 'classicon-' + (map[cls] || 'support');
+}
+function addClassIcon873(scene,parent,x,y,heroOrClass,size){
+  const cls = typeof heroOrClass === 'string' ? heroOrClass : (heroOrClass && heroOrClass.class);
+  if (!cls) return null;
+  const key = classIconKey873(cls), slug = key.slice(10);
+  const draw=()=>{ if(!scene.textures.exists(key)) return null;
+    const im=scene.add.image(x,y,key); im.setScale(size/Math.max(im.width,im.height));
+    im.setName('class-icon-'+slug); if(parent) parent.add(im); return im; };
+  if (scene.textures.exists(key)) return draw();
+  if (typeof queueImageOnce==='function' && queueImageOnce(scene,key,'assets/class-icons/'+slug+'.webp?v=873')){
+    scene.load.once('complete',()=>{ if(parent && parent.active) draw(); });
+    if(!scene.load.isLoading()) scene.load.start();
+  }
+  return null;
+}
+
 function makeHeroCard(scene, x, y, w, h, hero, opts){
   const o = opts || {};
   const c = scene.add.container(x, y);
@@ -140,6 +163,7 @@ function makeHeroCard(scene, x, y, w, h, hero, opts){
   const img = (_skKey && scene.textures.exists(_skKey))
     ? (()=>{ const im=scene.add.image(0,0,_skKey); const sc=Math.max((w-8)/im.width,(h-8)/im.height); im.setScale(sc); return im; })()
     : addCardImage(scene, 0, 0, hero.id, w - 8, h - 8, o.thumb); // figur rapi di dalam frame
+  if (img && img.setName) img.setName('hero-card-img-' + hero.id);
   if (o.locked) img.setTint(0xbdbdbd).setAlpha(0.94); // netral, kulit tidak biru
   c.add(img);
   const grad = scene.add.graphics();
@@ -171,6 +195,7 @@ function makeHeroCard(scene, x, y, w, h, hero, opts){
       fontStyle: 'bold', color: rarityColor(rar), align: 'right' }).setOrigin(1, 0.5);
   sub.setShadow(0, 1, '#000', 4, true, true); sub.setStroke('#14081f', 2.5);
   c.add(sub);
+  addClassIcon873(scene,c,w/2-14,h/2-(o.compact?40:48),hero,Math.max(22,Math.min(34,w*0.24)));
   if (owned && !o.locked){
     const lvT = scene.add.text(w/2 - 10, -h/2 + 12, 'Lv' + owned.lvl,
       { fontFamily: FONT_BODY, fontSize: Math.max(11, Math.min(15, w * 0.1)) + 'px',
@@ -581,7 +606,7 @@ const STR = {
   resonanceTab:{id:'Resonansi',en:'Resonance'},
   resonanceTitle:{id:'RESONANSI ELEMEN',en:'ELEMENTAL RESONANCE'},
   resonanceHow:{id:'Serang musuh dengan satu elemen untuk menempelkan Aura (2 giliran), lalu serang dengan elemen pasangannya untuk memicu Resonansi. Tabel di bawah ini selalu bisa dilihat di sini.',en:'Hit an enemy with one element to stick an Aura (2 turns), then hit it with the paired element to trigger a Resonance. This table is always available here.'},
-  crackHow:{id:'RETAK MAHKOTA — Serang Kelemahan musuh untuk mengikis Perisainya (1 per serangan). Perisai 0 = RETAK: musuh kehilangan giliran berikutnya dan semua serangan ke musuh itu KRITIKAL (1,5x). Setelah Retak, Perisai pulih setengah (dibulatkan ke atas). Kelemahan yang sudah ditemukan tersimpan di Bestiari.',en:'CROWN CRACK — Hit an enemy Weakness to chip its Shield (1 per attack). Shield 0 = CRACKED: the enemy loses its next turn and all attacks on it are CRITICAL (1.5x). After a Crack, the Shield recovers by half (rounded up). Weaknesses you find are saved in the Bestiary.'},
+  crackHow:{id:'RETAK MAHKOTA — Serang Kelemahan musuh untuk mengikis Perisainya (1 per serangan). Perisai 0 = RETAK: musuh kehilangan giliran berikutnya dan semua serangan ke musuh itu KRITIKAL (1,5x). Setelah Retak, Perisai pulih setengah (dibulatkan ke atas).',en:'CROWN CRACK — Hit an enemy Weakness to chip its Shield (1 per attack). Shield 0 = CRACKED: the enemy loses its next turn and all attacks on it are CRITICAL (1.5x). After a Crack, the Shield recovers by half (rounded up).'},
   antiStackNote:{id:'Aturan keras: serangan ke musuh Retak tidak memicu Resonansi, dan hit pemicu Resonansi tidak mendapat kritikal Retak — keduanya tidak pernah menumpuk.',en:'Hard rule: attacks on a Cracked enemy trigger no Resonance, and a Resonance trigger hit gets no Crack critical — the two never stack.'},
   shieldLabel:{id:'Perisai',en:'Shield'},
   crackedTxt:{id:'RETAK!',en:'CRACKED!'},
@@ -673,7 +698,22 @@ loadPrefs();
    Layout tetap koordinat logis lewat SW/SH + camera zoom; aset
    512x640 tidak lagi di-upscale dari canvas 540p di HP DPR tinggi.
    Kualitas Rendah 1.25x, Normal 1.75x, Tinggi 2x (cap performa). */
-const HC_RENDER_SCALE = [1.25, 1.75, 2][(HC.prefs && HC.prefs.gfx && HC.prefs.gfx.quality) || 1] || 1.75;
+/* scan888 (Zulfan 19 Des 16:17 "klo layarnya berat pasti ada kayak
+   scan gtu"): HP lemah (realme C53) tidak sanggup canvas 1680x945
+   (skala 1.75) + ratusan tekstur — frame parsial/seam terlihat.
+   Deteksi perangkat lemah -> mode ringan otomatis skala 1.0
+   (960x540, piksel -67% dari 1.75); normal turun 1.75->1.5.
+   Kualitas Tinggi (2) pilihan eksplisit tetap dihormati. */
+const HC_LITE = (() => { try {
+  if (sessionStorage.getItem('hc-lite') === '1') return true;
+  const dm = navigator.deviceMemory || 0, hc = navigator.hardwareConcurrency || 8;
+  const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  const small = Math.min(screen.width || 9999, screen.height || 9999) <= 820;
+  return dm > 0 && dm <= 4 || hc <= 2 || (touch && small && dm > 0 && dm <= 6);
+} catch(e){ return false; } })();
+window.__hcLite = HC_LITE;
+const _hcQ = (HC.prefs && HC.prefs.gfx && HC.prefs.gfx.quality != null) ? HC.prefs.gfx.quality : 1;
+const HC_RENDER_SCALE = (HC_LITE && _hcQ < 2) ? 1 : ([1.25, 1.5, 2][_hcQ] || 1.5);
 window.__hcRenderScale = HC_RENDER_SCALE;
 
 function newSave(){
@@ -968,11 +1008,24 @@ function dedupeRelicEquipped(s){
   return changed;
 }
 function loadSave(){
+  const _raw891 = (() => { try { return localStorage.getItem(saveKey()); }
+    catch(e){ return null; } })();
+  const _corrupt891 = () => {
+    try {
+      if (_raw891 && !localStorage.getItem(saveKey() + '-corrupt-backup'))
+        localStorage.setItem(saveKey() + '-corrupt-backup', _raw891);
+    } catch(e){}
+    HC._saveCorruptNotice = HC.lang === 'id'
+      ? 'Save lama rusak/tidak terbaca. Salinan mentahnya disimpan sebagai backup lokal dan game mulai dari save baru — tidak ditimpa diam-diam.'
+      : 'Your old save was corrupt/unreadable. A raw backup was kept locally and the game started a new save — it was not silently overwritten.';
+    return null;
+  };
   try {
-    const raw = localStorage.getItem(saveKey());
+    const raw = _raw891;
     if (!raw) return null;
     const s = JSON.parse(raw);
-    if (!s || s.v !== 1 || !s.owned) return null;
+    if (!s || s.v !== 1 || !s.owned || typeof s.owned !== 'object'
+        || Array.isArray(s.owned)) return _corrupt891();
     { migrateSave(s); try { localStorage.setItem(saveKey(), JSON.stringify(s)); } catch(e){} } // v860 migrasi Beast/tutorial selalu jalan
     // v7.9.4 (Zulfan 09:39): jaminan gacha dihapus total — field pity
     // lama dibersihkan aman, progres lain utuh, chance murni rate.
@@ -1165,7 +1218,7 @@ function loadSave(){
     // D6: bersihkan duplikat relik dari save lama (sekali jalan per load).
     if (dedupeRelicEquipped(s)){ try { localStorage.setItem(saveKey(), JSON.stringify(s)); } catch(e){} }
     return s;
-  } catch(e){ return null; }
+  } catch(e){ return _corrupt891(); }
 }
 function persist(){
   try { localStorage.setItem(saveKey(), JSON.stringify(HC.save)); } catch(e){}
@@ -1729,6 +1782,16 @@ function tryEnterStage(s, stageId, opts){
   }
   // v5.7 dialogue cerita: intro chapter di stage prolog, dialogue pendek
   // sebelum mini-boss/boss, dialogue personal hero chapter. Skip tersedia.
+  if (!st.pre_dialogue && (st.boss || st.miniboss) && !(HC.save.cleared && HC.save.cleared[st.id]) && !opts.skipStory){
+    const _bn = st.name_en || ('Stage ' + st.id);
+    s.scene.start('Prologue', { nextStage: stageId, hard: !!opts.hard, storyOnly: true,
+      title: _bn, bg: stageBgKey(st) || 'bg/lobby', lines: [
+        { who:'narr', en:'The air turns cold. Something ancient guards ' + _bn + '.', id:'Udara berubah dingin. Sesuatu yang kuno menjaga ' + _bn + '.' },
+        { who:'hollowking', en:'Turn back, little party. The Hollow Crown does not forgive trespassers.', id:'Mundurlah, party kecil. Mahkota Hollow tidak memaafkan penyusup.' },
+        { who:'kael', en:'We did not come this far to turn back. Formation — ready!', id:'Kami tidak sejauh ini untuk mundur. Formasi — siap!' },
+      ] });
+    return true;
+  }
   if (st.pre_dialogue && st.pre_dialogue.length && !opts.skipStory){
     s.scene.start('Prologue', { nextStage: stageId, hard: !!opts.hard,
       storyOnly: true, lines: st.pre_dialogue,
@@ -4831,7 +4894,8 @@ function equippedSpirit(heroId){
 }
 
 /* ---- Awakening 0..6 + Imprint duplikat ---- */
-function awakeningLv(heroId){ return (HC.save.awakening && HC.save.awakening[heroId]) || 0; }
+function awakeningCap873(heroId){ return starCap(heroId); }
+function awakeningLv(heroId){ return Math.min(awakeningCap873(heroId), (HC.save.awakening && HC.save.awakening[heroId]) || 0); }
 function imprintLv(heroId){
   // v5.5: imprint eksplisit di save.imprint; save lama tanpa entri memakai
   // bond duplikat lama (maks 5) supaya bonus lama tidak hilang.
@@ -4853,8 +4917,8 @@ const DUP_FRAGMENTS = { N:5, R:8, SR:12, SSR:25, UR:50 };
    Cap Zulfan dipertahankan (UR5 SSR4 SR/R/N3) tapi bonus/star diskalakan
    rarity supaya total tidak timpang + fragmen pasca-cap diturunkan agar
    hero N/R yang sering duplikat tidak membanjiri ekonomi. */
-const STAR_CAP = { UR:5, SSR:4, SR:3, R:3, N:3 };
-const STAR_PCT = { UR:0.05, SSR:0.045, SR:0.04, R:0.035, N:0.03 };
+const STAR_CAP = { UR:10, SSR:8, SR:6, R:5, N:4 }; // v873 Awakening semua hero: UR B10, SSR B8
+const STAR_PCT = { UR:0.03, SSR:0.0325, SR:0.03, R:0.028, N:0.025 }; // total UR30% SSR26% SR18% R14% N10%
 function starCap(heroId){ const h=heroDef(heroId); return h ? (STAR_CAP[h.rarity]||3) : 3; }
 function starLv(heroId){ const o=HC.save.owned[heroId];
   return Math.max(0, Math.min(starCap(heroId), (o && o.star) || 0)); }
@@ -5212,7 +5276,7 @@ function powerBonusV49(heroId, st){
   if (typeof s1851_specDone === 'function' && s1851_specDone(heroId))
     for (const k of ['atk','hp','def']) out[k] += Math.round(st[k] * 0.03); // node talent spesialisasi
   const aw = awakeningLv(heroId);
-  if (aw) for (const k of ['hp','atk','def']) out[k] += Math.round(st[k] * 0.03 * aw);
+  if (aw) for (const k of ['hp','atk','def']) out[k] += Math.round(st[k] * 0.02 * aw);
   const star = starLv(heroId), hDef = heroDef(heroId);
   if (star && hDef){ const sp2=(STAR_PCT[hDef.rarity]||0.03)*star;
     out.atk += Math.round(st.atk*sp2); out.hp += Math.round(st.hp*sp2); }
@@ -5249,11 +5313,11 @@ const BANNERS_V49 = {
   hero:{ id:'hero', name_id:'Hero', name_en:'Hero', cost:30,
     rates:{ UR:0.0035, SSR:0.02, SR:0.10, R:0.3765, N:0.50 } }, // fix-1933 rate SSR/UR diturunkan
   gear:{ id:'gear', name_id:'Equipment', name_en:'Equipment', cost:20,
-    rates:{ UR:0.03, SSR:0.10, SR:0.22, R:0.35, N:0.30 } },
+    rates:{ UR:0.0035, SSR:0.02, SR:0.12, R:0.3565, N:0.50 } },
   exclusive:{ id:'exclusive', name_id:'Kartu Kekuatan', name_en:'Power Card', cost:25,
-    rates:{ UR:0.03, SSR:0.12, SR:0.25, R:0.35, N:0.25 } },
+    rates:{ UR:0.0035, SSR:0.02, SR:0.12, R:0.3565, N:0.50 } },
   spirit:{ id:'spirit', name_id:'Roh', name_en:'Spirit', cost:25,
-    rates:{ UR:0.03, SSR:0.12, SR:0.35, R:0.50, N:0 } },
+    rates:{ UR:0.0035, SSR:0.02, SR:0.15, R:0.8265, N:0 } },
   event847:{ id:'event847', name_id:'Event Dragon', name_en:'Dragon Event', cost:30,
     rates:{ UR:0.008, SSR:0.03, SR:0.10, R:0.39, N:0.472 } },
 };
@@ -6134,10 +6198,7 @@ const AudioMan = {
     this._hitAlt = (this._hitAlt % 3) + 1;
     this.sfx(scene, 'sfx-hit' + this._hitAlt, 0.6);
   },
-  VOICE_HEROES: ['kael','lyra','mira','ryn','elara','aldric','aurel','nyx','vex',
-    'seraphine','morvain','seren','dain','sella','ilya','corvin','sable','wren',
-    'maren','asha','baldric','vesper','isolde','malachar','cassian','aurelia',
-    'kaida','dorian','selene','theron','yuna','garrick','ember-guest'], // fix-v820 voice ult Ember
+  VOICE_HEROES: ["kael", "lyra", "mira", "ryn", "elara", "aldric", "aurel", "nyx", "seren", "vex", "dain", "sella", "bram", "nia", "tam", "kess", "fen", "odell", "yara", "gorren", "ilya", "corvin", "sable", "wren", "maren", "asha", "baldric", "vesper", "ansel", "brigid", "caspian", "delia", "emric", "farah", "gideon", "hester", "ivo", "juna", "kaspar", "liora", "marek", "nessa", "osric", "petra", "quinlan", "rowan", "sorcha", "tomas", "ulric", "vivian", "boro", "calla", "dov", "edie", "fenna", "greta", "hobb", "isla", "jory", "kip", "ada", "albie", "ash", "bess", "bryn", "cedric", "clem", "cora", "daphne", "dav", "dora", "eli", "elsie", "ezra", "faye", "finn", "gert", "gus", "hana", "hilda", "ibb", "ike", "jeb", "joy", "kara", "kit", "lena", "liam", "mabel", "milo", "ned", "nora", "orla", "owen", "per", "pip", "quinn", "rhea", "rosa", "sam", "silas", "tess", "tilda", "ulf", "uma", "vera", "vic", "walt", "willa", "yann", "seraphine", "morvain", "isolde", "malachar", "cassian", "aurelia", "kaida", "dorian", "selene", "theron", "yuna", "garrick", "rowena", "lucian", "odessa", "finnick", "marisol", "silvana", "hesper", "tobias", "nadia", "brunhild", "cyrus", "isolte", "ragnar", "vesna", "orlando", "petronel", "morgana", "dante", "althea", "kazimir", "hollis", "lilith", "cato", "sable2", "drake", "noor", "percy", "wren2", "marco", "hilda2", "falk", "sanna", "bjorn", "mabel2", "corin", "tamsin", "orfeo", "ignis", "clara", "viktor", "gemma", "harlan", "irina", "jago", "katya", "leon", "minerva", "nils", "ophelia", "pavel", "pippa", "imp", "sisterwren", "tomtit", "brine", "veil", "penny", "basil", "coral", "digger", "emberly", "frosty", "gravedigger", "skye", "kite", "ink", "ashling", "candle", "dusk", "dove", "stone", "umbra", "shell", "roadie", "ashen", "verse", "pasture", "wick", "ember-guest"], // voice883 ult semua 201 hero Kokoro Apache-2.0 tone beda tiap karakter
   voice(scene, heroId){
     // Karakter meneriakkan nama jurus ultimate-nya (Kokoro-82M natural, suara beda
     // per karakter). Hero tanpa voice (SR ke bawah) diam — rencana menyusul.
@@ -6272,48 +6333,44 @@ function uiDim(s, alpha){
    gerak satu arah, ease-out 200-300ms, hormati reduce motion).
    Fade kamera + sapuan garis emas duri + kilau ungu dari kiri. */
 function sceneEntrance(s){
+  /* scan888: sapuan garis emas diagonal + band gradien DIBUANG —
+     di HP lemah tween-nya patah-patah dan terlihat seperti garis
+     scan/seam membelah layar (kritik Zulfan 19 Des 16:16-16:17).
+     Transisi bersih: fade kamera singkat saja, tidak ada garis,
+     tidak ada dua panel bertumpuk selama transisi. */
   try {
     if (!s || !s.cameras || !s.cameras.main) return;
-    const W = SW(s), H = SH(s);
     const reduce = battlePref('reduceMotion', false);
-    s.cameras.main.fadeIn(reduce ? 120 : 280, 5, 3, 13);
-    if (reduce) return;
-    const g = s.add.graphics().setDepth(940).setName('scene-entrance');
-    const draw = (t) => {
-      g.clear();
-      const x = -W * 0.25 + t * W * 1.5;
-      g.fillGradientStyle(0x8b5cf6, 0x8b5cf6, 0x8b5cf6, 0x8b5cf6, 0, 0.16 * (1 - t), 0, 0.16 * (1 - t));
-      g.fillRect(x - W * 0.22, 0, W * 0.22, H);
-      g.lineStyle(2.5, 0xc9a24d, 0.85 * (1 - t));
-      g.lineBetween(x, 0, x - 46, H);
-      g.lineStyle(1, 0xe9d5ff, 0.6 * (1 - t));
-      g.lineBetween(x + 7, 0, x - 39, H);
-    };
-    const state = { t: 0 }; draw(0);
-    s.tweens.add({ targets: state, t: 1, duration: 460, ease: 'Cubic.easeOut',
-      onUpdate: () => draw(state.t), onComplete: () => g.destroy() });
+    s.cameras.main.fadeIn(reduce || window.__hcLite ? 80 : 150, 5, 3, 13);
   } catch(e){}
 }
 function uiSceneBg(s){
   // v5.7 palet premium dark fantasy: midnight navy/indigo + violet + teal,
   // aksen emas mahkota. Tanpa coklat pastel/muted beige (kritik Zulfan).
   const W = SW(s), H = SH(s), g = s.add.graphics();
-  g.fillGradientStyle(0x12151c, 0x100d16, 0x050407, 0x0a0810, 1);
+  // fix880 kontras: latar lokal terang terbaca SEBELUM scene-bg tiba
+  // (dulu nyaris hitam 0x050407 + veil 0.54-0.74 = teks tenggelam).
+  g.fillGradientStyle(0x2a3049, 0x232038, 0x14101f, 0x1a1428, 1);
   g.fillRect(0, 0, W, H);
-  g.fillGradientStyle(0x3a2a5e, 0x1c1428, 0x050407, 0x050407, 0.34, 0.26, 0, 0);
+  g.fillGradientStyle(0x5a4490, 0x33255c, 0x14101f, 0x14101f, 0.42, 0.32, 0, 0);
   g.fillRect(0, 0, W, H * 0.46);
   g.fillStyle(0x2dd4bf, 0.05); g.fillCircle(W * 0.88, H * 0.10, Math.max(W, H) * 0.30);
   g.fillStyle(0x8b5cf6, 0.07); g.fillCircle(W * 0.06, H * 0.86, Math.max(W, H) * 0.34);
   const BG_BY_SCENE = { Crown:'cathedral', Summon:'summon', Chapters:'adventure', HeroChapters:'adventure', Arena:'arena-bar', Guild:'guild', Shop:'shop', Quests:'quest', Bag:'bag', Equipment:'bag', Formation:'formation', Roster:'academy', HeroDetail:'academy', LiveOps:'announcement', Bond:'tavern', Bestiary:'academy', Craft:'shop', Spire:'arena', Hunt:'adventure', Expedition:'adventure', Talent:'settings', Labyrinth:'cathedral' };
   const bgName = BG_BY_SCENE[s.scene && s.scene.key] || 'academy';
+  // v872 kartu Spirit/Equipment/dll: nuansa dark fantasy saja,
+  // tanpa background gambar (bukan gambar bar Summon/scene lain)
+  if (['Spirit872','Equipment','Bag','Roster','Formation','HeroDetail','Talent','Craft'].includes(s.scene && s.scene.key)){
+    sceneEntrance(s); return g;
+  }
   if (s.textures && s.textures.exists('scene-bg-' + bgName)){
     const bgim = s.add.image(W/2, H/2, 'scene-bg-' + bgName);
-    bgim.setScale(Math.max(W/bgim.width, H/bgim.height)); bgim.setAlpha(0.80); bgim.setTint(0xb8bcc8); bgim.setName('scene-bg-' + bgName);
+    bgim.setScale(Math.max(W/bgim.width, H/bgim.height)); bgim.setAlpha(0.92); bgim.setTint(0xe8e4f2); bgim.setName('scene-bg-' + bgName);
     const veil = s.add.graphics().setName('scene-bg-veil');
-    veil.fillGradientStyle(0x0a0614, 0x0a0614, 0x05030d, 0x05030d, 0.54, 0.54, 0.74, 0.74);
+    veil.fillGradientStyle(0x14101f, 0x14101f, 0x0d0a18, 0x0d0a18, 0.30, 0.30, 0.46, 0.46); // fix880 veil ringan, panel lokal yang menjaga teks
     veil.fillRect(0, 0, W, H);
   } else {
-    if (s.textures && s.textures.exists('bg/hub')){ const bgim=s.add.image(W/2,H/2,'bg/hub'); bgim.setScale(Math.max(W/bgim.width,H/bgim.height)); bgim.setAlpha(0.10); bgim.setTint(0xc4b5fd); }
+    if (s.textures && s.textures.exists('bg/hub')){ const bgim=s.add.image(W/2,H/2,'bg/hub'); bgim.setScale(Math.max(W/bgim.width,H/bgim.height)); bgim.setAlpha(0.30); bgim.setTint(0xd8ccff); } // fix880 fallback terang sebelum bg scene tiba
     // Background scene on-demand (bukan 14 file di unduhan latar):
     // antre sekali, gambar ulang scene ini saat tiba.
     try {
@@ -6322,7 +6379,7 @@ function uiSceneBg(s){
       if (s.load && !HC._imgQueued.has(key)){
         HC._imgQueued.add(key);
         s.load.image(key, 'assets/scene-bg-v74/' + bgName + '.webp?v=74');
-        s.load.once('complete', () => { if (s.scene && s.scene.isActive()) s.scene.restart(s.scene.settings.data || {}); });
+        s.load.once('complete', () => { if (s.scene && s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {}); }); // scan893 KRITIS: bg tiba jangan restart battle
         if (!s.load.isLoading()) s.load.start();
       }
     } catch(e){}
@@ -6353,19 +6410,70 @@ function nsInsets(w, h, fracX, fracY, maxX, maxY){
   const tb = Math.round(Math.max(3, Math.min(maxY, h * fracY, h * 0.36)));
   return [lr, lr, tb, tb];
 }
+/* fix880: peta path SEMUA prefiks ikon + forceCriticalImage (cabut dari
+   antrean deferred Boot). Dulu hanya icon872/item2/icon2 yang diantre,
+   sisanya (spirit2/emoji/gear/crown/icon-) polling 48 dtk menunggu
+   unduhan latar -> ikon Game Modes Hunt/Labyrinth/Rest/Thorn Court
+   kosong di screenshot. Sekarang ikon scene aktif selalu prioritas. */
+function iconPath880(key){
+  if (!key) return null;
+  const pre = [
+    ['icon872-', 'assets/icons-v872/'], ['item2-', 'assets/items-v72/'],
+    ['spirit2-', 'assets/items-v72/'], ['emoji-', 'assets/emoji-icons/'],
+    ['gearskill-', 'assets/gear-skill-884/'], ['qol885-', 'assets/qol-885/'], ['crown886-', 'assets/crown-886/'], ['gear-', 'assets/gear-v72/'], ['relic-', 'assets/relic-icons/'],
+    ['crown-seal-', 'assets/crown-seals/seal-'],
+    ['crown868-', 'assets/crown-icons-868/'],
+    ['crown-ember-', 'assets/crown-ember/ember-'],
+    ['crown-', 'assets/crown-icons/'],
+  ];
+  for (const [pfx, dir] of pre)
+    if (key.indexOf(pfx) === 0) return dir + key.slice(pfx.length) + '.webp?v=880';
+  if (key.indexOf('icon2-') === 0)
+    return 'assets/icons-v72/' + (key === 'icon2-settings' ? 'settings-gear' : key.slice(6)) + '.webp?v=880';
+  if (key.indexOf('district-') === 0)
+    return 'assets/district/' + key.slice(9) + '.webp?v=880';
+  const ICON880 = { crown:'gear-v72/thorn-crown', sword:'gear-v72/crownblade',
+    shield:'gear-v72/hollow-aegis', helm:'gear-v72/crown-helm',
+    chest:'items-v72/chest', bag:'items-v72/chest', spirit:'items-v72/spirit-essence',
+    quest:'icons-v72/quest', shop:'icons-v72/shop', arena:'icons-v72/arena',
+    guild:'icons-v72/guild', energy:'icons-v72/energy', mail:'icons-v72/mail',
+    menu:'icons-v72/formation', gear:'icons-v72/equipment', summon:'icons-v72/summon',
+    potion:'items-v72/potion', ether:'items-v72/ether', feather:'items-v72/feather',
+    heal:'items-v72/elixir', heart:'items-v72/elixir', star:'items-v72/awaken-stone',
+    tome:'items-v72/tome', scroll:'items-v72/skill-book', coin:'icons-v72/gold',
+    gold:'icons-v72/gold', gems:'icons-v72/diamond', map:'icons-v72/adventure',
+    party:'icons-v72/hero', settings:'icons-v72/settings-gear', hollow:'items-v72/hollow-dragon' }; // qc883 icon-hollow path
+  if (key.indexOf('icon-') === 0 && ICON880[key.slice(5)])
+    return 'assets/' + ICON880[key.slice(5)] + '.webp?v=880';
+  return null;
+}
 function queueIcon860(scene, key, onReady){
   if (!key || scene.textures.exists(key)){ if (onReady) onReady(); return; }
-  const p = key.indexOf('item2-') === 0 ? 'assets/items-v72/' + key.slice(6) + '.webp?v=860'
-    : key.indexOf('icon2-') === 0 ? 'assets/icons-v72/' + key.slice(6) + '.webp?v=860' : null;
-  if (p && queueImageOnce(scene, key, p)){
-    scene.load.once('complete', () => { if (scene.textures.exists(key) && onReady) onReady(); });
-    if (!scene.load.isLoading()) scene.load.start();
-  } else {
-    let t = 0; const poll = setInterval(() => {
-      if (++t > 120){ clearInterval(poll); return; }
-      if (scene.textures.exists(key)){ clearInterval(poll); if (onReady) onReady(); }
-    }, 400);
+  HC._iconQueue885 = HC._iconQueue885 || new Set(); // scan885 audit dedupe antre ikon
+  if (HC._iconQueue885.has(key)){
+    let t2 = 0; const poll2 = setInterval(() => {
+      if (++t2 > 150 || scene.textures.exists(key)){ clearInterval(poll2);
+        if (scene.textures.exists(key) && onReady) onReady(); } }, 300);
+    return;
   }
+  HC._iconQueue885.add(key);
+  const clear885 = () => HC._iconQueue885.delete(key);
+  try { scene.load.once('filecomplete-image-' + key, clear885);
+    scene.load.once('loaderror', clear885); } catch(e){}
+  setTimeout(clear885, 20000);
+  const p = iconPath880(key);
+  let done880 = false;
+  const fire880 = () => { if (!done880 && scene.textures.exists(key)){
+    done880 = true; if (onReady) onReady(); } };
+  if (p && typeof forceCriticalImage === 'function'){
+    forceCriticalImage(scene, key, p);
+    try { scene.load.once('filecomplete-image-' + key, fire880); } catch(e){}
+    if (scene.load && !scene.load.isLoading()) scene.load.start();
+  }
+  let t = 0; const poll = setInterval(() => {
+    if (done880 || ++t > 150){ clearInterval(poll); return; }
+    if (scene.textures.exists(key)){ clearInterval(poll); fire880(); }
+  }, 300);
 }
 function uiPanel(s, x, y, w, h, fill, alpha){
   // Panel dark fantasy premium generate tool (Zulfan 17 Des 07:44):
@@ -6377,7 +6485,7 @@ function uiPanel(s, x, y, w, h, fill, alpha){
     const c = s.add.container(x, y); c.setName('ui-panel'); c.setSize(w, h);
     const sh = s.add.graphics();
     sh.fillStyle(0x000000, 0.45); sh.fillRoundedRect(2, 5, w, h, 12);
-    sh.fillStyle(fill != null && fill !== 0x12151c && fill !== 0x100d16 ? fill : 0x14101e, Math.min(0.96, a + 0.02));
+    sh.fillStyle(fill != null && fill !== 0x12151c && fill !== 0x100d16 ? fill : 0x232a42, Math.min(0.96, a + 0.02)); // fix880 panel lokal lebih terang
     sh.fillRoundedRect(0, 0, w, h, 12);
     // Nine-slice: filigree sudut tidak gepeng di baris lebar/pendek.
     const _ns = nsInsets(w, h, 0.16, 0.20, 64, 48);
@@ -6395,7 +6503,7 @@ function uiPanel(s, x, y, w, h, fill, alpha){
   g.fillStyle(0x000000, 0.42); g.fillRoundedRect(0, 4, w, h, 14);
   if (fill != null && fill !== 0x12151c && fill !== 0x100d16)
     g.fillStyle(fill, a);
-  else g.fillGradientStyle(0x232833, 0x171b24, 0x0b0d12, 0x080a0e, a);
+  else g.fillGradientStyle(0x333d5c, 0x272f4a, 0x1a2036, 0x161c2e, a); // fix880
   g.fillRoundedRect(0, 0, w, h, 14);
   g.lineStyle(1.4, 0xc9a24d, 0.72); g.strokeRoundedRect(0.7, 0.7, w - 1.4, h - 1.4, 14);
   return g;
@@ -6430,7 +6538,8 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
       s._barTexQueue.add(bgKey);
       s.load.image(bgKey, path);
       s.load.once('complete', () => {
-        if (s.scene.isActive()) s.scene.restart(s.scene.settings.data || {});
+        // scan893: jangan restart Battle (auto battle ke-reset); tekstur dipakai kunjungan berikut
+        if (s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {});
       });
       if (!s.load.isLoading()) s.load.start();
     }
@@ -6471,7 +6580,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
       const qk = 'enemyv57-' + bossId;
       if (queueImageOnce(s, qk, 'assets/enemies-v57/' + bossId + '.webp?v=807')){
         s.load.once('complete', () => {
-          if (s.scene.isActive()) s.scene.restart(s.scene.settings.data || {});
+          if (s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {});
         });
         if (!s.load.isLoading()) s.load.start();
       }
@@ -6487,7 +6596,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
         'boss-giant-frost':'assets/boss-giant-v2/frost-queen.webp?v=804' }[giantKey];
       if (queueImageOnce(s, giantKey, gpath)){
         s.load.once('complete', () => {
-          if (s.scene.isActive()) s.scene.restart(s.scene.settings.data || {});
+          if (s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {});
         });
         if (!s.load.isLoading()) s.load.start();
       } else if (!s._barTexPoll){
@@ -6497,7 +6606,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
         const _bp = s.time.addEvent({ delay: 500, repeat: 24, callback: () => {
           if (!s.scene.isActive()){ _bp.remove(); return; }
           if (s.textures.exists(giantKey)){ _bp.remove();
-            s.scene.restart(s.scene.settings.data || {}); }
+            if (s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {}); }
           else if (++_bt > 24) _bp.remove();
         } });
       }
@@ -6511,7 +6620,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
       if (queueImageOnce(s, 'boss-hood-bust',
           'assets/boss-giant-v2/hollow-hood-bust.webp?v=811')){
         s.load.once('complete', () => {
-          if (s.scene.isActive()) s.scene.restart(s.scene.settings.data || {});
+          if (s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {});
         });
         if (!s.load.isLoading()) s.load.start();
       }
@@ -6522,7 +6631,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
       // boss ch4+ v57 rusak: antre figur base cut/sprites pengganti
       if (queueImageOnce(s, key, 'assets/sprites-v40/' + key + '.webp')){
         s.load.once('complete', () => {
-          if (s.scene.isActive()) s.scene.restart(s.scene.settings.data || {});
+          if (s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {});
         });
         if (!s.load.isLoading()) s.load.start();
       }
@@ -6647,7 +6756,7 @@ function stageBarTap(s, x, y, w, h, cb, name){
   let dx = 0, dy = 0, dt = 0;
   zone.on('pointerdown', (ptr) => { dx = ptr.x; dy = ptr.y; dt = s.time.now; });
   zone.on('pointerup', (ptr) => {
-    if (Math.hypot(ptr.x - dx, ptr.y - dy) < 14 && s.time.now - dt < 700) cb();
+    if (Math.hypot(ptr.x - dx, ptr.y - dy) < 14 && s.time.now - dt < 2500) cb();
   });
   return zone;
 }
@@ -6908,7 +7017,7 @@ function rigPlay(fig, anim, loop){
    gerak <=16px logis + <=700ms; drag melewati ambang menekan klik
    sampai pointerup + 400ms. Zona baris/kartu wajib hcTap (release),
    bukan pointerdown. */
-const HC_TAP_MAX_MOVE = 16, HC_TAP_MAX_MS = 700, HC_SCROLL_START = 14;
+const HC_TAP_MAX_MOVE = 16, HC_TAP_MAX_MS = 2500, HC_SCROLL_START = 14; // v874 tap sah di HP lag jangan ditolak
 function hcPtr(ptr){ return { x: ptr.x / HC_RENDER_SCALE, y: ptr.y / HC_RENDER_SCALE }; }
 function hcDragGuard(scene){
   if (!scene || scene._hcDragGuard || !scene.input) return;
@@ -7201,16 +7310,16 @@ function uiIconBtn(s, x, y, label, cb, size){
   return c;
 }
 function uiToast(s, msg){
-  const w = Math.min(SW(s) - 40, 520);
-  const c = s.add.container(SW(s)/2, 70).setDepth(900);
+  const w = Math.min(SW(s) - 40, 460);
+  const c = s.add.container(SW(s)/2, SH(s) - 104).setDepth(900); // scan885 audit: toast bawah, judul/tab panel tidak tertutup
   const g = s.add.graphics();
   g.fillStyle(0x000000, 0.35); g.fillRoundedRect(-w/2, -18, w, 44, 22);
   g.fillStyle(0x12151c, 0.96); g.fillRoundedRect(-w/2, -22, w, 44, 22);
   const t = uiText(s, 0, 0, msg, 16, COLORS.text,
     { fontFamily: 'Cinzel, Georgia, serif', wordWrap: { width: w - 24 }, align: 'center', origin: 0.5 });
   c.add([g, t]);
-  s.tweens.add({ targets: c, y: 84, duration: 250, ease: 'Back.easeOut' });
-  s.time.delayedCall(2200, () => s.tweens.add({ targets: c, alpha: 0, y: 60, duration: 300,
+  s.tweens.add({ targets: c, y: SH(s) - 118, duration: 250, ease: 'Back.easeOut' });
+  s.time.delayedCall(2200, () => s.tweens.add({ targets: c, alpha: 0, y: SH(s) - 96, duration: 300,
     onComplete: () => c.destroy() }));
   return c;
 }
@@ -7259,7 +7368,8 @@ function uiTopBar(s, opts){
   const maxLvl = HC.save ? Math.max(1, ...Object.values(HC.save.owned || {}).map(v => v.lvl || 1)) : 1;
   if (s.textures.exists(portraitKey(party0))){
     const av = s.add.image(27, 27, portraitKey(party0));
-    av.setScale(38 / av.width);
+    if (av.height > av.width) av.setCrop(0, (av.height - av.width) / 2, av.width, av.width);
+    av.setScale(38 / av.width); // fix880 avatar utuh di dalam topbar
     const ring = s.add.graphics();
     const lvBg = s.add.graphics();
     lvBg.fillStyle(0xd4af37, 1); lvBg.fillRoundedRect(28, 33, 26, 15, 7);
@@ -7287,7 +7397,14 @@ function uiTopBar(s, opts){
       ? (_sd._fromData || {}) : (o.backData || {});
     const _goBack = () => {
       AudioMan.sfx(s, 'sfx-click');
-      if (o.onBack) o.onBack(); else s.scene.start(_dest, _destData);
+      if (o.onBack) { o.onBack(); return; }
+      // v873 Back berurutan navigation stack pemanggil, bukan lobby.
+      const stack = HC._navStack873 || [];
+      while (stack.length && stack[stack.length-1].to !== s.scene.key) stack.pop();
+      const top = stack.pop();
+      if (top && top.from && top.from !== s.scene.key)
+        s.scene.start(top.from, Object.assign({}, top.fromData || {}, { _back873:true }));
+      else s.scene.start(_dest, Object.assign({}, _destData, { _back873:true }));
     };
     HC._back860 = { scene: s.scene.key, go: _goBack, dest: _dest };
     s._back860 = _goBack;
@@ -7753,11 +7870,7 @@ function menuLockOverlay(scene, x, y, w, h, group){
     { fontFamily: FONT_BODY, fontSize: w < 90 ? '9.5px' : '11px', fontStyle: 'bold',
       color: '#cfc8ee', align: 'center', wordWrap: { width: w - 8 } }).setOrigin(0.5);
   t.setShadow(0, 1, '#000', 4, true, true);
-  const hit = scene.add.rectangle(0, 0, w, h, 0xffffff, 0).setInteractive();
-  hcTap(hit, () => uiToast(scene, HC.lang === 'id'
-    ? 'Download in progress \u2014 menu ini terbuka sendiri saat asetnya siap.'
-    : 'Download in progress \u2014 this menu unlocks when its assets arrive.'));
-  c.add([g, t, hit]);
+  c.add([g, t]); // v872 overlay visual saja, klik tembus ke bar di bawahnya
   return c;
 }
 
@@ -7808,19 +7921,13 @@ class BootScene extends Phaser.Scene {
     // v4.9 aset poster full-bleed dimuat paling awal: latar, logo, hero
     this.load.image('bg/titleBg', 'assets/sprites-v40/lobby-bg.webp?v=59');
     this.load.image('bg/logo', 'assets/bg/logo-lockup-v792.webp?v=792');
-    for (const n of ['mode-planner','mode-studio','mode-reforge','mode-replay','mode-seeddaily','mode-tactics','mode-mailbox','mode-wardrobe','mode-tower3','mode-forgequeue','mode-ugc','mode-gate','mode-kitchen','mode-ember','mode-chess'])
-      this.load.image('crown-' + n, 'assets/crown-icons/' + n + '.webp?v=810');
-    for (const n of ['hero','boss','bg','skin']) this.load.image('crown-ember-' + n, 'assets/crown-ember/ember-' + n + '.webp?v=810');
+    // fix880 ikon Crown mode/ember TIDAK di Boot (scene Crown antre
+    // on-demand sendiri); boot hanya aset Title/Hub aktif.
     // fix-sisa-lobby: rig hero lobby diantre PALING DEPAN Boot (sebelum
     // dyn/pose/ikon/seal) supaya skeleton+page-nya decode duluan dan
     // figur rig siap begitu Hub create, bukan fallback statis lama.
-    try{ const _pf0=JSON.parse(localStorage.getItem('hollow-crown-rebuild-prefs-v1')||'{}');
-      const _sv0=JSON.parse(localStorage.getItem('hollow-crown-rebuild-save-v1')||'{}');
-      const _lid0=_pf0.lobbyHero || ((_sv0.party)||[])[0];
-      if(_lid0 && FRONT_RIG_HEROES.includes(_lid0)) queueRigFront(this, _lid0);
-      else if(_lid0) queueRigHero(this, _lid0);
-    }catch(e){}
-    for (const id of MAIN_HEROES) this.load.image('dyn-' + id, 'assets/sprites-v40/dyn-' + id + '.webp?v=59');
+    // fix880 rig lobby nonaktif di create, jangan unduh page-nya di Boot.
+    // fix880 dyn-* hero detail on-demand, bukan Boot.
     // audit 16 Des: pose hero lobby + avatar chibi aset INTI (lobby
     // tidak boleh kosong menunggu antrean deferred).
     for (const id of [...MAIN_HEROES, 'elara', 'kazimir', 'fenna', 'katya', 'ember-guest'])
@@ -7861,7 +7968,10 @@ class BootScene extends Phaser.Scene {
     // background, ikon menu, keepsake, bg battle/teater tampil detik
     // pertama; sisanya deferred/on-demand, menu tidak terkunci lama.
     this.load.image('bg/lobby', 'assets/sprites-v40/lobby-bar-v70-landscape.webp?v=70');
-    this.load.image('bg/hub', 'assets/sprites-v40/lobby-bar-v70-landscape.webp?v=70');
+    this.load.once('filecomplete-image-bg/lobby', () => { // fix880 alias, satu unduhan
+      if (!this.textures.exists('bg/hub'))
+        this.textures.addImage('bg/hub', this.textures.get('bg/lobby').getSourceImage());
+    });
     // bg battle/teater + peta Chapters: preload scene masing-masing
     // (on-demand), bukan Boot — Title/Hub tidak menunggu file itu.
     for (const n of ['adventure','summon','arena','guild','shop','quest','mail','hero','formation','equipment','background','swap','diamond','gold','energy'])
@@ -7878,8 +7988,7 @@ class BootScene extends Phaser.Scene {
     this.load.image('ui-panel-frame', 'assets/ui-darkfantasy/panel-frame.webp?v=796');
     for (const n of ['star','star-empty','check','cross'])
       this.load.image('ui-icon-' + n, 'assets/ui-darkfantasy/icon-' + n + '.webp?v=800');
-    for (const n of ['seal-crown','seal-rose','seal-key','seal-lantern','seal-cup','seal-sun','seal-moon','seal-wing','seal-hourglass','seal-quill','seal-shield','seal-goblet'])
-      this.load.image('crown-' + n, 'assets/crown-seals/' + n + '.webp?v=798');
+    this.load.image('crown-seal-crown', 'assets/crown-seals/seal-crown.webp?v=798'); // fix880 seal lain on-demand
     try{ const _sv=JSON.parse(localStorage.getItem('hollow-crown-rebuild-save-v1')||'{}');
       const _pf=JSON.parse(localStorage.getItem('hollow-crown-rebuild-prefs-v1')||'{}');
       const _ids=[...new Set([_pf.lobbyHero, ...((_sv.party)||[])].filter(Boolean))].slice(0,6);
@@ -7918,7 +8027,7 @@ class BootScene extends Phaser.Scene {
       if(HC._imgQueued.has(k) && !HC._queueOnceIntent) return this.load;
       HC._deferredQueued.add(k); HC._imgQueued.add(k); return _img(k,u); };
     HC.deferredStarted = true;
-    this.load.maxParallelDownloads = 3; // v5.3: HP kentang — decode tekstur jangan berebut main thread dgn klik
+    this.load.maxParallelDownloads = 2; // fix880 konkurensi dibatasi, decode tidak berebut main thread
     this.load.off('progress');
     HC.dl = { pct: 0, phase: 1, done: false };
     this.load.on('progress', (pr) => { HC.dl.pct = Math.max(HC.dl.pct, pr * 65); });
@@ -7949,13 +8058,13 @@ class BootScene extends Phaser.Scene {
         HC.dl.phase = 2; HC.dl.pct = Math.max(HC.dl.pct, 65);
         this.load.off('progress');
         this.load.on('progress', (pr) => { HC.dl.pct = Math.max(HC.dl.pct, 65 + pr * 35); });
-        this.load.maxParallelDownloads = 2;
+        this.load.maxParallelDownloads = 1; // fix880 fase2 satu-satu
         // v7.9.6: 200 art kartu penuh TIDAK lagi dimuat di latar (berat
         // di HP). Grid Party lazy-load thumbnail area terlihat saja;
         // art penuh dimuat on-demand di Summon/Detail hero terpilih.
         // v6.3 gambar skill asli tiap hero (200x2 di aset; dimuat untuk
         // hero owned saja supaya loading ringan di HP)
-        const ownedIds = (HC.save && HC.save.owned) ? Object.keys(HC.save.owned) : ROSTER_IDS.slice(0, 4);
+        const ownedIds = [...new Set([...(HC.save.party || []), ...formationSlots().filter(Boolean)])]; // fix880 skill/figur latar hanya party, hero lain on-demand battle/roster
         for (const id of ownedIds) for (let i = 0; i < 2; i++)
           if (!this.textures.exists(skillIconKey(id, i)))
             this.load.image(skillIconKey(id, i), 'assets/skill-icons/' + (variantBase847(id) || id) + '-' + i + '.webp?v=797');
@@ -7993,11 +8102,12 @@ class BootScene extends Phaser.Scene {
     // v5.2: meja bundar lukisan di foreground tengah (pusat lingkaran hero),
     // background landscape + portrait terpisah + overlay meja untuk depth
     // (hero belakang di belakang meja, hero depan di depan meja).
-    this.load.image('bg/lobby', 'assets/sprites-v40/lobby-bar-v70-landscape.webp?v=70');
+    if (!this.textures.exists('bg/lobby'))
+      this.load.image('bg/lobby', 'assets/sprites-v40/lobby-bar-v70-landscape.webp?v=70');
     this.load.image('lobby-table-land', 'assets/sprites-v40/lobby-table-v70-landscape.webp?v=70');
     this.load.image('lobby-bar-counter-land', 'assets/sprites-v40/lobby-bar-counter-v70-landscape.webp?v=70');
     this.load.image('lobby-mug', 'assets/sprites-v40/mug-v70.webp?v=70');
-    this.load.image('bg/hub', 'assets/sprites-v40/lobby-bar-v70-landscape.webp?v=70');
+    // fix880 bg/hub alias dari bg/lobby di Boot.
     // v4.3 aset kursi+meja lukisan anime fantasy (generate + rembg u2netp)
     this.load.image('lobby-chair-side', 'assets/sprites-v40/lobby-chair-side.webp');
     // v7.2 ikon premium painted (tool generate gambar, tema dark fantasy)
@@ -8015,19 +8125,17 @@ class BootScene extends Phaser.Scene {
     // dark fantasy + rembg u2netp, Zulfan 17 Des 01:54: emoji dilarang,
     // semua ikon dari tool, bukan editan sendiri)
     for (const n of ['thornwood','ember-coal','frost-crystal','void-shard','dawn-ore','lock','energy','hunt','labyrinth','potion','ether','feather','gold-coins','chest','compass','horn'])
-      this.load.image('emoji-' + n, 'assets/emoji-icons/' + n + '.webp?v=796');
+      queueImageOnce(this, 'emoji-' + n, 'assets/emoji-icons/' + n + '.webp?v=796'); // scan893 anti Texture key already in use
     for (const n of ['tome','skill-book','gear-stone','relic-shard','spirit-essence','exclusive-shard','potion','elixir','ether','feather','arena-ticket','chest','fragment','awaken-stone','power-charm','exclusive-card'])
-      this.load.image('item2-' + n, 'assets/items-v72/' + n + '.webp?v=797');
+      queueImageOnce(this, 'item2-' + n, 'assets/items-v72/' + n + '.webp?v=797'); // scan893 anti duplikat
     // v7.7 voucher premium: gambar voucher premium asli (generate tool)
-    this.load.image('item2-voucher-premium', 'assets/items-v77/voucher-premium.webp?v=797');
+    queueImageOnce(this, 'item2-voucher-premium', 'assets/items-v77/voucher-premium.webp?v=797'); // qc882 anti duplikat texture
     // v7.7 macam-macam equipment di bar summon: dimuat antrean awal
     // shopkeeper + spire-bg on-demand di scene masing-masing.
     for (const n of ['seal-crown','seal-rose','seal-key','seal-lantern','seal-cup','seal-sun','seal-moon','seal-wing','seal-hourglass','seal-quill','seal-shield','seal-goblet'])
-      this.load.image('crown-' + n, 'assets/crown-seals/' + n + '.webp?v=798');
-    for (const n of ['intent-attack','intent-guard','intent-buff','intent-debuff','intent-ult','intent-delay','intent-heal','intent-seal','mode-labyrinth','mode-guildwar','mode-draftban','mode-lotto','mode-raid','mode-planner','mode-studio','mode-reforge','mode-replay','mode-seeddaily','mode-tactics','mode-mailbox','mode-wardrobe','mode-tower3','mode-forgequeue','mode-ugc','mode-gate','mode-kitchen','mode-ember','mode-chess'])
-      this.load.image('crown-' + n, 'assets/crown-icons/' + n + '.webp?v=801');
-    // boss raksasa on-demand (preload Battle / node Chapters).
-    for (const n of ['hero','boss','bg','skin']) this.load.image('crown-ember-' + n, 'assets/crown-ember/ember-' + n + '.webp?v=810');
+      queueImageOnce(this, 'crown-' + n, 'assets/crown-seals/' + n + '.webp?v=798'); // scan893 anti duplikat
+    // fix880 ikon Crown intent/mode/ember on-demand di scene Crown
+    // (queueIcon860 force), tidak diantre semua di latar.
     // fix-1918: ikon equipment per item/jenis (42), bukan fallback sama semua
     for (const n of ['rusty-sword','thorn-dagger','ember-blade','dawnbrand','ember-axe','worn-blade','cracked-bow','soldiers-sword','hunters-bow','knights-blade','storm-bow','dawnfang','skyreaver','crownblade','voidbow','padded-armor','dawn-plate','thorn-crown','hollow-aegis','gale-cloak','thorn-mail','dawn-shield','cloth-vest','leather-guard','iron-plate','chain-vest','guardian-plate','mithril-mail','aegis-of-dawn','dragonscale','crownplate','voidweave','cloth-cap','iron-helm','knight-helm','crown-helm','halo-circlet','lucky-charm','ember-charm','swift-charm','dawn-charm','hollow-charm'])
       this.load.image('gear-' + n, 'assets/gear-v72/' + n + '.webp?v=817');
@@ -8092,8 +8200,12 @@ class BootScene extends Phaser.Scene {
     // --- semua potret roster (110) ---
     const ROSTER = ROSTER_IDS = ["kael", "lyra", "mira", "ryn", "elara", "aldric", "aurel", "nyx", "seren", "vex", "dain", "sella", "bram", "nia", "tam", "kess", "fen", "odell", "yara", "gorren", "ilya", "corvin", "sable", "wren", "maren", "asha", "baldric", "vesper", "ansel", "brigid", "caspian", "delia", "emric", "farah", "gideon", "hester", "ivo", "juna", "kaspar", "liora", "marek", "nessa", "osric", "petra", "quinlan", "rowan", "sorcha", "tomas", "ulric", "vivian", "boro", "calla", "dov", "edie", "fenna", "greta", "hobb", "isla", "jory", "kip", "ada", "albie", "ash", "bess", "bryn", "cedric", "clem", "cora", "daphne", "dav", "dora", "eli", "elsie", "ezra", "faye", "finn", "gert", "gus", "hana", "hilda", "ibb", "ike", "jeb", "joy", "kara", "kit", "lena", "liam", "mabel", "milo", "ned", "nora", "orla", "owen", "per", "pip", "quinn", "rhea", "rosa", "sam", "silas", "tess", "tilda", "ulf", "uma", "vera", "vic", "walt", "willa", "yann", "seraphine", "morvain", "isolde", "malachar", "cassian", "aurelia", "kaida", "dorian", "selene", "theron", "yuna", "garrick", "rowena", "lucian", "odessa", "finnick", "marisol", "silvana", "hesper", "tobias", "nadia", "brunhild", "cyrus", "isolte", "ragnar", "vesna", "orlando", "petronel", "morgana", "dante", "althea", "kazimir", "hollis", "lilith", "cato", "sable2", "drake", "noor", "percy", "wren2", "marco", "hilda2", "falk", "sanna", "bjorn", "mabel2", "corin", "tamsin", "orfeo", "ignis", "clara", "viktor", "gemma", "harlan", "irina", "jago", "katya", "leon", "minerva", "nils", "ophelia", "pavel", "pippa", "imp", "sisterwren", "tomtit", "brine", "veil", "penny", "basil", "coral", "digger", "emberly", "frosty", "gravedigger", "skye", "kite", "ink", "ashling", "candle", "dusk", "dove", "stone", "umbra", "shell", "roadie", "ashen", "verse", "pasture", "wick", "ember-guest"];
     // Revisi 17 Des: potret hanya hero owned (dulu 200 sekaligus).
-    for (const id of ROSTER){
-      if (HC.save.owned[id] && !this.textures.exists(portraitKey(id)))
+    // fix880 potret latar hanya party+lobby+utama; roster lain lazy
+    // thumbnail/queueHeroArt860 saat tampil.
+    for (const id of [...new Set([...(HC.save.party || []),
+        ...formationSlots().filter(Boolean),
+        (HC.prefs && HC.prefs.lobbyHero), ...MAIN_HEROES].filter(Boolean))]){
+      if (!this.textures.exists(portraitKey(id)))
         this.load.image(portraitKey(id), portraitPath(id));
     }
     // --- sfx + musik (paling akhir, paling besar) ---
@@ -8101,7 +8213,12 @@ class BootScene extends Phaser.Scene {
     this.load.start();
   }
   create(){
-    HC.heroes = this.cache.json.get('heroes').heroes;
+    const _heroesJson = this.cache.json.get('heroes');
+    if (!_heroesJson || !Array.isArray(_heroesJson.heroes) || !this.cache.json.get('tuning')){
+      if (window.__hcFail) window.__hcFail('Data game gagal dimuat. Periksa koneksi, lalu coba lagi.');
+      return;
+    }
+    HC.heroes = _heroesJson.heroes;
     injectVariantHeroes847(); // v847 skin -> hero varian event
     try { HC.lore = (this.cache.json.get('lore') || {}).lore || {}; } catch(e){ HC.lore = {}; }
     try { HC.world = this.cache.json.get('world') || null; } catch(e){ HC.world = null; }
@@ -8194,21 +8311,50 @@ class BootScene extends Phaser.Scene {
     g.destroy();
     // pastikan font Cinzel siap sebelum Title (fallback 1,2 dtk)
     const fontReady = (document.fonts && document.fonts.load)
-      ? Promise.race([Promise.all(['Cinzel', 'Cinzel Decorative', 'Alegreya Sans', 'Grenze Gotisch',
-          'New Rocker', 'Metal Mania', 'Pirata One', 'Macondo', 'Marcellus', 'Almendra Display',
-          'Metamorphous','Uncial Antiqua','MedievalSharp','IM Fell English SC','Fondamento','Eagle Lake','Kings','Trade Winds','Caesar Dressing','Astloch','Fruktur','Texturina','Viaoda Libre','Bigelow Rules','Kotta One','Jacquarda Bastarda 9','Ribeye Marrow'].map(f => document.fonts.load('700 32px "' + f + '"').catch(() => null))),
+      // fix880 font boot hanya inti UI; font nama ultimate per hero
+      // dimuat on-demand di battle (prewarmUltBakes), bukan 27 file di boot.
+      ? Promise.race([Promise.all(['Cinzel', 'Cinzel Decorative', 'Alegreya Sans', 'Grenze Gotisch'].map(f => document.fonts.load('700 32px "' + f + '"').catch(() => null))),
         new Promise(r => setTimeout(r, 1200))])
       : Promise.resolve();
     // Antrean latar belakang jalan sekarang; Title diluncurkan (bukan
     // start) supaya Boot tetap hidup sebagai tuan rumah loader-nya.
-    this.loadDeferred();
+    // fix880 unduhan latar ditunda: Title/Hub tampil dulu, antrean
+    // mulai 2,5 dtk sesudahnya dan PAUSE selama Battle/tab tersembunyi
+    // (prioritas scene aktif, FPS battle tidak runtuh oleh decode).
+    HC._deferredPause880 = () => {
+      try {
+        const act = this.scene.manager.getScenes(true)
+          .filter(x => x.scene.key !== 'Boot')[0];
+        const shouldPause = document.hidden || (act && act.scene.key === 'Battle');
+        // LoaderPlugin Phaser tidak punya pause(): konkurensi 0 =
+        // file baru tidak mulai, yang sedang jalan selesai sendiri.
+        if (shouldPause){
+          if (this.load.maxParallelDownloads > 0)
+            HC._dlConc880 = this.load.maxParallelDownloads;
+          this.load.maxParallelDownloads = 0;
+        } else if (this.load.maxParallelDownloads === 0){
+          this.load.maxParallelDownloads = HC._dlConc880 || 2;
+          if (this.load.isLoading() && this.load.checkLoadQueue)
+            this.load.checkLoadQueue();
+        }
+      } catch(e){}
+    };
+    if (!HC._deferredWatch880){
+      HC._deferredWatch880 = setInterval(() => {
+        if (HC.assetsReady){ clearInterval(HC._deferredWatch880); return; }
+        if (HC._deferredPause880) HC._deferredPause880();
+      }, 700);
+    }
+    setTimeout(() => { try { this.loadDeferred(); } catch(e){} }, 2500);
     // v7.9.4 (Zulfan 09:44): sesudah loading layar logo + tombol Masuk
     // saja (satu server di belakang layar, tanpa nama server), tap
     // Masuk ke lobby; download aset jalan di latar.
     fontReady.then(() => {
       this.children.each((c) => c.setVisible(false));
-      if (window.__hcDone) window.__hcDone();
+      // v873 overlay loading baru selesai sesudah Title create tuntas
+      // (dulu overlay hilang duluan -> layar biru/kosong bila Title macet).
       this.scene.launch('Title');
+      this.time.delayedCall(4000, () => { if (window.__hcDone) window.__hcDone(); });
     });
   }
 }
@@ -8217,7 +8363,6 @@ class BootScene extends Phaser.Scene {
 class TitleScene extends Phaser.Scene {
   constructor(){ super('Title'); }
   create(){
-    if (window.__hcDone) window.__hcDone();
     HC.scene = this;
     const W = SW(this), H = SH(this);
     // v3.8 poster title baru (judul baked, brand/INTEGRASI-TITLE.md)
@@ -8938,9 +9083,11 @@ function lobbySizeHeight(val, H){
   return Math.round(H * (0.20 + ((v - 1) / 99) * 1.08));
 }
 function lobbySizeValNow(){
+  if (HC.save && HC.save.lobbySizeVal872) return HC.save.lobbySizeVal872;
   if (HC.prefs && HC.prefs.lobbySizeVal) return HC.prefs.lobbySizeVal;
-  const sc = (HC.prefs && HC.prefs.lobbyScale) || 1;
-  return Math.round(Math.min(1, Math.max(0, (sc - 0.65) / 1.95)) * 99) + 1;
+  // fix880: default lama lobbyScale=1 terpetakan ke val 19 (hero kecil
+  // di lobby). Tanpa pilihan pemain, ukuran standar = 50.
+  return 50;
 }
 function lobbyFrontPlace(scene, fig, id, heroX, heroFeet, heroH, W, H, land, forceFull){
   let bb = null, bottomWide = 0;
@@ -9003,26 +9150,22 @@ class HubScene extends Phaser.Scene {
       ensureSave();
       const lid = (HC.prefs && HC.prefs.lobbyHero && HC.save.owned[HC.prefs.lobbyHero])
         ? HC.prefs.lobbyHero : formationSlots().find(id => id && HC.save.owned[id]);
-      if (lid && equippedSkin(lid) === 'bikini-' + lid && BIKINI_ART.includes(lid))
-        queueRigBikini(this, lid);
-      // fix-1150D: rig exclusive (rental) juga diantre di preload Hub
-      else if (lid && equippedSkin(lid) === 'exclusive-' + lid)
-        queueRigExclusive(this, lid);
-      if (lid && FRONT_RIG_HEROES.includes(lid)
-          && equippedSkin(lid) !== 'bikini-' + lid
-          && equippedSkin(lid) !== 'exclusive-' + lid)
-        queueRigFront(this, lid); // fix-1928 rig depan hi-res lobby
-      // fix-sisa-lobby: rig base hero lobby juga diantre di preload Hub
-      // (dulu hanya bikini/exclusive) — bila antrean Boot terlewat/ganti
-      // hero, loader preload memproses page webp-nya dalam batch ini,
-      // tidak menunggu polling create(). queueRig anti-dobel/sudah-siap.
-      else if (lid && (!isLobbyFrontHero(lid) || lid === 'garrick')) queueRigHero(this, lid); // v870 Garrick rig lobby
+      // fix880 rig lobby nonaktif; figur lobby = pose utuh + gerak GSAP/tween.
       // Fix B: non-utama lobby = pose depan heroes-cut, rig profil
       // tidak diantre di Hub (hemat unduhan; rig party tetap Boot).
       // Portrait pose depan diantre di preload Hub supaya ganti hero
       // lobby tidak menunggu antrean deferred Boot yang panjang
       // (QC Fix B: lobby kosong saat portrait belum tiba).
       if (lid && isLobbyFrontHero(lid)) forceBattleFig(this, lid); // fix-840 figur utuh kaki, bukan bust/aura heroes-cut
+      // scan887 (Zulfan 19 Des 16:10 "biarin 1 hero aj di loby" +
+      // "Bartender gaush"): lobby hanya 1 hero utama, tanpa bartender/
+      // NPC/hero formasi lain. Hanya tekstur hero utama dipaksa preload.
+      try {
+        const _pose887 = ['elara','ember-guest','fenna','kael','katya','kazimir','lyra','mira','ryn'];
+        if (lid && _pose887.includes(variantBase847(lid) || lid) && !this.textures.exists('lobby-pose-' + lid))
+          forceCriticalImage(this, 'lobby-pose-' + lid,
+            'assets/lobby-pose/' + (variantBase847(lid) || lid) + '.webp?v=880');
+      } catch(e){}
       if (false && lid && isLobbyFrontHero(lid) && !this.textures.exists(portraitKey(lid))){
         // Prioritaskan file portrait yang sudah diantre deferred Boot
         // ke depan antrean (bukan load kedua kunci sama — itu memicu
@@ -9127,7 +9270,7 @@ class HubScene extends Phaser.Scene {
         13, COLORS.text, { origin: 0, wordWrap: { width: W0 * 0.55 } }).setDepth(5);
       const shellItems = [
         { label: T('summon'), scene: 'Summon' }, { label: 'Arena', scene: 'Arena' },
-        { label: 'Guild', scene: 'Guild' }, { label: T('party'), scene: 'Roster' },
+        { label: 'Guild', scene: 'Guild' }, { label: 'Hero', scene: 'Roster' }, { label: 'Formation', scene: 'Formation' },
       ];
       const spx = land0 ? W0 * 0.575 : W0 * 0.52, spw = land0 ? W0 * 0.405 : W0 * 0.42;
       let spy = land0 ? H0 * 0.195 : H0 * 0.20; // v7.9 di bawah bar download
@@ -9142,6 +9285,10 @@ class HubScene extends Phaser.Scene {
         c0.add(this.add.text(18, sph/2, it.label, { fontFamily: FONT_DISPLAY,
           fontSize: land0 ? '17px' : '14px', fontStyle: 'bold', color: '#fff3d6' }).setOrigin(0, 0.5));
         menuLockOverlay(this, spx + spw/2, spy + sph/2, spw, sph, it.scene);
+        c0.setSize(spw, sph);
+        c0.setInteractive(new Phaser.Geom.Rectangle(0, 0, spw, sph), Phaser.Geom.Rectangle.Contains);
+        c0.input.cursor = 'pointer';
+        hcTap(c0, () => this.scene.start(it.scene, { _from:'Hub' }));
         spy += sph + 8;
       });
       downloadBar(this);
@@ -9193,7 +9340,9 @@ class HubScene extends Phaser.Scene {
     // biang lobby kosong sesudah ganti hero (load lalu restart scene,
     // figur hilang + menu terkunci download). Figur utuh saja.
     let lobbyId = HC.prefs.lobbyHero;
-    if (!lobbyId || !HC.save.owned[lobbyId]) lobbyId = lobbyFormation[0] || party[0] || 'kael';
+    if (!lobbyId || !HC.save.owned[lobbyId]) lobbyId = lobbyFormation[0] || party[0] || null;
+    const lobbyHasHero887 = !!(lobbyId && HC.save.owned[lobbyId]);
+    if (!lobbyId) lobbyId = 'kael'; // def saja untuk teks; figur tidak dirender hero-less
     const hero = heroDef(lobbyId), owned = HC.save.owned[lobbyId] || { lvl: 1 };
     const badges = hubBadges();
 
@@ -9218,24 +9367,24 @@ class HubScene extends Phaser.Scene {
     // ===== v7.2 lobby satu hero besar (referensi Behance Subculture RPG,
     // perintah Zulfan 21:17): hero dominan kiri/tengah, panel menu kanan,
     // tombol ganti hero semi-transparan di tepi kanan. Tanpa bartender/NPC.
-    const heroX = (land ? W * 0.27 : W * 0.34) + ((HC.prefs.lobbyPos && HC.prefs.lobbyPos.x) || 0) * W;
+    const heroX = (land ? W * 0.30 : W * 0.36) // scan887 satu hero besar tengah-kiri + ((HC.prefs.lobbyPos && HC.prefs.lobbyPos.x) || 0) * W; // fix880 hero utama kiri, formasi+bartender mengisi tengah
     // v7.4 grounding: kaki napak di bidang lantai foreground (bukan tepi
     // bawah layar/dock), figur proporsional thd ruangan.
     // fix-1150D: kaki rig bikini menyentuh tepi bawah (H-14) -> H-36,
     // kaki utuh di atas dock dengan margin; bust rental tetap jangkar
     // bawah sendiri (potongan bust tersembunyi di tepi bawah).
-    const heroFeet = (land ? H - 36 : H * 0.94) + ((HC.prefs.lobbyPos && HC.prefs.lobbyPos.y) || 0) * H;
+    const heroFeet = (land ? H - 98 : H * 0.94) + ((HC.prefs.lobbyPos && HC.prefs.lobbyPos.y) || 0) * H; // fix880 kaki di atas dock, tidak tumpuk ikon
     // fix-840: hero non-rig-depan memakai figur battle utuh; kaki di
     // atas dock (H-58 landscape) supaya sepatu/kaki benar-benar terlihat,
     // bukan tenggelam di tepi bawah seperti bust Vex v839.
     const lobbyFeet = (isLobbyFrontHero(lobbyId) && !equippedSkin(lobbyId))
-      ? (land ? H - 58 : H * 0.92) + ((HC.prefs.lobbyPos && HC.prefs.lobbyPos.y) || 0) * H
-      : heroFeet;
+      ? (land ? H - 98 : H * 0.92) + ((HC.prefs.lobbyPos && HC.prefs.lobbyPos.y) || 0) * H
+      : heroFeet; // fix880
     const lobbyScale = Math.min(2.6, Math.max(0.65, (HC.prefs && HC.prefs.lobbyScale) || 1));
     const lobbySizeVal = lobbySizeValNow();
     this._lobbySizeVal = lobbySizeVal;
-    const heroH = Math.min(lobbySizeHeight(lobbySizeVal, H), Math.max(160, (land ? H - 58 : H * 0.92) - 64)); // v864 utuh kepala-kaki
-    { // bayangan kontak berlapis tepat di bawah kaki + pantulan cahaya lantai
+    const heroH = Math.min(lobbySizeHeight(lobbySizeVal, H) * (land ? 1.32 : 1.12), H * 0.94); // scan887 satu hero dominan, kaki di atas dock
+    if (lobbyHasHero887) { // bayangan kontak berlapis tepat di bawah kaki + pantulan cahaya lantai
       const sh = this.add.graphics().setDepth(18);
       sh.fillStyle(_bgDef.glow || 0xffc98a, 0.05); sh.fillEllipse(heroX, lobbyFeet - heroH * 0.48, heroH * 0.95, heroH * 1.02);
       sh.fillStyle(0x000000, 0.16); sh.fillEllipse(heroX, lobbyFeet + 2, heroH * 0.66, heroH * 0.085);
@@ -9327,7 +9476,7 @@ class HubScene extends Phaser.Scene {
       });
       this.load.start();
     }
-    if (!bikiniEq && lobbyPoseKey){
+    if (lobbyHasHero887 && !bikiniEq && lobbyPoseKey){
       // figur asli UTUH apa adanya: tanpa crop setengah badan, tanpa
       // fade/blur tepi bawah, tepi transparan asli blend background.
       lobbyFig = this.add.image(heroX, heroFeet, lobbyPoseKey).setOrigin(0.5, 1).setDepth(20);
@@ -9368,19 +9517,49 @@ class HubScene extends Phaser.Scene {
     }
     if (lobbyFig && lobbyFig.setTint) lobbyFig.setTint(0xffffff); // fix-1936 warna figur jelas, tanpa tint background
     if (lobbyFig && typeof s1651b_dyeFigure === 'function') s1651b_dyeFigure(lobbyFig, lobbyId);
-    if (!lobbyFig && bikiniEq && this.textures.exists('skin-bikini-' + lobbyId)){
+    if (lobbyHasHero887 && !lobbyFig && bikiniEq && this.textures.exists('skin-bikini-' + lobbyId)){
       lobbyFig = this.add.image(heroX, heroFeet, 'skin-bikini-' + lobbyId).setOrigin(0.5, 1).setDepth(20);
       lobbyFig.setScale(heroH / lobbyFig.height); lobbyFig.setTint(_bgDef.tint || 0xffffff);
       lobbyFig.setName('lobby-hero-' + lobbyId);
     }
-    if (!lobbyFig && this.textures.exists(portraitKey(lobbyId))){
+    if (lobbyHasHero887 && !lobbyFig && this.textures.exists(portraitKey(lobbyId))){
       lobbyFig = this.add.image(heroX, heroFeet, portraitKey(lobbyId)).setOrigin(0.5, 1).setDepth(20);
       if (_frontLobby) lobbyFrontPlace(this, lobbyFig, lobbyId, heroX, heroFeet, heroH, W, H, land);
       else lobbyFig.setScale(heroH / lobbyFig.height);
       lobbyFig.setName('lobby-hero-' + lobbyId);
     }
     this._lobbyFigObj = lobbyFig;
-    if (['kael','lyra','mira','ryn','elara','fenna','katya','ember-guest'].includes(lobbyId)) // fix-v820 voice lobby
+    // ===== scan887: lobby SATU hero utama saja (Zulfan 19 Des 16:10).
+    // Hero formasi lain + bartender dibuang total: tanpa figur, bayangan,
+    // label, hitbox. Battle/Formation tidak disentuh (formasi tetap penuh).
+    this._lobbyFormation880 = [];
+    this._lobbyBartender880 = null;
+    if (!lobbyHasHero887){
+      // hero-less rapi: tanpa figur default/placeholder, hanya undangan summon
+      const hx887 = land ? W * 0.37 : W * 0.5, hy887 = H * 0.52;
+      const g887 = this.add.graphics().setDepth(20);
+      g887.fillStyle(0x14102a, 0.72); g887.fillRoundedRect(hx887 - 130, hy887 - 46, 260, 92, 14);
+      g887.lineStyle(1.5, 0xc9a24d, 0.65); g887.strokeRoundedRect(hx887 - 130, hy887 - 46, 260, 92, 14);
+      this.add.text(hx887, hy887 - 26, HC.lang === 'id' ? 'Belum ada hero' : 'No hero yet',
+        { fontFamily: FONT_DISPLAY, fontSize: '20px', fontStyle: 'bold', color: '#fff3d6' })
+        .setOrigin(0.5).setDepth(21).setName('lobby-hero-less-title');
+      this.add.text(hx887, hy887 + 8, HC.lang === 'id' ? 'Summon hero pertamamu untuk mengisi lobby.' : 'Summon your first hero to fill the lobby.',
+        { fontFamily: FONT_BODY, fontSize: '13px', color: COLORS.goldLight, align: 'center', wordWrap: { width: 232 } })
+        .setOrigin(0.5).setDepth(21).setName('lobby-hero-less-sub');
+    }
+    if (land){
+      try {
+        if (this.add.particles && this.textures.exists('dotw')){
+          const motes887 = this.add.particles(0, 0, 'dotw', {
+            x: { min: W * 0.08, max: W * 0.52 }, y: { min: H * 0.30, max: H * 0.78 },
+            lifespan: 4200, speedY: { min: -9, max: -3 }, speedX: { min: -4, max: 4 },
+            scale: { start: 0.16, end: 0 }, alpha: { start: 0.5, end: 0 },
+            tint: 0xffd9a0, frequency: 340, quantity: 1, blendMode: 'ADD' });
+          motes887.setDepth(24); motes887.setName('lobby-dust-motes887');
+        }
+      } catch(e){}
+    }
+    if (lobbyHasHero887 && ['kael','lyra','mira','ryn','elara','fenna','katya','ember-guest'].includes(lobbyId)) // fix-v820 voice lobby
       for (const i of [1, 2])
         if (!this.cache.audio.exists('voice-lobby-' + lobbyId + '-' + i)){
           this.load.audio('voice-lobby-' + lobbyId + '-' + i,
@@ -9396,7 +9575,7 @@ class HubScene extends Phaser.Scene {
     this._lobbyRigFig = null;
     const _frontRig = FRONT_RIG_HEROES.includes(lobbyId)
       && lobbyPoseKey === 'lobby-pose-' + lobbyId && !_rentKey && !bikiniEq && !_exclusiveEq;
-    if (lobbyFig && (_frontRig || lobbyId === 'garrick' || (!_frontLobby && lobbyPoseKey !== 'lobby-pose-' + lobbyId && (!_rentKey || bikiniEq || _exclusiveEq) && !(lobbyId === 'kazimir' && !bikiniEq && !_exclusiveEq)))){ // fix-1928 rig DEPAN hi-res (tangan utuh, hadap depan), bukan rig battle potongan
+    if (false && lobbyFig && (_frontRig || lobbyId === 'garrick' || (!_frontLobby && lobbyPoseKey !== 'lobby-pose-' + lobbyId && (!_rentKey || bikiniEq || _exclusiveEq) && !(lobbyId === 'kazimir' && !bikiniEq && !_exclusiveEq)))){ // fix-1928 rig DEPAN hi-res (tangan utuh, hadap depan), bukan rig battle potongan
       const tryLobbyRig = (force) => {
         // fix-sisa-lobby: panggilan pertama dari create() WAJIB jalan
         // walau scene belum RUNNING (status CREATING -> isActive()
@@ -9466,7 +9645,7 @@ class HubScene extends Phaser.Scene {
       }
     }
     // Fix A: look transmog wardrobe dirender ke figur lobby (di atas rig/statis).
-    this._wardrobeLobby = (typeof s1451_wardrobeOverlays === 'function')
+    this._wardrobeLobby = (lobbyHasHero887 && typeof s1451_wardrobeOverlays === 'function')
       ? s1451_wardrobeOverlays(this, lobbyId, heroX, heroFeet, heroH, 22,
           FACE_LEFT_HEROES.has(lobbyId) && lobbyPoseKey === battleFigureKey(lobbyId))
       : null;
@@ -9616,7 +9795,7 @@ class HubScene extends Phaser.Scene {
       zone.on('pointerup', (ptr) => {
         if (!zoneDown) return;
         const clean = Math.hypot(ptr.x - zoneDown.x, ptr.y - zoneDown.y) / HC_RENDER_SCALE <= HC_TAP_MAX_MOVE
-          && Date.now() - zoneDown.t <= 700;
+          && Date.now() - zoneDown.t <= 2500;
         zoneDown = null;
         if (clean && !this._sizePanel) react(ptr);
       });
@@ -9650,10 +9829,11 @@ class HubScene extends Phaser.Scene {
       { label: T('summon'), sub: 'UR · SSR', icon: 'icon2-summon', scene: 'Summon', wide: true },
       { label: 'Arena', sub: 'PvP', icon: 'item2-arena-ticket', scene: 'Arena' },
       { label: 'Guild', sub: 'Hall', icon: 'icon2-guild', scene: 'Guild' },
-      { label: T('party'), sub: 'Heroes', icon: 'icon2-hero', scene: 'Roster', wide: true },
+      { label: 'Hero', sub: 'Heroes', icon: 'icon2-hero', scene: 'Roster' },
+      { label: 'Formation', sub: 'Arrange Party', icon: 'icon2-formation', scene: 'Formation' },
       { label: HC.lang === 'id' ? 'Mode Permainan' : 'Game Modes',
         sub: HC.lang === 'id' ? 'Spire · Hunt · Dungeon · Crown' : 'Spire · Hunt · Dungeon · Crown',
-        icon: 'icon2-arena', scene: 'Mode860', wide: true,
+        icon: 'icon872-game-modes', scene: 'Mode860', wide: true,
         cb: () => { if (this._openDrawer860) this._openDrawer860('mode'); } },
       { label: HC.lang === 'id' ? 'Arsip Permainan' : 'Game Archive', sub: HC.lang === 'id' ? 'Kartu · Dadu · Lore' : 'Cards · Dice · Lore',
         icon: 'item2-exclusive-card', scene: 'Archive2051', fs: 12.5,
@@ -9669,7 +9849,7 @@ class HubScene extends Phaser.Scene {
       const ph = land ? 44 : 52;
       // v7.9 baris eksplisit: Summon | Arena+Guild | Party (logika
       // i%2 lama menimpa Arena/Guild dengan Party sesudah dedupe).
-      const panelRows = [[0], [1, 2], [3], [4], [5, 6]]; // v860 Mode satu bar
+      const panelRows = [[0], [1, 2], [3, 4], [5], [6, 7]]; // v874 Hero sebelah Formation, Game Modes satu bar penuh
       panelItems.forEach((it, i) => {
         const row = panelRows.findIndex(r => r.includes(i));
         const col = panelRows[row].indexOf(i);
@@ -9693,7 +9873,7 @@ class HubScene extends Phaser.Scene {
         c.add(this.add.text(56, ph / 2 + 7, it.sub, { fontFamily: FONT_BODY,
           fontSize: '11px', color: COLORS.goldLight }));
         c.setSize(w2, ph);
-        c.setInteractive(new Phaser.Geom.Rectangle(w2 / 2, ph / 2, w2, ph), Phaser.Geom.Rectangle.Contains);
+        c.setInteractive(new Phaser.Geom.Rectangle(0, 0, w2, ph), Phaser.Geom.Rectangle.Contains); // v872 hit persis visual bar
         c.input.cursor = 'pointer';
         c.setName('lobby-panel-' + it.scene);
         (this._panelBtns = this._panelBtns || {})[it.scene] = { c, x: x2 + w2/2, y: py + ph/2, w: w2, h: ph };
@@ -9702,7 +9882,7 @@ class HubScene extends Phaser.Scene {
         c.on('pointerup', (ptr) => { if (fired || !downP) return;
           const q = hcPtr(ptr);
           if (Math.hypot(q.x - downP.x, q.y - downP.y) > HC_TAP_MAX_MOVE) return;
-          if (Date.now() - downP.t > 700 || this._vscrollMoved > HC_TAP_MAX_MOVE) return;
+          if (Date.now() - downP.t > 2500 || this._vscrollMoved > HC_TAP_MAX_MOVE) return;
           fired = true; if (it.cb) it.cb(); else this.scene.start(it.scene, { _from:'Hub' }); });
       });
     }
@@ -9825,7 +10005,7 @@ class HubScene extends Phaser.Scene {
       b.add(this.add.text(8, 0, label, { fontFamily: FONT_BODY, fontSize: '12px',
         fontStyle: 'bold', color: '#fff3d6', align: 'center' }).setOrigin(0.5, 0.5));
       b.setSize(104, 52);
-      b.setInteractive(new Phaser.Geom.Rectangle(0, 0, 104, 52), Phaser.Geom.Rectangle.Contains); // v860 hitArea seluruh visual
+      b.setInteractive(new Phaser.Geom.Rectangle(0, 0, 104, 52), Phaser.Geom.Rectangle.Contains); // Phaser4 hit dari pojok kiri-atas
       b.input.cursor = 'pointer'; b.setName(name);
       b.on('pointerover', () => b.setAlpha(1));
       b.on('pointerout', () => b.setAlpha(0.92));
@@ -9833,93 +10013,78 @@ class HubScene extends Phaser.Scene {
       b.on('pointerdown', (ptr) => { b.setAlpha(1); bDown = { x: ptr.x, y: ptr.y, t: Date.now() }; });
       b.on('pointerup', (ptr) => { if (!bDown) return;
         const clean = Math.hypot(ptr.x - bDown.x, ptr.y - bDown.y) <= 12
-          && Date.now() - bDown.t <= 700 && !(this._vscrollMoved > HC_TAP_MAX_MOVE);
+          && Date.now() - bDown.t <= 2500 && !(this._vscrollMoved > HC_TAP_MAX_MOVE);
         bDown = null; if (clean) cb(); });
       return b;
     };
     const openBgPicker = () => {
       if (this._bgPicker) return;
       const _missing = LOBBY_BGS.filter(b => !this.textures.exists(b.land));
-      if (_missing.length){
+      if (_missing.length && !this._bgPickerWaited874){
         let _queued = false;
         for (const b of _missing) if (queueImageOnce(this, b.land, b.file)) _queued = true;
-        if (_queued){
+        if (_queued){ this._bgPickerWaited874 = true;
           this.load.once('complete', () => { if (this.scene.isActive()) openBgPicker(); });
-          this.load.start(); return;
-        }
+          this.time.delayedCall(3500, () => { if (this.scene.isActive() && !this._bgPicker) openBgPicker(); });
+          this.load.start(); return; }
       }
-      const c = this.add.container(0, 0).setDepth(900); this._bgPicker = c;
-      const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.62).setOrigin(0, 0).setInteractive();
-      c.add(dim);
-      const pw = Math.min(W - 32, land ? 620 : 360), cols = land ? 3 : 2;
-      const cellW = pw / cols, cellH = cellW * 0.72;
-      const rows = Math.ceil(LOBBY_BGS.length / cols);
-      const ph2 = 64 + rows * cellH + 14, px = (W - pw) / 2, py = Math.max(10, (H - ph2) / 2);
-      const g = this.add.graphics();
-      g.fillStyle(0x12151c, 0.97); g.fillRoundedRect(px, py, pw, ph2, 16);
-      g.lineStyle(1.5, 0xc9a24d, 0.8); g.strokeRoundedRect(px, py, pw, ph2, 16);
-      c.add(g);
-      c.add(this.add.text(W / 2, py + 12, (HC.lang === 'id' ? 'Background Lobby' : 'Lobby Background')
-        + '  ·  ' + fmt(HC.save.gems),
-        { fontFamily: FONT_DISPLAY, fontSize: '18px', fontStyle: 'bold', color: COLORS.goldLight }).setOrigin(0.5, 0));
-      LOBBY_BGS.forEach((bg, i) => {
-        const cx = px + cellW * (i % cols) + cellW / 2;
-        const cy2 = py + 64 + cellH * Math.floor(i / cols) + cellH / 2;
-        const ownedBg = HC.save.lobbyBgOwned.includes(bg.id);
-        const sel = HC.save.lobbyBg === bg.id;
-        const cell = this.add.container(cx, cy2);
-        const key = land ? bg.land : bg.port;
-        if (this.textures.exists(key)){
-          const im = this.add.image(0, -8, key);
-          im.setScale(Math.max((cellW - 14) / im.width, (cellH - 34) / im.height));
-          im.setCrop((im.width - (cellW - 14) / im.scaleX) / 2, (im.height - (cellH - 34) / im.scaleY) / 2,
-            (cellW - 14) / im.scaleX, (cellH - 34) / im.scaleY);
-          if (!ownedBg) im.setTint(0x8a8fa8);
-          cell.add(im);
-        }
-        const cg = this.add.graphics();
-        if (sel){ cg.lineStyle(2.5, 0xffd76a, 1); cg.strokeRoundedRect(-cellW / 2 + 6, -cellH / 2 + 2, cellW - 12, cellH - 30, 10); }
-        cell.add(cg);
-        cell.add(this.add.text(0, cellH / 2 - 20, bg.name, { fontFamily: FONT_BODY, fontSize: '12px',
-          fontStyle: 'bold', color: '#fff3d6' }).setOrigin(0.5, 0.5));
-        cell.add(this.add.text(0, cellH / 2 - 7,
-          sel ? (HC.lang === 'id' ? 'Dipakai' : 'Equipped')
-            : ownedBg ? (HC.lang === 'id' ? 'Pakai' : 'Equip')
-            : '' + bg.price,
-          { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold',
-            color: ownedBg ? '#c9a24d' : COLORS.goldLight }).setOrigin(0.5, 0.5));
-        // v854 label nasib sesudah banner (sama persis dgn Toko Serbuk)
-        if (bg.price > 0 && typeof serbuk854LabelFor === 'function')
-          cell.add(this.add.text(0, cellH / 2 + 6, serbuk854LabelFor('bg', bg.id),
-            { fontFamily: FONT_BODY, fontSize: '9.5px', fontStyle: 'bold', color: '#b8e6c8',
-              align: 'center', wordWrap: { width: cellW - 18 } }).setOrigin(0.5, 0.5)
-            .setName('bg-fate854-' + bg.id));
-        cell.setSize(cellW - 10, cellH - 6);
-        cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, cellW - 10, cellH - 6),
-          Phaser.Geom.Rectangle.Contains); // v860 tengah+tepi kartu bisa diklik
-        cell.input.cursor = 'pointer';
-        cell.setName('lobby-bg-pick-' + bg.id);
-        hcTap(cell, () => {
-          AudioMan.sfx(this, 'sfx-click');
-          if (ownedBg){
-            HC.save.lobbyBg = bg.id; persist(); this._bgPicker = null; this.scene.restart();
-          } else if (HC.save.gems < bg.price){
-            uiToast(this, (HC.lang === 'id' ? 'Diamond tidak cukup: butuh' : 'Not enough diamonds: need')
-              + bg.price + ' (' + fmt(HC.save.gems) + ')');
-          } else {
-            uiConfirm(this, (HC.lang === 'id' ? 'Beli background ' : 'Buy background ') + bg.name
-              + '' + bg.price + '?', () => {
-              if (HC.save.gems < bg.price){ uiToast(this, T('notEnoughGems')); return; }
-              HC.save.gems -= bg.price;
-              HC.save.lobbyBgOwned.push(bg.id);
-              HC.save.lobbyBg = bg.id;
-              persist(); this._bgPicker = null; this.scene.restart();
-            });
-          }
+      // v872 mode Background bersih: hanya background, panah kiri/kanan, Apply
+      let idx = Math.max(0, LOBBY_BGS.findIndex(b => b.id === HC.save.lobbyBg));
+      const c = this.add.container(0, 0).setDepth(950); this._bgPicker = c;
+      const blocker = this.add.rectangle(0, 0, W, H, 0x000000, 1).setOrigin(0, 0).setInteractive().setName('background-mode-blocker');
+      c.add(blocker);
+      let img = null;
+      const nameT = this.add.text(W/2, H - 92, '', { fontFamily: FONT_DISPLAY, fontSize: '20px', fontStyle:'bold', color:'#fff3d6' }).setOrigin(0.5).setName('background-name');
+      const stateT = this.add.text(W/2, H - 66, '', { fontFamily: FONT_BODY, fontSize: '14px', fontStyle:'bold', color: COLORS.goldLight }).setOrigin(0.5).setName('background-state');
+      const render = () => {
+        const bg = LOBBY_BGS[idx], key = land ? bg.land : bg.port;
+        if (img) img.destroy();
+        img = this.add.image(W/2, H/2, this.textures.exists(key) ? key : '__DEFAULT');
+        img.setScale(Math.max(W/img.width, H/img.height)); img.setName('background-preview');
+        c.addAt(img, 1); c.bringToTop(nameT); c.bringToTop(stateT);
+        const owned = HC.save.lobbyBgOwned.includes(bg.id), sel = HC.save.lobbyBg === bg.id;
+        nameT.setText(bg.name);
+        stateT.setText(sel ? (HC.lang==='id'?'Dipakai sekarang':'Currently equipped')
+          : owned ? (HC.lang==='id'?'Dimiliki':'Owned')
+          : (HC.lang==='id'?'Harga ':'Price ') + bg.price + ' ◆  ·  ' + fmt(HC.save.gems) + ' ◆');
+        window.__hcBgPreview872 = bg.id;
+      };
+      const arrow = (x, glyph, dir, name) => {
+        const b = this.add.container(x, H/2).setName(name);
+        const g = this.add.graphics();
+        g.fillStyle(0x100d16, 0.78); g.fillCircle(0, 0, 30);
+        g.lineStyle(1.5, 0xc9a24d, 0.9); g.strokeCircle(0, 0, 30); b.add(g);
+        b.add(this.add.text(0, -2, glyph, { fontFamily: FONT_BODY, fontSize:'34px', fontStyle:'bold', color:'#fff3d6' }).setOrigin(0.5));
+        b.setSize(64, 64);
+        b.setInteractive(new Phaser.Geom.Rectangle(0, 0, 64, 64), Phaser.Geom.Rectangle.Contains);
+        b.input.cursor = 'pointer';
+        hcTap(b, () => { AudioMan.sfx(this,'sfx-click'); idx = (idx + dir + LOBBY_BGS.length) % LOBBY_BGS.length; render(); });
+        c.add(b); return b;
+      };
+      arrow(44, '‹', -1, 'background-arrow-left');
+      arrow(W - 44, '›', 1, 'background-arrow-right');
+      c.add(nameT); c.add(stateT);
+      const applyB = uiButton(this, W/2, H - 32, 220, 48, 'Apply', () => {
+        const bg = LOBBY_BGS[idx], owned = HC.save.lobbyBgOwned.includes(bg.id);
+        if (owned){ HC.save.lobbyBg = bg.id; persist(); this._bgPicker = null; this.scene.restart(); }
+        else if (HC.save.gems < bg.price) uiToast(this, (HC.lang==='id'?'Diamond tidak cukup: butuh ':'Not enough diamonds: need ') + bg.price);
+        else uiConfirm(this, (HC.lang==='id'?'Beli background ':'Buy background ') + bg.name + ' ' + bg.price + ' ◆?', () => {
+          if (HC.save.gems < bg.price){ uiToast(this, T('notEnoughGems')); return; }
+          HC.save.gems -= bg.price; HC.save.lobbyBgOwned.push(bg.id); HC.save.lobbyBg = bg.id;
+          persist(); this._bgPicker = null; this.scene.restart();
         });
-        c.add(cell);
-      });
-      hcTap(dim, () => { this._bgPicker = null; c.destroy(); });
+      }, { fontSize: 17 });
+      applyB.setName('background-apply'); c.add(applyB);
+      const closeB = this.add.container(W - 40, 40).setName('background-close');
+      const cg = this.add.graphics(); cg.fillStyle(0x100d16,0.78); cg.fillCircle(0,0,24);
+      cg.lineStyle(1.5,0xc9a24d,0.9); cg.strokeCircle(0,0,24); closeB.add(cg);
+      closeB.add(this.add.text(0,-1,'×',{fontFamily:FONT_BODY,fontSize:'28px',fontStyle:'bold',color:'#fff3d6'}).setOrigin(0.5));
+      closeB.setSize(52,52);
+      closeB.setInteractive(new Phaser.Geom.Rectangle(0,0,52,52), Phaser.Geom.Rectangle.Contains);
+      closeB.input.cursor='pointer';
+      hcTap(closeB, () => { this._bgPicker = null; c.destroy(); });
+      c.add(closeB);
+      render();
     };
     const openDiamondShop = () => {
       if (this._diamondShop) return;
@@ -10023,7 +10188,7 @@ class HubScene extends Phaser.Scene {
         curVal = Phaser.Math.Clamp(Math.round(v), 1, 100);
         val.setText(curVal + ' / 100');
         drawTrack(); drawKnob();
-        HC.prefs.lobbySizeVal = curVal;
+        HC.prefs.lobbySizeVal = curVal; if(HC.save){HC.save.lobbySizeVal872=curVal; persist();}
         HC.prefs.lobbyScale = Math.round((0.65 + ((curVal - 1) / 99) * 1.95) * 1000) / 1000;
         savePrefs();
         this._lobbySizeVal = curVal;
@@ -10032,7 +10197,7 @@ class HubScene extends Phaser.Scene {
           // v7.9.4: tween napas lama menimpa skala slider tiap frame
           // (bar skala tidak jalan) — matikan, set skala baru, napas ulang.
           this.tweens.killTweensOf(fig);
-          const targetH = lobbySizeHeight(curVal, H); // v860 tanpa cap 430
+          const targetH = Math.min(lobbySizeHeight(curVal, H), Math.max(160, (land ? H - 58 : H * 0.92) - 64)); // v872 cap sama persis lobby create
           const bs2 = targetH / fig.height;
           fig.setScale(bs2);
           // v7.9.6: seluruh figur ikut skala termasuk kaki — kaki
@@ -10447,6 +10612,7 @@ class HubScene extends Phaser.Scene {
             if (m.claimed) return;
             m.claimed = true;
             HC.save.gems += m.gems || 0; HC.save.gold += m.gold || 0;
+            if (m.energy) HC.save.energy = Math.min(energyCfg().max, (HC.save.energy || 0) + m.energy);
             if (m.item) grantItemV49(m.item, m.qty || 1);
             persist(); AudioMan.sfx(this, 'sfx-coin');
             uiToast(this, HC.lang === 'id' ? 'Hadiah masuk ke akunmu.' : 'Rewards added to your account.');
@@ -10603,9 +10769,9 @@ class HubScene extends Phaser.Scene {
           value: (HC.save && HC.save.playerName) || '-',
           cb: () => { c.destroy(); showSettings('account'); } });
         rowDefs.push({ label: id ? 'Total Hero Dimiliki' : 'Heroes Owned',
-          value: Object.keys((HC.save && HC.save.owned) || {}).length + ' / 200',
+          value: Object.keys((HC.save && HC.save.owned) || {}).length + ' / ' + HC.heroes.length, // scan893 total roster asli
           cb: () => { c.destroy(); this.scene.start('Roster'); } });
-        rowDefs.push({ label: id ? 'Versi Game' : 'Game Version', value: 'Hollow Crown v7.9.6 · build 803',
+        rowDefs.push({ label: id ? 'Versi Game' : 'Game Version', value: 'Hollow Crown v1',
           name: 'settings-version-row', cb: () => {} });
         rowDefs.push({ label: 'Downloads', value: 'Packages', name: 'settings-downloads-btn',
           cb: () => { c.destroy(); this.scene.start('Crown', { mode:'downloads', _from:'Hub' }); } });
@@ -10613,10 +10779,10 @@ class HubScene extends Phaser.Scene {
           value: fmt(partyCP()),
           cb: () => { c.destroy(); this.scene.start('Formation', { _from:'Hub' }); } });
       } else if (cat === 'audio'){
-        rowDefs.push({ label: id ? '\u266A Suara' : '\u266A Sound',
+        rowDefs.push({ label: id ? 'Suara' : 'Sound',
           value: HC.muted ? (id ? 'Mati' : 'Off') : (id ? 'Hidup' : 'On'),
           cb: () => { AudioMan.setMuted(!HC.muted); c.destroy(); showSettings(cat); } });
-        rowDefs.push({ label: id ? '\u266A Soundtrack Lobby' : '\u266A Lobby Soundtrack',
+        rowDefs.push({ label: id ? 'Soundtrack Lobby' : 'Lobby Soundtrack',
           value: AudioMan.LOBBY_TRACKS[Math.min(4, Math.max(0, HC.save.lobbyTrack || 0))][1],
           name: 'settings-track-btn',
           cb: () => { HC.save.lobbyTrack = ((HC.save.lobbyTrack || 0) + 1) % 5; persist();
@@ -10671,7 +10837,10 @@ class HubScene extends Phaser.Scene {
           cb: () => { const cr = crownEnsure(); cr.dualAttack = !cr.dualAttack; persist();
             c.destroy(); showSettings(cat); } });
       } else if (cat === 'lobby'){
-        rowDefs.push({ label: id ? 'Ukuran Figur Lobby' : 'Lobby Figure Size',
+        rowDefs.push({ label: 'Background', value: lobbyBgDef(HC.save.lobbyBg).name,
+          name: 'settings-background-btn',
+          cb: () => { c.destroy(); this._lobbySecondary.openBgPicker(); } });
+        rowDefs.push({ label: id ? 'Figure Size' : 'Figure Size',
           value: lobbySizeValNow() + ' / 100',
           name: 'settings-size-btn',
           cb: () => { c.destroy(); this._lobbySecondary.openSizePanel(); } });
@@ -10691,6 +10860,15 @@ class HubScene extends Phaser.Scene {
         rowDefs.push({ label: id ? 'Ubah Nama' : 'Edit Name',
           value: '\uD83D\uDD12 \u25C6 500', name: 'settings-rename-btn',
           cb: () => { c.destroy(); showProfileForm({ rename: true }); } });
+        if (demoShown){
+          rowDefs.push({ label: id ? 'Game Baru / Reset Save (Developer)' : 'New Game / Reset Save (Developer)',
+            value: '', name: 'settings-dev-reset-btn', valueColor: '#ff9a9a',
+            cb: () => { uiConfirm(this, id
+              ? 'DEVELOPER: hapus save ' + (isDemo() ? 'DEMO' : 'ASLI') + ' dan mulai Game Baru? Tidak bisa dibatalkan.'
+              : 'DEVELOPER: delete the ' + (isDemo() ? 'DEMO' : 'REAL') + ' save and start a New Game? This cannot be undone.',
+              () => { try { localStorage.removeItem(isDemo() ? DEMO_SAVE_KEY : SAVE_KEY); } catch(e){}
+                HC.save = null; ensureSave(); persist(); c.destroy(); this.scene.start('Title'); }); } });
+        }
         if (demoShown)
           rowDefs.push({ label: isDemo() ? (id ? 'Keluar Mode Demo' : 'Exit Demo Mode')
                                          : (id ? 'Mode Demo / Pengembang' : 'Demo / Developer Mode'),
@@ -10723,7 +10901,7 @@ class HubScene extends Phaser.Scene {
             z.on('pointerdown', (p) => { dn = { x: p.x, y: p.y, t: Date.now() }; });
             z.on('pointerup', (p) => { if (!dn) return;
               const clean = Math.hypot(p.x - dn.x, p.y - dn.y) <= 12
-                && Date.now() - dn.t <= 700 && !(this._vscrollMoved > HC_TAP_MAX_MOVE);
+                && Date.now() - dn.t <= 2500 && !(this._vscrollMoved > HC_TAP_MAX_MOVE);
               dn = null; if (clean){ AudioMan.sfx(this, 'sfx-click'); cb(); } });
             sc.c.add([cg, t, z]);
           };
@@ -10752,14 +10930,14 @@ class HubScene extends Phaser.Scene {
           z.on('pointerdown', (p) => { dn = { x: p.x, y: p.y, t: Date.now() }; });
           z.on('pointerup', (p) => { if (!dn) return;
             const clean = Math.hypot(p.x - dn.x, p.y - dn.y) <= 12
-              && Date.now() - dn.t <= 700 && !(this._vscrollMoved > HC_TAP_MAX_MOVE);
+              && Date.now() - dn.t <= 2500 && !(this._vscrollMoved > HC_TAP_MAX_MOVE);
             dn = null; if (clean){ AudioMan.sfx(this, 'sfx-click'); r.cb(); } });
           sc.c.add(z);
         }
       });
       // versi + zona tap demo di bawah rail kiri, selebar rail
       const verY = H - 34;
-      const verBase = 'Hollow Crown v7.9.6' + (isDemo() ? ' \u00B7 DEMO' : '');
+      const verBase = 'Hollow Crown v1' + (isDemo() ? ' \u00B7 DEMO' : '');
       const verT = this.add.text(railW / 2, verY, verBase,
         { fontFamily: FONT_BODY, fontSize: '13px', color: COLORS.textDim }).setOrigin(0.5);
       verT.setName('settings-version');
@@ -10795,7 +10973,7 @@ class HubScene extends Phaser.Scene {
       closeB.on('pointerdown', (p) => { closeDn = { x: p.x, y: p.y, t: Date.now() }; });
       closeB.on('pointerup', (p) => { if (!closeDn) return;
         const clean = Math.hypot(p.x - closeDn.x, p.y - closeDn.y) / HC_RENDER_SCALE <= HC_TAP_MAX_MOVE
-          && Date.now() - closeDn.t <= 700;
+          && Date.now() - closeDn.t <= 2500;
         closeDn = null; if (clean) c.destroy(); });
       c.add([bg, rail, title, head, headLine, verT, verZone,
         closeG, closeT, closeB]);
@@ -10835,7 +11013,7 @@ class HubScene extends Phaser.Scene {
         ['Update v7.9.5', 'Music now lives from the first loading screen: the title soundtrack downloads first and starts right away, or on your very first tap. Volume and mute still follow Settings. Button triangles removed, lobby profile opens again. Name change is now locked behind \u25C6 500 diamonds.'],
         ['Arena PvP (Simulated)', 'Lineup war against simulated rivals (not online yet): set attack and defense lineups, win to gain points, lose to drop. Per-country and world leaderboards list only you until real online players exist; bots are War opponents only and never ranked.'],
         ['Arena Rank Rewards', 'Daily and weekly rewards by rank: diamonds, gold, and vouchers. Claim from the Arena screen, rewards go to your mailbox.'],
-        ['Update v7.9.4', 'Premium/Diamond summon now guarantees an SSR by pull 100 and a UR by pull 250, with no percentages shown. Thorn Court is open: Royal Dispatch, Crown Awakening, court rebuilding, and a first selective summon. After loading, tap Enter to reach the lobby.'],
+        ['Update v7.9.4', 'Premium/Diamond summon guarantees an SSR by pull 50 and a UR by pull 150 (skin banner SSR 80 / UR 150), with no percentages shown. Thorn Court is open: Royal Dispatch, Crown Awakening, court rebuilding, and a first selective summon. After loading, tap Enter to reach the lobby.'],
         ['Thorn Court Event', 'Event stages and daily login rewards continue. Check Live for the Hollow Pass and lore event.'],
       ];
       // v860 gerbang 213/213b: tinggi tiap kartu announcement
@@ -10887,7 +11065,7 @@ class HubScene extends Phaser.Scene {
       dim.on('pointerdown', (ptr) => { dimDown = { x: ptr.x, y: ptr.y, t: Date.now() }; });
       dim.on('pointerup', (ptr) => {
         if (dimDown && Math.hypot(ptr.x - dimDown.x, ptr.y - dimDown.y) / HC_RENDER_SCALE <= HC_TAP_MAX_MOVE
-          && Date.now() - dimDown.t <= 700 && !(this._vscrollMoved > HC_TAP_MAX_MOVE)) close();
+          && Date.now() - dimDown.t <= 2500 && !(this._vscrollMoved > HC_TAP_MAX_MOVE)) close();
         dimDown = null;
       });
       HC.prefs.announceSeen795 = true; savePrefs();
@@ -10928,38 +11106,32 @@ class HubScene extends Phaser.Scene {
 
     // --- dock ikon kecil kiri bawah (Stage/Summon/Shop/Party/Quests/Menu)
     const dockItems = [ // v860 dock diperbanyak rapi, ikon besar terbaca
-      { label: T('shop') || 'Shop', icon: 'icon2-gold', scene: 'Shop' },
+      { label: T('shop') || 'Shop', icon: 'icon872-shop-stall', scene: 'Shop' },
       { label: T('quests'), icon: 'item2-skill-book', scene: 'Quests', badge: badges.quests },
       { label: HC.lang === 'id' ? 'Tas' : 'Bag', icon: 'item2-chest', scene: 'Bag' },
       { label: 'Equipment', icon: 'icon2-equipment', scene: 'Equipment' },
       { label: HC.lang === 'id' ? 'Tempa' : 'Craft', icon: 'item2-gear-stone', scene: 'Craft' },
-      { label: 'Pass', icon: 'crown-seal-crown', scene: 'LiveOps' },
-      { label: 'Event', icon: 'icon2-summon', scene: 'LiveOps' },
-      { label: 'Menu', icon: 'icon2-formation', drawer: true, badge: badges.idle },
+      { label: 'Pass', icon: 'crown-seal-crown', scene: 'LiveOps', data: { tab: 'pass' } },
+      { label: 'Event', icon: 'icon872-event-festival', scene: 'LiveOps', data: { tab: 'event' } },
+      { label: 'Menu', icon: 'icon872-menu-scroll', drawer: true, badge: badges.idle },
     ];
     dockItems.forEach((it, i) => {
       const col = i, row = 0;
       const x = land ? 46 + col * 74 : 44 + (col % 4) * 72, y = land ? H - 52 : H - 150 + Math.floor(i / 4) * 78;
       const cell = this.add.container(x, y).setDepth(40);
-      // v4.9 medali emas utuh, tanpa lingkaran tambahan di belakangnya
+      // fix880 ikon dock terang terbaca: alas cahaya hangat menyatu
+      // (bukan bulet kuning/kotak) di belakang ikon gelap.
+      const dockGlow880 = this.add.graphics();
+      dockGlow880.fillStyle(0xffd9a0, 0.20); dockGlow880.fillEllipse(0, -10, 62, 54);
+      dockGlow880.fillStyle(0x2a2140, 0.66); dockGlow880.fillEllipse(0, -10, 54, 46);
+      dockGlow880.fillStyle(0xffe9c4, 0.13); dockGlow880.fillEllipse(0, -16, 40, 30);
+      cell.add(dockGlow880);
       if (it.icon && this.textures.exists(it.icon)){
-        const ic = this.add.image(0, -10, it.icon); ic.setScale(56 / Math.max(ic.width, ic.height)); cell.add(ic);
-      } else if (it.icon){ // v860 ikon dock antre on-demand, pasang begitu tiba
-        const _p = it.icon.indexOf('item2-') === 0 ? 'assets/items-v72/' + it.icon.slice(6) + '.webp?v=860'
-          : it.icon.indexOf('icon2-') === 0 ? 'assets/icons-v72/' + it.icon.slice(6) + '.webp?v=860' : null;
-        if (_p && queueImageOnce(this, it.icon, _p)){
-          this.load.once('complete', () => { if (!cell.active || !this.textures.exists(it.icon)) return;
-            const ic = this.add.image(0, -10, it.icon);
-            ic.setScale(56 / Math.max(ic.width, ic.height)); cell.addAt(ic, 0); });
-          if (!this.load.isLoading()) this.load.start();
-        } else { // sudah diantre loader lain: polling tekstur
-          let _t = 0; const _poll = setInterval(() => {
-            if (!cell.active || ++_t > 120){ clearInterval(_poll); return; }
-            if (this.textures.exists(it.icon)){ clearInterval(_poll);
-              const ic = this.add.image(0, -10, it.icon);
-              ic.setScale(56 / Math.max(ic.width, ic.height)); cell.addAt(ic, 0); }
-          }, 400);
-        }
+        const ic = this.add.image(0, -10, it.icon); ic.setScale(60 / Math.max(ic.width, ic.height)); cell.add(ic);
+      } else if (it.icon){ // fix880 ikon dock force on-demand, DI ATAS glow
+        queueIcon860(this, it.icon, () => { if (!cell.active) return;
+          const ic = this.add.image(0, -10, it.icon);
+          ic.setScale(60 / Math.max(ic.width, ic.height)); cell.add(ic); });
       }
       const labBg = this.add.graphics();
       labBg.fillStyle(0x0a0614, 0.72); labBg.fillRoundedRect(-33, 16, 66, 19, 9);
@@ -10971,7 +11143,7 @@ class HubScene extends Phaser.Scene {
       cell.setSize(68, 82);
       cell.setName('lobby-dock-' + (it.drawer ? 'Menu' : it.label));
       (this._dockBtns = this._dockBtns || []).push({ scene: it.scene, x, y: y - 4, w: 62, h: 74 });
-      cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, 68, 82), Phaser.Geom.Rectangle.Contains); // v860 hitArea seluruh visual
+      cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, 68, 82), Phaser.Geom.Rectangle.Contains); // Phaser4 hit dari pojok kiri-atas, tidak tumpuk tetangga
       cell.input.cursor = 'pointer';
       cell.on('pointerdown', () => cell.setScale(0.92));
       cell.on('pointerout', () => cell.setScale(1));
@@ -10980,7 +11152,7 @@ class HubScene extends Phaser.Scene {
       cell.on('pointerup', (ptr) => {
         cell.setScale(1);
         const q = hcPtr(ptr);
-        if (Math.hypot(q.x - downX, q.y - downY) > HC_TAP_MAX_MOVE || Date.now() - downAt > 700) return;
+        if (Math.hypot(q.x - downX, q.y - downY) > HC_TAP_MAX_MOVE || Date.now() - downAt > 2500) return;
         AudioMan.sfx(this, 'sfx-click');
         if (it.drawer) toggleDrawer();
         else if (it.scene) this.scene.start(it.scene, Object.assign({}, it.data || {}, { _from: this.scene.key }));
@@ -10990,23 +11162,21 @@ class HubScene extends Phaser.Scene {
 
     // drawer menu sekunder (hierarki tersier: ikon SVG satu set + label)
     const drawerItems = [
-      { label: HC.lang === 'id' ? 'Ukuran Figur' : 'Figure Size', icon: 'icon2-hero', cb: () => this._lobbySecondary.openSizePanel() },
-      { label: HC.lang === 'id' ? 'Latar Lobby' : 'Backdrop', icon: 'icon2-background', cb: () => this._lobbySecondary.openBgPicker() },
       { label: HC.lang === 'id' ? 'Toko Diamond' : 'Diamond Shop', icon: 'icon2-diamond', cb: () => this._lobbySecondary.openDiamondShop() },
       { k: 'equipment', icon: 'icon2-equipment', scene: 'Equipment' },
       { k: 'craft', icon: 'item2-gear-stone', scene: 'Craft' },
       { k: 'bag', icon: 'item2-chest', scene: 'Bag' },
       { k: 'spire', icon: 'icon2-arena', scene: 'Spire' },
-      { k: 'hunt', icon: 'item2-feather', scene: 'Hunt' },
+      { k: 'hunt', icon: 'emoji-hunt', scene: 'Hunt' }, // fix880 ikon hunt asli
       { k: 'expedition', icon: 'icon2-adventure', scene: 'Expedition' },
       { k: 'talent', icon: 'item2-awaken-stone', scene: 'Talent' },
-      { k: 'labyrinth', icon: 'spirit2-umbral-cat', scene: 'Labyrinth' },
-      { k: 'bestiary', icon: 'spirit2-thorn-wolf', scene: 'Bestiary' },
-      { label: HC.lang === 'id' ? 'Roh' : 'Spirit', icon: 'spirit2-crown-phoenix', scene: 'Bag', data: { filter: 'spirit' } },
+      { k: 'labyrinth', icon: 'emoji-labyrinth', scene: 'Labyrinth' }, // fix880 ikon labyrinth asli
+      { label: 'Spirit', icon: 'spirit2-crown-phoenix', scene: 'Spirit872', name: 'drawer-Spirit' },
+      { label: HC.lang === 'id' ? 'Cerita / Cutscene' : 'Story / Cutscene', icon: 'item2-tome', scene: 'Story874', name: 'drawer-StoryCutscene' },
       { label: HC.lang === 'id' ? 'Kartu Kekuatan' : 'Power Cards', icon: 'item2-exclusive-card', scene: 'Bag', data: { filter: 'exclusive' }, name: 'drawer-PowerCards' },
       { k: 'idleShort', icon: 'spirit2-mist-owl', idle: true, badge: badges.idle },
-      { k: 'liveops', icon: 'icon2-summon', scene: 'LiveOps', label: 'Live' },
-      { label: 'Thorn Court', icon: 'icon-crown', scene: 'Court' },
+      { k: 'liveops', icon: 'emoji-horn', scene: 'LiveOps', label: 'Live' },
+      { label: 'Thorn Court', icon: 'emoji-thornwood', scene: 'Court' }, // fix880 mahkota duri asli
       { label: 'Crown Chronicle', icon: 'crown-seal-crown', scene: 'Crown', badge: crownClaimableCount() > 0 },
       { label: 'Daily Dungeon', icon: 'icon2-energy', scene: 'Crown', data: { mode: 'daily846' }, name: 'drawer-DailyDungeon' },
       { label: HC.lang === 'id' ? 'Peta Harta' : 'Treasure Map', icon: 'emoji-chest', scene: 'Crown', data: { mode: 'treasure846' }, name: 'drawer-TreasureMap' },
@@ -11050,10 +11220,13 @@ class HubScene extends Phaser.Scene {
       crownPinLine(this, 16, 96, 300);
       crown.keepsakes.slots.forEach((kid, i) => {
         if (!kid || !this.textures.exists('crown-' + kid)) return;
-        const sh = this.add.ellipse(W * 0.42 + i * 72, H - 30, 66, 15, 0x000000, 0.45).setDepth(21).setName('keepsake-shadow-' + kid);
-        const im = this.add.image(W * 0.42 + i * 72, H - 62, 'crown-' + kid).setDepth(22)
+        // fix880 keepsake dulu di x0.42W menimpa ikon dock Equipment/
+        // Pass/Event. Sekarang sebaris sesudah dock, sebelum CTA Stage.
+        const kx880 = land ? 626 + i * 48 : W * 0.42 + i * 72;
+        const sh = this.add.ellipse(kx880, H - 30, 52, 13, 0x000000, 0.45).setDepth(21).setName('keepsake-shadow-' + kid);
+        const im = this.add.image(kx880, H - 62, 'crown-' + kid).setDepth(22)
           .setInteractive({ useHandCursor:true }).setName('keepsake-' + kid);
-        im.setScale(Math.min(68/im.width, 68/im.height));
+        im.setScale(Math.min(44/im.width, 44/im.height)); // fix880 keepsake tidak menimpa dock/CTA
         im.on('pointerup', () => { const k = KEEPSAKES.find(x=>x.id===kid);
           if (k) uiToast(this, k.name + ' — ' + k.lore); });
       });
@@ -11081,7 +11254,7 @@ class HubScene extends Phaser.Scene {
            'wilayah849','teater850','draft850','cadangan850','kotak851','over851',
            'tangga854','odyssey855','dapur855','weekend856','anomali856'].includes(mode)) return 'mode';
       if (it.idle) return 'mode';
-      if (['Equipment','Craft','Bag','Talent','Bestiary'].includes(it.scene)) return 'hero';
+      if (['Equipment','Craft','Bag','Talent','Spirit872'].includes(it.scene)) return 'hero';
       if (['bangkit848','talent850','past855','catatan856'].includes(mode)) return 'hero';
       if (['banner848','bonus851','announcer851','muatan854','serbuk854','shop851',
            'lobby855','guild855','apel856','asuransi856'].includes(mode)) return 'event';
@@ -11096,14 +11269,14 @@ class HubScene extends Phaser.Scene {
         desc:_idL ? 'Spire, Hunt, Dungeon, Labyrinth & mode Crown' : 'Spire, Hunt, Dungeon, Labyrinth & Crown modes' },
       { id:'hero', icon:'icon2-hero',
         label:_idL ? 'Hero & Perlengkapan' : 'Heroes & Gear',
-        desc:_idL ? 'Equipment, Craft, Bag, Talent, Spirit, Bestiary' : 'Equipment, Craft, Bag, Talent, Spirit, Bestiary' },
+        desc:_idL ? 'Equipment, Craft, Bag, Talent, Spirit' : 'Equipment, Craft, Bag, Talent, Spirit' },
       { id:'event', icon:'icon2-summon',
         label:_idL ? 'Event & Live' : 'Events & Live',
         desc:_idL ? 'Banner, bonus, muatan, toko serbuk, apel istana' : 'Banners, bonuses, charge, powder shop, roll call' },
       { id:'lobby', icon:'icon2-background',
         label:_idL ? 'Lobby & Toko' : 'Lobby & Shop',
-        desc:_idL ? 'Ukuran figur, latar, diamond, pesan, perpustakaan' : 'Figure size, backdrop, diamonds, messages, library' },
-      { id:'crown', icon:'icon-crown',
+        desc:_idL ? 'Diamond, pesan, perpustakaan' : 'Diamonds, messages, library' },
+      { id:'crown', icon:'crown-seal-crown',
         label:'Crown Chronicle',
         desc:_idL ? 'Semua mode istana lain yang belum terkategori' : 'All remaining palace modes' },
     ];
@@ -11114,6 +11287,7 @@ class HubScene extends Phaser.Scene {
     const dim = this.add.rectangle(0, -H, W, H, 0x000000, 0.55).setOrigin(0, 0).setInteractive().setVisible(false);
     const panel = this.add.graphics();
     panel.fillStyle(0x12151c, 1); panel.fillRoundedRect(0, 0, W, drawerH + 30, 20);
+    const _drawerBlock = this.add.rectangle(0, 0, W, drawerH + 30, 0xffffff, 0).setOrigin(0,0).setInteractive().setName('drawer-click-blocker'); drawer.add(_drawerBlock);
     const drawerBgKey = ['scene-bg-tavern','scene-bg-cathedral','scene-bg-academy','bg/lobby']
       .find(k => this.textures.exists(k));
     let drawerBg = null, drawerVeil = null;
@@ -11168,10 +11342,39 @@ class HubScene extends Phaser.Scene {
       return cell;
     };
     const _itemDesc860 = (it) => {
-      if (it.scene === 'Crown') return _idL ? 'Mode Crown Chronicle' : 'Crown Chronicle mode';
-      if (it.idle) return _idL ? 'Hadiah idle & istirahat' : 'Idle rewards & rest';
-      if (it.cb) return _idL ? 'Pengaturan lobby' : 'Lobby setting';
-      return (_idL ? 'Buka ' : 'Open ') + (it.label || T(it.k) || it.scene);
+      // fix880 deskripsi bermakna per mode, bukan generik "Open X".
+      const D880 = {
+        Spire: ['Menara tantangan bertingkat, hadiah tiap lantai', 'Floor-by-floor challenge tower with rewards'],
+        Hunt: ['Berburu boss untuk material & gear langka', 'Hunt bosses for materials and rare gear'],
+        Expedition: ['Kirim hero ekspedisi, panen hadiah berkala', 'Send heroes on expeditions for timed rewards'],
+        Labyrinth: ['Labirin bercabang: peti, jebakan, boss akhir', 'Branching labyrinth: chests, traps, final boss'],
+        LiveOps: ['Event, pass musim, login & berita live', 'Events, season pass, login rewards and news'],
+        Court: ['Sidang duri: duel & intrik istana Thorn', 'Thorn Court duels and palace intrigue'],
+        Equipment: ['Pasang & tingkatkan gear hero', 'Equip and upgrade hero gear'],
+        Craft: ['Tempa material jadi gear & item', 'Forge materials into gear and items'],
+        Bag: ['Item, material, relik & kartu kekuatan', 'Items, materials, relics and power cards'],
+        Talent: ['Pohon talent pemimpin & bonus party', 'Leader talent tree and party bonuses'],
+        Spirit872: ['Koleksi Spirit pendamping battle', 'Companion Spirits for battle'],
+        Story874: ['Putar ulang cutscene yang terbuka', 'Replay unlocked cutscenes'],
+        Crown: ['Mode istana Crown Chronicle', 'Crown Chronicle palace modes'],
+      };
+      if (it.scene === 'Crown' && it.data && it.data.mode){
+        const cm = { daily846:['Dungeon harian, hadiah segar tiap hari','Daily dungeon, fresh rewards every day'],
+          treasure846:['Peta harta: gali hadiah tersembunyi','Treasure map: dig up hidden rewards'],
+          kabut848:['Kabut mahkota: jelajahi dan rebut hadiah','Crown mist: explore and claim rewards'],
+          archive859:['Arsip strategis: film cerita dan lore','Strategic archive: story films and lore'],
+          mirror:['Pesan cermin dari penghuni istana','Mirror messages from palace residents'],
+          bangkit848:['Kebangkitan hero: naikkan batas kekuatan','Hero awakening: raise power limits'] };
+        if (cm[it.data.mode]) return cm[it.data.mode][_idL ? 0 : 1];
+        return (it.label || 'Crown') + (_idL ? ' — mode istana Crown Chronicle' : ' — a Crown Chronicle palace mode');
+      }
+      if (it.idle) return _idL ? 'Hadiah idle & istirahat tavern' : 'Idle tavern rewards & rest';
+      if (it.cb) return _idL ? 'Diamond, gold & pengaturan lobby' : 'Diamonds, gold and lobby settings';
+      const d = D880[it.scene];
+      if (d) return _idL ? d[0] : d[1];
+      if (it.data && it.data.mode) return _idL ? 'Mode Crown Chronicle: ' + (it.label || it.data.mode)
+        : 'Crown Chronicle mode: ' + (it.label || it.data.mode);
+      return _idL ? 'Mode permainan Hollow Crown' : 'A Hollow Crown game mode';
     };
     const _renderDrawer860 = () => {
       drawerBody.removeAll(true);
@@ -11229,13 +11432,22 @@ class HubScene extends Phaser.Scene {
       drawerOpen = force != null ? force : !drawerOpen;
       if (cat !== undefined) drawerCat860 = cat;
       if (drawerOpen) _renderDrawer860();
-      dim.setVisible(drawerOpen);
+      dim.setVisible(drawerOpen); dim.y = drawerOpen ? -(H - drawerH) : -H; // v872 dim full-screen: klik drawer tidak tembus lobby
       const targetY = drawerOpen ? H - drawerH : H + drawerH;
       cta.setVisible(!drawerOpen);
       if (drawerScroll860) drawerScroll860.c.setVisible(drawerOpen);
       const _b = this.children.getByName('drawer-cat-scroll-bar');
       if (_b) _b.setVisible(drawerOpen);
       drawer.y = targetY; // v860 langsung, gsap lag di HP kentang membuat judul tertimpa bar
+      // fix880 drawer tertutup: matikan input semua anaknya (container
+      // tak terlihat di Phaser tetap menerima klik dan membunuh
+      // tombol panel lobby sesudah Menu dibuka-tutup).
+      const _walk880 = (o) => { if (!o) return;
+        if (o.input) o.input.enabled = drawerOpen;
+        if (o.list) o.list.forEach(_walk880); };
+      _walk880(drawer); _walk880(dim);
+      if (drawerScroll860) _walk880(drawerScroll860.c);
+      if (_b) _walk880(_b);
     };
     this._openDrawer860 = (cat) => toggleDrawer(true, cat || null);
     this._drawerCats860 = _cats860.map(c => ({ id: c.id,
@@ -11974,22 +12186,22 @@ class HeroDetailScene extends Phaser.Scene {
           HC.save.stats.upgrades++; persist(); AudioMan.sfx(this, 'sfx-coin'); restart();
         }, !tome || !owned);
       // Awakening
-      const aw = awakeningLv(heroId);
+      const aw = awakeningLv(heroId), awCap = awakeningCap873(heroId);
       const awStone = 'awaken-' + hero.element;
-      const awCost = aw + 1;
-      row('item2-awaken-stone', 'Awakening ' + '\u2605'.repeat(aw) + '\u2606'.repeat(6-aw),
-        aw >= 6 ? (HC.lang==='id'?'Maksimum. HP/ATK/DEF +18%':'Maxed. HP/ATK/DEF +18%')
+      const awCost = aw + 1, awGold = 200*(aw+1)*(aw+1);
+      row('item2-awaken-stone', 'Awakening B' + aw + '/' + awCap + ' ' + '\u2605'.repeat(aw) + '\u2606'.repeat(Math.max(0,awCap-aw)),
+        aw >= awCap ? (HC.lang==='id'?'Maksimum B':'Maxed B') + awCap + '. HP/ATK/DEF +' + (awCap*2) + '%'
           : (HC.lang==='id'?'Butuh ':'Needs ') + awCost + '× ' + itemNameV49(itemDefV49(awStone))
-            + ' (' + itemCountV49(awStone) + ') + ' + (200*(aw+1)) + ' ' + T('gold')
-            + ' · HP/ATK/DEF +3%/\u2605',
+            + ' (' + itemCountV49(awStone) + ') + ' + awGold + ' ' + T('gold')
+            + ' · HP/ATK/DEF +2%/B',
         'Awaken', () => {
-          if (aw >= 6 || !owned) return;
-          if (itemCountV49(awStone) < awCost || HC.save.gold < 200*(aw+1)){ uiToast(this, HC.lang==='id'?'Bahan/emas kurang':'Not enough materials/gold'); return; }
-          spendItemV49(awStone, awCost); HC.save.gold -= 200*(aw+1);
+          if (aw >= awCap || !owned) return;
+          if (itemCountV49(awStone) < awCost || HC.save.gold < awGold){ uiToast(this, HC.lang==='id'?'Bahan/emas kurang':'Not enough materials/gold'); return; }
+          spendItemV49(awStone, awCost); HC.save.gold -= awGold;
           if (!HC.save.awakening) HC.save.awakening = {};
           HC.save.awakening[heroId] = aw + 1;
           HC.save.stats.upgrades++; persist(); AudioMan.sfx(this, 'sfx-summon'); restart();
-        }, aw >= 6 || !owned);
+        }, aw >= awCap || !owned);
       // Exclusive
       const exDef = exclusiveDef(heroId);
       const exInst = equippedExclusive(heroId);
@@ -12097,7 +12309,9 @@ class HeroDetailScene extends Phaser.Scene {
         const isEq = equippedSkin(heroId)===(sk?sk.id:null);
         const ownedSk = !sk || ownsSkin(heroId,sk.id);
         const label = sk ? (HC.lang==='id'?sk.name_id:sk.name_en) : (HC.lang==='id'?'Bawaan':'Default');
-        const price = !sk||ownedSk ? (ownedSk&&sk?(HC.lang==='id'?'dimiliki':'owned'):'')
+        const price = sk && sk.earnable && window.__hc891
+          ? window.__hc891.skinProgressText891()
+          : !sk||ownedSk ? (ownedSk&&sk?(HC.lang==='id'?'dimiliki':'owned'):'')
           : (sk.gems? sk.gems+'diamond':'') + (sk.achievement? ' / Achievement '+sk.achievement+' klaim':'') + (sk.questWins? ' / Quest '+sk.questWins+' kemenangan ('+(HC.save.stats.wins||0)+'/'+sk.questWins+')':'');
         if (sk && sk.bikini && this.textures.exists('skin-bikini-'+heroId)){
           const th=this.add.image(px+34, yy+22, 'skin-bikini-'+heroId).setOrigin(0.5,0.5);
@@ -12109,13 +12323,13 @@ class HeroDetailScene extends Phaser.Scene {
           uiText(this, px+(sk.bikini?62:20), yy+31, serbuk854LabelFor('skin', sk.id),
             10, '#b8e6c8', { fontStyle:'bold' }).setName('skin-fate854-' + sk.id);
         uiButton(this, px+pw-62, yy+16, 104, 36,
-          isEq?(HC.lang==='id'?'Dipakai':'Equipped'):(ownedSk?(HC.lang==='id'?'Pasang':'Equip'):(HC.lang==='id'?'Beli+Pasang':'Buy+Equip')),
+          isEq?(HC.lang==='id'?'Dipakai':'Equipped'):(ownedSk?(HC.lang==='id'?'Pasang':'Equip'):(sk&&sk.earnable?(HC.lang==='id'?'Klaim+Pasang':'Claim+Equip'):(HC.lang==='id'?'Beli+Pasang':'Buy+Equip'))),
           ()=>{ const r=buyOrEquipSkin(heroId, sk?sk.id:null);
             if(!r.ok) uiToast(this, HC.lang==='id'?'Currency kurang / hero belum dimiliki':'Not enough currency / hero not owned');
             else uiToast(this,'Skin '+label);
             restart(); },
           { fontSize:11.5, disabled:isEq, fill:isEq?0x232833:0x2a2f3a });
-        yy += sk ? 48 : 38;
+        yy += sk && sk.earnable ? 72 : sk ? 48 : 38;
       });
       const rel = loreField(heroId, HC.lang==='id'?'relations_id':'relations_en');
       if (rel) uiText(this, px+20, yy+4, ''+familyOf(heroId)+' · '+alignmentOf(heroId)+' — '+rel,
@@ -12166,7 +12380,12 @@ class HeroDetailScene extends Phaser.Scene {
       const activeSets = Object.entries(disp.sets || {}).filter(([, n]) => n >= 2);
       if (activeSets.length){
         const set = HC.tuning.equipment.sets.find(x => x.id === activeSets[0][0]);
-        add(uiText(this, px + 16, yy + 20, T('setBonus') + ': ' + (set ? set.name : activeSets[0][0]) + ' — ' + T('active'),
+        { const _si = window.__hc884GearSkillIcon ? window.__hc884GearSkillIcon(activeSets[0][0]) : null;
+          if (_si){ const _addSi = () => { if (this.textures.exists(_si)){
+              const _im = this.add.image(px + 28, yy + 28, _si).setName('scan884-equip-set-icon');
+              _im.setScale(24 / Math.max(_im.width, _im.height)); add(_im); } };
+            if (this.textures.exists(_si)) _addSi(); else queueIcon860(this, _si, _addSi); } }
+        add(uiText(this, px + 44, yy + 20, T('setBonus') + ': ' + (set ? set.name : activeSets[0][0]) + ' — ' + T('active'),
           12, '#7ee081', { fontStyle: 'bold' }));
       }
       // Pair Affinity — satu baris ringkas (rincian lengkap ada di tab ):
@@ -12298,8 +12517,12 @@ class HeroDetailScene extends Phaser.Scene {
       hero.skills.forEach((sk, idx) => {
         const lvl = skillLevel(heroId, idx);
         const rowY = yy;
-        add(uiText(this, px + 16, yy, sk.name + '  ·  Lv' + lvl, 14, COLORS.text, { fontStyle: 'bold' })); yy += 18;
-        const rowT = uiText(this, px + 16, yy, skillRowText(heroId, sk, idx), 11.5, lvl >= MAX_SKILL_LVL ? COLORS.textDim : COLORS.goldLight, { wordWrap: { width: pw - 32 } });
+        { const _ik = skillIconKey(heroId, idx); // scan893 ikon skill asli di tab SKILL
+          if (this.textures.exists(_ik)){ const _im = this.add.image(px + 38, yy + 17, _ik);
+            _im.setScale(44 / Math.max(_im.width, _im.height)); _im.setName('hero-skill-icon-' + idx); add(_im); }
+          else queueImageOnce(this, _ik, 'assets/skill-icons/' + (variantBase847(heroId) || heroId) + '-' + idx + '.webp?v=797'); }
+        add(uiText(this, px + 68, yy, sk.name + '  ·  ' + (lvl > 0 ? 'Lv' + lvl : (HC.lang === 'id' ? 'Dasar' : 'Base')), 14, COLORS.text, { fontStyle: 'bold' })); yy += 18;
+        const rowT = uiText(this, px + 68, yy, skillRowText(heroId, sk, idx), 11.5, lvl >= MAX_SKILL_LVL ? COLORS.textDim : COLORS.goldLight, { wordWrap: { width: pw - 84 } });
         add(rowT);
         const lh2 = Math.max(15, Math.ceil(rowT.height) + 2);
         yy += lh2;
@@ -12370,7 +12593,12 @@ class HeroDetailScene extends Phaser.Scene {
       const activeSets = Object.entries(disp.sets || {}).filter(([, n]) => n >= 2);
       if (activeSets.length){
         const set = HC.tuning.equipment.sets.find(x => x.id === activeSets[0][0]);
-        add(uiText(this, px + 16, yy, T('setBonus') + ': ' + (set ? set.name : activeSets[0][0]) + ' — ' + T('active'),
+        { const _si = window.__hc884GearSkillIcon ? window.__hc884GearSkillIcon(activeSets[0][0]) : null;
+          if (_si){ const _addSi = () => { if (this.textures.exists(_si)){
+              const _im = this.add.image(px + 28, yy + 8, _si).setName('scan884-equip-set-icon');
+              _im.setScale(24 / Math.max(_im.width, _im.height)); add(_im); } };
+            if (this.textures.exists(_si)) _addSi(); else queueIcon860(this, _si, _addSi); } }
+        add(uiText(this, px + 44, yy + 8, T('setBonus') + ': ' + (set ? set.name : activeSets[0][0]) + ' — ' + T('active'),
           11.5, '#7ee081', { fontStyle: 'bold' }));
         yy += 16;
       }
@@ -12581,7 +12809,7 @@ class RosterScene extends Phaser.Scene {
     const ownedCount = Object.keys(HC.save.owned).length;
     // Judul dua baris (9 Des 2026): "Party · 4/110 · CP 5.693" satu baris
     // menabrak tombol ‹ Kembali di 390 — total CP pindah ke baris sendiri.
-    uiText(this, land ? (reorder ? W/2 : W * 0.28) : W/2, land ? 66 : 62, T('party') + ' · ' + (HC.lang==='id'?'Dimiliki ':'Owned ') + ownedCount + '/' + (HC.heroes ? HC.heroes.length : 200), 16, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' }).setDepth(10);
+    uiText(this, land ? (reorder ? W/2 : W * 0.28) : W/2, land ? 66 : 62, 'Hero' + ' · ' + (HC.lang==='id'?'Dimiliki ':'Owned ') + ownedCount + '/' + (HC.heroes ? HC.heroes.length : 200), 16, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' }).setDepth(10);
     uiText(this, land ? (reorder ? W/2 : W * 0.28) : W/2, land ? 88 : 86, T('partyCp') + ': ' + fmt(partyCP()), 13, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' }).setDepth(10);
     { // v5.4 progress koleksi premium
       const pbW = Math.min((land && !reorder ? W * 0.56 : W) - 120, 300), pbX = (land && !reorder ? W * 0.28 : W/2) - pbW/2;
@@ -12608,12 +12836,7 @@ class RosterScene extends Phaser.Scene {
     // mode susun party: drag baris party / tombol ↑↓ (fallback HP)
     const btnY = land ? 126 : (affActive.length ? 146 : 124);
     const btnCx = land && !reorder ? W * 0.28 : W/2;
-    uiButton(this, btnCx - 82, btnY, 156, 36, reorder ? T('arrangeDone') : T('arrange'), () => {
-      this.scene.restart({ filter, page, reorder: !reorder });
-    }, { fontSize: 13, fill: reorder ? 0x232833 : 0x12151c }).setDepth(10);
-    uiButton(this, btnCx + 82, btnY, 156, 36, '' + T('formation'), () => {
-      this.scene.start('Formation', { _from:'Roster' });
-    }, { fontSize: 13, fill: 0x232833 }).setDepth(10);
+    // v873 tombol Party/Arrange/Formation di dalam Hero dihapus; Arrange Party di bar Formation.
     let cy = land ? 152 : (affActive.length ? 174 : 152);
     if (reorder){
       // Polish: hint di y=136 (dulu 140) — teks 12px berakhir di y+12=148,
@@ -13132,7 +13355,7 @@ class FormationScene extends Phaser.Scene {
     ensureSave();
     const W = SW(this), H = SH(this), land = LAND(this);
     uiSceneBg(this);
-    uiTopBar(this, { back: 'Roster' });
+    uiTopBar(this, { back: 'Hub' });
     AudioMan.ensureMusic(this, AudioMan.lobbyKey());
     const slots = formationSlots();
     // v852: Code/Build dulu ketutup tombol pola formasi (depth 16,
@@ -13145,6 +13368,10 @@ class FormationScene extends Phaser.Scene {
       HC.lang === 'id' ? 'Kode Tim' : 'Team Code',
       () => this.scene.start('Crown', { mode:'formationcode', _from:'Formation' }),
       { fontSize:12 }).setName('formation-code-btn').setDepth(30);
+    uiButton(this, land ? 764 : W/2 - 72, land ? 126 : 150, land ? 172 : 272, 34,
+      HC.lang === 'id' ? 'Susun Party' : 'Arrange Party',
+      () => this.scene.restart({ selected:0, arrange873:true }),
+      { fontSize:12.5 }).setName('formation-arrange-party').setDepth(30);
     uiButton(this, land ? 852 : W/2 + 72, land ? 86 : 112, land ? 84 : 136, 36,
       HC.lang === 'id' ? 'Build Tim' : 'Team Build',
       () => s2251_buildPanel(this),
@@ -13164,7 +13391,7 @@ class FormationScene extends Phaser.Scene {
           : 'Goals: Class Tower ' + menara1351Window().classes.join('+')
             + ' · Gallery wave ' + s1351_state().galeri.wave + '/9 (checkpoints 5 & 8)')
         : '';
-      if (goal862) uiText(this, land ? 345 : W/2, land ? 100 : 122, goal862, 11,
+      if (false && goal862) uiText(this, land ? 345 : W/2, land ? 100 : 122, goal862, 11,
         COLORS.goldLight, { origin:0.5, fontStyle:'bold',
           wordWrap:{ width: land ? 560 : W - 40 }, align:'center' })
         .setName('formation-goals862').setDepth(30);
@@ -13177,7 +13404,12 @@ class FormationScene extends Phaser.Scene {
     const colX = land ? { back: 228, front: 438 }
                       : { back: 88, front: 208, enemy: 324 };
     const rowY = land ? [178, 322] : [248, 438];
-    const slotPos = land ? model846.pos.map(([x, y]) => ({ x, y }))
+    const slotPos = land ? model846.pos.map(([x, y]) => ({
+        // fix880 slot dijauhkan dari kolom kiri (x<=102) + Spirit/panel
+        // kanan (x>=640): x dipetakan 250..520 -> 268..500, y 130..370
+        // -> 168..392 supaya kepala di bawah dice & label utuh di atas bar bawah.
+        x: Math.round(245 + (x - 250) * (280 / 270)),
+        y: Math.round(182 + (y - 130) * (170 / 240)) }))
       : [
       { x: colX.front, y: rowY[0] }, { x: colX.front, y: rowY[1] },
       { x: colX.back, y: rowY[0] }, { x: colX.back, y: rowY[1] },
@@ -13190,13 +13422,15 @@ class FormationScene extends Phaser.Scene {
     const arena = this.add.graphics();
     arena.setName('formation-ground-lines');
     arena.lineStyle(1, 0xc9a86a, 0.22);
-    for (const q of slotPos) arena.lineBetween(q.x - 62, q.y + 62, q.x + 62, q.y + 62);
+    for (const q of slotPos) arena.lineBetween(q.x - 58, q.y + 54, q.x + 58, q.y + 54);
     if (land){
-      uiText(this, 333, 140, (HC.lang === 'id' ? 'Pola: ' : 'Pattern: ')
+      // fix880 label pola DI ATAS baris dice, tidak ditimpa dice/hero.
+      uiText(this, 350, 104, (HC.lang === 'id' ? 'Pola: ' : 'Pattern: ')
         + (HC.lang === 'id' ? model846.name_id : model846.name_en) + ' · '
         + (HC.lang === 'id' ? model846.desc_id : model846.desc_en),
-        11.5, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' })
-        .setName('formation-model-label');
+        12, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' })
+        .setName('formation-model-label').setDepth(30)
+        .setShadow(0, 2, '#000', 4, true, true);
     } else {
       uiText(this, colX.back, ay + 16, T('backRow'), 13, COLORS.textDim, { origin: 0.5, fontStyle: 'bold' });
       uiText(this, colX.front, ay + 16, T('frontRow'), 13, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
@@ -13244,13 +13478,13 @@ class FormationScene extends Phaser.Scene {
       // bayangan kontak + penanda slot terpilih di tanah
       const ground = this.add.graphics();
       ground.fillStyle(0x000000, 0.42);
-      ground.fillEllipse(0, 62, 104, 18);
+      ground.fillEllipse(0, 54, 96, 16);
       if (isSel){
         ground.lineStyle(2.5, 0xf0c75e, 0.95);
-        ground.strokePoints([{x:0,y:48},{x:58,y:62},{x:0,y:76},{x:-58,y:62}], true);
+        ground.strokePoints([{x:0,y:41},{x:54,y:54},{x:0,y:67},{x:-54,y:54}], true);
       } else {
         ground.lineStyle(1, 0xc9a86a, 0.28);
-        ground.strokePoints([{x:0,y:50},{x:52,y:62},{x:0,y:74},{x:-52,y:62}], true);
+        ground.strokePoints([{x:0,y:42},{x:50,y:54},{x:0,y:66},{x:-50,y:54}], true);
       }
       c.add(ground);
       if (h){
@@ -13258,16 +13492,16 @@ class FormationScene extends Phaser.Scene {
         const figKey = [battleFigureKey(hid), 'lobby-pose-' + hid,
           portraitKey(hid), 'cardthumb-' + hid] // fix-843 figur full dulu, bukan potret bust
           .find(k => this.textures.exists(k)) || null;
-        const fig = figKey ? this.add.image(0, 62, figKey).setOrigin(0.5, 1)
+        const fig = figKey ? this.add.image(0, 54, figKey).setOrigin(0.5, 1)
           : this.add.text(0, 0, h.name, { fontFamily: FONT_DISPLAY,
               fontSize: '16px', fontStyle: 'bold', color: COLORS.goldLight })
               .setOrigin(0.5, 0.5).setName('formation-hero-loading-' + hid);
-        const figH = land ? 118 : 180; // v846 figur renggang, label tidak nabrak bar model
+        const figH = land ? 100 : 180; // fix880 figur tidak tumpuk nameplate tetangga
         fig.setScale(figH / fig.height);
         if (figKey && FACE_LEFT_HEROES.has(hid)) fig.setFlipX(true);
         fig.setName('formation-hero-figure-' + hid);
         c.add(fig);
-        const bob = this.tweens.add({ targets: fig, y: 59, duration: 1500 + i * 170,
+        const bob = this.tweens.add({ targets: fig, y: 51, duration: 1500 + i * 170,
           yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         // Rig v80 idle formasi; statis fallback sampai rig tiba.
         const tryFormRig = () => {
@@ -13289,12 +13523,16 @@ class FormationScene extends Phaser.Scene {
           this.load.once('complete', tryFormRig);
           this.time.addEvent({ delay: 700, repeat: 60, callback: tryFormRig });
         }
-        c.add(addStarRow(this, 0, 63, hid, 11));
-        const nameT = this.add.text(0, 72, h.name, { fontFamily: FONT_DISPLAY,
+        c.add(addStarRow(this, 0, 55, hid, 11));
+        addClassIcon873(this,c,-50,64,h,24);
+        const _nb880 = this.add.graphics();
+        _nb880.fillStyle(0x100d16, 0.72); _nb880.fillRoundedRect(-62, 50, 124, 48, 10);
+        c.add(_nb880); // fix880 alas label hero formasi
+        const nameT = this.add.text(0, 63, h.name, { fontFamily: FONT_DISPLAY,
           fontSize: '13px', fontStyle: 'bold', color: COLORS.text }).setOrigin(0.5, 0.5);
         nameT.setShadow(0, 2, '#000', 5, true, true);
         c.add(nameT);
-        const subT = this.add.text(0, 88, h.rarity + ' · Lv' +
+        const subT = this.add.text(0, 78, h.rarity + ' · Lv' +
           (HC.save.owned[hid] ? HC.save.owned[hid].lvl : 1) + ' · CP ' + fmt(heroCP(hid)),
           { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold',
             color: rarityColor(h.rarity) }).setOrigin(0.5, 0.5);
@@ -13304,16 +13542,16 @@ class FormationScene extends Phaser.Scene {
         { const _rr2 = (typeof s2251_relicForClass === 'function') ? s2251_relicForClass(h.class) : null;
           if (_rr2 && this.textures.exists(_rr2.id)){
             const _ring = this.add.graphics().setDepth(29);
-            _ring.lineStyle(2, 0xc9a24d, 0.95); _ring.strokeCircle(p.x - 84, p.y + 44, 22);
-            _ring.fillStyle(0x0a0614, 0.55); _ring.fillCircle(p.x - 84, p.y + 44, 22);
-            const ri = this.add.image(p.x - 84, p.y + 44, _rr2.id).setDisplaySize(38, 38)
+            _ring.lineStyle(2, 0xc9a24d, 0.95); _ring.strokeCircle(p.x - 74, p.y + 38, 20);
+            _ring.fillStyle(0x0a0614, 0.55); _ring.fillCircle(p.x - 74, p.y + 38, 20);
+            const ri = this.add.image(p.x - 74, p.y + 38, _rr2.id).setDisplaySize(34, 34)
               .setName('formation-relic-icon-' + hid).setDepth(30);
             ri.setInteractive({ useHandCursor: true });
             ri.on('pointerup', () => uiToast(this, (HC.lang === 'id' ? _rr2.name_id : _rr2.name_en)
               + ' · ' + (HC.lang === 'id' ? _rr2.desc_id : _rr2.desc_en)));
           } }
         if (typeof s2051_pattern === 'function' && s2051_pattern(hid)){
-          const patT = this.add.text(0, 102, s2051_patternLabel(s2051_pattern(hid)),
+          const patT = this.add.text(0, 91, s2051_patternLabel(s2051_pattern(hid)),
             { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold',
               color: COLORS.goldLight }).setOrigin(0.5, 0.5);
           patT.setShadow(0, 2, '#000', 5, true, true);
@@ -13321,9 +13559,15 @@ class FormationScene extends Phaser.Scene {
           c.add(patT);
         }
       } else {
-        c.add(this.add.text(0, 20, i === 4 ? (HC.lang === 'id' ? 'Orang ke-5\nketuk untuk isi' : '5th member\ntap to fill') : T('empty'),
-          { fontFamily: FONT_DISPLAY, fontSize: '15px', align: 'center',
-          color: '#c3cdea' }).setOrigin(0.5, 0.5).setName('formation-empty-' + i));
+        // fix880 "5TH MEMBER" utuh: alas gelap lokal + teks besar,
+        // tidak tertutup figur tetangga (depth di atas figur slot lain).
+        const _eb880 = this.add.graphics();
+        _eb880.fillStyle(0x14101f, 0.88); _eb880.fillRoundedRect(-72, -34, 144, 76, 12);
+        _eb880.lineStyle(1.5, 0xc9a24d, 0.8); _eb880.strokeRoundedRect(-72, -34, 144, 76, 12);
+        c.add(_eb880); c.setDepth(9);
+        c.add(this.add.text(0, 4, i === 4 ? (HC.lang === 'id' ? 'ORANG KE-5\nketuk untuk isi' : '5TH MEMBER\ntap to fill') : T('empty'),
+          { fontFamily: FONT_DISPLAY, fontSize: '16px', align: 'center',
+          color: '#fff3d6', fontStyle: 'bold', lineSpacing: 4 }).setOrigin(0.5, 0.5).setName('formation-empty-' + i));
       }
       c.setSize(cardW, cardH + 34);
       c.setInteractive(new Phaser.Geom.Rectangle(0, 0, cardW, cardH + 34), Phaser.Geom.Rectangle.Contains);
@@ -13414,10 +13658,9 @@ class FormationScene extends Phaser.Scene {
       const _left846 = [
         ['Equipment', () => _sel846 && this.scene.start('HeroDetail', { heroId:_sel846, from:'Formation', tab:'gear' })],
         [HC.lang==='id' ? 'Kartu Kekuatan' : 'Power Card', () => _sel846 && this.scene.start('HeroDetail', { heroId:_sel846, from:'Formation', tab:'power' })],
-        ['Spirit', () => this.scene.start('Bag', { filter:'spirit', _from:'Formation' })],
+        ['Spirit', () => this.scene.start('Spirit872', { _from:'Formation' })],
         ['Relik', () => this.scene.start('Bag', { filter:'relics', _from:'Formation' })],
         ['Talent', () => this.scene.start('Talent', { _from:'Formation' })],
-        ['Bestiary', () => this.scene.start('Bestiary', { _from:'Formation' })],
       ];
       _left846.forEach(([label, cb], i) => {
         uiButton(this, land ? 54 : 54, land ? 150 + i * 40 : 150 + i * 40, 96, 34, label, cb,
@@ -13455,7 +13698,7 @@ class FormationScene extends Phaser.Scene {
       // status roh formasi: roh terpasang party
       const spiritsOn = formationSlots().filter(Boolean).filter(id=>equippedSpirit(id)).length;
       const sg = this.add.graphics().setDepth(12);
-      const sgx = land ? 34 : 120, sgy = land ? H - 42 : H-172; // 23:05 bar roh kiri bawah, bukan menimpa preset
+      const sgx = land ? 48 : 120, sgy = land ? H - 42 : H-172; // fix880 tidak kepotong tepi kiri // 23:05 bar roh kiri bawah, bukan menimpa preset
       if (this.textures.exists('item2-spirit-essence')){
         const si=this.add.image(sgx-16,sgy+5,'item2-spirit-essence').setDepth(13); si.setScale(28/si.height);
       }
@@ -13490,9 +13733,11 @@ class FormationScene extends Phaser.Scene {
           const sc = Math.min(54 / im.width, 54 / im.height);
           im.setScale(sc); if (!info) im.setAlpha(0.35).setTint(0x888899);
         }
-        uiText(this, cx, cy - 46, 'SPIRIT', 11, '#c9b8ff',
-          { origin: 0.5, fontStyle: 'bold' }).setDepth(15)
-          .setName('formation-' + kind + '-label');
+        const _sl880 = this.add.graphics().setDepth(15);
+        _sl880.fillStyle(0x14101f, 0.88); _sl880.fillRoundedRect(cx - 34, cy - 58, 68, 22, 11);
+        uiText(this, cx, cy - 47, 'SPIRIT', 11.5, '#e2d4ff',
+          { origin: 0.5, fontStyle: 'bold' }).setDepth(16)
+          .setName('formation-' + kind + '-label'); // fix880 label utuh
         const who = info ? info.who : (HC.lang === 'id' ? 'belum ada' : 'none yet');
         uiText(this, cx, cy + 46, who.length > 14 ? who.slice(0, 13) + '…' : who, 10,
           COLORS.text, { origin: 0.5, fontStyle: 'bold' }).setDepth(15)
@@ -13512,8 +13757,8 @@ class FormationScene extends Phaser.Scene {
     // ===== v847 pilihan pola formasi: ilustrasi titik =====
     if (land){
       FORMATION_MODELS846.forEach((m, i) => {
-        const bx = 162 + i * 44;
-        const b = uiButton(this, bx, 110, 40, 32, '', () => {
+        const bx = 168 + i * 42;
+        const b = uiButton(this, bx, 128, 38, 28, '', () => { // fix880 dice di bawah label pola
             HC.save.formationModel846 = m.id; persist();
             AudioMan.sfx(this, 'sfx-skill');
             uiToast(this, (HC.lang === 'id' ? 'Pola formasi: ' : 'Formation pattern: ')
@@ -13524,7 +13769,7 @@ class FormationScene extends Phaser.Scene {
         b.setDepth(16).setName('formation-model-' + m.id);
         const dg = this.add.graphics().setDepth(17).setName('formation-pattern-art-' + m.id);
         for (const [px, py] of m.pos){
-          const dx = bx + (px - 390) / 18, dy = 110 + (py - 250) / 18;
+          const dx = bx + (px - 390) / 18, dy = 128 + (py - 250) / 18; // fix880
           dg.fillStyle(model846.id === m.id ? 0xffe9a8 : 0x9fd8e8, 1);
           dg.fillCircle(dx, dy, 2.8);
           dg.lineStyle(1, 0x0d0a16, 0.9); dg.strokeCircle(dx, dy, 2.8);
@@ -13534,7 +13779,7 @@ class FormationScene extends Phaser.Scene {
     // v7.8 klik hero formasi -> daftar pengganti scroll di kanan
     {
       const px2 = land ? 716 : 16, pw2 = land ? W - px2 - 14 : W - 32; // v846 ruang bar bulat kanan
-      const py2 = land ? 118 : ay + ah + 20, ph2 = land ? 300 : 150; // 23:05 panel tidak menimpa pemilih Medan
+      const py2 = land ? 152 : ay + ah + 20, ph2 = land ? 282 : 150; // fix880 panel kanan lebih lega, peringatan muat di dalam
       const pg = uiPanel(this, px2, py2, pw2, ph2, 0x100d16, 0.9).setDepth(11);
       // v846: Spirit/Bestiary = bar bulat kanan formasi; panel kanan
       // jadi pemilih pendamping saat buletan diketuk, selain Urutan
@@ -13615,7 +13860,7 @@ class FormationScene extends Phaser.Scene {
           const editBtns846 = [
             ['Equip', () => this.scene.start('HeroDetail', { heroId: selHid846, from:'Formation', tab:'gear' })],
             [HC.lang==='id' ? 'Kartu Kekuatan' : 'Power Card', () => this.scene.start('HeroDetail', { heroId: selHid846, from:'Formation', tab:'power' })],
-            ['Spirit', () => this.scene.start('Bag', { filter:'spirit', _from:'Formation' })],
+            ['Spirit', () => this.scene.start('Spirit872', { _from:'Formation' })],
             ['Relik', () => this.scene.start('Bag', { filter:'relics', _from:'Formation' })],
           ];
           editBtns846.forEach(([label, cb], bi) => {
@@ -13678,15 +13923,15 @@ class FormationScene extends Phaser.Scene {
           (HC.lang==='id'?'Stage ':'Stage ') + (pv.stageId || '-') + ' · ' +
           (HC.lang==='id'?'ketuk hero untuk mengganti':'tap a hero to replace'),
           11, COLORS.textDim, { origin:0.5 }).setDepth(12).setName('formation-turn-stage');
-        pv.order.slice(0, 9).forEach((u, i) => {
-          const ry = py2 + 68 + i * 22;
+        pv.order.slice(0, 8).forEach((u, i) => {
+          const ry = py2 + 62 + i * 18; // fix880 baris rapat rapi
           uiText(this, px2 + 18, ry, (i + 1) + '. ' + u.name, 12.5,
             u.side === 'hero' ? '#9fe8a8' : '#ff9a8a',
             { fontStyle:'bold' }).setDepth(12).setName('formation-turn-' + i);
           uiText(this, px2 + pw2 - 18, ry, 'SPD ' + u.spd, 12,
             COLORS.textDim, { origin:[1,0.5] }).setDepth(12);
         });
-        const wy = py2 + 68 + Math.min(9, pv.order.length) * 22 + 8;
+        const wy = py2 + 62 + Math.min(8, pv.order.length) * 18 + 22; // fix880 warning di dalam panel
         uiText(this, px2 + pw2/2, wy,
           pv.warnings.length
             ? (HC.lang==='id'?'Speed terlalu dekat: ':'Speeds too close: ') +
@@ -13717,12 +13962,12 @@ class FormationScene extends Phaser.Scene {
           _aura.name + ' T' + _aura.tier + ' ATK/HP +' +
           Math.round(_aura.pct * 100) + '% · ' +
           (HC.lang === 'id' ? 'Panggilan 1x' : 'Call 1x');
-        uiText(this, land ? 100 : W/2, land ? 436 : 122, _short, 10.5, COLORS.goldLight,
-          { origin:0.5, wordWrap:{ width: land ? 184 : W - 80 }, align:'center' })
+        uiText(this, land ? 70 : W/2, land ? 420 : 122, _short, 9.5, COLORS.goldLight, // fix880
+          { origin:0.5, wordWrap:{ width: land ? 124 : W - 80 }, align:'center' })
           .setName('formation-aura-preview').setDepth(30).setData('noScroll', true);
       } }
-    uiText(this, land ? 100 : W/2, land ? 478 : infoY + 42, synergyLabel(slots.filter(Boolean)),
-      10.5, COLORS.goldLight, { origin:0.5, wordWrap:{ width: land ? 184 : W - 40 }, align:'center' })
+    uiText(this, land ? 70 : W/2, land ? 462 : infoY + 42, synergyLabel(slots.filter(Boolean)),
+      9.5, COLORS.goldLight, { origin:0.5, wordWrap:{ width: land ? 124 : W - 40 }, align:'center' }) // fix880 tidak masuk bar tab
       .setName('formation-synergy-preview').setDepth(30).setData('noScroll', true);
     if (typeof s2051_formationMedan === 'function') s2051_formationMedan(this, land, W, H, slotPos);
     const preset = (kind) => {
@@ -13761,13 +14006,13 @@ class FormationScene extends Phaser.Scene {
         arenaEnsure().attack = formationSlots().filter(Boolean);
       persist();
       const _bar = this.add.graphics().setDepth(39).setName('formation-mode-team-bar');
-      _bar.fillStyle(0x100d16, 0.96); _bar.fillRoundedRect(land ? 150 : 16, land ? 442 : H - 172, land ? 470 : W - 32, 44, 10);
-      _bar.lineStyle(1.5, 0xc9a24d, 0.8); _bar.strokeRoundedRect(land ? 150 : 16, land ? 442 : H - 172, land ? 470 : W - 32, 44, 10);
+      _bar.fillStyle(0x1a2036, 0.97); _bar.fillRoundedRect(land ? 150 : 16, land ? 442 : H - 172, land ? 492 : W - 32, 44, 10); // fix880 bar tab utuh
+      _bar.lineStyle(1.5, 0xc9a24d, 0.8); _bar.strokeRoundedRect(land ? 150 : 16, land ? 442 : H - 172, land ? 492 : W - 32, 44, 10);
       uiText(this, land ? 205 : W/2, land ? 464 : H - 150,
         idL ? 'Tim Mode:' : 'Mode Team:', 11, COLORS.goldLight,
         { origin: 0.5, fontStyle: 'bold' }).setName('formation-mode-team-label').setDepth(40);
       // semua mode di bar bawah; tidak muat = scroll ke samping (drag)
-      const _viewX846 = land ? 248 : 16, _viewW846 = land ? 372 : W - 32;
+      const _viewX846 = land ? 248 : 16, _viewW846 = land ? 362 : W - 32; // fix880 sisakan ruang petunjuk scroll di dalam bar
       const _btnW846 = 80, _contentW846 = _modes846.length * (_btnW846 + 4);
       const _scroll846 = this.add.container(_viewX846, land ? 464 : H - 118)
         .setDepth(40).setName('formation-mode-team-scroll');
@@ -13811,7 +14056,7 @@ class FormationScene extends Phaser.Scene {
       });
       this.input.on('pointerup', () => { _drag846.down = false;
         this.time.delayedCall(50, () => { _drag846.moved = 0; }); });
-      uiText(this, land ? 632 : W - 20, land ? 464 : H - 150, '›', 18, COLORS.goldLight,
+      uiText(this, land ? 626 : W - 20, land ? 464 : H - 150, '››', 16, COLORS.goldLight, // fix880 petunjuk scroll di dalam bar
         { origin:0.5, fontStyle:'bold' }).setDepth(40).setName('formation-mode-team-scroll-hint');
     }
   }
@@ -13829,13 +14074,13 @@ class SummonScene extends Phaser.Scene {
         if (!this.textures.exists('skin-exclusive-' + _fb))
           this.load.image('skin-exclusive-' + _fb, 'assets/skins-v72/' + _fb + '.webp?v=847');
     for (const n of ['arena-ticket','spirit-essence','gear-stone','exclusive-card'])
-      if (!this.textures.exists('item2-' + n)) this.load.image('item2-' + n, 'assets/items-v72/' + n + '.webp?v=797');
-    if (!this.textures.exists('item2-voucher-premium'))
-      this.load.image('item2-voucher-premium', 'assets/items-v77/voucher-premium.webp?v=797');
+      if (!this.textures.exists('item2-' + n)) queueImageOnce(this, 'item2-' + n, 'assets/items-v72/' + n + '.webp?v=797'); // scan893 anti duplikat
+    queueImageOnce(this, 'item2-voucher-premium', 'assets/items-v77/voucher-premium.webp?v=797'); // qc882
   }
   create(data){
     this.banner = (data && data.banner) || 'hero';
     if (this.banner === 'beast') this.banner = 'spirit'; // v860 Beast hilang
+    if (!['hero','spirit','gear','exclusive','friendship','event','faction'].includes(this.banner)) this.banner = 'hero'; // v874 guard banner tak dikenal (stack overflow)
     this.summonMode = (data && data.mode) || 'diamond';
     this._tutorial860 = !!(data && data.tutorial860)
       || (tutorial860Active() && HC.save.tutorial860.step === 'summon');
@@ -15137,7 +15382,7 @@ class ShopScene extends Phaser.Scene {
     const tab = (data && data.tab) || 'consumables';
     const page = (data && data.page) || 0;
     uiSceneBg(this);
-    if (this.textures.exists('bg/hub')){ const sb = uiCover(this, 'bg/hub'); sb.setAlpha(0.35); uiDim(this, 0.45); }
+    if (this.textures.exists('bg/hub')){ const sb = uiCover(this, 'bg/hub'); sb.setAlpha(0.42); uiDim(this, 0.16); } // fix880 shop tidak dobel-gelap
     uiTopBar(this, { back: 'Hub' });
     AudioMan.ensureMusic(this, 'music-chapter-1');
     uiText(this, W/2 + (LAND(this)?0:44), 68, T('shop'), 24, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
@@ -15235,6 +15480,14 @@ class ShopScene extends Phaser.Scene {
           exRow('item2-exclusive-shard','SSR', HC.lang==='id'?'Serpih Exclusive ×1':'Exclusive Shard ×1',
             HC.lang==='id'?'Upgrade item exclusive':'Upgrade exclusive items',
             itemCountV49('exclusive-shard'), 10, () => grantItemV49('exclusive-shard', 1)),
+          { icon:'icon872-event-festival', rarity:'SSR', name:HC.lang==='id'?'Token Event (saldo)':'Event Tokens (balance)',
+            desc:HC.lang==='id'?'Dari mode selain chapter cerita: Arena/Guild/Event/Spire/Hunt/Dungeon/Crown. Maks 60/hari, 10 per mode/hari.'
+                             :'From non-story modes: Arena/Guild/Event/Spire/Hunt/Dungeon/Crown. Max 60/day, 10 per mode/day.',
+            owned:eventToken872().bal, priceGold:0, priceGems:0, priceToken:0, buy:null },
+          { icon:'icon2-gold', rarity:'SR', name:'Gold ×5.000', desc:'Exchange Token Event', owned:HC.save.gold, priceGold:0, priceGems:0, priceToken:150, buy:()=>{HC.save.gold+=5000;} },
+          { icon:'item2-gear-stone', rarity:'SR', name:HC.lang==='id'?'Batu Tempa ×3':'Forge Stone ×3', desc:'Exchange Token Event', owned:itemCountV49('gear-stone'), priceGold:0, priceGems:0, priceToken:200, buy:()=>grantItemV49('gear-stone',3) },
+          { icon:'icon2-energy', rarity:'SR', name:'Energy +60', desc:'Exchange Token Event', owned:HC.save.energy, priceGold:0, priceGems:0, priceToken:250, buy:()=>{HC.save.energy=Math.min(energyCfg().max,HC.save.energy+60);} },
+          { icon:'icon2-diamond', rarity:'SSR', name:'Gems ×30', desc:'Exchange Token Event (mahal, anti-exploit)', owned:HC.save.gems, priceGold:0, priceGems:0, priceToken:600, buy:()=>{HC.save.gems+=30;} },
           exRow('icon2-diamond','SSR', HC.lang==='id'?'Gems ×30':'Gems ×30',
             HC.lang==='id'?'Untuk summon berikutnya':'For your next summon',
             HC.save.gems, 20, () => { HC.save.gems += 30; }),
@@ -15282,19 +15535,23 @@ class ShopScene extends Phaser.Scene {
         rowObjs.push(uiText(this, 78, y + 18, r.name, 15, rarityColor(r.rarity), { fontStyle:'bold', wordWrap:{width:listW-186} }));
         rowObjs.push(uiText(this, 78, y + 42, r.desc, 12.5, COLORS.textDim, { wordWrap:{width:listW-186} }));
         rowObjs.push(uiText(this, listW - 152, y + 30,
-          r.priceFrag ? '' + r.priceFrag + ' ' + (HC.lang==='id'?'Fajar':'Dawn')
+          r.priceToken ? '' + r.priceToken + ' Token Event'
+          : r.priceFrag ? '' + r.priceFrag + ' ' + (HC.lang==='id'?'Fajar':'Dawn')
           : r.priceGems ? '' + r.priceGems + ' ' + T('gems') : ' ' + r.priceGold + ' ' + T('gold'),
           13, (r.priceGems || r.priceFrag) ? COLORS.goldLight : '#ffd54f', { origin:0.5, fontStyle:'bold' }));
         rowObjs.push(uiText(this, listW - 152, y + 52, T('owned') + ': ' + r.owned, 11, COLORS.textDim, { origin:0.5 }));
         rowObjs.push(uiButton(this, listW - 66, y + 42, 92, 28,
-          r.priceFrag ? (HC.lang==='id'?'Tukar':'Exchange') : (HC.lang==='id'?'Beli':'Buy'), () => {
+          (r.priceFrag||r.priceToken) ? (HC.lang==='id'?'Tukar':'Exchange') : (HC.lang==='id'?'Beli':'Buy'), () => {
           if (!r.buy) return;
-          const priceLabel = r.priceFrag ? r.priceFrag + ' Dawn Fragments' : r.priceGems ? r.priceGems + ' gems' : r.priceGold + ' gold';
-          const balanceAfter = r.priceFrag ? (itemCountV49('dawn-fragment') - r.priceFrag) + ' Dawn Fragments'
+          const priceLabel = r.priceToken ? r.priceToken + ' Event Tokens' : r.priceFrag ? r.priceFrag + ' Dawn Fragments' : r.priceGems ? r.priceGems + ' gems' : r.priceGold + ' gold';
+          const balanceAfter = r.priceToken ? (eventToken872().bal - r.priceToken) + ' Event Tokens' : r.priceFrag ? (itemCountV49('dawn-fragment') - r.priceFrag) + ' Dawn Fragments'
             : r.priceGems ? (HC.save.gems - r.priceGems) + ' gems' : (HC.save.gold - r.priceGold) + ' gold';
           crownShopConfirm(this, { name: r.name, lines: [r.desc, 'Contents: ' + r.name, 'No add-ons. Nothing pre-checked.'],
             priceLabel, balanceAfter, onBuy: () => {
-          if (r.priceFrag){
+          if (r.priceToken){
+            if (!spendEventToken872(r.priceToken)){
+              uiToast(this, 'Token Event kurang: ' + eventToken872().bal + '/' + r.priceToken); return; }
+          } else if (r.priceFrag){
             if (!spendItemV49('dawn-fragment', r.priceFrag)){
               uiToast(this, (HC.lang==='id'?'Fragmen Fajar kurang: ':'Not enough Dawn Fragments: ')
                 + itemCountV49('dawn-fragment') + '/' + r.priceFrag); return; }
@@ -15613,9 +15870,9 @@ class QuestsScene extends Phaser.Scene {
     });
     const top = 150;
     const listX2 = 16, listW2 = W - 32;
-    { const ready = crownClaimableCount();
+    { const ready = Math.max(0, crownClaimableCount() - ((HC.save.mailbox || []).some(m => !m.claimed) ? 1 : 0)); // scan893 mailbox tidak ikut Claim All quest
       uiText(this, 18, 132, 'Ready to claim   \u2713 Done   · In progress', 11.5, COLORS.textDim);
-      if (ready >= 2) uiButton(this, W - 92, 132, 150, 36, 'Claim All (' + ready + ')', () => {
+      if (ready >= 2) uiButton(this, W - 92, 132, 150, 36, 'Claim Rewards (' + ready + ')', () => {
         let gold = 0, gems = 0, count = 0;
         const pts = questPtsTotal();
         for (const ch of ((HC.tuning.daily_quests && HC.tuning.daily_quests.chests) || []))
@@ -15987,7 +16244,7 @@ class ChaptersScene extends Phaser.Scene {
     // mode aktif emas, nonaktif gelap; ganti mode = restart scene (halaman sama).
     const mkModeBtn = (x, label, active, toHard) => uiButton(this, x, landH?108:112, 96, 32, label, () => {
       HC.save.hardMode = toHard; persist(); this.scene.restart({ page });
-    }, { fontSize: 13, fill: active ? 0xd4af37 : 0x12151c, textColor: active ? '#1a0f2e' : COLORS.textDim });
+    }, { fontSize: 13, fill: active ? 0x2a2f3a : 0x12151c, borderColor: 0xc9a24d, textColor: active ? COLORS.goldLight : COLORS.textDim }); // scan893 label Normal terbaca
     uiButton(this, LAND(this) ? 96 : W/2, LAND(this) ? H-152 : H-58, LAND(this) ? 168 : 210, 30,
       HC.lang==='id'?'Chapter Hero UR/SSR':'UR/SSR Hero Chapters',
       ()=>this.scene.start('HeroChapters'), { fontSize: LAND(this) ? 11 : 12.5 }).setDepth(30);
@@ -16804,7 +17061,7 @@ class HeroChaptersScene extends Phaser.Scene {
         // Tap bersih saja: drag scroll tidak membuka hero.
         if (this._vscrollMoved > HC_TAP_MAX_MOVE) return;
         if (Math.hypot(ptr.x - downX, ptr.y - downY) > 12) return;
-        if (Date.now() - downAt > 700) return;
+        if (Date.now() - downAt > 2500) return;
         AudioMan.sfx(this,'sfx-click');
         this.scene.restart({heroId:hc.hero});
       });
@@ -16860,21 +17117,61 @@ function showSweepModal(s, st, hard, page){
     '   ·   ' + T('energy') + ': ' + HC.save.energy,
     { fontFamily: 'Cinzel, Georgia, serif', fontSize: '13.5px', color: COLORS.text }).setOrigin(0, 0);
   kids.push(costLine);
+  const gearN885 = (HC.save.gearInv || []).length; // scan885 auto x10
+  const bagSpace885 = Math.max(0, 200 - gearN885);
+  kids.push(s.add.text(tx, y + 26,
+    (HC.lang === 'id' ? 'Ruang bag gear: ' : 'Gear bag space: ') + bagSpace885
+      + ' (' + gearN885 + '/200) · '
+      + (HC.lang === 'id' ? 'berhenti otomatis bila penuh' : 'stops automatically when full'),
+    { fontFamily: 'Cinzel, Georgia, serif', fontSize: '13px', color: COLORS.text }).setOrigin(0, 0));
   const run = (times) => {
-    const r = doSweep(st.id, times, hard);
+    const byEnergy = Math.floor((HC.save.energy || 0) / Math.max(1, cost1));
+    const actual = Math.min(times, byEnergy, Math.max(0, bagSpace885));
     c.destroy();
+    if (actual < 1){
+      uiToast(s, bagSpace885 < 1
+        ? (HC.lang === 'id' ? 'Bag gear penuh (200) — tandai Tong Sampah dulu' : 'Gear bag full (200) — mark Trash first')
+        : T('sweepNoEnergy'));
+      return;
+    }
+    const r = doSweep(st.id, actual, hard);
     if (!r.ok){
       uiToast(s, r.reason === 'energy' ? T('sweepNoEnergy') : T('sweepLocked'));
       return;
     }
     AudioMan.sfx(s, 'sfx-coin');
-    uiToast(s, T('sweepDone') + '  +' + fmt(r.gold) + ' ' + T('gold') + '  +' + r.xpEach + ' XP/hero');
-    s.scene.restart({ page });
+    window.__hc885Sweep = { asked: times, actual, gold: r.gold, xpEach: r.xpEach };
+    // ringkasan drop satu layar (scan885), bukan toast hilang
+    const sc = s.add.container(0, 0).setDepth(910).setName('scan885-sweep-summary');
+    const sdim = s.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0, 0).setInteractive();
+    const sp = uiPanel(s, px, py, w, h);
+    const matsTxt = (r.materials || []).map(m => m.id + ' x' + m.qty).join(' · ');
+    const itemsTxt = (r.items || []).map(it => it.id || it.name || 'item').join(' · ');
+    const lines = [
+      T('sweepDone') + ' x' + actual + (actual < times
+        ? (HC.lang === 'id' ? ' (diminta x' + times + ', dikurangi energy/ruang bag)' : ' (asked x' + times + ', reduced by energy/bag space)') : ''),
+      '+' + fmt(r.gold) + ' ' + T('gold') + (r.gems ? '  +' + r.gems + ' Diamond' : '')
+        + '  +' + r.xpEach + ' XP/hero',
+      matsTxt || '-', itemsTxt || (HC.lang === 'id' ? 'tanpa item drop' : 'no item drops'),
+      (HC.lang === 'id' ? 'Energy tersisa: ' : 'Energy left: ') + HC.save.energy
+        + ' · ' + (HC.lang === 'id' ? 'Bag gear: ' : 'Gear bag: ')
+        + (HC.save.gearInv || []).length + '/200',
+    ];
+    const sk = [sdim, sp];
+    lines.forEach((ln, i) => sk.push(s.add.text(W / 2, py + 44 + i * 42, ln,
+      { fontFamily: 'Cinzel, Georgia, serif', fontSize: i ? '14px' : '18px',
+        fontStyle: 'bold', color: i ? COLORS.text : COLORS.goldLight,
+        wordWrap: { width: w - 48 }, align: 'center' }).setOrigin(0.5, 0)
+      .setName('scan885-sweep-line')));
+    sk.push(uiButton(s, W / 2, py + h - 44, 150, 48, 'OK',
+      () => { sc.destroy(); s.scene.restart({ page }); }, { fontSize: 15 }));
+    sc.add(sk);
   };
-  kids.push(uiButton(s, W / 2 - 162, py + h - 44, 76, 48, '×1 · ' + cost1, () => run(1), { fontSize: 14 }));
-  kids.push(uiButton(s, W / 2 - 54, py + h - 44, 76, 48, '×5 · ' + (cost1 * 5), () => run(5), { fontSize: 14 }));
-  kids.push(uiButton(s, W / 2 + 54, py + h - 44, 76, 48, '×10 · ' + (cost1 * 10), () => run(10), { fontSize: 14 }));
-  kids.push(uiButton(s, W / 2 + 162, py + h - 44, 76, 48, T('close'), () => c.destroy(), { fontSize: 14, fill: 0x12151c }));
+  kids.push(uiButton(s, W / 2 - 176, py + h - 44, 68, 48, '×1 · ' + cost1, () => run(1), { fontSize: 13 }));
+  kids.push(uiButton(s, W / 2 - 104, py + h - 44, 68, 48, '×3 · ' + (cost1 * 3), () => run(3), { fontSize: 13 }));
+  kids.push(uiButton(s, W / 2 - 32, py + h - 44, 68, 48, '×5 · ' + (cost1 * 5), () => run(5), { fontSize: 13 }));
+  kids.push(uiButton(s, W / 2 + 44, py + h - 44, 76, 48, '×10 · ' + (cost1 * 10), () => run(10), { fontSize: 13 }));
+  kids.push(uiButton(s, W / 2 + 140, py + h - 44, 96, 48, T('close'), () => c.destroy(), { fontSize: 13, fill: 0x12151c }));
   c.add(kids);
   return c;
 }
@@ -18739,7 +19036,7 @@ class BattleScene extends Phaser.Scene {
         for(let _si=0;_si<2;_si++)
           queueImageOnce(this, skillIconKey(id,_si), 'assets/skill-icons/'+(variantBase847(id)||id)+'-'+_si+'.webp?v=803');
         if (AudioMan.VOICE_HEROES.includes(id) && !this.cache.audio.exists('voice-ult-' + id))
-          this.load.audio('voice-ult-' + id, 'assets/audio/voice/ult-' + id + '.ogg?v=860');
+          this.load.audio('voice-ult-' + id, 'assets/audio/voice/ult-' + id + '.ogg?v=883');
         queueImageOnce(this, 'ult-half-' + id, 'assets/ult-half/' + (variantBase847(id) || id) + '.webp?v=797');
         queueUltFrames(this, id); // fix-1150D arena/party sheet ult
         // v7.9.6 15:47: figur battle party wajib siap di preload battle
@@ -18882,29 +19179,45 @@ class BattleScene extends Phaser.Scene {
     // Giliran pertama menunggu input pemain, jadi overlay tidak menghambat
     // apa pun secara mekanis.
     if (this.stage.boss || this.stage.miniboss){
+      /* scan888 (kritik Zulfan 19 Des 16:16): intro boss BERSIH —
+         tanpa panel opak raksasa yang menutup figur party, tanpa
+         tipografi wilayah dobel di belakangnya (showRegionType
+         ditekan untuk boss/miniboss di wrapper scan886). Nama boss
+         = tipografi intro itu sendiri, figur tetap terlihat utuh
+         di balik dim tipis, START jelas di atas segalanya. */
       const tgt = stageTarget(this.stage);
       const below = stageBelowTarget(this.stage);
-      const c = this.add.container(0, 0).setDepth(100);
-      const dim = this.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0, 0).setInteractive();
-      const pw = Math.min(W - 48, 440), ph = below ? 216 : 184;
-      const px = (W - pw) / 2, py = H * 0.28;
-      // Frame mahkota retak + duri generate tool (Zulfan 17 Des 07:44),
-      // tanpa glyph/emoji di depan nama boss.
-      const panel = (this.textures && this.textures.exists('ui-boss-panel'))
-        ? this.add.image(W/2, py + ph/2, 'ui-boss-panel').setDisplaySize(pw + 64, ph + 72).setName('boss-panel-frame')
-        : uiPanel(this, px, py, pw, ph);
+      const c = this.add.container(0, 0).setDepth(130).setName('boss-intro');
+      const dim = this.add.rectangle(0, 0, W, H, 0x05030c, 0.48).setOrigin(0, 0).setInteractive().setName('boss-intro-dim');
       const bossName = enemyName(enemyDef(this.stage.enemies[0]));
-      const title = uiText(this, W/2, py + 40, bossName.toUpperCase(), 24,
-        COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
-      const tgtTxt = uiText(this, W/2, py + 78, stageTargetLabel(this.stage), 15,
+      const cy = H * 0.32, cx = W * 0.55; // geser kanan: label party kiri tidak tertumpuk
+      const title = this.add.text(cx, cy, bossName.toUpperCase(),
+        { fontFamily: "'Cinzel Decorative', Cinzel, serif", fontSize: '40px',
+          fontStyle: 'bold', color: '#f0d9a0', align: 'center',
+          wordWrap: { width: W - 160 } }).setOrigin(0.5, 0.5).setName('boss-intro-title');
+      title.setShadow(0, 3, '#000000', 10, true, true);
+      const rule = this.add.graphics().setName('boss-intro-rule');
+      rule.lineStyle(1.5, 0xc9a24d, 0.85);
+      rule.lineBetween(cx - 150, cy + 38, cx + 150, cy + 38);
+      const tgtTxt = uiText(this, cx, cy + 62, stageTargetLabel(this.stage), 15,
         below ? '#ff6b6b' : COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
-      const warnTxt = below ? uiText(this, W/2, py + 108, T('belowMinCp'), 12.5, '#ff6b6b',
-        { origin: 0.5, wordWrap: { width: pw - 40 }, align: 'center' }) : null;
-      const goB = uiButton(this, W/2, py + ph - 36, 160, 44, HC.lang === 'id' ? 'MULAI' : 'START', () => dismiss(), { fontSize: 16, tone: 'red' });
-      c.add([dim, panel, title, tgtTxt, goB]);
-      if (warnTxt) c.add(warnTxt);
+      tgtTxt.setName('boss-intro-cp');
+      const warnTxt = below ? uiText(this, cx, cy + 88, T('belowMinCp'), 12.5, '#ff6b6b',
+        { origin: 0.5, wordWrap: { width: Math.min(W - 80, 520) }, align: 'center' }) : null;
+      if (warnTxt) warnTxt.setName('boss-intro-warn');
       let gone = false;
-      const dismiss = () => { if (gone) return; gone = true; c.destroy(); };
+      const dismiss = () => { if (gone) return; gone = true;
+        this.tweens.add({ targets: c, alpha: 0, duration: 200,
+          onComplete: () => { if (c.active) c.destroy(); } });
+        setTimeout(() => { if (c.active) c.destroy(); }, 260); };
+      const goB = uiButton(this, cx, cy + (below ? 132 : 112), 170, 46,
+        HC.lang === 'id' ? 'MULAI' : 'START', () => dismiss(),
+        { fontSize: 16, tone: 'red' });
+      goB.setName('boss-intro-start');
+      c.add([dim, title, rule, tgtTxt, goB]);
+      if (warnTxt) c.add(warnTxt);
+      c.setAlpha(0);
+      this.tweens.add({ targets: c, alpha: 1, duration: 250 });
       hcTap(dim, dismiss);
       this.time.delayedCall(4000, dismiss);
       this.introOverlay = c;
@@ -18916,9 +19229,11 @@ class BattleScene extends Phaser.Scene {
       uiConfirm(this, HC.lang === 'id' ? 'Kabur dari battle? (tidak ada hadiah)' : 'Flee the battle? (no rewards)', () => {
         this._modalOpen = false;
         AudioMan.ensureMusic(this, AudioMan.lobbyKey());
-        this.scene.start(this.stage.arena ? 'Arena' : 'Hub');
+        if (window.__hc891BattleFlee && window.__hc891BattleFlee(this))
+          this.scene.start('Hub');
+        else this.scene.start(this.stage.arena ? 'Arena' : 'Hub');
       }, () => { this._modalOpen = false; });
-    }, { fontSize: 13 }).setDepth(21);
+    }, { fontSize: 13 }).setDepth(21).setName('battle-flee-btn');
     // musik dinamis: stage boss/miniboss → music-boss ("Behind Enemy Lines"),
     // battle biasa → music-battle (lihat ANIMATION-NOTES.md §4).
     AudioMan.ensureMusic(this, (this.stage.boss || this.stage.miniboss) ? 'music-boss' : 'music-battle');
@@ -19048,7 +19363,7 @@ class BattleScene extends Phaser.Scene {
         : reforgeStats(id);
       const relic = lockedLvl ? null : (HC.save.relicEquipped[id] || null);
       const inh = inhMap[id] || null;
-      const slot = fSlots.indexOf(id) >= 0 ? fSlots.indexOf(id) : i;
+      const slot = _cd.partyOverride ? i : (fSlots.indexOf(id) >= 0 ? fSlots.indexOf(id) : i);
       return { side: 'hero', uid: 'h' + i, id, name: h.name, el: h.element, hero: h, slot, row: formationRow(slot), lvl: lockedLvl || (HC.save.owned[id] || {}).lvl || 1, lockedBuild: !!lockedLvl,
         maxHp: Math.min(BAL846.hpCap, st.hp), hp: Math.min(BAL846.hpCap, st.hp), maxMp: st.mp, mp: st.mp,
         atk: st.atk, def: st.def, spd: st.spd, crit: st.crit, critDmg: st.critDmg || 1.5,
@@ -19366,7 +19681,7 @@ class BattleScene extends Phaser.Scene {
       // berformasi menghadap kanan, musuh kanan, figur lebih besar.
       // Boss RAKSASA kanan-tengah mendominasi layar (HP atas selayar).
       if (u.boss){
-        const dispH = H * (land ? 0.66 : 0.52);
+        const dispH = H * (land ? 0.56 : 0.46); // scan893 boss tetap dominan tapi tidak menelan arena
         const groundY = H * (land ? 0.845 : 0.76); // 22:34 kaki boss di garis lantai depan
         return { x: W * 0.73, y: groundY - dispH / 2, groundY, dispH };
       }
@@ -19376,13 +19691,13 @@ class BattleScene extends Phaser.Scene {
       // baris atas; resolver di bawah menjamin jarak minimum antar figur.
       if (side === 'hero' && u.slot === 4){
         // orang ke-5 SUPPORT: tengah formasi hero, tidak numpuk 2x2
-        const dispH5 = H * (land ? 0.30 : 0.24);
+        const dispH5 = H * (land ? 0.235 : 0.20); // scan893 figur battle dikecilkan
         const groundY5 = land ? H * 0.755 : H * 0.685;
         const _supOff846 = 0;
-        return { x: W * (land ? 0.262 : 0.27) + _supOff846, y: groundY5 - dispH5 / 2, groundY: groundY5, dispH: dispH5 };
+        return { x: W * (land ? 0.245 : 0.26) + _supOff846, y: groundY5 - dispH5 / 2, groundY: groundY5, dispH: dispH5 };
       }
-      const fx = land ? 0.355 : 0.365, bx = land ? 0.185 : 0.175; // v846 formasi 5 lebih renggang
-      const stagger = (top ? -1 : 1) * (land ? 42 : 26);
+      const fx = land ? 0.315 : 0.335, bx = land ? 0.155 : 0.155; // scan893 barisan mundur, jarak napas antar kubu
+      const stagger = (top ? -1 : 1) * (land ? 30 : 20); // scan893
       let x = (side === 'hero' ? W * (front ? fx : bx) : W * (1 - (front ? fx : bx)))
         + (side === 'hero' ? stagger : -stagger);
       if (side === 'hero' && land){ // v846 model menggeser barisan battle
@@ -19391,7 +19706,7 @@ class BattleScene extends Phaser.Scene {
         else if (_mid846 === 'def') x += front ? -20 : 16;
       }
       const groundY = land ? H * (top ? 0.645 : 0.86) : H * (top ? 0.60 : 0.76); // v844
-      const dispH = H * (land ? (top ? 0.275 : 0.33) : (top ? 0.22 : 0.255)); // v844 hero/musuh digedein seimbang
+      const dispH = H * (land ? (top ? 0.215 : 0.255) : (top ? 0.185 : 0.215)); // scan893 kritik Zulfan: figur kegedean, kecilkan setara referensi E7
       return { x, y: groundY - dispH / 2, groundY, dispH };
     };
     const _pos = {};
@@ -19413,8 +19728,8 @@ class BattleScene extends Phaser.Scene {
           pa.x -= sgn * push; pb.x += sgn * push;
           for (const [u, p] of [[a, pa], [b, pb]]){
             p.x = u.side === 'hero'
-              ? Phaser.Math.Clamp(p.x, W * 0.055, W * 0.45)
-              : Phaser.Math.Clamp(p.x, W * 0.55, W * 0.945);
+              ? Phaser.Math.Clamp(p.x, W * 0.055, W * 0.42)
+              : Phaser.Math.Clamp(p.x, W * 0.58, W * 0.945); // scan893 zona tengah kosong
             p.y = p.groundY - p.dispH / 2;
           }
         }
@@ -19428,7 +19743,7 @@ class BattleScene extends Phaser.Scene {
       const v = this.views[u.uid]; const p = enemyPos(i);
       if (this.stage && this.stage.training){ p.dispH = H * 0.42; p.y = p.groundY - p.dispH / 2; }
       { const want = (this.stage && this.stage.training) ? 'training-dummy'
-          : u.arenaHero ? battleFigureKey(u.id)
+          : u.arenaHero ? bakeLobbyFig(this, u.id) // fix880 tanpa oval hijau
           : u.boss ? bakeSharpFig(this, enemyTextureKey(u.id), u.id)
           : enemyTextureKey(u.id);
         if (this.textures.exists(want) && v.img.texture.key !== want) v.img.setTexture(want); }
@@ -19436,7 +19751,7 @@ class BattleScene extends Phaser.Scene {
       v.dispH = p.dispH; v.groundY = p.groundY;
       const _visE = Math.max(20, v.img.height - figTopPad(this, v.img.texture.key) - figBottomPad(this, v.img.texture.key));
       const sc = Math.min((p.dispH * (u.boss ? 1.0 : u.arenaHero ? 1.22 : 1.10)) / _visE,
-        (SW(this) * (u.boss ? 0.36 : 0.24)) / Math.max(20, v.img.width)); // v844 hero musuh arena sama besar hero pemain
+        (SW(this) * (u.boss ? 0.32 : 0.19)) / Math.max(20, v.img.width)); // scan893 lebar figur dibatasi
       v.img.setScale(sc); v.img.setPosition(0, p.dispH / 2 + figBottomPad(this, v.img.texture.key) * sc);
       v.baseScale = sc;
       // kartu mengikuti ukuran tampil potret (+16 lebar, +12 tinggi —
@@ -19481,14 +19796,18 @@ class BattleScene extends Phaser.Scene {
     });
     this.heroes.forEach((u, i) => {
       const v = this.views[u.uid]; const p = heroPos(i);
-      if (this.textures.exists(battleFigureKey(u.id)) &&
-          v.img.texture.key !== battleFigureKey(u.id)) v.img.setTexture(battleFigureKey(u.id));
+      // fix880 oval hijau terbakar di aset figur dibuang (crop bake
+      // sama seperti lobby); penanda tanah = bayangan kontak menyatu.
+      if (this.textures.exists(battleFigureKey(u.id))){
+        const _bk880 = bakeLobbyFig(this, u.id);
+        if (v.img.texture.key !== _bk880) v.img.setTexture(_bk880);
+      }
       v.c.setPosition(p.x, p.y); v.c.setDepth(p.groundY);
       v.dispH = p.dispH; v.groundY = p.groundY;
       // v6.1 kanvas figur 512x640 punya padding; skala 1,32 agar figur
       // terbaca setara musuh, kaki tetap di garis lantai (origin bawah).
       const _visH = Math.max(20, v.img.height - figTopPad(this, v.img.texture.key) - figBottomPad(this, v.img.texture.key));
-      const sc = Math.min((p.dispH * 1.22) / _visH, (SW(this) * 0.24) / Math.max(20, v.img.width)); // v844 semua hero sama tinggi terlihat
+      const sc = Math.min((p.dispH * 1.22) / _visH, (SW(this) * 0.19) / Math.max(20, v.img.width)); // scan893
       v.img.setScale(sc); v.img.setPosition(0, p.dispH / 2 + figBottomPad(this, v.img.texture.key) * sc);
       v.baseScale = sc;
       this.layoutRigby(v, u);
@@ -19505,7 +19824,7 @@ class BattleScene extends Phaser.Scene {
         const hBarY = hHead - 11;
         v.name.setPosition(bx, hBarY - 34);
         if (v.pipsTxt) v.pipsTxt.setPosition(bx, hBarY - 52); // v857 angka Shield hero di atas nama/bar
-        if (v.weakTxt) v.weakTxt.setPosition(bx, hBarY - 52);
+        if (v.weakTxt) v.weakTxt.setPosition(bx, hBarY - 68); // scan885 audit: weak di atas shield, tidak tumpuk
         v.barG.setPosition(bx, hBarY);
         v.hpTxt.setPosition(bx, hBarY);
         if (v.lvlTxt) v.lvlTxt.setPosition(bx - (LAND(this) ? 48 : 44), hBarY); }
@@ -19649,7 +19968,7 @@ class BattleScene extends Phaser.Scene {
         this._turnFigKey = key2;
         this.turnFig.removeAll(true);
         if (cur && cur.hp > 0 && !this.over){
-          const fh = land2 ? 176 : 186; // v7.9.3 setengah badan lebih besar
+          const fh = land2 ? 132 : 150; // scan893 turnFig tidak menelan Item/Auto
           // v7.9.2 (Zulfan 16 Des 08:47): panel hero aktif bawah kiri
           // TANPA kotak portrait. Hero memakai figur battle transparan
           // (battle-fig-*); fallback portrait dipanggang elips rapat.
@@ -19666,24 +19985,26 @@ class BattleScene extends Phaser.Scene {
             sh.fillStyle(0x000000, 0.4); sh.fillEllipse(56, H2 - 12, 104, 18);
             // v7.9.3 setengah badan blend, tepi bawah fade ke arena
             const fig = this.add.image(2, H2 + 2, bakeHalfBodyFig(this, tkey, cur.id)).setOrigin(0, 1);
-            fig.setScale(Math.min(fh / fig.height, (land2 ? 205 : 160) / fig.width));
+            fig.setScale(Math.min(fh / fig.height, (land2 ? 150 : 130) / fig.width));
             if (cur.side === 'enemy' && !cur.arenaHero
               ? !enemyFaceFlip(cur.id)
               : FACE_LEFT_HEROES.has(cur.id)) fig.setFlipX(true);
-            const tx = land2 ? 158 : 128;
-            const nm = uiText(this, tx, H2 - 58, cur.name, 15, COLORS.text, { fontStyle: 'bold' });
+            const tx = land2 ? 122 : 108;
+            const nm = uiText(this, tx, H2 - 116, cur.name, 15, COLORS.text, { fontStyle: 'bold' });
             nm.setShadow(0, 2, '#000', 5, true, true);
-            const sub = uiText(this, tx, H2 - 40,
+            const sub = uiText(this, tx, H2 - 98,
               'Lv' + (cur.lvl || 1) + ' · ' + (ELEM_NAME[cur.el] || cur.el)
               + (cur.side === 'hero' && cur.hero ? ' · ' + cur.hero.class : ''), 11.5, COLORS.goldLight, { fontStyle: 'bold' });
             sub.setShadow(0, 2, '#000', 4, true, true);
             const bg2 = this.add.graphics();
-            uiSoftBar(bg2, tx, H2 - 26, 106, 11, Math.max(0, cur.hp) / cur.maxHp,
+            uiSoftBar(bg2, tx, H2 - 82, 106, 11, Math.max(0, cur.hp) / cur.maxHp,
               cur.side === 'enemy' ? 0xc96a84 : 0x7fb069, cur.side === 'enemy' ? 0x8e3550 : 0x4a7c59);
-            const hpT = uiText(this, tx + 53, H2 - 20.5, Math.max(0, Math.round(cur.hp)) + '/' + cur.maxHp,
+            const hpT = uiText(this, tx + 53, H2 - 76.5, Math.max(0, Math.round(cur.hp)) + '/' + cur.maxHp,
               9.5, '#ffffff', { origin: 0.5, fontStyle: 'bold' });
             hpT.setShadow(0, 1, '#000', 3, true, true);
             this.turnFig.add([sh, fig, nm, sub, bg2, hpT]);
+            if (cur.side === 'hero' && cur.hero)
+              addClassIcon873(this,this.turnFig,tx-18,H2-106,cur.hero,30);
           }
         }
         // mana bawah kiri (20:41 Zulfan): gauge tim 0-100 di bawah
@@ -19717,8 +20038,24 @@ class BattleScene extends Phaser.Scene {
       if (boss && boss.hp > 0 && !this.over){
         const W = SW(this), bw = W * 0.92, x0 = (W - bw) / 2, y0 = 14, bh = 16;
         const frac = Math.max(0, Math.min(1, boss.hp / boss.maxHp));
+        if (this._bossGhost884 == null || frac > this._bossGhost884) this._bossGhost884 = frac;
+        else this._bossGhost884 = Math.max(frac, this._bossGhost884 - 0.0009); // scan884 jejak boss ~1,6 dtk
         g.fillStyle(0x0a0d18, 0.82); g.fillRoundedRect(x0 - 3, y0 - 3, bw + 6, bh + 6, 8);
         g.fillStyle(0x2a0a14, 0.95); g.fillRoundedRect(x0, y0, bw, bh, 6);
+        if (this._bossGhost884 > frac + 0.002){
+          const gx = x0 + bw * frac, gw = bw * (this._bossGhost884 - frac);
+          g.fillStyle(0xd8c8c8, 0.32); g.fillRect(gx, y0 + 1, gw, bh - 2);
+          g.lineStyle(1.6, 0xf2e6e6, 0.7);
+          for (let hx = gx - bh; hx < gx + gw; hx += 7){
+            const hx1 = Math.max(gx, hx), hx2 = Math.min(gx + gw, hx + bh - 2);
+            if (hx2 > hx1) g.lineBetween(hx1, y0 + bh - 1 - (hx1 - hx), hx2, y0 + bh - 1 - (hx2 - hx));
+          }
+        }
+        if (boss.shield > 0){ // scan884 segmen shield boss terpisah di atas bar
+          const swd = Math.min(bw, bw * boss.shield / Math.max(1, boss.maxHp));
+          g.fillGradientStyle(0xb9cfe2, 0xb9cfe2, 0x6f8aa8, 0x6f8aa8, 0.96);
+          g.fillRoundedRect(x0, y0 - 8, swd, 5, 2);
+        }
         if (frac > 0.003){
           g.fillGradientStyle(0xe5486a, 0xe5486a, 0x8e1f3a, 0x8e1f3a, 1);
           g.fillRoundedRect(x0 + 1, y0 + 1, Math.max(4, bw * frac - 2), bh - 2, 5);
@@ -19732,7 +20069,8 @@ class BattleScene extends Phaser.Scene {
         g.fillPoints([{x:x0-34,y:y0+bh/2},{x:x0-26,y:y0-2},{x:x0-4,y:y0-2},{x:x0-4,y:y0+bh+2},{x:x0-26,y:y0+bh+2}], true);
         this._bossBarTxt.setVisible(true).setPosition(W / 2, y0 + bh / 2)
           .setText('' + boss.name + '   ' + Math.max(0, Math.round(boss.hp)) + ' / ' + boss.maxHp
-          + (boss.shieldMax > 0 ? '   ·   Shield ' + Math.max(0, boss.shieldCur || 0) + '/' + boss.shieldMax : ''));
+          + (boss.shield > 0 ? '   ·   Shield ' + Math.round(boss.shield) : '')
+          + (boss.shieldMax > 0 ? '   ·   Break Shield ' + Math.max(0, boss.shieldCur || 0) + '/' + boss.shieldMax : ''));
         if (!this._bossLvlTxt) this._bossLvlTxt = uiText(this, 0, 0, ' ', 11, '#ffffff',
           { origin: 0.5, fontStyle: 'bold' }).setDepth(25);
         this._bossLvlTxt.setVisible(true).setPosition(x0 - 17, y0 + bh / 2)
@@ -19859,8 +20197,15 @@ class BattleScene extends Phaser.Scene {
     // v6.5 bar lembut (Zulfan 15:48): tanpa frame emas, warna tidak ngejreng
     g.fillStyle(0x0a0d18, 0.72); g.fillRoundedRect(x0 - 2, -Hh/2 - 2, Wd + 4, Hh + 4, 6);
     g.fillStyle(0x12151c, 0.92); g.fillRoundedRect(x0, -Hh/2, Wd, Hh, 5);
-    if (ghost > shown + 0.002){ g.fillStyle(0xd8c8c8, 0.55);
-      g.fillRect(x0 + Wd * shown, -Hh/2 + 1, Wd * (ghost - shown), Hh - 2); }
+    if (ghost > shown + 0.002){ // scan884 jejak tertunda berarsir, bukan HP asli
+      const gx = x0 + Wd * shown, gw = Wd * (ghost - shown);
+      g.fillStyle(0xd8c8c8, 0.34); g.fillRect(gx, -Hh/2 + 1, gw, Hh - 2);
+      g.lineStyle(1.4, 0xf2e6e6, 0.75);
+      for (let hx = gx - Hh; hx < gx + gw; hx += 5){
+        const x1 = Math.max(gx, hx), x2 = Math.min(gx + gw, hx + Hh - 2);
+        if (x2 > x1) g.lineBetween(x1, Hh/2 - 1 - (x1 - hx), x2, Hh/2 - 1 - (x2 - hx));
+      }
+    }
     let top, bot;
     if (u.side === 'enemy'){ top = 0xc96a84; bot = 0x8e3550; }
     else if (shown > 0.5){ top = 0x7fb069; bot = 0x4a7c59; }
@@ -19872,16 +20217,19 @@ class BattleScene extends Phaser.Scene {
       g.fillStyle(0xffffff, 0.14);
       g.fillRoundedRect(x0 + 2, -Hh/2 + 1.5, Math.max(2, Wd * shown - 4), 3, 2);
     }
-    // v857 shield = darah putih menutup isi HP hijau/merah dari ujung
-    // isi ke kiri, lebar persis shield/maxHp (cap selebar isi HP).
-    // Angka Shield tetap di pipsTxt di atas bar, semua unit hero+musuh.
-    if (u.shield > 0 && shown > 0.003){
-      const swd = Math.min(Wd * shown, Wd * u.shield / Math.max(1, u.maxHp));
-      if (swd > 1.5){ const sx = x0 + Wd * shown - swd;
-        g.fillGradientStyle(0xffffff, 0xffffff, 0xd7dde6, 0xd7dde6, 0.96);
-        g.fillRoundedRect(sx, -Hh/2 + 1, swd, Hh - 2, 3);
-        g.fillStyle(0xffffff, 0.55); g.fillRect(sx + 1, -Hh/2 + 2, Math.max(1, swd - 2), 2.5);
-        g.lineStyle(1, 0x9fb4c8, 0.65); g.lineBetween(sx, -Hh/2 + 1, sx, Hh/2 - 1); }
+    // scan884 shield = segmen baja-biru TERPISAH di atas bar HP
+    // (bukan dicampur warna HP), lebar shield/maxHp cap selebar bar.
+    // Angka Shield tetap di pipsTxt di atas segmen, semua unit.
+    if (u.shield > 0){
+      const swd = Math.min(Wd, Wd * u.shield / Math.max(1, u.maxHp));
+      if (swd > 1.5){
+        const sy = -Hh/2 - 7;
+        g.fillStyle(0x0a0d18, 0.72); g.fillRoundedRect(x0 - 1, sy - 1, Wd + 2, 6, 3);
+        g.fillGradientStyle(0xb9cfe2, 0xb9cfe2, 0x6f8aa8, 0x6f8aa8, 0.96);
+        g.fillRoundedRect(x0, sy, swd, 4, 2);
+        g.lineStyle(1, 0xe8f1fa, 0.8);
+        for (let tx = x0 + 6; tx < x0 + swd - 2; tx += 7) g.lineBetween(tx, sy, tx, sy + 4);
+      }
     }
     g.lineStyle(1, 0x000000, 0.30);
     for (let i = 1; i < 10; i++) g.lineBetween(x0 + Wd * i / 10, -Hh/2 + 1, x0 + Wd * i / 10, Hh/2 - 1);
@@ -19951,6 +20299,7 @@ class BattleScene extends Phaser.Scene {
         } else v.mpShown = mt;
       }
       if (u.side === 'hero' && u.hp > 0 && u.hp / u.maxHp <= 0.25) dirty = true; // denyut kritis
+      if (v._shield884 !== (u.shield || 0)){ v._shield884 = u.shield || 0; dirty = true; } // scan884 segmen shield
       if (dirty) this.drawBars(u, v);
     }
   }
@@ -19989,7 +20338,7 @@ class BattleScene extends Phaser.Scene {
     if (this._ultInterrupt && this.alive(this._ultInterrupt) && !this._interruptBusy){
       const ih = this._ultInterrupt; this._ultInterrupt = null; this._interruptBusy = true;
       const tgt = this.enemies.find(e => this.alive(e));
-      this.setLog(ih.name + ' ultimate interrupts!');
+      this.setLog(ih.name + (HC.lang === 'id' ? ' menyela dengan jurus pamungkas!' : ' interrupts with a finishing art!')); // fix880 tanpa teks ULTIMATE
       this.executeSkill(ih, 1, tgt);
       return;
     }
@@ -20196,10 +20545,12 @@ class BattleScene extends Phaser.Scene {
     heroTag.setShadow(0, 2, '#000', 4, true, true);
     // Item + Auto di ATAS tengah (Zulfan 17 Des 01:32): tombol bawah
     // kiri lama menutupi potret/info hero aktif. Sekarang bebas.
-    const itemB = uiButton(this, W / 2 - 76, land ? 136 : 168, 140, 40, T('item') + ' (' + Object.values(HC.save.inv).reduce((a,b)=>a+b,0) + ')',
+    // fix880 Item/Auto pindah kiri-bawah (zona jempol, bebas nama/HP
+    // hero-musuh di tengah-atas). Dulu y136 tengah menimpa nameplate.
+    const itemB = uiButton(this, land ? 84 : W / 2 - 76, land ? H - 40 : 168, land ? 132 : 140, 38, T('item') + ' (' + Object.values(HC.save.inv).reduce((a,b)=>a+b,0) + ')',
       () => this.showItemMenu(u), { fontSize: 13 });
     itemB.setName('battle-item-btn');
-    const autoB = uiButton(this, W / 2 + 76, land ? 136 : 168, 140, 40, T('auto') + (this.auto ? ' \u2713' : ''),
+    const autoB = uiButton(this, land ? 228 : W / 2 + 76, land ? H - 40 : 168, land ? 132 : 140, 38, T('auto') + (this.auto ? ' \u2713' : ''),
       () => { this.auto = true; this.autoUsed = true; this.cmdBar.removeAll(true); this.autoAct(u); }, { fontSize: 13 });
     autoB.setName('battle-auto-btn');
     heroTag.setVisible(false); this.cmdBar.add([itemB, autoB]);
@@ -20214,7 +20565,7 @@ class BattleScene extends Phaser.Scene {
     const bar = this._comp846Bar; bar.removeAll(true);
     const st = companion846State();
     const baseY = land ? H - 58 : H - 190;
-    const pos = land ? { spirit:[W*0.489, baseY] } : { spirit:[85, baseY] };
+    const pos = land ? { spirit:[W*0.462, baseY] } : { spirit:[85, baseY] }; // fix880 spirit bebas kaki hero depan
     // v860: satu buletan Spirit, tanpa tombol mode Beast/Auto
     for (const kind of ['spirit']){
       const info = companion846Skill(kind);
@@ -20237,9 +20588,12 @@ class BattleScene extends Phaser.Scene {
         if (!full) img.setAlpha(0.88);
         c.add(img);
       }
-      const lab = uiText(this, 0, -r-13, kind.toUpperCase(), 10,
-        kind === 'spirit' ? '#c9b8ff' : '#ffb38a', { origin:0.5, fontStyle:'bold' });
-      lab.setShadow(0,2,'#000',4,true,true); c.add(lab);
+      const _lb880 = this.add.graphics();
+      _lb880.fillStyle(0x14101f, 0.90); _lb880.fillRoundedRect(-36, -r - 26, 72, 21, 10);
+      c.add(_lb880); // fix880 label SPIRIT utuh, tidak tertutup kaki hero
+      const lab = uiText(this, 0, -r-15.5, kind.toUpperCase(), 11,
+        kind === 'spirit' ? '#e2d4ff' : '#ffb38a', { origin:0.5, fontStyle:'bold' });
+      lab.setShadow(0,2,'#000',4,true,true); lab.setName('battle-spirit-label'); c.add(lab);
       const num = uiText(this, 0, r+13, full ? 'READY' : stack + '/' + this._comp846.max, full ? 11 : 10.5,
         full ? '#ffe9a8' : COLORS.text, { origin:0.5, fontStyle:'bold' });
       num.setShadow(0,2,'#000',4,true,true); c.add(num);
@@ -20608,7 +20962,7 @@ class BattleScene extends Phaser.Scene {
           displayWidth: size * 1.18, alpha: 0, duration: Math.max(180, (o.ms || 700) - 180),
           ease: 'Sine.easeOut' }); } });
       try { if (sp.preFX && (HC.fxScale || 0.8) >= 0.8)
-        sp.preFX.addGlow(o.tint || 0xffffff, 0.55, 0, false, 0.08, 10); } catch(e){}
+        if (!window.__hcLite) sp.preFX.addGlow(o.tint || 0xffffff, 0.55, 0, false, 0.08, 10); } catch(e){}
       if (o.angle) sp.setAngle(o.angle);
       if (o.flip) sp.setFlipX(true);
       if (o.tint) sp.setTint(o.tint);
@@ -20626,7 +20980,7 @@ class BattleScene extends Phaser.Scene {
       if (o.flip) im.setFlipX(true);
       if (o.tint) im.setTint(o.tint);
       try { if (im.preFX && (HC.fxScale || 0.8) >= 0.8)
-        im.preFX.addGlow(o.tint || 0xffffff, 0.7, 0, false, 0.1, 12); } catch(e){}
+        if (!window.__hcLite) im.preFX.addGlow(o.tint || 0xffffff, 0.7, 0, false, 0.1, 12); } catch(e){}
       const a0 = o.alpha != null ? o.alpha : 1, ms = o.ms || 620;
       this.tweens.add({ targets: im, displayWidth: size, displayHeight: size, alpha: a0,
         angle: im.angle + (o.spin || 0) * 0.4, duration: Math.min(200, ms * 0.32),
@@ -20651,7 +21005,7 @@ class BattleScene extends Phaser.Scene {
       const im = this.add.image(x, y, bakeFxRadialFade(this, m)).setDepth(57)
         .setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(size, size);
       try { if (im.preFX && (HC.fxScale || 0.8) >= 0.8)
-        im.preFX.addGlow(sig.hue, 0.8, 0, false, 0.1, 12); } catch(e){}
+        if (!window.__hcLite) im.preFX.addGlow(sig.hue, 0.8, 0, false, 0.1, 12); } catch(e){}
       this.tweens.add({ targets: im, displayWidth: size * 1.18,
         displayHeight: size * 0.86, duration: 160, yoyo: true, repeat: -1,
         ease: 'Sine.easeInOut' });
@@ -21122,6 +21476,7 @@ class BattleScene extends Phaser.Scene {
      netral terkunci, torso/kepala bergeser; napas dari osilasi
      halus fx.x. Tanpa strip/potongan/slice, tanpa bobbing. */
   makeWarp864(u){
+    if (HC_LITE) return; // scan893 filter displacement membunuh FPS HP lemah/headless
     const v = this.views[u.uid]; if (!v || v.warp865) return;
     v.warp865 = true; v.warpLean864 = 0;
     v.warpPhase864 = (u.id || '').split('').reduce((a,ch)=>a+ch.charCodeAt(0),0) % 628 / 100;
@@ -21336,7 +21691,7 @@ class BattleScene extends Phaser.Scene {
     const waitingInput = !this.auto && this.current && this.current.side === 'hero'
       && (this.targetMode || this._modalOpen || (this.cmdBar && this.cmdBar.length > 0));
     if (waitingInput || this._modalOpen){ this._wdMark(); return; }
-    if (Date.now() - this._wdLast < 20000) return;
+    if (Date.now() - this._wdLast < (this.auto ? 9000 : 20000)) return; // scan893 auto macet dipulihkan lebih cepat, tanpa restart scene
     this._wdTrips++;
     const stuckMs = Date.now() - this._wdLast;
     if (HC.watchdog){ HC.watchdog.trips = this._wdTrips; HC.watchdog.lastTripAt = Date.now(); }
@@ -21680,6 +22035,14 @@ class BattleScene extends Phaser.Scene {
      tinggal pakai tekstur jadi. */
   prewarmUltBakes(){
     const W = SW(this), H = SH(this);
+    // fix880 muat font ultimate party saja, saat battle mulai.
+    try { if (document.fonts && document.fonts.load)
+      for (const hero of (this.heroes || [])){
+        const hdef = hero.hero || heroDef(hero.id) || {};
+        const fam = ultFont(hero.id, heroSpecies(hero.id), hdef.class || '')
+          .split(',')[0].replace(/'/g, '').trim();
+        if (fam) document.fonts.load('700 32px "' + fam + '"').catch(() => null);
+      } } catch(e){}
     (this.heroes || []).forEach((hero, i) => {
       this.time.delayedCall(50 + i * 140, () => { // fix-v820 prewarm ult segera, klik pertama tidak bake sinkron
         if (!this.sys.isActive() || this.over) return;
@@ -21869,14 +22232,16 @@ class BattleScene extends Phaser.Scene {
       if (nameKey){
         // biasa: nama kuning miring di sepanjang pita diagonal kiri-bawah;
         // UR: nama tengah bawah di bawah potret laser.
-        sn = this.add.image(ultUR ? W * 0.5 : W * 0.33, ultUR ? H * 0.86 : H * 0.795, nameKey).setOrigin(0.5, 0.5);
-        const targetW = Math.min(W * (ultUR ? 0.56 : 0.47), H * 1.45);
+        // fix880 nama ultimate di perut potret (kanan-tengah bawah),
+        // font khas hero, bawah potret feather-blur dari bakeUltClip.
+        sn = this.add.image(ultUR ? W * 0.5 : W * 0.71, ultUR ? H * 0.86 : H * 0.685, nameKey).setOrigin(0.5, 0.5);
+        const targetW = Math.min(W * (ultUR ? 0.56 : 0.44), H * 1.45);
         sn.setScale(targetW / sn.width);
-        if (!ultUR) sn.setAngle(-8); // sejajar tepi bawah segitiga (apex->rb)
+        if (!ultUR) sn.setAngle(-6);
       }
     }
     if (!sn && !ultUR){
-      sn = this.add.text(ult ? (ultUR ? W * 0.5 : W * 0.33) : tx, ult ? (ultUR ? H * 0.86 : H * 0.795) : cySkill + 8, sk.name, {
+      sn = this.add.text(ult ? (ultUR ? W * 0.5 : W * 0.71) : tx, ult ? (ultUR ? H * 0.86 : H * 0.685) : cySkill + 8, sk.name, { // fix880 perut potret
         fontFamily: ult ? ultFont(hero.id, sp, hdef.class || '') : speciesFont(sp, hdef.class || ''),
         fontSize: (ult ? Math.round(H * 0.135) : 40) + 'px', color: elemColor(el) })
         .setOrigin(ult ? 0.5 : org, 0.5);
@@ -23416,9 +23781,9 @@ class BattleScene extends Phaser.Scene {
         ? 'Laporan tersimpan lokal (5 sesi terakhir) untuk banding build.'
         : 'Report saved locally (last 5 sessions) to compare builds.');
     } else if (win){
-      lines.push('+' + info.xpEach + ' XP / hero');
+      if (info.xpEach) lines.push('+' + info.xpEach + ' XP / hero');
       lines.push('+' + (info.rwGold != null ? info.rwGold : this.stage.gold_reward) + ' ' + T('gold') + '   +' + (info.rwGems != null ? info.rwGems : this.stage.gems_reward) + '');
-      if (info.levelUps.length) lines.push('\u2605 ' + info.levelUps.join(', '));
+      if (info.levelUps && info.levelUps.length) lines.push('\u2605 ' + info.levelUps.join(', ')); // scan891 liga info minimal aman
       if (info.relicGot) lines.push('' + T('relicFound') + ' ' + relicName(relicDef(info.relicGot)));
       if (info.gearGot) lines.push('' + T('gearDrop') + ' ' + gearName(info.gearGot) + ' (' + info.gearGot.rarity + ')');
       for (const m of (info.materialGot || [])){
@@ -23485,6 +23850,7 @@ class BattleScene extends Phaser.Scene {
           return p ? affinityPairName(p) + ' → Lv' + u.to : u.pair + ' → Lv' + u.to;
         }).join(', '));
     }
+    if (info.extraLines) for (const ln of info.extraLines) lines.push(ln);
     const h = Math.max(440, 234 + lines.length * 26);
     const px = (W - w)/2, py = (H - h)/2;
     const panel = uiPanel(this, px, py, w, h);
@@ -23526,7 +23892,21 @@ class BattleScene extends Phaser.Scene {
     const bx1 = px + 16 + btnW / 2, bx2 = px + w - 16 - btnW / 2;
     // Posisi overlay untuk smoke test (dibaca window.__HC lewat scene).
     this._endOverlayInfo = { win, lines: lines.length, h, py, by, bx1, bx2, btnW };
-    if (info.training){
+    const _returnTab891 = info.returnTab891
+      || (this._crownData && this._crownData.returnTab891);
+    if (_returnTab891){
+      const _back891 = uiButton(this, bx1, by, btnW, 48,
+        HC.lang === 'id' ? 'Kembali ke Panel' : 'Back to Panel', () => {
+          window.__hc891OpenTab = _returnTab891;
+          AudioMan.ensureMusic(this, AudioMan.lobbyKey());
+          this.scene.start('Hub');
+        }, { fontSize: 15 });
+      _back891.setName('battle-return-panel-btn'); c.add(_back891);
+      c.add(uiButton(this, bx2, by, btnW, 48, T('hub'), () => {
+        AudioMan.ensureMusic(this, AudioMan.lobbyKey());
+        this.scene.start('Hub');
+      }, { fontSize: 15 }));
+    } else if (info.training){
       c.add(uiButton(this, bx1, by, btnW, 48, HC.lang === 'id' ? 'Latihan Lagi' : 'Train Again', () => {
         if (typeof s1651_startTraining === 'function')
           s1651_startTraining(this, this.stage.training.el, this.stage.training.lvl);
@@ -23652,8 +24032,22 @@ function showDialogLines(s, opts){
   const bgKey = poster
     ? (land ? (opts.bgLand || opts.bg) : (opts.bgPortrait || opts.bg))
     : (opts.bg || 'bg/title');
-  uiCover(s, bgKey || 'bg/title');
+  const _bgCover = uiCover(s, bgKey || 'bg/title');
   uiDim(s, poster ? 0.16 : 0.55);
+  // v874 CUTSCENE: letterbox sinematik + pan/zoom background (Phaser tween)
+  // + figur pembicara slide-in + typewriter. Tool: Phaser tween engine.
+  const _lb = s.add.graphics().setDepth(40).setName('cutscene-letterbox');
+  _lb.fillStyle(0x000000, 1); _lb.fillRect(0, 0, W, 34); _lb.fillRect(0, H - 34, W, 34);
+  _lb.fillStyle(0xc9a24d, 0.55); _lb.fillRect(0, 34, W, 1.5); _lb.fillRect(0, H - 35.5, W, 1.5);
+  s.tweens.add({ targets: _lb, alpha: { from: 0, to: 1 }, duration: 600 });
+  if (_bgCover && _bgCover.setScale){
+    const _bs = _bgCover.scaleX || 1;
+    s.tweens.add({ targets: _bgCover, scaleX: _bs * 1.07, scaleY: _bs * 1.07,
+      x: (_bgCover.x || W/2) - 14, duration: 9000, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+  }
+  const _figL = s.add.image(-160, H - 120, '__DEFAULT').setDepth(5).setAlpha(0).setName('cutscene-fig-left');
+  const _figR = s.add.image(W + 160, H - 120, '__DEFAULT').setDepth(5).setAlpha(0).setName('cutscene-fig-right');
+  window.__hcCutscene874 = { letterbox: true, typewriter: true, figures: true };
   const lines = opts.lines || [];
   // D2: judul panjang (" Sumpah Sang Penjaga") di-wrap maks. 2 baris dengan
   // lebar W-150 dan berjangkar atas (y=34) — tidak lagi mencapai tombol
@@ -23705,16 +24099,47 @@ function showDialogLines(s, opts){
     .setShadow(1, 1, 'rgba(0,0,0,0.9)', 3);
   let idx = -1;
   let finished = false;
-  const finish = () => { if (finished) return; finished = true; s.input.off('pointerdown', advance); if (opts.onDone) opts.onDone(); };
+  let _typeTimer = null, _typeFull = '', _typing = false;
+  const _showFig = (who) => {
+    const isBoss = who === 'hollowking';
+    const key = isBoss ? (s.textures.exists('enemy-hollow-king') ? 'enemy-hollow-king' : null)
+      : (s.textures.exists('cardthumb-' + who) ? 'cardthumb-' + who
+        : s.textures.exists(portraitKey(who)) ? portraitKey(who) : null);
+    const fig = isBoss ? _figR : _figL, other = isBoss ? _figL : _figR;
+    s.tweens.add({ targets: other, alpha: 0.25, duration: 350 });
+    if (!key || who === 'narr'){ s.tweens.add({ targets: fig, alpha: 0, duration: 350 }); return; }
+    fig.setTexture(key);
+    const fh = land ? H * 0.62 : H * 0.42;
+    fig.setScale(fh / fig.height); fig.setOrigin(0.5, 1);
+    fig.y = py + 6;
+    const tx = isBoss ? W - 110 : 110;
+    if (fig.alpha < 0.1) fig.x = isBoss ? W + 160 : -160;
+    s.tweens.add({ targets: fig, x: tx, alpha: 1, duration: 550, ease: 'Cubic.easeOut' });
+  };
+  const finish = () => { if (finished) return; finished = true;
+    if (_typeTimer) _typeTimer.remove(false);
+    s.input.off('pointerdown', advance); if (opts.onDone) opts.onDone(); };
   const advance = () => {
+    if (_typing){ // ketuk saat typewriter = tampilkan penuh dulu
+      if (_typeTimer) _typeTimer.remove(false);
+      _typing = false; bodyTxt.setText(_typeFull); return;
+    }
     idx++;
     if (idx >= lines.length){ finish(); return; }
     const ln = lines[idx];
     const narr = ln.who === 'narr';
     drawPanel(narr);
+    _showFig(ln.who);
     whoTxt.setText(speakerName(ln.who));
     whoTxt.setColor(narr ? '#f0c75e' : COLORS.goldLight);
-    bodyTxt.setText(HC.lang === 'id' ? ln.id : ln.en);
+    _typeFull = HC.lang === 'id' ? ln.id : ln.en;
+    _typing = true; bodyTxt.setText('');
+    let _ci = 0;
+    if (_typeTimer) _typeTimer.remove(false);
+    _typeTimer = s.time.addEvent({ delay: 16, repeat: _typeFull.length, callback: () => {
+      _ci += 2; bodyTxt.setText(_typeFull.slice(0, _ci));
+      if (_ci >= _typeFull.length){ _typing = false; if (_typeTimer) _typeTimer.remove(false); }
+    } });
     bodyTxt.setColor(narr ? '#f3e9d2' : COLORS.text);
     progTxt.setText((idx + 1) + ' / ' + lines.length);
     // fix-final: voice rerun Piper (9 file), load on-demand + play.
@@ -23834,7 +24259,7 @@ class PrologueScene extends Phaser.Scene {
       return;
     }
     AudioMan.ensureMusic(this, AudioMan.lobbyKey());
-    if (this._recapReturn){ this.scene.start('Bestiary', { tab: 'recap' }); return; }
+    if (this._recapReturn){ this.scene.start('Hub'); return; } // v874 Bestiary dibuang
     this.scene.start(replay ? 'Title' : 'Hub');
   }
 }
@@ -24029,13 +24454,43 @@ class CraftScene extends Phaser.Scene {
 /* =============================== BagScene =============================== */
 /* Bag grid (Zulfan 17 Des 00:16): semua isi tas tampil sebagai grid
    slot ikon scroll, sentuh slot -> penjelasan item full. */
+
+/* v873 ikon Power Card unik: emblem generate per nama/kelas hero,
+   fallback skill icon hero itu sendiri (bukan ikon generik sama). */
+function powerCardIcon873(scene, heroId){
+  const named = { kael:'homecoming-blade', lyra:'dawnstaff', mira:'candle-tome',
+    ryn:'never-falling-coin', elara:'thorn-crown' };
+  const h = heroDef(heroId);
+  const byClass = { Swordsman:'heirloom-blade', Warrior:'heirloom-axe',
+    Guardian:'heirloom-shield', Knight:'heirloom-shield', Mage:'heirloom-staff',
+    Cleric:'sacred-relic', Healer:'sacred-relic', Rogue:'heirloom-dagger',
+    Ranger:'heirloom-bow', Archer:'heirloom-bow', Support:'heirloom-charm',
+    Debuffer:'heirloom-mask' };
+  const slug = named[heroId] || byClass[h && h.class] || 'heirloom-charm';
+  const key = 'powercard-' + slug;
+  if (scene && scene.textures && !scene.textures.exists(key)){
+    if (queueImageOnce(scene, key, 'assets/power-cards/' + slug + '.webp?v=873')){
+      scene.load.once('complete', () => { if (scene.scene && scene.scene.isActive() && scene.scene.key === 'Bag') scene.scene.restart(scene.scene.settings.data || {}); });
+      if (!scene.load.isLoading()) scene.load.start();
+    }
+    const sk = skillIconKey(heroId, 0);
+    if (scene.textures.exists(sk)) return sk;
+    return 'item2-exclusive-card';
+  }
+  return key;
+}
+
 class BagScene extends Phaser.Scene {
   constructor(){ super('Bag'); }
   create(data){
     HC.scene = this;
     ensureSave();
     const W = SW(this), H = SH(this), land = LAND(this), idLang = HC.lang === 'id';
-    const filter = (data && data.filter) || HC.save.bagSort || 'all';
+    let filter = (data && data.filter) || HC.save.bagSort || 'all';
+    // v873 Spirit punya scene sendiri (kartu kiri preview kanan);
+    // Bag khusus peralatan/item lain, tanpa hero/panel hero.
+    if (filter === 'spirit'){ this.scene.start('Spirit872', { _from:(data&&data._from)||'Hub' }); return; }
+    if (filter === 'all' && HC.save.bagSort === 'spirit') filter = 'all';
     // v858 jebakan bagUi: rarity/newOnly persisten dari kunjungan lama
     // membuat Bag 0 items padahal isi ada. Masuk Bag segar (tanpa data
     // eksplisit dari chip) = reset saringan sekunder.
@@ -24046,7 +24501,7 @@ class BagScene extends Phaser.Scene {
     AudioMan.ensureMusic(this, 'music-chapter-1');
     const entries = [];
     const push = (e) => entries.push(e);
-    if (filter === 'items'){
+    if (filter === 'items' || filter === 'all'){ // scan893 Bag All lengkap
       for (const h of rosterSortedHeroes(HC.heroes.filter(x => heroFragmentCount(x.id) > 0))){
         push({ key:'frag-'+h.id, icon:'icon-dawn', rarity:h.rarity, qty:heroFragmentCount(h.id),
           name:(idLang?'Fragmen ':'Fragments ')+h.name, sub:'Imprint'+imprintLv(h.id),
@@ -24062,7 +24517,7 @@ class BagScene extends Phaser.Scene {
             actionLabel:idLang?'Buka Hero':'Open Hero',
             onAction:()=>this.scene.start('HeroDetail',{heroId:h.id,from:'Bag',tab:'power'})})});
       }
-      for (const d of ITEMS_V49.filter(x => x.kind !== 'consumable')){
+      for (const d of ITEMS_V49.filter(x => x.kind !== 'consumable' && (filter !== 'all' || itemCountV49(x.id) > 0))){
         push({ key:'item-'+d.id, icon:d.icon, rarity:d.rarity, qty:itemCountV49(d.id),
           name:itemNameV49(d), sub:d.kind.toUpperCase(),
           detail:()=>showItemDetailModal(this,{icon:d.icon,rarity:d.rarity,type:d.kind.toUpperCase(),
@@ -24086,9 +24541,9 @@ class BagScene extends Phaser.Scene {
         const d=exclusiveDef(inst.heroId), h=heroDef(inst.heroId);
         const holder=Object.keys(HC.save.exclusiveEquipped||{}).find(hid=>HC.save.exclusiveEquipped[hid]===inst.uid);
         const pct=Math.round(d.pct*(1+Math.min(10,inst.lvl)*0.12)*100);
-        push({key:'exclusive-'+inst.uid,icon:'item2-exclusive-card',rarity:d.rarity,qty:null,
+        push({key:'exclusive-'+inst.uid,icon:powerCardIcon873(this,inst.heroId),rarity:d.rarity,qty:null,
           name:exclusiveName(d),sub:'\u2605'+inst.lvl+' · '+h.name,
-          detail:()=>showItemDetailModal(this,{icon:'item2-exclusive-card',rarity:d.rarity,type:'EXCLUSIVE',
+          detail:()=>showItemDetailModal(this,{icon:powerCardIcon873(this,inst.heroId),rarity:d.rarity,type:'EXCLUSIVE',
             name:exclusiveName(d),subtitle:(idLang?'Kartu kekuatan khusus ':'Power card for ')+h.name,
             desc:idLang?'Kartu kekuatan eksklusif yang hanya memberi bonus penuh ke hero pemiliknya. Naikkan bintangnya untuk memperbesar bonus stat.':'An exclusive power card that gives its full bonus to its owner hero. Raise its stars to increase the stat bonus.',
             lines:[
@@ -24100,27 +24555,12 @@ class BagScene extends Phaser.Scene {
             onAction:()=>this.scene.start('HeroDetail',{heroId:inst.heroId,from:'Bag',tab:'power'})})});
       }
     }
-    if (filter === 'spirit' || filter === 'all'){
-      for (const inst of (HC.save.spiritsInv || [])){
-        const d=spiritDef(inst.spiritId);
-        const holder=Object.keys(HC.save.spiritEquipped||{}).find(hid=>HC.save.spiritEquipped[hid]===inst.uid);
-        const pct=Math.round(d.pct*(1+inst.lvl*0.20)*100);
-        push({key:'spirit-'+inst.uid,icon:'spirit2-'+inst.spiritId,rarity:d.rarity,qty:null,
-          name:spiritName(d),sub:'Lv'+(inst.lvl+1)+' · '+d.element.toUpperCase(),
-          detail:()=>showItemDetailModal(this,{icon:'spirit2-'+inst.spiritId,rarity:d.rarity,type:idLang?'ROH PENJAGA':'GUARDIAN SPIRIT',
-            name:spiritName(d)+' Lv'+(inst.lvl+1),subtitle:d.element.toUpperCase()+' · '+d.rarity,
-            desc:idLang?'Roh penjaga yang menemani satu hero dan memberi bonus stat persentase selama terpasang.':'A guardian spirit that accompanies one hero and grants a percentage stat bonus while equipped.',
-            lines:[
-              [idLang?'BONUS SEKARANG':'CURRENT BONUS',d.stat.toUpperCase()+' +'+pct+'%'],
-              [idLang?'STATUS':'STATUS',holder?(idLang?'Menemani ':'Accompanying ')+heroDef(holder).name:(idLang?'Belum terpasang. Pasang dari Detail Hero > KUAT.':'Not equipped. Equip it from Hero Detail > POWER.')],
-              [idLang?'UPGRADE':'UPGRADE',idLang?'Upgrade memakai Esensi Roh; bonus naik sekitar 20% dari nilai dasar per level.':'Upgrade with Spirit Essence; the bonus rises by about 20% of base per level.'],
-            ]})});
-      }
-    } else if (filter === 'consumables'){
+    if (filter === 'consumables' || filter === 'all'){ /* scan893 consumable owned tampil di All */
       for (const it of HC.tuning.shop.consumables){
         const icon=(it.icon&&it.icon.indexOf('icon-')===0)?it.icon:
           ({potion:'icon-potion',ether:'icon-ether',feather:'icon-feather'}[it.id]||it.icon);
         const qty=HC.save.inv[it.id]||0;
+        if (filter === 'all' && qty <= 0) continue;
         push({key:'cons-'+it.id,icon,rarity:it.rarity||'R',qty,
           name:idLang?it.name_id:it.name_en,sub:idLang?'Konsumsi':'Consumable',
           detail:()=>showItemDetailModal(this,{icon,rarity:it.rarity||'R',type:idLang?'KONSUMSI':'CONSUMABLE',
@@ -24133,8 +24573,10 @@ class BagScene extends Phaser.Scene {
               [idLang?'HARGA TOKO':'SHOP PRICE',it.price_gems?it.price_gems+'':it.price_gold?fmt(it.price_gold)+' gold':'-'],
             ]})});
       }
-    } else if (filter === 'materials'){
+    }
+    if (filter === 'materials' || filter === 'all'){
       for (const m of craftMaterials()){
+        if (filter === 'all' && materialCount(m.id) <= 0) continue;
         const icon=materialIconKey(m.id);
         push({key:'mat-'+m.id,icon,rarity:'SR',qty:materialCount(m.id),
           name:materialName(m),sub:idLang?'Material':'Material',
@@ -24188,7 +24630,7 @@ class BagScene extends Phaser.Scene {
       {id:'all',label:T('all')},{id:'weapon',label:'Weapon'},{id:'armor',label:'Armor'},
       {id:'helm',label:'Helm'},{id:'acc',label:'Acc'},{id:'consumables',label:T('consumables')},
       {id:'materials',label:T('materials')},{id:'items',label:'Upgrade'},
-      {id:'exclusive',label:'Exclusive'},{id:'spirit',label:idLang?'Roh':'Spirits'},
+      {id:'exclusive',label:'Exclusive'},
       {id:'relics',label:T('relics')},
     ];
     // v847 bar bag 1 baris kecil (Zulfan): 11 filter muat sebaris,
@@ -24214,7 +24656,7 @@ class BagScene extends Phaser.Scene {
     uiButton(this,cx+46,cy+14,92,28,'New ('+newCount+')',
       ()=>{crown.bagUi.newOnly=!crown.bagUi.newOnly;persist();this.scene.restart({filter,_keepBagUi:true});},
       {fontSize:10.5,fill:crown.bagUi.newOnly?0x2a2f3a:0x12151c}).setName('bag-new-chip');
-    const top=cy+38, gridX=16, gridW=land?W-272:W-32, gridH=H-top-34; // v848 bag dua halaman: grid kiri, figur+gear kanan
+    const top=cy+38, gridX=16, gridW=W-32, gridH=H-top-34; // v873 Bag full-width peralatan/item, panel hero kanan dibuang
     if(!entries.length){
       const _total858 = Object.values(rarityCounts).reduce((a,b)=>a+b,0);
       if (_total858 > 0){
@@ -24519,7 +24961,7 @@ class ArenaScene extends Phaser.Scene {
     const tab = (data && data.tab) || 'war';
     const viewCountry = (data && data.country) || playerCountry().code;
     uiSceneBg(this);
-    if (this.textures.exists('scene-bg-arena')){ const sb = uiCover(this, 'scene-bg-arena'); sb.setAlpha(0.55); uiDim(this, 0.45); }
+    if (this.textures.exists('scene-bg-arena')){ const sb = uiCover(this, 'scene-bg-arena'); sb.setAlpha(0.62); uiDim(this, 0.18); } // fix880
     uiTopBar(this, { back: 'Hub' });
     AudioMan.ensureMusic(this, 'music-arena');
     const a = arenaEnsure();
@@ -24547,11 +24989,11 @@ class ArenaScene extends Phaser.Scene {
       uiText(this, lx + 16, y, label, 13, COLORS.goldLight, { fontStyle:'bold' });
       ids.forEach((hid, i) => {
         const cx = lx + 44 + i * 66;
-        const av = arenaAvatar(this, cx, y + 42, hid, 26);
+        const av = arenaAvatar(this, cx, y + 42, hid, 23); // scan893 label lineup tidak tertutup avatar
         av.setName('arena-' + kind + '-' + i);
-        uiText(this, cx, y + 76, (heroDef(hid) || {}).name || hid, 10.5, COLORS.text,
+        uiText(this, cx, y + 72, (heroDef(hid) || {}).name || hid, 10.5, COLORS.text,
           { origin:0.5, fontStyle:'bold' });
-        const hit = this.add.rectangle(cx, y + 42, 60, 84, 0xffffff, 0).setInteractive();
+        const hit = this.add.rectangle(cx, y + 40, 60, 80, 0xffffff, 0).setInteractive();
         hit.setName('arena-' + kind + '-slot-' + i);
         hit.on('pointerup', () => {
           if (this._vscrollMoved > HC_TAP_MAX_MOVE) return;
@@ -24566,15 +25008,15 @@ class ArenaScene extends Phaser.Scene {
           this.scene.restart({ tab });
         });
       });
-      uiText(this, lx + 16, y + 92, id ? 'Ketuk slot untuk ganti hero' : 'Tap a slot to swap hero',
+      uiText(this, lx + 16, y + 86, id ? 'Ketuk slot untuk ganti hero' : 'Tap a slot to swap hero',
         10.5, COLORS.textDim);
     };
-    lineupRow(id ? 'LINEUP SERANG' : 'ATTACK LINEUP', a.attack, ly + 14, 'attack');
+    lineupRow(id ? 'LINEUP SERANG' : 'ATTACK LINEUP', a.attack, ly + 6, 'attack'); // scan893 jarak baris lineup
     lineupRow(id ? 'LINEUP PERTAHANAN' : 'DEFENSE LINEUP', a.defense, ly + 104, 'defense');
     // Bar Formation sendiri di Arena (Zulfan 18 Des): terpisah dari bar hero,
     // preset Story/Arena/Boss bisa diklik langsung di arena.
     {
-      const fy = ly + 196;
+      const fy = ly + 202;
       const fg = this.add.graphics().setDepth(20).setName('arena-formation-bar');
       fg.fillStyle(0x17121f, 0.98); fg.fillRoundedRect(lx + 8, fy, lw - 16, 76, 10);
       fg.lineStyle(1.5, 0xc9a24d, 0.9); fg.strokeRoundedRect(lx + 8, fy, lw - 16, 76, 10);
@@ -24598,13 +25040,13 @@ class ArenaScene extends Phaser.Scene {
     }
     // hadiah rank -> mailbox
     const rw = arenaRewards(a.rating);
-    const ry = ly + 278;
+    const ry = ly + 284;
     uiText(this, lx + 16, ry, (id ? 'HADIAH RANK ' : 'RANK REWARDS ') + rw.tier.toUpperCase(),
       13, COLORS.goldLight, { fontStyle:'bold' });
     const rwLine = (label, r) => label + ':' + r.gems + ' · ' + fmt(r.gold)
       + (r.item ? ' · ' + (r.item === 'voucher-premium' ? 'Voucher Premium' : 'Voucher Normal') + ' ×' + r.qty : '');
-    uiText(this, lx + 16, ry + 24, rwLine(id ? 'Harian' : 'Daily', rw.daily), 12, COLORS.text);
-    uiText(this, lx + 16, ry + 46, rwLine(id ? 'Mingguan' : 'Weekly', rw.weekly), 12, COLORS.text);
+    uiText(this, lx + 16, ry + 20, rwLine(id ? 'Harian' : 'Daily', rw.daily), 12, COLORS.text);
+    uiText(this, lx + 16, ry + 38, rwLine(id ? 'Mingguan' : 'Weekly', rw.weekly), 12, COLORS.text);
     const sendReward = (kind) => {
       const key = kind === 'daily' ? questDayKey() : isoWeekKey(new Date());
       const field = kind === 'daily' ? 'dailyRewardDate' : 'weeklyRewardWeek';
@@ -24624,10 +25066,10 @@ class ArenaScene extends Phaser.Scene {
     };
     const dailyDone = a.dailyRewardDate === questDayKey();
     const weeklyDone = a.weeklyRewardWeek === isoWeekKey(new Date());
-    uiButton(this, lx + 76, ry + 66, 132, 32, dailyDone ? (id ? 'Harian \u2713' : 'Daily \u2713') : (id ? 'Klaim Harian' : 'Claim Daily'),
+    uiButton(this, lx + 76, ry + 74, 132, 32, dailyDone ? (id ? 'Harian \u2713' : 'Daily \u2713') : (id ? 'Klaim Harian' : 'Claim Daily'),
       () => sendReward('daily'), { fontSize:12.5, fill:0x2a2f3a, borderColor:0xc9a24d, disabled:dailyDone })
       .setName('arena-claim-daily');
-    uiButton(this, lx + 224, ry + 66, 132, 32, weeklyDone ? (id ? 'Mingguan \u2713' : 'Weekly \u2713') : (id ? 'Klaim Mingguan' : 'Claim Weekly'),
+    uiButton(this, lx + 224, ry + 74, 132, 32, weeklyDone ? (id ? 'Mingguan \u2713' : 'Weekly \u2713') : (id ? 'Klaim Mingguan' : 'Claim Weekly'),
       () => sendReward('weekly'), { fontSize:12.5, fill:0x2a2f3a, borderColor:0xc9a24d, disabled:weeklyDone })
       .setName('arena-claim-weekly');
     // panel kanan: tab War / Lokal / Dunia, daftar scroll
@@ -24829,7 +25271,7 @@ class GuildScene extends Phaser.Scene {
     const g = guildEnsure();
     const tab = (data && data.tab) || (g.name ? 'home' : 'create');
     uiSceneBg(this);
-    if (this.textures.exists('bg/hub')){ const sb = uiCover(this, 'bg/hub'); sb.setAlpha(0.3); uiDim(this, 0.5); }
+    if (this.textures.exists('bg/hub')){ const sb = uiCover(this, 'bg/hub'); sb.setAlpha(0.4); uiDim(this, 0.18); } // fix880 guild
     uiTopBar(this, { back: 'Hub' });
     AudioMan.ensureMusic(this, AudioMan.lobbyKey());
     if (this.textures.exists('icon2-guild')){
@@ -25560,16 +26002,18 @@ class LiveOpsScene extends Phaser.Scene {
     } else if (tab === 'pass'){
 
       const pts = (HC.save.stats.wins||0) + (HC.save.stats.summons||0)*2;
-      uiText(this, W/2, top, 'Season 1 · Thorn Court · Poin Pass: ' + pts, 14, COLORS.goldLight, { origin:0.5 });
-      row(top+30, lo.passPremium ? 'Premium Pass AKTIF' : 'Premium Pass — 300',
-        'Track premium kosmetik: background, skin voucher, material. Tanpa uang asli.',
-        lo.passPremium ? 'Aktif' : 'Beli 300', () => {
+      const _idp = HC.lang === 'id';
+      uiText(this, W/2, top, 'Season 1 · Thorn Court · ' + (_idp ? 'Poin Pass: ' : 'Pass Points: ') + pts, 14, COLORS.goldLight, { origin:0.5 });
+      row(top+30, lo.passPremium ? (_idp ? 'Premium Pass AKTIF' : 'Premium Pass ACTIVE') : 'Premium Pass — 300',
+        _idp ? 'Track premium kosmetik: background, skin voucher, material. Tanpa uang asli.'
+             : 'Cosmetic premium track: background, skin voucher, materials. No real money.',
+        lo.passPremium ? (_idp ? 'Aktif' : 'Active') : (_idp ? 'Beli 300' : 'Buy 300'), () => {
           if (HC.save.gems < 300){ uiToast(this, T('notEnoughGems')); return; }
           HC.save.gems -= 300; lo.passPremium = true; persist(); this.scene.restart({tab});
         }, lo.passPremium);
       [10,30,60,100].forEach((need,i) => {
         const key = 'free'+need, claimed = !!lo.passClaimed[key];
-        row(top+112+i*82, 'Track Gratis · ' + need + ' poin',
+        row(top+112+i*82, (HC.lang === 'id' ? 'Track Gratis · ' : 'Free Track · ') + need + (HC.lang === 'id' ? ' poin' : ' pts'),
           'Reward: ' + (i*50+100) + ' gold + ' + (i+1) + ' Voucher Normal',
           claimed ? T('claimed') : T('claim'), () => {
             lo.passClaimed[key] = true; HC.save.gold += i*50+100;
@@ -25890,9 +26334,7 @@ function courtAccrued(nowMs){
   return { comfort, hours, gold: Math.floor(comfort * 3 * hours),
     energy: Math.floor(comfort / 40 * hours) };
 }
-function awakenEligible(h){
-  return h && (['N','R','SR'].includes(h.rarity) || MAIN_HEROES.includes(h.id));
-}
+function awakenEligible(h){ return !!h; } // v873 Awakening semua hero
 function awakenVariantSkill(h){
   const byClass = { Swordsman:'Crownfall Slash', Mage:'Dawn Requiem', Cleric:'Thorn Benediction',
     Rogue:'Hollow Ambush', Attacker:'Crown Rend', Guardian:'Thorn Bulwark',
@@ -26763,7 +27205,7 @@ function storyBlessingPct(){
 
 /* ---- 04:51#5 paket aset opsional (manifest nyata dari aset game) ---- */
 const DOWNLOAD_PACKAGES = [
-  { id:'voice', name:'Hero Voices', desc:'Ultimate voice lines (32 heroes)', mb:0.4, keys:'voice' },
+  { id:'voice', name:'Hero Voices', desc:'Ultimate voice lines (201 heroes)', mb:0.4, keys:'voice' },
   { id:'ult-half', name:'Ultimate Portraits', desc:'Full shouting portraits, 200 heroes', mb:25, keys:'ult' },
   { id:'cards-hd', name:'HD Hero Cards', desc:'Full-size card art', mb:9.8, keys:'cards' },
   { id:'music', name:'Soundtrack', desc:'15 dark-fantasy tracks', mb:4.1, keys:'music' },
@@ -26775,8 +27217,8 @@ const DOWNLOAD_PACKAGES = [
    file-nya yang terhapus, jadi unduhan berikutnya dari jaringan. */
 function pkgFileList(id){
   const heroes=(HC.heroes||[]).map(h=>h.id);
-  if(id==='voice') return ['aldric','asha','aurel','aurelia','baldric','cassian','corvin','dain','dorian','elara','garrick','ilya','isolde','kael','kaida','lyra','malachar','maren','mira','morvain','nyx','ryn','sable','selene','sella','seraphine','seren','theron','vesper','vex','wren','yuna']
-    .map(h=>'assets/audio/voice/ult-'+h+'.ogg?v=860');
+  if(id==='voice') return ["kael", "lyra", "mira", "ryn", "elara", "aldric", "aurel", "nyx", "seren", "vex", "dain", "sella", "bram", "nia", "tam", "kess", "fen", "odell", "yara", "gorren", "ilya", "corvin", "sable", "wren", "maren", "asha", "baldric", "vesper", "ansel", "brigid", "caspian", "delia", "emric", "farah", "gideon", "hester", "ivo", "juna", "kaspar", "liora", "marek", "nessa", "osric", "petra", "quinlan", "rowan", "sorcha", "tomas", "ulric", "vivian", "boro", "calla", "dov", "edie", "fenna", "greta", "hobb", "isla", "jory", "kip", "ada", "albie", "ash", "bess", "bryn", "cedric", "clem", "cora", "daphne", "dav", "dora", "eli", "elsie", "ezra", "faye", "finn", "gert", "gus", "hana", "hilda", "ibb", "ike", "jeb", "joy", "kara", "kit", "lena", "liam", "mabel", "milo", "ned", "nora", "orla", "owen", "per", "pip", "quinn", "rhea", "rosa", "sam", "silas", "tess", "tilda", "ulf", "uma", "vera", "vic", "walt", "willa", "yann", "seraphine", "morvain", "isolde", "malachar", "cassian", "aurelia", "kaida", "dorian", "selene", "theron", "yuna", "garrick", "rowena", "lucian", "odessa", "finnick", "marisol", "silvana", "hesper", "tobias", "nadia", "brunhild", "cyrus", "isolte", "ragnar", "vesna", "orlando", "petronel", "morgana", "dante", "althea", "kazimir", "hollis", "lilith", "cato", "sable2", "drake", "noor", "percy", "wren2", "marco", "hilda2", "falk", "sanna", "bjorn", "mabel2", "corin", "tamsin", "orfeo", "ignis", "clara", "viktor", "gemma", "harlan", "irina", "jago", "katya", "leon", "minerva", "nils", "ophelia", "pavel", "pippa", "imp", "sisterwren", "tomtit", "brine", "veil", "penny", "basil", "coral", "digger", "emberly", "frosty", "gravedigger", "skye", "kite", "ink", "ashling", "candle", "dusk", "dove", "stone", "umbra", "shell", "roadie", "ashen", "verse", "pasture", "wick", "ember-guest"]
+    .map(h=>'assets/audio/voice/ult-'+h+'.ogg?v=883');
   if(id==='ult-half') return heroes.map(h=>'assets/ult-half/'+h+'.webp?v=797');
   if(id==='cards-hd') return heroes.map(h=>heroArtPath847(h,'card'));
   if(id==='music') return ['music-lobby-1','music-lobby-2','music-lobby-3','music-lobby-4','music-lobby-5',
@@ -27199,7 +27641,7 @@ class CrownScene extends Phaser.Scene {
       if (!this.textures.exists('crown-mode-' + m)) this.load.image('crown-mode-' + m, 'assets/crown-icons/mode-' + m + '.webp?v=810');
     for (const n of ['hero','boss','bg','skin'])
       if (!this.textures.exists('crown-ember-' + n)) this.load.image('crown-ember-' + n, 'assets/crown-ember/ember-' + n + '.webp?v=810');
-    if (!this.textures.exists('crown-vault-chest')) this.load.image('crown-vault-chest', 'assets/crown-vault/chest.webp?v=868');
+    if (!this.textures.exists('emoji-chest')) this.load.image('emoji-chest', 'assets/crown-vault/chest.webp?v=868');
     if (!this.textures.exists('crown868-academy')) this.load.image('crown868-academy', 'assets/crown-icons-868/academy.webp?v=868');
     if (!this.textures.exists('crown868-attendance')) this.load.image('crown868-attendance', 'assets/crown-icons-868/attendance.webp?v=868');
     if (!this.textures.exists('crown868-banner848')) this.load.image('crown868-banner848', 'assets/crown-icons-868/banner848.webp?v=868');
@@ -27485,7 +27927,18 @@ class CrownScene extends Phaser.Scene {
       ['album','Sticker Album', Object.keys(c.album.stickers).length + ' / 12 seals'],
       ['downloads','Downloads', 'Optional asset packages'],
     ];
-    const modeIcons={contract2351:'crown-mode-tactics',bannertrial2351:'crown-mode-gate',forge2351:'crown-mode-planner',salvage2351:'crown-mode-reforge',labyrinth:'crown-mode-labyrinth',guildwar:'crown-mode-guildwar',draftban:'crown-mode-draftban',lotto:'crown-mode-lotto',raid:'crown-mode-raid',planner:'crown-mode-planner',studio:'crown-mode-studio',reforge:'crown-mode-reforge',replay:'crown-mode-replay',seeddaily:'crown-mode-seeddaily',tactics:'crown-mode-tactics',mailbox:'crown-mode-mailbox',wardrobe:'crown-mode-wardrobe',tower3:'crown-mode-tower3',forgequeue:'crown-mode-forgequeue',ugc:'crown-mode-ugc',gate:'crown-mode-gate',kitchen:'crown-mode-kitchen',ember:'crown-mode-ember',chess:'crown-mode-chess',bab863:'crown-mode-bab863',destiny863:'crown-mode-destiny863',pasukan863:'crown-mode-pasukan863',pulang863:'crown-mode-pulang863',rune863:'crown-mode-rune863',ujian863:'crown-mode-ujian863',pencuri863:'crown-mode-pencuri863',beda864:'crown-mode-beda864',mahkota864:'crown-mode-mahkota864',arena864:'crown-mode-arena864',kompendium864:'crown-mode-kompendium864',boss864:'crown-mode-boss864',latihan866:'crown-mode-tactics',koin866:'crown-mode-lotto',petak866:'crown-mode-gate',kupon866:'crown-mode-wardrobe',slot866:'crown-mode-raid',lepas867:'crown-mode-reforge',welfare867:'crown-mode-wardrobe',susulan867:'crown-mode-mailbox',guild867:'crown-mode-guildwar',akses867:'crown-mode-planner',tumbuh870:'crown-mode-seeddaily',doll870:'crown-mode-wardrobe',ready870:'crown-seal-shield',aula870:'ui-icon-star',rahasia870:'crown-seal-rose',zona871:'crown-mode-gate',panel871:'crown-mode-planner',paket871:'crown-mode-mailbox',harga871:'icon2-diamond',tiket871:'item2-voucher-premium',absensi1351:'ui-icon-check',academy:'crown868-academy',aide:'spirit2-gale-hawk',akses867:'icon2-settings',album:'crown-seal-rose',angkat854:'crown-intent-debuff',announcer851:'emoji-horn',anomali856:'spirit2-hollow-dragon',apel856:'crown-seal-sun',archive859:'gear-ember-charm',arsip849:'item2-tome',artefak1351:'gear-dawn-charm',asuransi856:'gear-hollow-aegis',attendance:'crown868-attendance',aura1951:'crown-intent-buff',bangkit848:'emoji-dawn-ore',banner848:'crown868-banner848',bannertrial2351:'gear-crownblade',bonus851:'crown868-bonus851',bosschoice859:'crown-intent-attack',bossgallery:'gear-dragonscale',cadangan850:'crown-intent-guard',calendar:'crown868-calendar',catatan856:'spirit2-void-moth',circuit849:'item2-power-charm',classboard:'crown-seal-shield',classtalent:'gear-crown-helm',comeback:'crown-seal-wing',contract2351:'crown868-contract2351',cuaca861:'district-observatory-t3',daily846:'icon2-energy',dapur855:'district-kitchen-t3',delegation:'gear-swift-charm',dispenser1951:'item2-fragment',district:'district-treasury-t3',downloads:'crown868-downloads',draft850:'item2-spirit-essence',dual859:'icon2-swap',dualmode0051:'crown868-dualmode0051',dye:'gear-voidweave',ekstraksi861:'item2-relic-shard',emote848:'spirit2-cinder-sprite',event:'crown-intent-ult',eventshop860:'icon2-shop',expedition1951:'gear-hunters-bow',fate1951:'crown-seal-moon',forge2351:'gear-ember-axe',formationcode:'crown868-formationcode',galeri1351:'emoji-thornwood',guarantee846:'gear-aegis-of-dawn',guild855:'gear-knights-blade',guild867:'gear-crownplate',hollow:'gear-hollow-charm',hunt0051:'emoji-hunt',idle859:'crown-seal-hourglass',itemfind:'crown-seal-lantern',jurnal861:'emoji-feather',kabut848:'emoji-frost-crystal',keepsake:'crown-seal-cup',koin866:'emoji-gold-coins',kotak851:'gear-lucky-charm',kubus1251:'crown868-kubus1251',kupon866:'crown868-kupon866',latihan866:'gear-dawnbrand',lepas867:'ui-icon-cross',lessons1951:'gear-cloth-cap',library850:'district-library-t3',lobby855:'crown868-lobby855',menara1351:'gear-iron-helm',mileage0051:'crown-intent-seal',mirror:'icon2-mail',mirrorskin859:'spirit2-tide-serpent',muatan854:'emoji-ember-coal',musim1251:'spirit2-dawn-deer',mutator:'gear-voidbow',oaths:'crown-seal-goblet',odyssey855:'emoji-compass',over851:'emoji-energy',pas860:'crown-seal-key',past855:'spirit2-stone-tortoise',petak866:'gear-guardian-plate',pilihan1251:'item2-exclusive-shard',pin:'ui-icon-star',pool:'spirit2-pearl-koi',rebirth:'crown-intent-heal',redeem861:'emoji-lock',rental:'crown868-rental',repeat849:'crown-intent-delay',rerun:'spirit2-ember-fox',resonance:'emoji-ether',ruang861:'district-garden-t3',runshop1251:'item2-voucher-premium',salvage2351:'gear-rusty-sword',sayembara1251:'icon2-quest',serbuk854:'emoji-potion',shop851:'crown868-shop851',skin860:'gear-leather-guard',slot866:'crown868-slot866',survey:'crown-seal-quill',susulan867:'crown868-susulan867',talent850:'gear-halo-circlet',tangga854:'gear-skyreaver',teater850:'gear-gale-cloak',theater:'crown868-theater',token849:'emoji-void-shard',training:'training-dummy',training0051:'gear-soldiers-sword',treasure846:'emoji-chest',ujian860:'gear-dawn-shield',vault:'crown-vault-chest',vote:'crown868-vote',weekend856:'crown868-weekend856',welfare:'item2-elixir',welfare1351:'gear-cloth-vest',welfare867:'crown868-welfare867',wilayah849:'gear-iron-plate',workshop0051:'district-forge-t3'};
+    const modeIcons={contract2351:'crown-mode-tactics',bannertrial2351:'crown-mode-gate',forge2351:'crown-mode-planner',salvage2351:'crown-mode-reforge',labyrinth:'crown-mode-labyrinth',guildwar:'crown-mode-guildwar',draftban:'crown-mode-draftban',lotto:'crown-mode-lotto',raid:'crown-mode-raid',planner:'crown-mode-planner',studio:'crown-mode-studio',reforge:'crown-mode-reforge',replay:'crown-mode-replay',seeddaily:'crown-mode-seeddaily',tactics:'crown-mode-tactics',mailbox:'crown-mode-mailbox',wardrobe:'crown-mode-wardrobe',tower3:'crown-mode-tower3',forgequeue:'crown-mode-forgequeue',ugc:'crown-mode-ugc',gate:'crown-mode-gate',kitchen:'crown-mode-kitchen',ember:'crown-mode-ember',chess:'crown-mode-chess',bab863:'crown-mode-bab863',destiny863:'crown-mode-destiny863',pasukan863:'crown-mode-pasukan863',pulang863:'crown-mode-pulang863',rune863:'crown-mode-rune863',ujian863:'crown-mode-ujian863',pencuri863:'crown-mode-pencuri863',beda864:'crown-mode-beda864',mahkota864:'crown-mode-mahkota864',arena864:'crown-mode-arena864',kompendium864:'crown-mode-kompendium864',boss864:'crown-mode-boss864',latihan866:'crown-mode-tactics',koin866:'crown-mode-lotto',petak866:'crown-mode-gate',kupon866:'crown-mode-wardrobe',slot866:'crown-mode-raid',lepas867:'crown-mode-reforge',welfare867:'crown-mode-wardrobe',susulan867:'crown-mode-mailbox',guild867:'crown-mode-guildwar',akses867:'crown-mode-planner',tumbuh870:'crown-mode-seeddaily',doll870:'crown-mode-wardrobe',ready870:'crown-seal-shield',aula870:'ui-icon-star',rahasia870:'crown-seal-rose',zona871:'crown-mode-gate',panel871:'crown-mode-planner',paket871:'crown-mode-mailbox',harga871:'icon2-diamond',tiket871:'item2-voucher-premium',absensi1351:'ui-icon-check',academy:'crown868-academy',aide:'spirit2-gale-hawk',akses867:'icon2-settings',album:'crown-seal-rose',angkat854:'crown-intent-debuff',announcer851:'emoji-horn',anomali856:'spirit2-hollow-dragon',apel856:'crown-seal-sun',archive859:'gear-ember-charm',arsip849:'item2-tome',artefak1351:'gear-dawn-charm',asuransi856:'gear-hollow-aegis',attendance:'crown868-attendance',aura1951:'crown-intent-buff',bangkit848:'emoji-dawn-ore',banner848:'crown868-banner848',bannertrial2351:'gear-crownblade',bonus851:'crown868-bonus851',bosschoice859:'crown-intent-attack',bossgallery:'gear-dragonscale',cadangan850:'crown-intent-guard',calendar:'crown868-calendar',catatan856:'spirit2-void-moth',circuit849:'item2-power-charm',classboard:'crown-seal-shield',classtalent:'gear-crown-helm',comeback:'crown-seal-wing',contract2351:'crown868-contract2351',cuaca861:'district-observatory-t3',daily846:'icon2-energy',dapur855:'district-kitchen-t3',delegation:'gear-swift-charm',dispenser1951:'item2-fragment',district:'district-treasury-t3',downloads:'crown868-downloads',draft850:'item2-spirit-essence',dual859:'icon2-swap',dualmode0051:'crown868-dualmode0051',dye:'gear-voidweave',ekstraksi861:'item2-relic-shard',emote848:'spirit2-cinder-sprite',event:'crown-intent-ult',eventshop860:'icon2-shop',expedition1951:'gear-hunters-bow',fate1951:'crown-seal-moon',forge2351:'gear-ember-axe',formationcode:'crown868-formationcode',galeri1351:'emoji-thornwood',guarantee846:'gear-aegis-of-dawn',guild855:'gear-knights-blade',guild867:'gear-crownplate',hollow:'gear-hollow-charm',hunt0051:'emoji-hunt',idle859:'crown-seal-hourglass',itemfind:'crown-seal-lantern',jurnal861:'emoji-feather',kabut848:'emoji-frost-crystal',keepsake:'crown-seal-cup',koin866:'emoji-gold-coins',kotak851:'gear-lucky-charm',kubus1251:'crown868-kubus1251',kupon866:'crown868-kupon866',latihan866:'gear-dawnbrand',lepas867:'ui-icon-cross',lessons1951:'gear-cloth-cap',library850:'district-library-t3',lobby855:'crown868-lobby855',menara1351:'gear-iron-helm',mileage0051:'crown-intent-seal',mirror:'icon2-mail',mirrorskin859:'spirit2-tide-serpent',muatan854:'emoji-ember-coal',musim1251:'spirit2-dawn-deer',mutator:'gear-voidbow',oaths:'crown-seal-goblet',odyssey855:'emoji-compass',over851:'emoji-energy',pas860:'crown-seal-key',past855:'spirit2-stone-tortoise',petak866:'gear-guardian-plate',pilihan1251:'item2-exclusive-shard',pin:'ui-icon-star',pool:'spirit2-pearl-koi',rebirth:'crown-intent-heal',redeem861:'emoji-lock',rental:'crown868-rental',repeat849:'crown-intent-delay',rerun:'spirit2-ember-fox',resonance:'emoji-ether',ruang861:'district-garden-t3',runshop1251:'item2-voucher-premium',salvage2351:'gear-rusty-sword',sayembara1251:'icon2-quest',serbuk854:'emoji-potion',shop851:'crown868-shop851',skin860:'gear-leather-guard',slot866:'crown868-slot866',survey:'crown-seal-quill',susulan867:'crown868-susulan867',talent850:'gear-halo-circlet',tangga854:'gear-skyreaver',teater850:'gear-gale-cloak',theater:'crown868-theater',token849:'emoji-void-shard',training:'training-dummy',training0051:'gear-soldiers-sword',treasure846:'emoji-chest',ujian860:'gear-dawn-shield',vault:'emoji-chest',vote:'crown868-vote',weekend856:'crown868-weekend856',welfare:'item2-elixir',welfare1351:'gear-cloth-vest',welfare867:'crown868-welfare867',wilayah849:'gear-iron-plate',workshop0051:'district-forge-t3'};
+    // v874 Zulfan: Crown Chronicle isinya cerita dulu, bukan beli-beli.
+    this.note(crownLang('The Chronicle is the story of the Hollow Crown: opening, chapter cutscenes, boss moments, and hero episodes. Replay every unlocked cutscene here — no purchases in this section.',
+      'Chronicle adalah cerita Hollow Crown: pembuka, cutscene chapter, momen boss, dan episode hero. Putar ulang semua cutscene terbuka di sini — tanpa beli-beli di bagian ini.'));
+    this.row(crownLang('Story / Cutscene Replay','Putar Ulang Cerita / Cutscene'),
+      crownLang('Opening + every cleared stage cutscene + owned hero bond scenes','Pembuka + semua cutscene stage selesai + adegan bond hero dimiliki'),
+      crownLang('Watch','Tonton'), () => this.scene.start('Story874', { _from:'Crown' }), false,
+      this.textures.exists('item2-tome') ? 'item2-tome' : null);
+    this.row(crownLang('Chapter Story','Cerita Chapter'),
+      crownLang('Continue the main story stage by stage — cutscenes play before boss and key stages','Lanjutkan cerita utama stage demi stage — cutscene tampil sebelum boss dan stage penting'),
+      crownLang('Play','Main'), () => this.scene.start('Chapters', { _from:'Crown' }), false,
+      this.textures.exists('crown-seal-lantern') ? 'crown-seal-lantern' : null);
     for (const [m, t, d] of items)
       this.row(t, d, crownLang('Open','Buka'), () => this.scene.restart({ mode:m, _viaHome:true, _from:(this._crownNav||{}).from || 'Hub' }), false,
         modeIcons[m] && this.textures.exists(modeIcons[m]) ? modeIcons[m] : null);
@@ -27926,7 +28379,7 @@ class CrownScene extends Phaser.Scene {
       c.pin&&c.pin.kind==='bg'&&c.pin.id===featBg.id?'Pinned':'Pin',()=>{
         c.pin={kind:'bg',id:featBg.id}; persist(); this.scene.restart({mode:'pin'});
       }, !!(c.pin&&c.pin.kind==='bg'&&c.pin.id===featBg.id));
-    for(const sk of SKINS){
+    for(const sk of SKINS.filter(x=>x.gems>0)){
       const pinned=c.pin&&c.pin.kind==='skin'&&c.pin.id===sk.id;
       this.row('Pin skin: '+sk.name_en,'Catalog price '+sk.gems+' gems'+(sk.id===featSkin.id?' · featured this month':''),
         pinned?'Pinned':'Pin',()=>{ c.pin={kind:'skin',id:sk.id}; persist(); this.scene.restart({mode:'pin'}); }, pinned);
@@ -27970,7 +28423,7 @@ class CrownScene extends Phaser.Scene {
     const c=crownEnsure();
     if(!this.textures.exists('crown-vault-bg')){
       this.load.image('crown-vault-bg','assets/crown-vault/vault-bg.webp?v=798');
-      this.load.image('crown-vault-chest','assets/crown-vault/chest.webp?v=798');
+      this.load.image('emoji-chest','assets/crown-vault/chest.webp?v=798');
       this.load.once('complete',()=>this.scene.restart({mode:'vault'}));
       this.load.start();
       this.note('Opening the vault doors...');
@@ -27990,7 +28443,7 @@ class CrownScene extends Phaser.Scene {
           15,COLORS.goldLight,{origin:0.5,fontStyle:'bold'});
         uiText(this,x,y+18,'Opened',11,COLORS.textDim,{origin:0.5});
       }else{
-        const im=this.add.image(x,y-12,'crown-vault-chest').setDepth(3);
+        const im=this.add.image(x,y-12,'emoji-chest').setDepth(3);
         im.setScale(Math.min(130/im.width,64/im.height));
         if(i===7){ im.setTint(0xffe9a8); uiText(this,x,y+30,'Grand Prize',12,COLORS.goldLight,{origin:0.5,fontStyle:'bold'}); }
         else uiText(this,x,y+30,'1 Key',11,COLORS.textDim,{origin:0.5});
@@ -29196,7 +29649,7 @@ function crownBattleOverlay(scene){
         : Phaser.Math.Clamp(_hpX - _rowW / 2, 6, Math.max(6, W - 6 - _rowW));
       const _ry = u.boss ? 42 : _hpY - 18; // 22:06 baris status rapat di atas bar HP
       if (_ultReady){
-        const t = scene.add.text(_rx, _ry, 'ULT READY',
+        const t = scene.add.text(_rx, _ry, 'READY', // fix880 tanpa teks ULTIMATE
           { fontFamily:'Alegreya Sans, sans-serif', fontSize:'11px', fontStyle:'bold',
             color:'#f0c75e' }).setOrigin(0, 0.5)
           // area ketuk diperbesar tak terlihat (tulisan tetap polos)
@@ -29207,7 +29660,7 @@ function crownBattleOverlay(scene){
         t.setName('crown-ult-interrupt-' + u.uid);
         t.on('pointerup', () => {
           scene._ultInterrupt = u;
-          uiToast(scene, u.name + ' ultimate will interrupt after this turn');
+          uiToast(scene, u.name + (HC.lang === 'id' ? ' akan menyela sesudah giliran ini' : ' will interrupt after this turn')); // fix880
         });
         layer.add(t);
         _rx += _ultW + (_shown.length ? 4 : 0);
@@ -33489,7 +33942,12 @@ function s1851_overlay(scene, name, title){
   const panel = uiPanel(scene, px, py, pw, ph, 0x100d16, 0.98); // fix-1918 frame fancy menimpa tulisan keluar kotak
   panel.setName(name + '-panel');
   c.add(panel);
-  const t = uiText(scene, px + 26, py + 14, title, 20, COLORS.goldLight,
+  // fix880 judul tidak terpotong frame panel: inset lebih dalam +
+  // alas gelap lokal di belakang judul.
+  const _tb880 = scene.add.graphics();
+  _tb880.fillStyle(0x14101f, 0.85); _tb880.fillRoundedRect(px + 18, py + 16, Math.min(pw - 110, 460), 40, 10);
+  c.add(_tb880);
+  const t = uiText(scene, px + 34, py + 24, title, 20, COLORS.goldLight,
     { fontStyle:'bold', display:true });
   t.setName(name + '-title');
   c.add(t);
@@ -34448,7 +34906,7 @@ function s1851_showSpec(scene){
     const p = s1851_specProgress(heroId);
     const x = px + 26 + i * ((pw - 52) / 2), w = (pw - 52) / 2 - 14;
     const y = py + 112;
-    const panel = uiPanel(scene, x, y, w, ph - 138, 0x12151c, 0.94);
+    const panel = uiPanel(scene, x, y, w, ph - 128, 0x12151c, 0.94); // fix880 tombol di dalam panel
     panel.setName('s1851-spec-panel-' + heroId);
     ov.c.add(panel);
     s1851_drawCard(scene, ov.c, x + 78, y + 96, 116, 146, heroId,
@@ -34485,7 +34943,7 @@ function s1851_showSpec(scene){
       s1851_t('" (+15% + efek Rel), skin palette spesialisasi gratis, node talent kecil ATK/HP/DEF +3%.',
         '" (+15% + rail effect), free specialization palette skin, small talent node ATK/HP/DEF +3%.'),
       12, COLORS.textDim, { wordWrap:{ width:w - 52 } });
-    const by = y + ph - 158;
+    const by = y + ph - 176; // fix880 tombol utuh di dalam panel
     if (p.done){
       s1851_txt(scene, ov, x + w/2, by + 20,
         s1851_t('SPESIALISASI SELESAI', 'SPECIALIZATION COMPLETE'),
@@ -35479,6 +35937,156 @@ try {
     return t;
   };
 } catch(e){}
+/* v872 Spirit seperti bar Hero: kartu kiri, preview kanan. Bestiary dibuang. */
+class Spirit872Scene extends Phaser.Scene {
+  constructor(){ super('Spirit872'); }
+  create(data){
+    HC.scene = this; ensureSave(); this.input.topOnly = true;
+    const W = SW(this), H = SH(this), land = W > H;
+    uiSceneBg(this); uiTopBar(this, { back: (data && data._from) || 'Hub' });
+    uiText(this, W/2, 68, 'Spirit', 24, COLORS.goldLight, { origin:0.5, fontStyle:'bold' }).setName('spirit-title');
+    const inv = HC.save.spiritsInv || [];
+    const ownedCount = id => inv.filter(x => x.spiritId === id).length;
+    let selected = (data && data.spiritId) || (inv[0] && inv[0].spiritId) || SPIRITS_V49[0].id;
+    const listW = land ? Math.floor(W * 0.56) : W - 32;
+    const listX = 16, listY = 96, listH = H - listY - 16;
+    const cols = land ? 4 : 3, gap = 10;
+    const cw = (listW - gap * (cols - 1)) / cols, ch = cw * 1.28;
+    const rows = Math.ceil(SPIRITS_V49.length / cols);
+    const sc = makeVScroll(this, listX, listY, listW, listH, rows * (ch + gap) + 8, 'spirit-card-scroll');
+    const preview = this.add.container(0, 0).setDepth(20); preview.setName('spirit-preview');
+    const renderPreview = () => {
+      preview.removeAll(true);
+      const d = spiritDef(selected); if (!d) return;
+      const px = land ? listX + listW + 24 : 16;
+      const pw = land ? W - px - 16 : W - 32;
+      const py = land ? 96 : listY + listH + 8;
+      if (!land) return; // portrait: preview di bawah tidak muat, kartu saja
+      const g = this.add.graphics();
+      g.fillStyle(0x12151c, 0.94); g.fillRoundedRect(px, py, pw, H - py - 16, 16);
+      g.lineStyle(1.5, 0xc9a24d, 0.75); g.strokeRoundedRect(px, py, pw, H - py - 16, 16);
+      preview.add(g);
+      const key = 'spirit2-' + d.id;
+      const drawImg = () => { if (!preview.active || !this.textures.exists(key)) return; // audit875 no missing-texture placeholder
+        const im = this.add.image(px + pw/2, py + (H - py - 16) * 0.42, key);
+        im.setScale(Math.min((pw - 40)/im.width, (H - py - 190)/im.height));
+        im.setName('spirit-preview-img'); preview.add(im); };
+      if (this.textures.exists(key)) drawImg();
+      else { forceCriticalImage(this, key, 'assets/items-v72/' + d.id + '.webp?v=797');
+        this.load.once('filecomplete-image-' + key, drawImg);
+        let _t872 = 0; const _p872 = setInterval(() => { // audit875 file bisa diantre loader latar
+          if (!preview.active || ++_t872 > 150){ clearInterval(_p872); return; }
+          if (this.textures.exists(key)){ clearInterval(_p872); drawImg(); } }, 400);
+        if (!this.load.isLoading()) this.load.start(); }
+      const eq = Object.entries(HC.save.spiritEquipped || {}).filter(([,uid]) => {
+        const inst = inv.find(x => x.uid === uid); return inst && inst.spiritId === d.id; })
+        .map(([hid]) => (heroDef(hid) || {}).name || hid);
+      const lines = [spiritName(d), d.rarity + ' · ' + d.element.toUpperCase(),
+        d.stat.toUpperCase() + ' +' + Math.round(d.pct*100) + '%',
+        (HC.lang==='id'?'Dimiliki: ':'Owned: ') + ownedCount(d.id),
+        eq.length ? (HC.lang==='id'?'Dipakai: ':'Equipped: ') + eq.join(', ') : ''];
+      lines.forEach((t, i) => { if (t) preview.add(this.add.text(px + pw/2, H - 118 + i * 24, t,
+        { fontFamily: i===0?FONT_DISPLAY:FONT_BODY, fontSize:(i===0?20:14)+'px', fontStyle:'bold',
+          color: i===0?'#fff3d6':COLORS.goldLight, align:'center', wordWrap:{width:pw-24} }).setOrigin(0.5)); });
+      window.__hcSpiritPreview872 = d.id;
+    };
+    SPIRITS_V49.forEach((d, i) => {
+      const x = (i % cols) * (cw + gap), y = Math.floor(i / cols) * (ch + gap);
+      const cell = this.add.container(x, y); cell.setName('spirit-card-' + d.id);
+      const g = this.add.graphics();
+      g.fillGradientStyle(0x241a33,0x17121f,0x0a0710,0x07050c,0.98,0.98,0.98,0.98); g.fillRoundedRect(0, 0, cw, ch, 12);
+      g.lineStyle(d.id === selected ? 2.5 : 1.2, d.id === selected ? 0xffd76a : 0xc9a24d, d.id === selected ? 1 : 0.55);
+      g.strokeRoundedRect(0, 0, cw, ch, 12); cell.add(g);
+      const key = 'spirit2-' + d.id;
+      let _drawn872 = false;
+      const drawImg = () => { if (!cell.active || _drawn872 || !this.textures.exists(key)) return; _drawn872 = true; // audit875 redraw after load
+        const im = this.add.image(cw/2, ch * 0.42, key);
+        im.setScale(Math.min((cw-16)/im.width, (ch*0.62)/im.height));
+        if (!ownedCount(d.id)) im.setTint(0x8a8fa8);
+        cell.addAt(im, 1); };
+      if (this.textures.exists(key)) drawImg();
+      else { forceCriticalImage(this, key, 'assets/items-v72/' + d.id + '.webp?v=797');
+        this.load.once('filecomplete-image-' + key, drawImg);
+        let _t872 = 0; const _p872 = setInterval(() => {
+          if (!cell.active || ++_t872 > 150){ clearInterval(_p872); return; }
+          if (this.textures.exists(key)){ clearInterval(_p872); drawImg(); } }, 400); }
+      cell.add(this.add.text(cw/2, ch - 34, spiritName(d),
+        { fontFamily:FONT_BODY, fontSize:'12.5px', fontStyle:'bold', color:'#fff3d6', align:'center',
+          wordWrap:{width:cw-10} }).setOrigin(0.5));
+      cell.add(this.add.text(cw/2, ch - 14, d.rarity + ' · ×' + ownedCount(d.id),
+        { fontFamily:FONT_BODY, fontSize:'11.5px', fontStyle:'bold', color:COLORS.goldLight }).setOrigin(0.5));
+      cell.setSize(cw, ch);
+      cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, cw, ch), Phaser.Geom.Rectangle.Contains);
+      cell.input.cursor = 'pointer';
+      hcTap(cell, () => { selected = d.id; this.scene.restart({ spiritId:selected, _from:(data&&data._from)||'Hub' }); });
+      sc.c.add(cell);
+    });
+    if (this.load.list.size) this.load.start();
+    renderPreview();
+  }
+}
+/* v874 Story/Cutscene: replay semua cutscene yang sudah terbuka. */
+class Story874Scene extends Phaser.Scene {
+  constructor(){ super('Story874'); }
+  create(data){
+    HC.scene = this; ensureSave();
+    const W = SW(this), H = SH(this), idL = HC.lang === 'id';
+    uiSceneBg(this); uiTopBar(this, { back: 'Hub' });
+    uiText(this, W/2, 68, idL ? 'Cerita / Cutscene' : 'Story / Cutscene', 22, COLORS.goldLight,
+      { origin:0.5, fontStyle:'bold' });
+    const rows = [];
+    rows.push({ title: idL ? 'Pembuka — Sumpah Elara' : 'Opening — Elara\'s Oath',
+      sub: idL ? 'Cutscene awal permainan' : 'Opening cutscene', lines: null, intro: true });
+    const pro = (HC.storyData && HC.storyData.prologue) || [];
+    if (pro.length) rows.push({ title: idL ? 'Prolog' : 'Prologue', sub: pro.length + ' lines', lines: pro });
+    for (const st of allStages()){
+      if (!st || !st.id) continue;
+      const cleared = HC.save.cleared && HC.save.cleared[st.id];
+      if (st.pre_dialogue && st.pre_dialogue.length && cleared)
+        rows.push({ title: st.story_title || ('Stage ' + st.id),
+          sub: (st.boss ? 'Boss · ' : st.miniboss ? 'Mini-boss · ' : '') + st.id,
+          lines: st.pre_dialogue, bg: stageBgKey(st) });
+      if (st.post_dialogue && st.post_dialogue.length && cleared)
+        rows.push({ title: (st.story_title || ('Stage ' + st.id)) + (idL ? ' — Sesudah' : ' — Aftermath'),
+          sub: st.id, lines: st.post_dialogue, bg: stageBgKey(st) });
+    }
+    for (const h of (HC.heroes || [])){
+      if (HC.save.owned && HC.save.owned[h.id] && h.bond_dialogue && h.bond_dialogue.length)
+        rows.push({ title: h.name + ' — Bond', sub: h.rarity + ' · ' + h.class, lines: h.bond_dialogue });
+    }
+    window.__hcStoryRows874 = rows.length;
+    const rowH = 56, listW = Math.min(W - 32, 760), listX = (W - listW) / 2;
+    const sc = makeVScroll(this, listX, 96, listW, H - 112, rows.length * rowH + 8, 'story874-scroll');
+    rows.forEach((r, i) => {
+      const y = i * rowH;
+      const g = this.add.graphics();
+      g.fillGradientStyle(0x232833,0x171b24,0x0b0d12,0x080a0e,0.92,0.92,0.96,0.96);
+      g.fillRoundedRect(0, y + 3, listW, rowH - 6, 12);
+      g.lineStyle(1.2, 0xc9a24d, 0.55); g.strokeRoundedRect(0, y + 3, listW, rowH - 6, 12);
+      sc.c.add(g);
+      sc.c.add(this.add.text(20, y + 12, r.title, { fontFamily: FONT_BODY, fontSize:'15px',
+        fontStyle:'bold', color:'#fff3d6', wordWrap:{ width: listW - 130 } }));
+      sc.c.add(this.add.text(20, y + 34, r.sub || '', { fontFamily: FONT_BODY, fontSize:'12px', color: COLORS.textDim }));
+      sc.c.add(this.add.text(listW - 24, y + rowH/2, '▶', { fontFamily: FONT_BODY, fontSize:'18px',
+        color: COLORS.goldLight }).setOrigin(0.5));
+      const z = this.add.rectangle(listW/2, y + rowH/2, listW, rowH, 0xffffff, 0)
+        .setInteractive({ useHandCursor:true }).setName('story874-row-' + i);
+      let dn = null;
+      z.on('pointerdown', (p) => { dn = { x:p.x, y:p.y, t:Date.now() }; });
+      z.on('pointerup', (p) => { if (!dn) return;
+        const clean = Math.hypot(p.x-dn.x, p.y-dn.y) <= 12 && Date.now()-dn.t <= 2500
+          && !(this._vscrollMoved > HC_TAP_MAX_MOVE); dn = null;
+        if (!clean) return;
+        AudioMan.sfx(this, 'sfx-click');
+        if (r.intro) this.scene.start('Prologue', { intro:true, storyOnly:true,
+          nextScene:'Story874', title: r.title });
+        else this.scene.start('Prologue', { storyOnly:true, lines:r.lines,
+          title:r.title, bg:r.bg || 'bg/lobby', nextScene:'Story874' });
+      });
+      sc.c.add(z);
+    });
+  }
+}
 const config = {
   type: Phaser.WEBGL, // v7.1 Rigby2D runtime butuh WebGL
   plugins: (window.RigbyPhaser && window.Phaser)
@@ -35504,15 +36112,39 @@ const config = {
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
   scene: [BootScene, TitleScene, HubScene, HeroDetailScene, RosterScene,
-    SummonScene, ShopScene, EquipmentScene, QuestsScene, BestiaryScene, ChaptersScene, HeroChaptersScene, BattleScene, FormationScene,
-    LiveOpsScene, PrologueScene, BondScene, BagScene, CraftScene, SpireScene, HuntScene, ExpeditionScene, TalentScene, LabyrinthScene, ArenaScene, GuildScene, CourtScene, CrownScene],
+    SummonScene, ShopScene, EquipmentScene, QuestsScene, ChaptersScene, HeroChaptersScene, BattleScene, FormationScene,
+    LiveOpsScene, PrologueScene, BondScene, BagScene, Spirit872Scene, Story874Scene, CraftScene, SpireScene, HuntScene, ExpeditionScene, TalentScene, LabyrinthScene, ArenaScene, GuildScene, CourtScene, CrownScene],
   audio: { disableWebAudio: false },
   fps: { target: 60 },
-  render: { antialias: true, roundPixels: true, powerPreference: 'high-performance' },
+  render: { antialias: true, roundPixels: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false },
   banner: false,
 };
 (function startGame(){
   const game = new Phaser.Game(config);
+  // v873 navigation stack semua bar/scene: catat pemanggil+data persis.
+  HC._navStack873 = HC._navStack873 || [];
+  game.scene.scenes.forEach(sc => {
+    const plugin = sc.scene; if (!plugin || plugin._nav873) return;
+    plugin._nav873 = true; const origStart = plugin.start.bind(plugin);
+    plugin.start = (key, data) => {
+      const from = sc.scene.key;
+      if (key && key !== from && !['Boot','Title'].includes(from) && !(data && data._back873)){
+        const fromData = Object.assign({}, (sc.sys && sc.sys.settings && sc.sys.settings.data) || {});
+        delete fromData._back873;
+        HC._navStack873.push({ from, fromData, to:key });
+        if (HC._navStack873.length > 40) HC._navStack873.shift();
+      }
+      return origStart(key, data);
+    };
+  });
+  try { const cv = game.canvas;
+    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault();
+      if (!sessionStorage.getItem('hc-gl-reload873')){
+        sessionStorage.setItem('hc-gl-reload873','1'); location.reload();
+      } else if (window.__hcFail) window.__hcFail('Grafis perangkat terputus. Tutup lalu buka lagi game.');
+    });
+    cv.addEventListener('webglcontextrestored', () => sessionStorage.removeItem('hc-gl-reload873'));
+  } catch(e){}
   HC.game = game;
   /* v857 semua scene: kamera zoom backing scale, pusat koordinat logis. */
   const hcApplyCamera = (sc) => { try {
@@ -35547,7 +36179,7 @@ const config = {
   // lega. window.__hcFps untuk QC di HP asli (realme C53).
   (function fpsAdapt(){
     let last = performance.now(), acc = 0, n = 0, worst = 0;
-    const base = () => [0.45, 0.8, 1.25][(HC.prefs && HC.prefs.gfx && HC.prefs.gfx.quality) || 1] || 0.8;
+    const base = () => [0.45, 0.8, 1.25][(HC.prefs && HC.prefs.gfx && HC.prefs.gfx.quality != null) ? HC.prefs.gfx.quality : 1] || 0.8; // audit875
     let step = 0;
     const tick = (t) => {
       const dt = t - last; last = t;
@@ -36266,37 +36898,7 @@ function s2051_formationMedan(scene, land, W, H, slotPos){
     // 23:05 label Medan per slot dihapus (menimpa sub/pola hero);
     // ringkasan Medan terpilih tetap terbaca di kepala bawah kanan.
   });
-  const head = uiText(scene, land ? W - 175 : W / 2, land ? H - 36 : 122,
-    s2051_t('Medan Chapter ' + ch + ' terpilih: ',
-      'Selected Chapter ' + ch + ' ground: ')
-    + list.map(x => 'slot ' + (x.slot + 1) + ' ' + s2051_medanName(x.medan)).join('  ·  '),
-    10.5, COLORS.textDim, { origin:0.5, wordWrap:{ width: land ? 280 : W - 36 },
-      align:'center' });
-  head.setName('s2051-medan-head'); head.setDepth(30);
-  head.setShadow(0, 2, '#000', 4, true, true);
-  // Pemilih chapter eksplisit: tombol sentuh >=44px, scroll bukan slide
-  // untuk daftar; ini stepper chapter Medan saja.
-  const maxCh = s2051_maxChapter();
-  const pick = (next) => {
-    const nc = Math.max(1, Math.min(maxCh, next));
-    if (!HC.prefs) HC.prefs = {};
-    HC.prefs.s2051Chapter = nc; savePrefs();
-    const data = Object.assign({}, scene.scene.settings.data || {},
-      { chapter: nc });
-    scene.scene.restart(data);
-  };
-  const bx = land ? W - 175 : W / 2, by = land ? H - 72 : 96;
-  const prevB = uiButton(scene, bx - 86, by, 44, 34, '\u2039',
-    () => pick(ch - 1), { fontSize: 18, disabled: ch <= 1 });
-  prevB.setName('s2051-medan-prev'); prevB.setDepth(31);
-  const nextB = uiButton(scene, bx + 86, by, 44, 34, '\u203a',
-    () => pick(ch + 1), { fontSize: 18, disabled: ch >= maxCh });
-  nextB.setName('s2051-medan-next'); nextB.setDepth(31);
-  const chT = uiText(scene, bx, by,
-    s2051_t('Chapter ', 'Chapter ') + ch + ' / ' + maxCh,
-    12, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
-  chT.setName('s2051-medan-chapter'); chT.setDepth(31);
-  chT.setShadow(0, 2, '#000', 4, true, true);
+  // v873 bar Chapter di dalam Formation dihapus (medan lantai tetap).
 }
 /* ---- Battle init / ronde / akhir giliran ---- */
 function s2051_battleInit(scene){
@@ -38684,6 +39286,7 @@ CrownScene.prototype.mode_emote848 = function(W, H){
 };
 /* ---- 5 Bag dua halaman: kanan figur + slot gear + delta ---- */
 function bag848Panel(scene){
+  return; /* v874 Zulfan: Bag tanpa hero/panel hero */
   const W = SW(scene), H = SH(scene);
   if (!LAND(scene)) return;
   const v = s848_state();
@@ -41056,7 +41659,7 @@ function weekend856Weekends(year,month){
   }
   return out.filter((_,i)=>i===0||i===2).map(sat=>{
     const start=new Date(sat.getFullYear(),sat.getMonth(),sat.getDate(),0,0,0);
-    const end=new Date(sat.getFullYear(),sat.getMonth(),sat.getDate()+2,0,0,0);
+    const end=new Date(sat.getFullYear(),sat.getMonth(),sat.getDate()+3,0,0,0); // scan884 Sabtu-Senin
     return {start,end};
   });
 }
@@ -41079,8 +41682,8 @@ function weekend856Countdown(ms){
 }
 CrownScene.prototype.mode_weekend856=function(W,H){
   const v=s856_state(), info=weekend856Info(), now=new Date();
-  this.note(s856_t('Akhir Pekan Mahkota Penuh: Sabtu–Minggu tertentu (Sabtu pertama & ketiga tiap bulan) drop material Hunt + material stage DOBEL, energy tetap normal. Dobel hanya MATERIAL, bukan diamond/gold. Jadwal sebulan di muka dengan jam lokal perangkatmu dan countdown jujur. Bukan tiap akhir pekan supaya tetap terasa acara.',
-    'Full Crown Weekend: on set Saturday–Sundays (first & third Saturday monthly) Hunt drops + stage materials are DOUBLE, energy stays normal. Double applies to MATERIALS only, not gems/gold. Schedule a month ahead in your device local time with an honest countdown. Not every weekend, so it stays an event.'));
+  this.note(s856_t('Akhir Pekan Mahkota Penuh: Sabtu–Senin tertentu (Sabtu pertama & ketiga tiap bulan, maks 2 akhir pekan/bulan) drop material Hunt + material stage DOBEL + bonus Buku Jurus & Tiket Arena per kemenangan, energy cap tetap 150. Dobel hanya MATERIAL, bukan diamond/gold. Jadwal sebulan di muka dengan jam lokal perangkatmu dan countdown jujur. Bukan tiap akhir pekan supaya tetap terasa acara.',
+    'Full Crown Weekend: on set Saturday–Mondays (first & third Saturday monthly, max 2 weekends/month) Hunt drops + stage materials are DOUBLE plus a Skill Book & Arena Ticket bonus per win, energy cap stays 150. Double applies to MATERIALS only, not gems/gold. Schedule a month ahead in your device local time with an honest countdown. Not every weekend, so it stays an event.'));
   this.row(info.active?s856_t('AKTIF SEKARANG — material dobel','ACTIVE NOW — double materials')
                        :s856_t('Belum aktif','Not active yet'),
     info.active?s856_t('Berakhir ','Ends ')+weekend856Fmt(info.active.end)+' ('+weekend856Countdown(info.active.end-now)+s856_t(' lagi, jam lokal)',' left, local time)')
@@ -43824,3 +44427,8518 @@ CrownScene.prototype.mode_tiket871=function(W,H){ const v=s871scan_state().tiket
 };
 window.__hcScan2151=true;
 
+
+
+/* Token Event v872: mode selain chapter cerita, cap anti-exploit */
+function eventToken872(){ const c=crownEnsure(); const today=crownToday();
+  if(!c.eventToken872) c.eventToken872={bal:0,day:today,earned:0,modes:{}};
+  const v=c.eventToken872; if(v.day!==today){v.day=today;v.earned=0;v.modes={};}
+  return v; }
+function earnEventToken872(mode){ const v=eventToken872();
+  if(v.modes[mode]||v.earned>=60) return 0;
+  const gain=Math.min(10,60-v.earned); v.modes[mode]=gain; v.earned+=gain; v.bal+=gain;
+  persist(); window.__hcEventToken872={mode,gain,bal:v.bal,earned:v.earned}; return gain; }
+function spendEventToken872(n){ const v=eventToken872(); if(v.bal<n) return false; v.bal-=n; persist(); return true; }
+window.__hcEventTokenFn872={earn:earnEventToken872,bal:()=>eventToken872().bal};
+(function(){ const modes={Arena:'arena',Guild:'guild',LiveOps:'event',Spire:'spire',Hunt:'hunt',Labyrinth:'dungeon'};
+  for(const [scene,mode] of Object.entries(modes)){
+    const cls=window[scene+'Scene']||eval('typeof '+scene+'Scene!=="undefined"?'+scene+'Scene:null');
+    if(cls&&cls.prototype&&cls.prototype.create&&!cls.prototype._token872){
+      cls.prototype._token872=true; const orig=cls.prototype.create;
+      cls.prototype.create=function(...a){ const r=orig.apply(this,a); earnEventToken872(mode); return r; };
+    }
+  }
+  const origCrown=CrownScene.prototype.create;
+  CrownScene.prototype.create=function(data,...a){ const r=origCrown.call(this,data,...a);
+    const m=(data&&data.mode)||''; if(m&&!/bab|chapter|story/i.test(m)) earnEventToken872('crown:'+m); return r; };
+})();
+
+/* ===== v1 (internal 872) Lobby figur UTUH tanpa potongan =====
+   Kritik Zulfan 18 Des 22:29: hero lobby gerakan potongan.
+   Rig slice Rigby lobby dimatikan total. Figur utuh digerakkan
+   2 tool sungguhan: (1) Phaser Displacement shader 6 tulang zona
+   kontinu feather (armL/armR/head/legL/legR/chest, sama battle
+   semua hero/enemy/boss), (2) GSAP timeline pose idle/react.
+   Tidak ada slice, celah, tangan/kaki kepotong. */
+(function(){
+  const prevCreate = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = prevCreate.apply(this,a);
+    this.input.topOnly = true; // v872 klik tidak tembus elemen di bawahnya
+    { const W = SW(this), H = SH(this); // v874 koordinat logis, bukan backing scaled
+      const ab = this.add.container(W - 42, H - 128).setDepth(75).setName('lobby-background-arrow');
+      const ag = this.add.graphics();
+      ag.fillStyle(0x100d16, 0.82); ag.fillCircle(0, 0, 27);
+      ag.lineStyle(1.5, 0xc9a24d, 0.9); ag.strokeCircle(0, 0, 27); ab.add(ag);
+      ab.add(this.add.text(0, -3, '›', { fontFamily: FONT_BODY, fontSize:'32px', fontStyle:'bold', color:'#fff3d6' }).setOrigin(0.5));
+      ab.add(this.add.text(0, 36, 'Background', { fontFamily: FONT_BODY, fontSize:'10.5px', fontStyle:'bold', color:'#fff3d6' }).setOrigin(0.5));
+      ab.setSize(58, 58);
+      ab.setInteractive(new Phaser.Geom.Rectangle(0, 0, 58, 58), Phaser.Geom.Rectangle.Contains);
+      ab.input.cursor = 'pointer';
+      hcTap(ab, () => { AudioMan.sfx(this,'sfx-click'); if (this._lobbySecondary) this._lobbySecondary.openBgPicker(); });
+      window.__hcBgArrow872 = { x: W - 42, y: H - 128 };
+    }
+    const fig = this._lobbyFigObj;
+    if(fig && fig.setAlpha) fig.setAlpha(1);
+    this._lobbyRigFig = null;
+    if(fig){
+      const v = { img: fig };
+      makeBones870(this, v);
+      const bones = v.bones870, fx = v.boneFx870 || {};
+      this._lobbyBones872 = bones; this._lobbyBoneFx872 = fx;
+      window.__hcLobbyWhole872 = { id: fig.name, bones: Object.keys(fx).length, slicedRig:false };
+      const t0 = performance.now();
+      const tick = () => {
+        if(!fig.active) return;
+        const t = (performance.now()-t0)*0.0016;
+        const idle = { armL:Math.sin(t)*0.55, armR:Math.sin(t+Math.PI)*0.55,
+          head:Math.sin(t*0.7+1)*0.35, chest:Math.sin(t)*0.28,
+          legL:Math.sin(t*0.5)*0.10, legR:Math.sin(t*0.5+Math.PI)*0.10 };
+        for(const n of Object.keys(BONES870)){
+          if(fx[n]){ const ang=((bones[n]||0)+idle[n])*0.028; fx[n].x=ang; fx[n].y=ang; }
+        }
+        window.__hcLobbyFrames872=(window.__hcLobbyFrames872||0)+1;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      // pose react berkala + saat disentuh zona hero
+      const pose = (kind) => {
+        if(!window.gsap) return;
+        const seq = {
+          laugh:[{head:-0.9,chest:-0.5,armL:0.7,armR:-0.7,duration:0.22},{head:0.5,chest:0.3,duration:0.2},{head:0,chest:0,armL:0,armR:0,duration:0.4}],
+          talk:[{armR:-1.1,head:0.35,chest:0.3,duration:0.25},{armR:0.5,armL:-0.6,duration:0.25},{armR:0,armL:0,head:0,chest:0,duration:0.4}],
+          gesture:[{armL:-1.5,head:-0.4,chest:-0.35,duration:0.25},{armL:0.4,duration:0.2},{armL:0,head:0,chest:0,duration:0.4}],
+          drink:[{armR:-1.6,head:-0.55,chest:-0.3,duration:0.3},{armR:-0.6,duration:0.25},{armR:0,head:0,chest:0,duration:0.45}],
+          hit:[{chest:-0.8,head:-0.6,armL:0.8,armR:-0.8,duration:0.12},{chest:0,head:0,armL:0,armR:0,duration:0.45}]
+        }[kind] || [];
+        const tl=window.gsap.timeline();
+        for(const st of seq) tl.to(bones,{...st,ease:'sine.inOut'});
+        window.__hcLobbyPose872=kind;
+      };
+      window.__hcLobbyPoseFn872 = pose;
+      const kinds=['talk','gesture','laugh','drink'];
+      let ki=0;
+      const iv=setInterval(()=>{ if(fig.active) pose(kinds[ki++%kinds.length]); },5200);
+      this.events.once('shutdown',()=>clearInterval(iv));
+    }
+    return r;
+  };
+  window.__hcV872=true; window.__hcV873=true; window.__hcDisplayVersion='v1';
+  // klik tembus audit semua layar: topOnly tiap scene
+  for (const nm of ['Boot','Title','Hub','HeroDetail','Roster','Formation','Summon','Shop','Equipment','Quests','Bestiary','Chapters','HeroChapters','Spire','Hunt','Labyrinth','Expedition','Talent','Battle','Prologue','Bond','Craft','Bag','Arena','Guild','LiveOps','Court','Crown']){
+    const cls = eval('typeof '+nm+'Scene!=="undefined"?'+nm+'Scene:null');
+    if (cls && cls.prototype && cls.prototype.create && !cls.prototype._topOnly872){
+      cls.prototype._topOnly872 = true;
+      const orig = cls.prototype.create;
+      cls.prototype.create = function(...a){ this.input.topOnly = true; const rr = orig.apply(this,a); this.input.topOnly = true; return rr; };
+    }
+  }
+})();
+
+/* ===== scan881 (19 Des 2026, gas Zulfan): 5 usulan scan 11:51 =====
+   1 Struktur Pertahanan Istana (buff battle nyata, maks 3)
+   2 Mode Fokus Bab + Bonus Selesai Tepat Waktu (musuh -15%, bonus
+     diamond sekali bila boss bab selesai dlm 21 hari, bab permanen)
+   3 Petunjuk Bertahap Event Rahasia (3 tingkat, gratis, tanpa spoiler paksa)
+   4 Keyword Sinergi Retroaktif (201 hero, 2-3 keyword sama = buff kecil)
+   5 Sorotan Banner Aktif + Koleksi Satu Tap (struk jujur per item)
+   Save lama aman: state baru di save.scan881, lazy-init. Tanpa deploy. */
+(function(){
+  const ID = () => HC.lang === 'id';
+  const L = (id, en) => ID() ? id : en;
+  function st881(){
+    if (!HC.save) return null;
+    if (!HC.save.scan881 || typeof HC.save.scan881 !== 'object')
+      HC.save.scan881 = { structures: [], focus: {}, focusActive: null,
+        secrets: {}, lastReceipt: [] };
+    const s = HC.save.scan881;
+    if (!Array.isArray(s.structures)) s.structures = [];
+    if (!s.focus) s.focus = {};
+    if (!s.secrets) s.secrets = {};
+    if (!Array.isArray(s.lastReceipt)) s.lastReceipt = [];
+    return s;
+  }
+  const STRUCTURES881 = [
+    { id:'arrow', icon:'district-observatory-t3', need:0,
+      name:['Menara Panah','Arrow Tower'],
+      buff:['Barisan belakang ATK +8%','Back row ATK +8%'] },
+    { id:'shrine', icon:'crown-seal-rose', need:3,
+      name:['Kuil Jiwa','Soul Shrine'],
+      buff:['Semua hero HP +6% + perisai awal 5% HP','All heroes HP +6% + starting shield 5% HP'] },
+    { id:'gate', icon:'crown-seal-shield', need:6,
+      name:['Segel Gerbang','Gate Seal'],
+      buff:['Barisan depan DEF +8%','Front row DEF +8%'] },
+    { id:'hearth', icon:'district-kitchen-t3', need:10,
+      name:['Perapian Perang','War Hearth'],
+      buff:['Semua hero ATK +4%, SPD +3','All heroes ATK +4%, SPD +3'] },
+  ];
+  const KEYWORDS881 = {
+    oath:{ name:['Sumpah Mahkota','Crown Oath'], els:['light','earth'] },
+    ash:{ name:['Abu Perang','Ashes of War'], els:['fire'] },
+    moon:{ name:['Darah Bulan','Moonblood'], els:['shadow','void'] },
+    gate:{ name:['Penjaga Gerbang','Gate Warden'], els:['wind','water'] },
+  };
+  function keyword881(heroId){
+    const h = heroDef(heroId); if (!h) return null;
+    for (const [k, v] of Object.entries(KEYWORDS881))
+      if (v.els.includes(h.element)) return k;
+    return 'oath';
+  }
+  function partyKeywords881(ids){
+    const counts = {};
+    for (const id of (ids || [])){ const k = keyword881(id); if (k) counts[k] = (counts[k] || 0) + 1; }
+    return counts;
+  }
+  function chapters881(){
+    const out = [{ id:'ch1', prefix:'1', boss:'1-B',
+      name: L('Bab 1 · Thornwood','Chapter 1 · Thornwood') }];
+    for (const ch of chapterList())
+      out.push({ id: ch.id, prefix: String(ch.prefix || ch.num), boss: ch.boss_stage,
+        name: ID() ? (ch.name_id || ch.name_en) : (ch.name_en || ch.name_id) });
+    return out;
+  }
+  const SECRETS881 = [
+    { id:'hidden-room', needStage:'1-B', reward:{ gems:60 },
+      name:['Ruang Tersembunyi Istana','Hidden Palace Room'],
+      hints:[
+        ['Sesuatu bernafas di balik dinding istana lama.','Something breathes behind the old palace wall.'],
+        ['Cari segel mahkota retak sesudah boss Bab 1.','Look for the cracked crown seal after the Chapter 1 boss.'],
+        ['Selesaikan 1-B, lalu klaim di sini: ruangnya terbuka.','Clear 1-B, then claim here: the room opens.']] },
+    { id:'mystery-hero', needStage:'2-B', reward:{ gems:90 },
+      name:['Hero Misterius di Bukit Bara','Mysterious Hero of the Ember Dunes'],
+      hints:[
+        ['Jejak kaki tanpa pemilik menyeberangi bukit bara.','Ownerless footprints cross the ember dunes.'],
+        ['Karavan kaca-fajar menyembunyikan satu penumpang.','The dawn-glass caravan hides one passenger.'],
+        ['Selesaikan 2-B untuk mengungkap siapa dia.','Clear 2-B to reveal who it is.']] },
+    { id:'frozen-oath', needStage:'3-B', reward:{ gold:8000, gems:60 },
+      name:['Sumpah Beku Frostmere','Frozen Oath of Frostmere'],
+      hints:[
+        ['Danau beku mengingat sumpah yang dilanggar kerajaan.','The frozen lake remembers oaths the kingdom broke.'],
+        ['Halaman terakhir menyebut pembayar, bukan hero.','The last page names a payer, not a hero.'],
+        ['Selesaikan 3-B, sumpahnya cair di sini.','Clear 3-B and the oath thaws here.']] },
+  ];
+  function secretTierUnlocked881(sec, tier){
+    if (tier <= 1) return true;
+    if (tier === 2) return Math.max(HC.save.clearedCount || 0, Object.keys(HC.save.cleared || {}).length) >= 3;
+    return !!(HC.save.cleared && HC.save.cleared[sec.needStage]);
+  }
+  function collectables881(){
+    const s = HC.save, out = [];
+    try { questResetIfNeeded(); } catch(e){}
+    const pts = (typeof questPtsTotal === 'function') ? questPtsTotal() : 0;
+    for (const ch of ((HC.tuning && HC.tuning.daily_quests && HC.tuning.daily_quests.chests) || []))
+      if (pts >= ch.pts && !(s.quests && s.quests.claimed[ch.pts]))
+        out.push({ kind:'chest', ch, label: L('Peti quest harian ','Daily quest chest ') + ch.pts + ' pts' });
+    for (const d of (typeof weeklyQuestDefs === 'function' ? weeklyQuestDefs() : []))
+      if (weeklyDone(d) && !(s.weekly && s.weekly.claimed[d.id]))
+        out.push({ kind:'weekly', d, label: L('Quest mingguan: ','Weekly quest: ') + questName(d.key) });
+    for (const a of ((HC.tuning && HC.tuning.achievements) || []))
+      if (achDone(a) && !(s.achievements && s.achievements.claimed[a.id]))
+        out.push({ kind:'ach', a, label: L('Pencapaian ','Achievement ') + a.id + ' · ' + a.gems_reward + ' Diamond' });
+    for (const m of (s.mailbox || []))
+      if (!m.claimed) out.push({ kind:'mail', m, label: L('Surat: ','Mail: ') + m.title });
+    return out;
+  }
+  function collectAll881(){
+    const s = HC.save, receipt = [];
+    // qc882: save lama bisa belum punya sub-objek klaim.
+    s.quests = s.quests || {}; s.quests.claimed = s.quests.claimed || {};
+    s.weekly = s.weekly || {}; s.weekly.claimed = s.weekly.claimed || {};
+    s.achievements = s.achievements || {}; s.achievements.claimed = s.achievements.claimed || {};
+    s.inv = s.inv || {};
+    for (const it of collectables881()){
+      if (it.kind === 'chest'){
+        const ch = it.ch;
+        if (s.quests.claimed[ch.pts]) continue;
+        s.quests.claimed[ch.pts] = true;
+        const parts = [];
+        if (ch.energy){ s.energy = Math.min(energyCfg().max, (s.energy || 0) + ch.energy); parts.push(ch.energy + ' Energy'); }
+        if (ch.gold){ s.gold += ch.gold; parts.push(fmt(ch.gold) + ' Gold'); }
+        if (ch.gems){ s.gems += ch.gems; parts.push(ch.gems + ' Diamond'); }
+        if (ch.potion){ s.inv.potion = (s.inv.potion || 0) + ch.potion; parts.push('Potion x' + ch.potion); }
+        if (ch.ether){ s.inv.ether = (s.inv.ether || 0) + ch.ether; parts.push('Ether x' + ch.ether); }
+        if (ch.feather){ s.inv.feather = (s.inv.feather || 0) + ch.feather; parts.push('Feather x' + ch.feather); }
+        if (ch.voucher_premium){ grantItemV49('voucher-premium', ch.voucher_premium); parts.push('Voucher Premium x' + ch.voucher_premium); }
+        receipt.push(it.label + ' -> ' + (parts.join(', ') || '-'));
+      } else if (it.kind === 'weekly'){
+        const rw = weeklyReward(); const r = doWeeklyClaim(it.d.id);
+        if (r && r.ok) receipt.push(it.label + ' -> ' + fmt(rw.gold) + ' Gold, ' + rw.gems + ' Diamond, ' + rw.energy + ' Energy');
+      } else if (it.kind === 'ach'){
+        if (s.achievements.claimed[it.a.id]) continue;
+        s.achievements.claimed[it.a.id] = true; s.gems += it.a.gems_reward;
+        receipt.push(it.label);
+      } else if (it.kind === 'mail'){
+        const m = it.m; if (m.claimed) continue;
+        m.claimed = true; s.gems += m.gems || 0; s.gold += m.gold || 0;
+        if (m.item) grantItemV49(m.item, m.qty || 1);
+        receipt.push(it.label + ' -> ' + [m.gems ? m.gems + ' Diamond' : '', m.gold ? fmt(m.gold) + ' Gold' : '',
+          m.item ? m.item + ' x' + (m.qty || 1) : ''].filter(Boolean).join(', '));
+      }
+    }
+    const st = st881(); if (st) st.lastReceipt = receipt;
+    persist();
+    window.__hc881Receipt = receipt;
+    return receipt;
+  }
+  /* ---------- panel Palace Board (5 tab) ---------- */
+  function openBoard881(scene, tab){
+    if (!HC.save) return;
+    const s = st881();
+    if (scene._board881){ scene._board881.destroy(); scene._board881 = null; }
+    const W = SW(scene), H = SH(scene), land = W > H;
+    const pw = Math.min(W - 24, 880), ph = Math.min(H - 24, land ? 478 : 720);
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    const c = scene.add.container(0, 0).setDepth(950); c.setName('scan881-board');
+    scene._board881 = c;
+    const dim = scene.add.rectangle(0, 0, W, H, 0x000000, 0.68).setOrigin(0, 0).setInteractive();
+    c.add([dim, uiPanel(scene, px, py, pw, ph, 0x100d16, 0.98)]);
+    c.add(scene.add.text(px + 24, py + 14, L('Papan Istana','Palace Board'),
+      { fontFamily: FONT_DISPLAY, fontSize: '23px', fontStyle: 'bold', color: COLORS.goldLight })
+      .setName('scan881-title'));
+    const close = () => { if (scene._board881 === c) scene._board881 = null; c.destroy(); };
+    const closeB = uiButton(scene, px + pw - 40, py + 26, 44, 40, '✕', close, { fontSize: 16 });
+    closeB.setName('scan881-close'); c.add(closeB);
+    const tabs = [
+      ['structures', L('Struktur','Structures')],
+      ['focus', L('Fokus Bab','Chapter Focus')],
+      ['secrets', L('Rahasia','Secrets')],
+      ['keywords', 'Keyword'],
+      ['collect', L('Koleksi','Collect')],
+    ];
+    const tw = Math.min(158, (pw - 48) / tabs.length - 6);
+    tabs.forEach(([id, label], i) => {
+      const b = uiButton(scene, px + 24 + tw / 2 + i * (tw + 6), py + 66, tw, 38, label,
+        () => openBoard881(scene, id),
+        { fontSize: 12.5, selected: tab === id, fill: tab === id ? 0x2a2f3a : 0x12151c });
+      b.setName('scan881-tab-' + id); c.add(b);
+    });
+    const bodyY = py + 96, bodyH = ph - 112;
+    const rows = [];
+    const row = (title, desc, btnLabel, cb, disabled, icon) =>
+      rows.push({ title, desc, btnLabel, cb, disabled, icon });
+    if (tab === 'structures'){
+      const eq = s.structures;
+      row(L('Pasang maks 3 struktur sebelum battle','Equip up to 3 structures before battle'),
+        L('Terpasang: ','Equipped: ') + (eq.length ? eq.map(id => {
+          const d = STRUCTURES881.find(x => x.id === id); return d ? d.name[ID() ? 0 : 1] : id;
+        }).join(', ') : L('belum ada','none')) +
+        L('. Buff berlaku di semua battle, terbaca sebelum commit. Skin struktur kosmetik saja, power tidak dijual.',
+          '. Buffs apply in every battle and are readable before you commit. Structure skins are cosmetic only; power is never sold.'),
+        null, null, false, 'crown-mode-tower3');
+      for (const d of STRUCTURES881){
+        const unlocked = Math.max(HC.save.clearedCount || 0, Object.keys(HC.save.cleared || {}).length) >= d.need;
+        const on = eq.includes(d.id);
+        row(d.name[ID() ? 0 : 1] + (on ? '  ·  ' + L('TERPASANG','EQUIPPED') : ''),
+          d.buff[ID() ? 0 : 1] + (unlocked ? '' :
+            '  ·  ' + L('Terbuka sesudah ','Unlocks after ') + d.need + L(' stage selesai',' stages cleared')),
+          on ? L('Lepas','Unequip') : L('Pasang','Equip'),
+          () => {
+            if (on) s.structures = eq.filter(x => x !== d.id);
+            else if (eq.length >= 3){ uiToast(scene, L('Maks 3 struktur. Lepas satu dulu.','Max 3 structures. Unequip one first.')); return; }
+            else s.structures = [...eq, d.id];
+            persist(); openBoard881(scene, 'structures');
+          }, !unlocked, d.icon);
+      }
+    } else if (tab === 'focus'){
+      row(L('Mode Fokus: kejar cerita tanpa tembok','Focus Mode: catch up on story without a wall'),
+        L('Bab fokus: musuh -15%. Selesaikan boss bab dalam 21 hari sejak fokus pertama dinyalakan = bonus 100 Diamond sekali. Lewat jendela tidak dihukum; bab tetap permanen.',
+          'Focused chapter: enemies -15%. Clear its boss within 21 days of first enabling focus for a one-time 100 Diamond bonus. Missing the window is never punished; chapters stay permanent.'),
+        null, null, false, 'item2-tome');
+      for (const ch of chapters881()){
+        const f = s.focus[ch.id] || {};
+        const cleared = !!(HC.save.cleared && HC.save.cleared[ch.boss]);
+        const active = s.focusActive === ch.id;
+        const deadline = f.started ? new Date(f.started + 21 * 864e5).toISOString().slice(0, 10) : null;
+        let status = cleared ? L('Boss selesai','Boss cleared') : L('Boss belum selesai','Boss not cleared yet');
+        if (active) status += ' · ' + L('FOKUS AKTIF','FOCUS ACTIVE');
+        if (deadline && !f.bonusClaimed) status += ' · ' + L('bonus s.d. ','bonus until ') + deadline;
+        if (f.bonusReady && !f.bonusClaimed) status += ' · ' + L('BONUS SIAP KLAIM','BONUS READY');
+        if (f.bonusClaimed) status += ' · ' + L('bonus sudah diklaim','bonus claimed');
+        row(ch.name, status,
+          (f.bonusReady && !f.bonusClaimed) ? L('Klaim 100 Diamond','Claim 100 Diamond')
+            : active ? L('Matikan Fokus','Turn Focus Off') : L('Nyalakan Fokus','Enable Focus'),
+          () => {
+            if (f.bonusReady && !f.bonusClaimed){
+              f.bonusClaimed = true; s.focus[ch.id] = f; HC.save.gems += 100;
+              persist(); uiToast(scene, '+100 Diamond'); openBoard881(scene, 'focus'); return;
+            }
+            if (active) s.focusActive = null;
+            else {
+              s.focusActive = ch.id;
+              if (!f.started && !cleared){ f.started = Date.now(); s.focus[ch.id] = f; }
+            }
+            persist(); openBoard881(scene, 'focus');
+          }, false, 'crown-seal-sun');
+      }
+    } else if (tab === 'secrets'){
+      row(L('Petunjuk bertahap, gratis, tanpa spoiler paksa','Gradual hints, free, never forced spoilers'),
+        L('Tingkat 1 samar, tingkat 2 sesudah 3 stage selesai, tingkat 3 sesudah boss terkait. Kamu yang memilih membuka.',
+          'Tier 1 is vague, tier 2 after 3 stages cleared, tier 3 after the related boss. You choose when to reveal.'),
+        null, null, false, 'crown-seal-rose');
+      for (const sec of SECRETS881){
+        const rec = s.secrets[sec.id] || { tier: 0, found: false };
+        const found = !!(HC.save.cleared && HC.save.cleared[sec.needStage]);
+        let desc = L('Belum ada petunjuk dibuka.','No hint revealed yet.');
+        if (rec.tier > 0)
+          desc = sec.hints.slice(0, rec.tier).map((h, i) => (i + 1) + '. ' + h[ID() ? 0 : 1]).join('\n');
+        if (rec.found) desc += '\n' + L('Sudah ditemukan & diklaim.','Found and claimed.');
+        const nextTier = rec.tier + 1;
+        const canHint = nextTier <= 3 && secretTierUnlocked881(sec, nextTier);
+        row(sec.name[ID() ? 0 : 1], desc,
+          rec.found ? L('Selesai','Done')
+            : found ? L('Klaim Hadiah','Claim Reward')
+            : canHint ? L('Petunjuk ','Hint ') + nextTier + '/3'
+            : L('Terkunci','Locked'),
+          () => {
+            if (found && !rec.found){
+              rec.found = true; s.secrets[sec.id] = rec;
+              HC.save.gems += sec.reward.gems || 0; HC.save.gold += sec.reward.gold || 0;
+              persist(); uiToast(scene, L('Rahasia ditemukan!','Secret found!'));
+            } else if (canHint){
+              rec.tier = nextTier; s.secrets[sec.id] = rec; persist();
+            }
+            openBoard881(scene, 'secrets');
+          }, rec.found || (!found && !canHint),
+          { 'hidden-room':'crown-seal-key', 'mystery-hero':'crown-seal-wing', 'frozen-oath':'crown-seal-hourglass' }[sec.id] || 'crown-seal-moon'); // qc882 ikon beda tiap rahasia
+      }
+    } else if (tab === 'keywords'){
+      const party = (HC.save.party || []).filter(id => HC.save.owned[id]);
+      const counts = partyKeywords881(party);
+      row(L('Keyword retroaktif semua hero lama','Retroactive keywords for every veteran hero'),
+        L('2 hero keyword sama: ATK/DEF +3% untuk mereka. 3+: +6%. Kecil dan beragam, bukan syarat wajib arena.',
+          '2 heroes sharing a keyword: +3% ATK/DEF for them. 3+: +6%. Small and varied, never a mandatory arena meta.'),
+        null, null, false, 'crown-seal-key');
+      const KW_ICON881 = { oath:'crown-seal-crown', ash:'crown-seal-lantern', moon:'crown-seal-moon', gate:'crown-seal-shield' };
+      for (const [k, v] of Object.entries(KEYWORDS881)){
+        const members = party.filter(id => keyword881(id) === k)
+          .map(id => heroDef(id).name).join(', ');
+        const n = counts[k] || 0;
+        row(v.name[ID() ? 0 : 1] + '  ·  ' + n + L(' di party',' in party') +
+            (n >= 2 ? '  ·  +' + (n >= 3 ? 6 : 3) + '% ATK/DEF' : ''),
+          (members || L('Belum ada di party.','None in party yet.')) +
+          '  ·  ' + L('elemen: ','elements: ') + v.els.join(', '),
+          null, null, false, KW_ICON881[k] || 'crown-seal-shield'); // qc882 ikon beda tiap keyword
+      }
+      row(L('Keyword party saat ini','Current party keywords'),
+        party.map(id => heroDef(id).name + ': ' + KEYWORDS881[keyword881(id)].name[ID() ? 0 : 1]).join('  ·  ') ||
+          L('Party kosong.','Party is empty.'),
+        null, null, false, 'icon2-hero');
+    } else { /* collect */
+      const items = collectables881();
+      row(L('Sorotan banner aktif','Active banner highlight'),
+        L('Banner Event Skin minggu ini AKTIF di Summon (tersorot emas). Banner lain tetap tersedia; yang aktif ditandai jelas, bukan disembunyikan.',
+          'This week\'s Event Skin banner is ACTIVE in Summon (highlighted in gold). Other banners stay available; the active one is clearly marked, never hidden.'),
+        L('Ke Summon','Go to Summon'),
+        () => { close(); scene.scene.start('Summon', { banner: 'event847' }); },
+        false, 'icon2-summon');
+      row(L('Koleksi satu tap','One-tap collection'),
+        items.length
+          ? items.length + L(' hadiah matang siap dikoleksi: ',' ripe rewards ready: ') +
+            items.slice(0, 3).map(i => i.label).join('  ·  ') + (items.length > 3 ? '  ·  +' + (items.length - 3) + L(' lainnya',' more') : '')
+          : L('Tidak ada hadiah matang sekarang. Badge tidak bohong.',
+              'No ripe rewards right now. Badges never lie.'),
+        items.length ? L('Koleksi Semua (','Collect All (') + items.length + ')' : L('Kosong','Empty'),
+        () => {
+          const receipt = collectAll881();
+          AudioMan.sfx(scene, 'sfx-coin');
+          uiToast(scene, receipt.length + L(' hadiah dikoleksi.',' rewards collected.'));
+          openBoard881(scene, 'collect');
+        }, !items.length, 'item2-chest');
+      if (s.lastReceipt.length)
+        row(L('Struk koleksi terakhir','Last collection receipt'),
+          s.lastReceipt.slice(0, 4).join('\n') + (s.lastReceipt.length > 4 ? '\n+' + (s.lastReceipt.length - 4) + L(' baris lagi',' more lines') : ''), null, null, false, 'item2-tome');
+    }
+    // qc882: tinggi baris dinamis dari panjang deskripsi (hint 3 tingkat /
+    // struk panjang tidak meluber menimpa baris berikutnya).
+    const descW = pw - 330;
+    rows.forEach(r => {
+      const chars = Math.max(28, Math.floor((r.btnLabel ? descW : pw - 170) / 6.2));
+      const lines = String(r.desc || '').split('\n')
+        .reduce((a, ln) => a + Math.max(1, Math.ceil(ln.length / chars)), 0);
+      r.h = Math.max(78, 42 + lines * 16);
+    });
+    const contentH = rows.reduce((a, r) => a + r.h, 0) + 12;
+    const sc = makeVScroll(scene, px + 14, bodyY, pw - 28, bodyH, contentH, 'scan881-scroll');
+    sc.c.setDepth(951);
+    const bar = scene.children.getByName('scan881-scroll-bar');
+    if (bar) bar.setDepth(952);
+    let _rowY = 6;
+    rows.forEach((r, i) => {
+      const rowH = r.h, y = _rowY; _rowY += rowH;
+      const g = scene.add.graphics();
+      g.fillStyle(0x17121f, 0.95); g.fillRoundedRect(4, y, pw - 64, rowH - 10, 12);
+      g.lineStyle(1.2, 0xc9a24d, 0.5); g.strokeRoundedRect(4, y, pw - 64, rowH - 10, 12);
+      sc.c.add(g);
+      if (r.icon){
+        const addIcon = () => {
+          if (!sc.c.active || !scene.textures.exists(r.icon)) return;
+          const ic = scene.add.image(42, y + (rowH - 10) / 2, r.icon);
+          ic.setScale(52 / Math.max(ic.width, ic.height)); sc.c.add(ic);
+        };
+        if (scene.textures.exists(r.icon)) addIcon();
+        else if (typeof queueIcon860 === 'function') queueIcon860(scene, r.icon, addIcon);
+      }
+      const tt = scene.add.text(78, y + 9, r.title,
+        { fontFamily: FONT_BODY, fontSize: '15.5px', fontStyle: 'bold', color: '#fff3d6',
+          wordWrap: { width: pw - (r.btnLabel ? 330 : 170) } });
+      tt.setName('scan881-row-title-' + i); sc.c.add(tt);
+      const dt = scene.add.text(78, y + 9 + tt.height + 3, r.desc,
+        { fontFamily: FONT_BODY, fontSize: '12.5px', color: COLORS.textDim,
+          wordWrap: { width: pw - (r.btnLabel ? 330 : 170) }, lineSpacing: 2 });
+      dt.setName('scan881-row-desc-' + i); sc.c.add(dt);
+      if (r.btnLabel){
+        const b = uiButton(scene, pw - 150, y + (rowH - 10) / 2, 168, 44, r.btnLabel,
+          r.cb, { fontSize: 12.5, disabled: !!r.disabled });
+        b.setName('scan881-row-btn-' + i); sc.c.add(b);
+      }
+    });
+    c.once('destroy', () => { sc.c.destroy(); if (bar && bar.active) bar.destroy(); });
+    window.__hc881Board = { tab, rows: rows.length };
+  }
+  window.__hc881 = { open: openBoard881, keyword: keyword881,
+    partyKeywords: partyKeywords881, collectables: collectables881,
+    collectAll: collectAll881, structures: STRUCTURES881, secrets: SECRETS881 };
+  /* ---------- Hub: tombol Papan Istana + badge jujur ---------- */
+  const _hubCreate881 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hubCreate881.apply(this, a);
+    try {
+      const W = SW(this), H = SH(this), land = W > H;
+      const n = collectables881().length;
+      const b = uiButton(this, 111, land ? 202 : 238, 190, 34,
+        L('Papan Istana','Palace Board') + (n ? ' (' + n + ')' : ''),
+        () => openBoard881(this, 'structures'), { fontSize: 13 });
+      b.setDepth(46); b.setName('scan881-hub-btn');
+    } catch(e){ console.warn('scan881 hub', e); }
+    return r;
+  };
+  /* ---------- Chapters: tombol Fokus ---------- */
+  const _chCreate881 = ChaptersScene.prototype.create;
+  ChaptersScene.prototype.create = function(...a){
+    const r = _chCreate881.apply(this, a);
+    try {
+      const W = SW(this), H = SH(this), land = W > H;
+      const s = st881();
+      const b = uiButton(this, land ? W - 96 : W / 2, land ? 142 : H - 96, land ? 168 : 210, 30,
+        L('Fokus Bab','Chapter Focus') + (s && s.focusActive ? ' · ' + L('AKTIF','ACTIVE') : ''),
+        () => openBoard881(this, 'focus'), { fontSize: 12 });
+      b.setDepth(31); b.setName('scan881-chapters-focus-btn');
+    } catch(e){ console.warn('scan881 chapters', e); }
+    return r;
+  };
+  /* ---------- Formation: baris keyword sinergi ---------- */
+  const _formCreate881 = FormationScene.prototype.create;
+  FormationScene.prototype.create = function(...a){
+    const r = _formCreate881.apply(this, a);
+    try {
+      const W = SW(this), H = SH(this);
+      const party = (HC.save.party || []).filter(id => HC.save.owned[id]);
+      const counts = partyKeywords881(party);
+      const active = Object.entries(counts).filter(([, n]) => n >= 2)
+        .map(([k, n]) => KEYWORDS881[k].name[ID() ? 0 : 1] + ' x' + n + ' +' + (n >= 3 ? 6 : 3) + '%');
+      // qc882: keyword ringkas di kolom kiri bawah sinergi; posisi lama
+      // (tengah y126) menimpa label pola + dice formasi.
+      const landF = W > H;
+      const txt = active.length ? active.join('\n')
+        : L('Keyword: belum aktif','Keywords: none active');
+      const t = this.add.text(landF ? 70 : W / 2, landF ? 116 : H - 118, txt, // qc882 ruang kosong bawah Back
+        { fontFamily: FONT_BODY, fontSize: '9.5px', fontStyle: 'bold', color: '#ffe9b0',
+          wordWrap: { width: landF ? 124 : W - 40 }, align: 'center', lineSpacing: 1 })
+        .setOrigin(0.5).setDepth(60).setName('scan881-formation-keywords');
+      t.setShadow(0, 2, '#000', 5, true, true);
+    } catch(e){ console.warn('scan881 formation', e); }
+    return r;
+  };
+  /* ---------- Summon: sorotan banner aktif ---------- */
+  const _sumCreate881 = SummonScene.prototype.create;
+  SummonScene.prototype.create = function(...a){
+    const r = _sumCreate881.apply(this, a);
+    try {
+      const land = LAND(this);
+      const sel = (this._summonKinds || []).find(k => k.sel);
+      if (sel){
+        // qc882: tag di dalam tepi kanan rail, tidak menjorok menimpa angel/rail lain.
+        const tag = this.add.text(land ? sel.x + 76 : sel.x + 44, sel.y - (land ? 0 : 26),
+          L('AKTIF','ACTIVE'),
+          { fontFamily: FONT_BODY, fontSize: land ? '9px' : '11px', fontStyle: 'bold', color: '#1a0f2e',
+            backgroundColor: '#e8c97a', padding: { x: 5, y: 2 } })
+          .setOrigin(land ? 1 : 0, 0.5).setDepth(8).setName('scan881-summon-active-tag');
+        tag.setShadow(0, 1, '#000', 3, true, true);
+      }
+      const ev = (this._summonKinds || []).find(k => k.key === 'event847');
+      if (ev && !(sel && sel.key === 'event847')){
+        const t2 = this.add.text(land ? ev.x + 76 : ev.x + 44, ev.y - (land ? 0 : 26),
+          land ? 'EVENT' : L('EVENT AKTIF','EVENT ACTIVE'),
+          { fontFamily: FONT_BODY, fontSize: land ? '9px' : '10px', fontStyle: 'bold', color: '#1a0f2e', backgroundColor: '#e8c97a', padding: { x: 5, y: 2 } })
+          .setOrigin(land ? 1 : 0, 0.5).setDepth(8).setName('scan881-summon-event-tag');
+        t2.setShadow(0, 2, '#000', 5, true, true);
+      }
+    } catch(e){ console.warn('scan881 summon', e); }
+    return r;
+  };
+  /* ---------- Battle: buff struktur + keyword + fokus nyata ---------- */
+  const _buildUnits881 = BattleScene.prototype.buildUnits;
+  BattleScene.prototype.buildUnits = function(...a){
+    const r = _buildUnits881.apply(this, a);
+    try {
+      const s = st881(); if (!s) return r;
+      const applied = [];
+      const eq = s.structures || [];
+      const counts = partyKeywords881(this.heroes.map(h => h.id));
+      for (const u of this.heroes){
+        if (u.lockedBuild) continue;
+        if (eq.includes('arrow') && u.row === 'back'){ u.atk = Math.round(u.atk * 1.08); }
+        if (eq.includes('gate') && u.row === 'front'){ u.def = Math.round(u.def * 1.08); }
+        if (eq.includes('shrine')){
+          u.maxHp = Math.round(u.maxHp * 1.06); u.hp = Math.min(u.maxHp, Math.round(u.hp * 1.06));
+          u.shield = (u.shield || 0) + Math.round(u.maxHp * 0.05);
+        }
+        if (eq.includes('hearth')){ u.atk = Math.round(u.atk * 1.04); u.spd += 3; }
+        const kw = keyword881(u.id), n = counts[kw] || 0;
+        if (n >= 2){
+          const pct = n >= 3 ? 1.06 : 1.03;
+          u.atk = Math.round(u.atk * pct); u.def = Math.round(u.def * pct);
+        }
+      }
+      if (eq.length) applied.push('structures:' + eq.join(','));
+      for (const [k, n] of Object.entries(counts)) if (n >= 2) applied.push('keyword:' + k + 'x' + n);
+      /* Fokus Bab: musuh bab aktif -15% */
+      if (s.focusActive && this.stage && this.stage.id){
+        const ch = chapters881().find(x => x.id === s.focusActive);
+        if (ch && (String(this.stage.id).split('-')[0] === ch.prefix || (ch.prefix === '1' && this.stage.id === 'P')) && !this.stage.arena){
+          for (const e of this.enemies){
+            e.maxHp = Math.max(1, Math.round(e.maxHp * 0.85));
+            e.hp = Math.min(e.hp, e.maxHp);
+            e.atk = Math.max(1, Math.round(e.atk * 0.85));
+          }
+          applied.push('focus:' + ch.id);
+        }
+      }
+      this._scan881Applied = applied;
+      window.__hc881Battle = applied;
+    } catch(e){ console.warn('scan881 battle', e); }
+    return r;
+  };
+  // qc882: ikon struktur di preload battle, tidak antre di belakang unduhan latar.
+  const _battlePreload881 = BattleScene.prototype.preload;
+  BattleScene.prototype.preload = function(...a){
+    const r = _battlePreload881.apply(this, a);
+    try {
+      const s = st881();
+      for (const id of (s && s.structures) || []){
+        const d = STRUCTURES881.find(x => x.id === id); if (!d) continue;
+        const p = (typeof iconPath880 === 'function') ? iconPath880(d.icon) : null;
+        if (p) queueImageOnce(this, d.icon, p);
+      }
+    } catch(e){ console.warn('scan881 battle preload', e); }
+    return r;
+  };
+  const _battleCreate881 = BattleScene.prototype.create;
+  BattleScene.prototype.create = function(...a){
+    const r = _battleCreate881.apply(this, a);
+    try {
+      const s = st881();
+      if (s && s.structures.length){
+        const H = SH(this);
+        s.structures.forEach((id, i) => {
+          const d = STRUCTURES881.find(x => x.id === id); if (!d) return;
+          const x = 34 + i * 46, y = 92;
+          const add = () => {
+            if (!this.textures.exists(d.icon)) return; // qc882 isActive false saat create, ikon tak pernah tampil
+            const im = this.add.image(x, y, d.icon).setDepth(30)
+              .setName('scan881-battle-structure-' + id);
+            im.setScale(38 / Math.max(im.width, im.height)); im.setAlpha(0.95);
+          };
+          if (this.textures.exists(d.icon)) add();
+          else if (typeof queueIcon860 === 'function') queueIcon860(this, d.icon, add);
+        });
+        const t = this.add.text(16, 58, L('Struktur Istana aktif','Palace Structures active'),
+          { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold', color: '#ffe9b0' })
+          .setDepth(30).setName('scan881-battle-structures-label');
+        t.setShadow(0, 2, '#000', 5, true, true);
+      }
+    } catch(e){ console.warn('scan881 battle ui', e); }
+    return r;
+  };
+  /* ---------- Victory: bonus fokus tepat waktu ---------- */
+  const _victory881 = BattleScene.prototype.victory;
+  BattleScene.prototype.victory = function(...a){
+    const s = HC.save ? st881() : null;
+    const stageId = this.stage && this.stage.id;
+    const wasCleared = !!(stageId && HC.save && HC.save.cleared && HC.save.cleared[stageId]);
+    const r = _victory881.apply(this, a);
+    try {
+      if (s && stageId && !wasCleared && HC.save.cleared[stageId]){
+        const ch = chapters881().find(x => x.boss === stageId);
+        if (ch){
+          const f = s.focus[ch.id] || {};
+          if (f.started && !f.bonusClaimed && Date.now() <= f.started + 21 * 864e5){
+            f.bonusReady = true; s.focus[ch.id] = f; persist();
+            window.__hc881FocusBonusReady = ch.id;
+          }
+        }
+      }
+    } catch(e){ console.warn('scan881 victory', e); }
+    return r;
+  };
+  window.__hcScan881 = true;
+})();
+
+/* ===== scan883 (19 Des 2026 12:51, gas Zulfan): 5 usulan musim =====
+   1 Elemen Hollow: banner khusus + Hollow Shard awakening (tabel elemen
+     + 3 hero Hollow sudah ada: mode_hollow/elemMult, diverifikasi ulang).
+   2 Tempa Mahkota: event 14 hari, bahan dari stage mana pun, antar
+     pesanan NPC, maks 2 gear SSR +15 main+substat pilihan sendiri.
+   3 Misi Tumbuh Hero Banner: paket material saat summon + misi level/
+     battle/bond/equip berhadiah material hero itu sendiri.
+   4 Morvain Peracun Istana: kabut racun dua sisi tiap awal ronde, dia
+     kebal dan menguat per korban; ramalan angka jujur di panel.
+   5 Summon musiman: 10 gratis/hari 7 hari pool standar + diskon 30%
+     30 pull pertama banner Hollow.
+   State save.scan883 lazy-init, save lama aman. UI EN/ID, tanpa emoji. */
+(function scan883(){
+  const ID = () => HC.lang === 'id';
+  const L = (id, en) => ID() ? id : en;
+  const DAY = 864e5;
+  function st883(){
+    const s = HC.save;
+    if (!s.scan883 || typeof s.scan883 !== 'object') s.scan883 = {};
+    const t = s.scan883;
+    if (!t.forge) t.forge = { embers: 0, orders: 0, crafted: 0, main: 'atk', sub: 'crit' };
+    if (!t.growth) t.growth = { hero: '', claimed: {}, battles: {} };
+    if (!t.seasonal) t.seasonal = { day: '', freeUsed: 0, discountPulls: 0 };
+    if (!t.hollow) t.hollow = { shards: 0, awakened: {} };
+    if (!t.poison) t.poison = { battles: 0 };
+    return t;
+  }
+  // Musim liburan: 19-25 Des tiap tahun (7 hari). Tempa: 19 Des-1 Jan (14 hari).
+  function seasonWindow(now){
+    const d = new Date(now || Date.now());
+    for (const y of [d.getFullYear() - 1, d.getFullYear(), d.getFullYear() + 1]){
+      const start = new Date(y, 11, 19).getTime(), end = start + 7 * DAY;
+      if (d.getTime() >= start && d.getTime() < end)
+        return { open: true, start, end, dayIdx: Math.floor((d.getTime() - start) / DAY) + 1 };
+    }
+    const y = d.getMonth() === 11 && d.getDate() > 25 ? d.getFullYear() + 1 : d.getFullYear();
+    const start = new Date(y, 11, 19).getTime();
+    return { open: false, start, end: start + 7 * DAY, dayIdx: 0 };
+  }
+  function forgeWindow(now){
+    const d = new Date(now || Date.now());
+    for (const y of [d.getFullYear() - 1, d.getFullYear(), d.getFullYear() + 1]){
+      const start = new Date(y, 11, 19).getTime(), end = start + 14 * DAY;
+      if (d.getTime() >= start && d.getTime() < end)
+        return { open: true, start, end, dayIdx: Math.floor((d.getTime() - start) / DAY) + 1 };
+    }
+    const y = d.getMonth() === 11 && d.getDate() > 25 ? d.getFullYear() + 1 : d.getFullYear();
+    const start = new Date(y, 11, 19).getTime();
+    return { open: false, start, end: start + 14 * DAY, dayIdx: 0 };
+  }
+  const fmtDate = ms => new Date(ms).toLocaleDateString(ID() ? 'id-ID' : 'en-GB',
+    { day: 'numeric', month: 'short', year: 'numeric' });
+  function todayKey(){ const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+  /* ---------- 5+1: summon musiman + banner Hollow diskon ---------- */
+  function freeLeft883(){
+    const t = st883(), w = seasonWindow();
+    if (!w.open) return 0;
+    if (t.seasonal.day !== todayKey()) return 10;
+    return Math.max(0, 10 - (t.seasonal.freeUsed || 0));
+  }
+  function doFreeSummon883(){
+    const t = st883();
+    if (freeLeft883() <= 0) return null;
+    if (t.seasonal.day !== todayKey()){ t.seasonal.day = todayKey(); t.seasonal.freeUsed = 0; }
+    const hero = summonRoll('diamond'); // pool standar, tanpa limited
+    const res = grantSummonHero(hero);
+    t.seasonal.freeUsed++;
+    HC.save.stats.summons++;
+    if (typeof grantSummonMileage === 'function') grantSummonMileage(1);
+    persist();
+    return res;
+  }
+  function hollowPullCost883(){
+    return (st883().seasonal.discountPulls || 0) < 30 ? 21 : 30; // -30% dari 30
+  }
+  function doHollowPull883(){
+    const t = st883(), cost = hollowPullCost883();
+    if ((HC.save.gems || 0) < cost) return null;
+    HC.save.gems -= cost;
+    // Banner khusus Hollow: 50% hero Hollow (Nyx/Seraphine/Morvain), sisanya pool standar.
+    let hero;
+    if (Math.random() < 0.5){
+      const ids = (typeof HOLLOW_HEROES !== 'undefined') ? HOLLOW_HEROES : ['nyx', 'seraphine', 'morvain'];
+      hero = heroDef(ids[Math.floor(Math.random() * ids.length)]);
+    } else hero = summonRoll('diamond');
+    const res = grantSummonHero(hero);
+    if ((t.seasonal.discountPulls || 0) < 30) t.seasonal.discountPulls++;
+    HC.save.stats.summons++;
+    if (typeof grantSummonMileage === 'function') grantSummonMileage(1);
+    // Misi tumbuh: summon hero banner membuka paketnya (klaim di tab Growth).
+    if (!t.growth.hero || !HC.save.owned[t.growth.hero]) t.growth.hero = hero.id;
+    persist();
+    return res;
+  }
+
+  /* ---------- 2: Tempa Mahkota ---------- */
+  const FORGE_MAIN = ['atk', 'hp', 'def', 'spd'];
+  const FORGE_SUB = ['crit', 'atk', 'hp', 'def', 'spd'];
+  function forgeCraft883(){
+    const t = st883(), w = forgeWindow();
+    if (!w.open || t.forge.crafted >= 2) return null;
+    if (t.forge.embers < 40 || t.forge.orders < 2) return null;
+    const pool = HC.tuning.equipment.items.filter(g => g.rarity === 'SSR');
+    const g = pool[Math.floor(Math.random() * pool.length)];
+    const inst = { uid: HC.save.gearUidSeq++, id: g.id, lvl: 15,
+      mainStat: t.forge.main, subStat: t.forge.sub, forged883: true };
+    HC.save.gearInv.push(inst);
+    t.forge.embers -= 40; t.forge.orders -= 2; t.forge.crafted++;
+    persist();
+    return { gear: g, inst };
+  }
+
+  /* ---------- 3: Misi Tumbuh ---------- */
+  function growthHero883(){
+    const t = st883();
+    if (t.growth.hero && HC.save.owned[t.growth.hero]) return t.growth.hero;
+    const party = (HC.save.party || []).filter(id => id && HC.save.owned[id]);
+    t.growth.hero = party[0] || Object.keys(HC.save.owned || {})[0] || '';
+    return t.growth.hero;
+  }
+  function growthMissions883(hid){
+    const o = HC.save.owned[hid] || {};
+    const eq = (HC.save.equipped && HC.save.equipped[hid]) || {};
+    const eqCount = Object.keys(eq).filter(k => eq[k]).length;
+    const t = st883();
+    return [
+      { id: 'package', label: L('Paket summon: rune awakening hero ini', 'Summon package: this hero awakening rune'),
+        cur: 1, max: 1, reward: L('3 Hollow Shard + 5 fragmen hero', '3 Hollow Shards + 5 hero fragments'),
+        give: () => { t.hollow.shards += 3; grantHeroFragments(hid, 5); } },
+      { id: 'level', label: L('Naikkan level ke 10', 'Reach level 10'),
+        cur: Math.min(o.lvl || 1, 10), max: 10, reward: L('5 fragmen hero + 2 Hollow Shard', '5 hero fragments + 2 Hollow Shards'),
+        give: () => { grantHeroFragments(hid, 5); t.hollow.shards += 2; } },
+      { id: 'battle', label: L('Pakai di battle menang 3x', 'Win 3 battles with this hero'),
+        cur: Math.min(t.growth.battles[hid] || 0, 3), max: 3, reward: L('5 fragmen hero', '5 hero fragments'),
+        give: () => grantHeroFragments(hid, 5) },
+      { id: 'equip', label: L('Pasang 2 gear', 'Equip 2 gear pieces'),
+        cur: Math.min(eqCount, 2), max: 2, reward: L('3 Gear Stone', '3 Gear Stones'),
+        give: () => grantItemV49('gear-stone', 3) },
+      { id: 'bond', label: L('Bond 100 poin', 'Reach 100 bond points'),
+        cur: Math.min(o.bond || 0, 100), max: 100, reward: L('5 fragmen hero + 1 Hollow Shard', '5 hero fragments + 1 Hollow Shard'),
+        give: () => { grantHeroFragments(hid, 5); t.hollow.shards += 1; } },
+    ];
+  }
+
+  /* ---------- Panel Crown Season ---------- */
+  function openSeason883(scene){
+    const land = LAND(scene), W = SW(scene), H = SH(scene);
+    const pw = land ? Math.min(880, W - 70) : W - 24;
+    const ph = land ? Math.min(524, H - 16) : H - 90;
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    const root = scene.add.container(0, 0).setDepth(90).setName('scan883-root');
+    const dim = scene.add.rectangle(0, 0, W, H, 0x05030c, 0.72).setOrigin(0, 0).setInteractive();
+    root.add(dim);
+    const panel = uiPanel(scene, px, py, pw, ph, 0x14101f, 0.97);
+    panel.setName('scan883-panel'); root.add(panel);
+    const title = scene.add.text(px + 22, py + 14, L('MUSIM MAHKOTA', 'CROWN SEASON'),
+      { fontFamily: FONT_DISPLAY, fontSize: '21px', fontStyle: 'bold', color: '#f0d9a0' })
+      .setName('scan883-title');
+    root.add(title);
+    let tab = 'hollow';
+    const body = scene.add.container(0, 0); root.add(body);
+    const close = uiButton(scene, px + pw - 30, py + 26, 40, 34, '✕', () => root.destroy(),
+      { fontSize: 15 });
+    close.setName('scan883-close'); root.add(close);
+    const tabs = [
+      ['hollow', L('Hollow', 'Hollow')], ['forge', L('Tempa', 'Forge')],
+      ['growth', L('Tumbuh', 'Growth')], ['poison', L('Racun', 'Poison')],
+      ['seasonal', L('Musiman', 'Seasonal')],
+    ];
+    const tabW = (pw - 44) / tabs.length;
+    tabs.forEach(([id, label], i) => {
+      const b = uiButton(scene, px + 22 + tabW * i + tabW / 2, py + 62, tabW - 10, 36, label,
+        () => { tab = id; render(); }, { fontSize: 13 });
+      b.setName('scan883-tab-' + id); root.add(b);
+    });
+    function row(y, icon, titleTxt, desc, btnLabel, onBtn, disabled){
+      const rh = 68; // scan885 audit: desc 3 baris muat // qc883 6 baris muat panel tanpa zona scroll
+      const bg = scene.add.graphics();
+      bg.fillStyle(0x1d1830, 0.92); bg.lineStyle(1, 0x8a6d3b, 0.55);
+      bg.fillRoundedRect(px + 22, y, pw - 44, rh, 10);
+      bg.strokeRoundedRect(px + 22, y, pw - 44, rh, 10);
+      body.add(bg);
+      if (icon){
+        const addIcon = () => {
+          if (!body.active || !scene.textures.exists(icon)) return;
+          const im = scene.add.image(px + 58, y + rh / 2, icon).setName('scan883-row-icon');
+          im.setScale(54 / Math.max(im.width, im.height)); body.add(im); // scan885 audit ikon baris
+        };
+        if (scene.textures.exists(icon)) addIcon();
+        else queueIcon860(scene, icon, addIcon);
+      }
+      const btnW = land ? 150 : 104; // qc883 portrait tombol lebih sempit, teks tidak ketutup
+      const textW = Math.max(150, pw - 96 - btnW - 34);
+      const tt = scene.add.text(px + 96, y + 7, titleTxt,
+        { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold', color: '#f0d9a0',
+          wordWrap: { width: textW } }).setName('scan883-row-title');
+      const dd = scene.add.text(px + 96, y + 28, desc,
+        { fontFamily: FONT_BODY, fontSize: '12px', color: '#d8d0f0', lineSpacing: 2,
+          wordWrap: { width: textW } }).setName('scan883-row-desc');
+      body.add([tt, dd]);
+      if (btnLabel){
+        const b = uiButton(scene, px + pw - 22 - btnW / 2, y + rh / 2, btnW, 42, btnLabel, onBtn,
+          { fontSize: 13, disabled: !!disabled });
+        b.setName('scan883-row-btn'); body.add(b);
+      }
+      return rh + 6;
+    }
+    function render(){
+      body.removeAll(true);
+      const t = st883();
+      let y = py + 88;
+      if (tab === 'hollow'){
+        const ids = (typeof HOLLOW_HEROES !== 'undefined') ? HOLLOW_HEROES : ['nyx', 'seraphine', 'morvain'];
+        y += row(y, 'icon-hollow',
+          L('Elemen keenam: Hollow', 'Sixth element: Hollow'),
+          L('Unggul vs Cahaya+Gelap (x1,5), netral elemen dasar, lemah diserang Api/Air/Angin/Tanah (x1,5 diterima). Hero: ',
+            'Strong vs Light+Shadow (x1.5), neutral vs basic elements, weak when Fire/Water/Wind/Earth strike it (x1.5 taken). Heroes: ')
+            + ids.map(id => (heroDef(id) || {}).name || id).join(', ') + '.',
+          L('Banner Hollow', 'Hollow Banner'), () => { tab = 'seasonal'; render(); });
+        y += row(y, 'crown-seal-moon',
+          L('Hollow Shard: ' + t.hollow.shards, 'Hollow Shards: ' + t.hollow.shards),
+          L('Material awakening elemen Hollow dari paket+misi tumbuh dan tempa musim. 5 shard = awakening 1 hero Hollow (+8% ATK/HP permanen di battle).',
+            'Hollow awakening material from growth package+missions and the season forge. 5 shards = awaken 1 Hollow hero (+8% ATK/HP permanently in battle).'),
+          null, null);
+        for (const hid of ids){
+          const h = heroDef(hid) || {}, owned = !!HC.save.owned[hid];
+          const aw = !!t.hollow.awakened[hid];
+          y += row(y, 'icon-hollow', (h.name || hid) + ' — HOLLOW',
+            (owned ? L('Dimiliki Lv', 'Owned Lv') + (HC.save.owned[hid].lvl || 1)
+                   : L('Belum dimiliki — banner Hollow di tab Musiman', 'Not owned yet — Hollow banner in Seasonal tab'))
+              + (aw ? L(' · Awakening aktif +8% ATK/HP', ' · Awakening active +8% ATK/HP') : ''),
+            aw ? L('Sudah Awakening', 'Awakened') : L('Awakening (5 shard)', 'Awaken (5 shards)'),
+            () => {
+              if (!owned){ uiToast(scene, L('Summon hero ini dulu di banner Hollow', 'Summon this hero first on the Hollow banner')); return; }
+              if (t.hollow.shards < 5){ uiToast(scene, L('Hollow Shard kurang: ', 'Not enough Hollow Shards: ') + t.hollow.shards + '/5'); return; }
+              t.hollow.shards -= 5; t.hollow.awakened[hid] = true; persist();
+              uiToast(scene, (h.name || hid) + L(' awakening Hollow aktif', ' Hollow awakening active'));
+              render();
+            }, aw);
+        }
+      } else if (tab === 'forge'){
+        const w = forgeWindow();
+        y += row(y, 'district-forge-t3',
+          L('Tempa Mahkota — event 14 hari', 'Crown Forge — 14-day event'),
+          (w.open ? L('Hari ', 'Day ') + w.dayIdx + '/14 · ' + L('hari terakhir ', 'last day ') + fmtDate(w.end - DAY)
+                  : L('Mulai ', 'Starts ') + fmtDate(w.start))
+            + L('. Menang battle stage mana pun: +3 Forge Ember. Antar pesanan NPC: 10 ember = 1 pesanan + 60 gold. Maks 2 gear SSR +15, main+substat pilihanmu.',
+                '. Win any stage battle: +3 Forge Embers. Deliver NPC orders: 10 embers = 1 order + 60 gold. Max 2 SSR +15 gear, main+substat your choice.'),
+          null, null);
+        y += row(y, 'emoji-ember-coal',
+          L('Forge Ember: ' + t.forge.embers + ' · Pesanan: ' + t.forge.orders + ' · Gear ditempa: ' + t.forge.crafted + '/2',
+            'Forge Embers: ' + t.forge.embers + ' · Orders: ' + t.forge.orders + ' · Gear forged: ' + t.forge.crafted + '/2'),
+          L('Antar pesanan NPC istana untuk membuka tempa (butuh 40 ember + 2 pesanan per gear).',
+            'Deliver palace NPC orders to unlock forging (40 embers + 2 orders per gear).'),
+          L('Antar Pesanan (10)', 'Deliver Order (10)'),
+          () => {
+            if (!w.open){ uiToast(scene, L('Event tempa belum mulai', 'Forge event has not started')); return; }
+            if (t.forge.embers < 10){ uiToast(scene, L('Forge Ember kurang: ', 'Not enough Forge Embers: ') + t.forge.embers + '/10'); return; }
+            t.forge.embers -= 10; t.forge.orders++; HC.save.gold += 60; persist();
+            uiToast(scene, L('Pesanan diantar +60 gold', 'Order delivered +60 gold')); render();
+          }, !w.open);
+        y += row(y, 'gear-ember-axe',
+          L('Stat pilihan: main ', 'Chosen stats: main ') + t.forge.main.toUpperCase()
+            + ' · sub ' + t.forge.sub.toUpperCase(),
+          L('Tap untuk ganti main stat (ATK/HP/DEF/SPD). Substat diganti tombol di bawah.',
+            'Tap to cycle main stat (ATK/HP/DEF/SPD). Substat cycles with the button below.'),
+          L('Ganti Main', 'Cycle Main'),
+          () => { const i = FORGE_MAIN.indexOf(t.forge.main);
+            t.forge.main = FORGE_MAIN[(i + 1) % FORGE_MAIN.length]; persist(); render(); });
+        y += row(y, 'crown-mode-reforge',
+          L('Substat: ', 'Substat: ') + t.forge.sub.toUpperCase(),
+          L('Gear hasil tempa masuk Bag sebagai SSR +15 dengan main+substat persis pilihan ini. Batas 2 per event supaya drop tetap berharga.',
+            'Forged gear enters the Bag as SSR +15 with exactly these main+substats. Limit 2 per event so drops stay valuable.'),
+          L('Ganti Sub', 'Cycle Sub'),
+          () => { const i = FORGE_SUB.indexOf(t.forge.sub);
+            t.forge.sub = FORGE_SUB[(i + 1) % FORGE_SUB.length]; persist(); render(); });
+        y += row(y, 'emoji-chest',
+          L('Tempa gear SSR +15 pilihan', 'Forge chosen SSR +15 gear'),
+          L('Biaya 40 Forge Ember + 2 pesanan. Sudah ditempa ', 'Cost 40 Forge Embers + 2 orders. Forged ')
+            + t.forge.crafted + '/2.',
+          t.forge.crafted >= 2 ? L('Selesai 2/2', 'Done 2/2') : L('Tempa Sekarang', 'Forge Now'),
+          () => {
+            const r = forgeCraft883();
+            if (!r){ uiToast(scene, L('Belum cukup: butuh 40 ember + 2 pesanan, event terbuka, maks 2',
+              'Not ready: needs 40 embers + 2 orders, event open, max 2')); return; }
+            uiToast(scene, L('Ditempa: ', 'Forged: ') + gearName(r.gear) + ' +15 '
+              + t.forge.main.toUpperCase() + '/' + t.forge.sub.toUpperCase());
+            render();
+          }, t.forge.crafted >= 2 || !w.open);
+      } else if (tab === 'growth'){
+        const hid = growthHero883(), h = heroDef(hid) || {};
+        y += row(y, 'crown-mode-seeddaily',
+          L('Misi Tumbuh: ', 'Growth Missions: ') + (h.name || hid || '-'),
+          L('Summon hero banner membuka paket material hero itu; misi level/battle/equip/bond memberi fragmen+shard persis kebutuhan hero ini sampai siap tempur. Hadiah tidak eksklusif permanen.',
+            'Summoning a banner hero opens that hero material package; level/battle/equip/bond missions grant fragments+shards exactly for this hero until battle-ready. Rewards are never permanently exclusive.'),
+          L('Ganti Hero', 'Switch Hero'),
+          () => {
+            const owned = Object.keys(HC.save.owned || {});
+            const i = owned.indexOf(hid);
+            t.growth.hero = owned[(i + 1) % owned.length] || hid; persist(); render();
+          });
+        for (const m of growthMissions883(hid)){
+          const claimed = !!t.growth.claimed[hid + ':' + m.id];
+          const done = m.cur >= m.max;
+          y += row(y, 'crown-seal-sun', m.label + ' — ' + m.cur + '/' + m.max,
+            L('Hadiah: ', 'Reward: ') + m.reward + (claimed ? L(' · sudah diklaim', ' · claimed') : ''),
+            claimed ? L('Selesai', 'Done') : done ? L('Klaim', 'Claim') : L('Belum', 'Not Yet'),
+            () => {
+              if (claimed || !done){ uiToast(scene, L('Misi belum selesai', 'Mission not done yet')); return; }
+              t.growth.claimed[hid + ':' + m.id] = true; m.give(); persist();
+              uiToast(scene, L('Hadiah misi tumbuh diklaim', 'Growth reward claimed')); render();
+            }, claimed);
+        }
+      } else if (tab === 'poison'){
+        const morvain = heroDef('morvain') || {};
+        const owned = !!HC.save.owned.morvain;
+        y += row(y, 'emoji-potion',
+          L('Morvain — Peracun Istana (Hollow)', 'Morvain — Court Poisoner (Hollow)'),
+          L('Arketipe racun dua sisi: tiap awal ronde kabut racun mengenai SEMUA sekutu+musuh kecuali Morvain. Ramalan jujur: musuh -3% HP maks, sekutu -2% HP maks (tidak membunuh, sisa min 1 HP), ATK korban -10%, Morvain kebal dan +4% ATK per korban (maks +40%). Bawa cleanser/immune atau terima trade-off.',
+            'Two-sided poison archetype: every round start, poison mist hits ALL allies+enemies except Morvain. Honest forecast: enemies -3% max HP, allies -2% max HP (never kills, min 1 HP left), victims -10% ATK, Morvain immune and +4% ATK per victim (max +40%). Bring a cleanser/immune or accept the trade-off.'),
+          owned ? L('Ke Formation', 'To Formation') : L('Banner Hollow', 'Hollow Banner'),
+          () => { root.destroy(); scene.scene.start(owned ? 'Formation' : 'Summon'); });
+        y += row(y, 'icon-hollow',
+          L('Status Morvain', 'Morvain status'),
+          (owned ? L('Dimiliki Lv', 'Owned Lv') + (HC.save.owned.morvain.lvl || 1)
+                 : L('Belum dimiliki', 'Not owned yet'))
+            + L(' · battle racun dimainkan: ', ' · poison battles played: ') + (t.poison.battles || 0)
+            + L('. Masukkan Morvain ke party, kabut aktif otomatis tiap ronde dan labelnya tampil di battle.',
+                '. Put Morvain in the party; the mist triggers automatically each round with a battle label.'),
+          null, null);
+        y += row(y, 'crown-seal-wing',
+          L('Counter yang adil', 'Fair counters'),
+          L('Hero immune/cleanser, bunuh Morvain cepat, atau party HP besar. Racun sekutu tidak pernah membunuh dan angka penuh ditampilkan sebelum battle di sini.',
+            'Immune/cleanser heroes, kill Morvain fast, or a high-HP party. Ally poison never kills and full numbers are shown here before battle.'),
+          null, null);
+      } else { // seasonal
+        const w = seasonWindow(), cost = hollowPullCost883();
+        y += row(y, 'spirit2-dawn-deer',
+          L('Summon gratis musiman 19-25 Des', 'Seasonal free summons Dec 19-25'),
+          (w.open ? L('Hari ', 'Day ') + w.dayIdx + '/7 · ' + L('hari terakhir ', 'last day ') + fmtDate(w.end - DAY)
+                  : L('Mulai ', 'Starts ') + fmtDate(w.start))
+            + L('. 10 summon gratis/hari, pool standar (tanpa limited), pity+milestone tetap dihitung. Sisa hari ini: ',
+                '. 10 free summons/day, standard pool (no limited), pity+milestones still count. Left today: ')
+            + freeLeft883() + '/10.',
+          freeLeft883() > 0 ? L('Summon Gratis', 'Free Summon') : L('Habis Hari Ini', 'Used Up Today'),
+          () => {
+            const r = doFreeSummon883();
+            if (!r){ uiToast(scene, L('Summon gratis hari ini habis / musim belum mulai',
+              'Free summons used up today / season not started')); return; }
+            uiToast(scene, L('Summon gratis: ', 'Free summon: ') + r.hero.name + ' (' + r.hero.rarity + ')'
+              + (r.isNew ? L(' BARU', ' NEW') : ''));
+            render();
+          }, freeLeft883() <= 0);
+        y += row(y, 'icon-hollow',
+          L('Banner Hollow — diskon pembuka 30%', 'Hollow Banner — 30% opening discount'),
+          L('30 pull pertama banner elemen baru: 21 Diamond/pull (dari 30). Terpakai ',
+            'First 30 pulls on the new-element banner: 21 Diamonds/pull (from 30). Used ')
+            + Math.min(30, t.seasonal.discountPulls || 0) + '/30. '
+            + L('Peluang 50% hero Hollow (Nyx/Seraphine/Morvain), sisanya pool standar. Diamond kamu: ',
+                '50% chance Hollow hero (Nyx/Seraphine/Morvain), rest standard pool. Your Diamonds: ')
+            + (HC.save.gems || 0) + '.',
+          L('Pull Hollow (', 'Hollow Pull (') + cost + ')',
+          () => {
+            const r = doHollowPull883();
+            if (!r){ uiToast(scene, L('Diamond kurang: butuh ', 'Not enough Diamonds: need ') + cost); return; }
+            uiToast(scene, L('Banner Hollow: ', 'Hollow Banner: ') + r.hero.name + ' (' + r.hero.rarity + ')'
+              + (r.isNew ? L(' BARU', ' NEW') : ''));
+            render();
+          });
+        y += row(y, 'crown-seal-key',
+          L('Sesudah musim', 'After the season'),
+          L('Summon gratis berhenti 25 Des, diskon 30 pull pertama tetap sampai habis dipakai. Hero Hollow tetap di banner khusus, roster lama tidak dibuat usang.',
+            'Free summons end Dec 25; the first-30 discount stays until used. Hollow heroes remain on their banner; the old roster is not made obsolete.'),
+          null, null);
+      }
+      // scroll bila isi melebihi panel (portrait)
+      const maxY = py + ph - 16;
+      const cull883 = () => { for (const o of body.list || []){ // scan885 audit culling panel
+        if (o && typeof o.y === 'number' && o.type !== 'Zone')
+          o.setVisible(o.y + body.y > py + 84 && o.y + body.y < py + ph - 4);
+      } };
+      cull883();
+      if (y > maxY){
+        let dy = 0;
+        const zone = scene.add.zone(px + pw / 2, (py + 92 + maxY) / 2, pw - 30, maxY - py - 92)
+          .setInteractive().setName('scan883-scroll-zone');
+        root.addAt(zone, Math.max(0, root.getIndex(body))); // scan891 audit: zona scroll di atas dim, di bawah tombol
+        let lastY = null;
+        zone.on('pointerdown', p => { lastY = p.y; });
+        zone.on('pointermove', p => {
+          if (lastY == null || !p.isDown) return;
+          dy = Math.max(-(y - maxY), Math.min(0, dy + (p.y - lastY)));
+          lastY = p.y; body.y = dy; cull883();
+        });
+        zone.on('pointerup', () => { lastY = null; });
+        scene.input.on('wheel', (p, o, dx, dyy) => {
+          if (!root.active) return;
+          dy = Math.max(-(y - maxY), Math.min(0, dy - Math.sign(dyy) * 48));
+          body.y = dy; cull883();
+        });
+      } else body.y = 0;
+    }
+    render();
+    window.__hc883Open = () => tab;
+    return root;
+  }
+
+  /* ---------- Hub entry ---------- */
+  const _hubCreate883 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hubCreate883.apply(this, a);
+    try {
+      const land = LAND(this), W = SW(this), H = SH(this);
+      const b = uiButton(this, land ? W - 242 : W / 2, land ? 386 : H - 150, 196, 38,
+        L('Musim Mahkota', 'Crown Season'), () => openSeason883(this), { fontSize: 14 });
+      b.setName('scan883-hub-btn'); b.setDepth(30);
+    } catch(e){ console.warn('scan883 hub', e); }
+    return r;
+  };
+
+  /* ---------- Battle: racun dua sisi + awakening Hollow ---------- */
+  function poisonTick883(scene){
+    const p = scene._poison883;
+    if (!p || !scene.alive(p.morvain) || scene.over) return;
+    let victims = 0;
+    for (const u of scene.units || []){
+      if (u === p.morvain || !scene.alive(u)) continue;
+      const pct = u.side === 'enemy' ? 0.03 : 0.02;
+      const dmg = Math.max(1, Math.round(u.maxHp * pct));
+      u.hp = Math.max(1, u.hp - dmg); // racun tidak membunuh (ramalan jujur)
+      if (!u._poisonAtk883){ u.atk = Math.max(1, Math.round(u.atk * 0.90)); u._poisonAtk883 = true; }
+      victims++;
+    }
+    p.victims = victims; p.rounds++;
+    const bonus = Math.min(0.40, victims * 0.04);
+    if (!p.baseAtk) p.baseAtk = p.morvain.atk;
+    p.morvain.atk = Math.round(p.baseAtk * (1 + bonus));
+    if (scene._poisonLabel883)
+      scene._poisonLabel883.setText(L('Kabut Racun: ', 'Poison Mist: ') + victims
+        + L(' korban · Morvain ATK +', ' victims · Morvain ATK +') + Math.round(bonus * 100) + '%');
+    window.__hc883Poison = { victims, rounds: p.rounds, bonusPct: Math.round(bonus * 100) };
+    if (typeof scene.render === 'function') scene.render();
+  }
+  const _battleCreate883 = BattleScene.prototype.create;
+  BattleScene.prototype.create = function(...a){
+    const r = _battleCreate883.apply(this, a);
+    try {
+      const t = st883();
+      for (const h of this.heroes || []){
+        if (t.hollow.awakened[h.id]){
+          h.atk = Math.round(h.atk * 1.08);
+          h.maxHp = Math.round(h.maxHp * 1.08); h.hp = h.maxHp;
+          h._hollowAwakened883 = true;
+        }
+      }
+      const morvain = (this.heroes || []).find(h => h.id === 'morvain');
+      if (morvain){
+        this._poison883 = { morvain, victims: 0, rounds: 0 };
+        t.poison.battles = (t.poison.battles || 0) + 1; persist();
+        const label = this.add.text(16, 84, L('Kabut Racun Morvain aktif', 'Morvain Poison Mist active'),
+          { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold', color: '#b8e6a0' })
+          .setDepth(30).setName('scan883-poison-label');
+        label.setShadow(0, 2, '#000', 5, true, true);
+        this._poisonLabel883 = label;
+        poisonTick883(this); // ronde 1: startRound sudah jalan di dalam create
+      }
+      window.__hc883Battle = {
+        poison: !!this._poison883,
+        awakened: (this.heroes || []).filter(h => h._hollowAwakened883).map(h => h.id),
+      };
+    } catch(e){ console.warn('scan883 battle create', e); }
+    return r;
+  };
+  const _startRound883 = BattleScene.prototype.startRound;
+  BattleScene.prototype.startRound = function(...a){
+    try { poisonTick883(this); } catch(e){ console.warn('scan883 poison', e); }
+    return _startRound883.apply(this, a);
+  };
+
+  /* ---------- Victory: ember tempa + battle misi tumbuh ---------- */
+  const _victory883 = BattleScene.prototype.victory;
+  BattleScene.prototype.victory = function(...a){
+    const r = _victory883.apply(this, a);
+    try {
+      const t = st883();
+      if (forgeWindow().open){
+        t.forge.embers += 3;
+        window.__hc883ForgeEmbers = t.forge.embers;
+      }
+      for (const h of this.heroes || [])
+        t.growth.battles[h.id] = (t.growth.battles[h.id] || 0) + 1;
+      persist();
+    } catch(e){ console.warn('scan883 victory', e); }
+    return r;
+  };
+
+  window.__hcScan883 = true;
+  window.__hc883 = { st883, seasonWindow, forgeWindow, freeLeft883, doFreeSummon883,
+    doHollowPull883, hollowPullCost883, forgeCraft883, growthMissions883, openSeason883 };
+})();
+
+/* ===== scan884 (19 Des 2026 13:51, gas Zulfan 14:45): 5 usulan =====
+   1 Perburuan Iblis dua fase: Persiapan 7 hari (Jejak Iblis -> buff
+     pilihan maks +10%) -> Berburu 7 hari (boss, skor % HP boss,
+     ranking guild lokal berlabel, hadiah tier). Lewat persiapan tidak
+     mengunci berburu, hanya buff 0.
+   2 Banner unggulan semusim penuh (42 hari, sama jendela banner848)
+     + 2 rerun berfase (fase 1 hari 0-20, fase 2 hari 21-41), semua
+     tanggal diumumkan di panel + layar Summon, pity target 50.
+   3 Akhir pekan double reward: weekend856 diperpanjang Sabtu-Senin
+     (Sabtu pertama & ketiga, maks 2/bulan), material stage/Hunt x2
+     (sudah jalan) + bonus Buku Jurus & Tiket Arena per kemenangan,
+     energy cap tetap 150, bukan diamond.
+   4 Ikon skill gear unik: 5 efek set (dawn/ember/gale/ward/thorn)
+     gambar asli generate tool di assets/gear-skill-884/, sama di
+     panel, Equipment, dan label battle. Tanpa bintang generik.
+   5 Bar HP jejak tertunda berarsir + segmen shield terpisah di atas
+     HP + angka Shield (drawBars + boss bar, edit langsung di atas).
+   State save.scan884 lazy-init, save lama aman. UI EN/ID, emoji 0. */
+(function scan884(){
+  const ID = () => HC.lang === 'id';
+  const L = (id, en) => ID() ? id : en;
+  const DAY = 864e5;
+  let qcOffsetMs = 0; // hanya QC: geser jam event tanpa mengubah save
+  const now884 = () => Date.now() + qcOffsetMs;
+  function st884(){
+    const s = HC.save;
+    if (!s.scan884 || typeof s.scan884 !== 'object') s.scan884 = {};
+    const t = s.scan884;
+    if (!t.fiend) t.fiend = { cycle: -1, jejak: 0, buff: 'atk', bestPct: 0, huntWins: 0, claimed: {} };
+    if (!t.banner) t.banner = { season: -1, pityF: 0, pityR: 0, pullsF: 0, pullsR: 0 };
+    if (!t.weekend) t.weekend = { bonus: 0, wins: 0 };
+    return t;
+  }
+  const fmtDate = ms => new Date(ms).toLocaleDateString(ID() ? 'id-ID' : 'en-GB',
+    { day: 'numeric', month: 'short', year: 'numeric' });
+
+  /* ---------- 1: Perburuan Iblis dua fase ---------- */
+  function fiendWindow(now){
+    const t = now == null ? now884() : now;
+    const idx = Math.floor(t / (14 * DAY));
+    const start = idx * 14 * DAY, prepEnd = start + 7 * DAY, end = start + 14 * DAY;
+    return { idx, start, prepEnd, end, phase: t < prepEnd ? 'prep' : 'hunt',
+      dayIdx: Math.floor((t - start) / DAY) + 1 };
+  }
+  function fiendState(){
+    const t = st884(), w = fiendWindow();
+    if (t.fiend.cycle !== w.idx){
+      t.fiend = { cycle: w.idx, jejak: 0, buff: t.fiend.buff || 'atk',
+        bestPct: 0, huntWins: 0, claimed: {} };
+    }
+    return { t, w, f: t.fiend };
+  }
+  const buffPct884 = jejak => Math.min(10, Math.floor((jejak || 0) / 2));
+  const FIEND_TIERS = [
+    { pct: 25, gems: 20, mat: 'void-shard', qty: 2 },
+    { pct: 50, gems: 40, mat: 'void-shard', qty: 4 },
+    { pct: 75, gems: 60, mat: 'dawn-ore', qty: 4 },
+    { pct: 100, gems: 100, mat: 'dawn-ore', qty: 8 },
+  ];
+  function fiendRanking(){
+    const { w, f } = fiendState();
+    // NPC guild lokal berlabel simulasi, skor deterministik per siklus.
+    let seed = (w.idx * 2654435761) >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const npc = ['Guild NPC: Thorn Pact', 'Guild NPC: Dawn Ledger', 'Guild NPC: Gale Company',
+      'Guild NPC: Wardens of Embers', 'Guild NPC: Hollow Choir']
+      .map(name => ({ name, pct: Math.round(30 + rnd() * 68) }));
+    npc.push({ name: L('Guild kamu (lokal)', 'Your guild (local)'), pct: Math.round(f.bestPct), you: true });
+    return npc.sort((a, b) => b.pct - a.pct);
+  }
+
+  /* ---------- 2: Banner semusim + rerun berfase ---------- */
+  function season884(){
+    const win = (typeof banner848Window === 'function')
+      ? banner848Window() : { start: Math.floor(now884() / (42 * DAY)) * 42 * DAY };
+    // banner848Window memakai jam asli; samakan dengan jam event/QC.
+    const idx = Math.floor(now884() / (42 * DAY));
+    const start = idx * 42 * DAY, mid = start + 21 * DAY, end = start + 42 * DAY;
+    const pool = (HC.heroes || []).filter(h => h.rarity === 'SSR' && !h.eventVariant && !h.noSummon)
+      .slice().sort((a, b) => a.id < b.id ? -1 : 1);
+    const pick = off => pool.length ? pool[((idx * 7 + off) % pool.length + pool.length) % pool.length] : null;
+    const featured = pick(0);
+    let rerun1 = pick(11), rerun2 = pick(23);
+    if (rerun1 && featured && rerun1.id === featured.id) rerun1 = pick(12);
+    if (rerun2 && ((featured && rerun2.id === featured.id) || (rerun1 && rerun2.id === rerun1.id))) rerun2 = pick(24);
+    const phase = now884() < mid ? 1 : 2;
+    return { idx, start, mid, end, phase, featured, rerun1, rerun2,
+      rerun: phase === 1 ? rerun1 : rerun2, win };
+  }
+  function bannerState884(){
+    const t = st884(), s = season884();
+    if (t.banner.season !== s.idx)
+      t.banner = { season: s.idx, pityF: 0, pityR: 0, pullsF: 0, pullsR: 0 };
+    return { t, s, b: t.banner };
+  }
+  function pull884(kind){
+    const { s, b } = bannerState884();
+    const target = kind === 'featured' ? s.featured : s.rerun;
+    if (!target) return null;
+    const cost = 30;
+    if ((HC.save.gems || 0) < cost) return null;
+    HC.save.gems -= cost;
+    const pityKey = kind === 'featured' ? 'pityF' : 'pityR';
+    const pullsKey = kind === 'featured' ? 'pullsF' : 'pullsR';
+    b[pityKey]++; b[pullsKey]++;
+    let hero;
+    if (b[pityKey] >= 50 || Math.random() < 0.5) hero = heroDef(target.id) || target;
+    else hero = summonRoll('collab'); // pool standar, pity global tidak diganggu
+    if (hero.id === target.id) b[pityKey] = 0;
+    const res = grantSummonHero(hero);
+    HC.save.stats.summons++;
+    if (typeof grantSummonMileage === 'function') grantSummonMileage(1);
+    persist();
+    return { res, target, cost, pity: b[pityKey] };
+  }
+
+  /* ---------- 4: ikon skill gear per efek set ---------- */
+  const GEAR_SKILL_ICON = { dawn: 'gearskill-dawn', ember: 'gearskill-ember',
+    gale: 'gearskill-gale', ward: 'gearskill-ward', thorn: 'gearskill-thorn' };
+  function gearSkillIcon(setId){ return GEAR_SKILL_ICON[setId] || 'gearskill-ward'; }
+  window.__hc884GearSkillIcon = gearSkillIcon;
+  function ownedSetCount(setId){
+    let n = 0;
+    for (const inst of HC.save.gearInv || []){
+      const d = gearDef(inst.id); if (d && d.set === setId) n++;
+    }
+    return n;
+  }
+  function partyActiveSets(){
+    const out = [];
+    for (const hid of HC.save.party || []){
+      if (!hid) continue;
+      const eq = (HC.save.equipped && HC.save.equipped[hid]) || {};
+      const counts = {};
+      for (const slot of Object.keys(eq)){
+        const inst = (HC.save.gearInv || []).find(g => g.uid === eq[slot]);
+        const d = inst && gearDef(inst.id);
+        if (d) counts[d.set] = (counts[d.set] || 0) + 1;
+      }
+      for (const [setId, n] of Object.entries(counts))
+        if (n >= 2 && !out.includes(setId)) out.push(setId);
+    }
+    return out;
+  }
+
+  /* ---------- Panel ---------- */
+  function open884(scene, startTab){
+    const land = LAND(scene), W = SW(scene), H = SH(scene);
+    const pw = land ? Math.min(880, W - 70) : W - 24;
+    const ph = land ? Math.min(524, H - 16) : H - 90;
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    const root = scene.add.container(0, 0).setDepth(90).setName('scan884-root');
+    const dim = scene.add.rectangle(0, 0, W, H, 0x05030c, 0.72).setOrigin(0, 0).setInteractive();
+    root.add(dim);
+    const panel = uiPanel(scene, px, py, pw, ph, 0x14101f, 0.97);
+    panel.setName('scan884-panel'); root.add(panel);
+    root.add(scene.add.text(px + 22, py + 14,
+      L('PERBURUAN & MUSIM', 'FIEND HUNT & SEASON'),
+      { fontFamily: FONT_DISPLAY, fontSize: '21px', fontStyle: 'bold', color: '#f0d9a0' })
+      .setName('scan884-title'));
+    let tab = startTab || 'fiend';
+    const body = scene.add.container(0, 0); root.add(body);
+    const close = uiButton(scene, px + pw - 30, py + 26, 40, 34, '✕', () => root.destroy(),
+      { fontSize: 15 });
+    close.setName('scan884-close'); root.add(close);
+    const tabs = [
+      ['fiend', L('Iblis', 'Fiend')], ['banner', L('Banner', 'Banner')],
+      ['weekend', L('Akhir Pekan', 'Weekend')], ['gear', L('Ikon Gear', 'Gear Icons')],
+      ['hpbar', L('Bar HP', 'HP Bar')],
+    ];
+    const tabW = (pw - 44) / tabs.length;
+    tabs.forEach(([id, label], i) => {
+      const b = uiButton(scene, px + 22 + tabW * i + tabW / 2, py + 62, tabW - 10, 36, label,
+        () => { tab = id; render(); }, { fontSize: 13 });
+      b.setName('scan884-tab-' + id); root.add(b);
+    });
+    function row(y, icon, titleTxt, desc, btnLabel, onBtn, disabled){
+      const rh = 68; // scan885 audit: desc 3 baris muat
+      const bg = scene.add.graphics();
+      bg.fillStyle(0x1d1830, 0.92); bg.lineStyle(1, 0x8a6d3b, 0.55);
+      bg.fillRoundedRect(px + 22, y, pw - 44, rh, 10);
+      bg.strokeRoundedRect(px + 22, y, pw - 44, rh, 10);
+      body.add(bg);
+      if (icon){
+        const addIcon = () => {
+          if (!body.active || !scene.textures.exists(icon)) return;
+          const im = scene.add.image(px + 58, y + rh / 2, icon).setName('scan884-row-icon');
+          im.setScale(44 / Math.max(im.width, im.height)); body.add(im);
+        };
+        if (scene.textures.exists(icon)) addIcon();
+        else queueIcon860(scene, icon, addIcon);
+      }
+      const btnW = land ? 150 : 104;
+      const textW = Math.max(150, pw - 96 - btnW - 34);
+      const tt = scene.add.text(px + 96, y + 7, titleTxt,
+        { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold', color: '#f0d9a0',
+          wordWrap: { width: textW } }).setName('scan884-row-title');
+      const dd = scene.add.text(px + 96, y + 28, desc,
+        { fontFamily: FONT_BODY, fontSize: '12px', color: '#d8d0f0', lineSpacing: 2,
+          wordWrap: { width: textW } }).setName('scan884-row-desc');
+      body.add([tt, dd]);
+      if (btnLabel){
+        const b = uiButton(scene, px + pw - 22 - btnW / 2, y + rh / 2, btnW, 42, btnLabel, onBtn,
+          { fontSize: 13, disabled: !!disabled });
+        b.setName('scan884-row-btn'); body.add(b);
+      }
+      return rh + 6;
+    }
+    function render(){
+      body.removeAll(true); body.y = 0;
+      const _oldCard = scene.children.getByName('scan890-profile-card');
+      if (_oldCard) _oldCard.destroy();
+      let y = py + 88;
+      if (tab === 'fiend'){
+        const { w, f } = fiendState();
+        const pct = buffPct884(f.jejak);
+        y += row(y, 'gearskill-fiend-crown',
+          L('Perburuan Iblis — fase ', 'Fiend Hunt — phase ')
+            + (w.phase === 'prep' ? L('PERSIAPAN', 'PREPARATION') : L('BERBURU', 'HUNT'))
+            + ' · ' + L('hari ', 'day ') + w.dayIdx + '/14',
+          L('Persiapan ', 'Preparation ') + fmtDate(w.start) + ' – ' + fmtDate(w.prepEnd - DAY)
+            + L(' · Berburu ', ' · Hunt ') + fmtDate(w.prepEnd) + ' – ' + fmtDate(w.end - DAY)
+            + L('. Lewat persiapan tidak mengunci berburu, hanya buff 0. Buff maks +10%, diumumkan di sini.',
+                '. Skipping preparation never locks the hunt, it only means 0 buff. Buff cap +10%, announced here.'),
+          null, null);
+        y += row(y, 'icon-hollow',
+          L('Jejak Iblis: ', 'Fiend Trace: ') + f.jejak + '/20 · buff '
+            + f.buff.toUpperCase() + ' +' + pct + '%',
+          L('Fase persiapan: menang stage mana pun +2 Jejak, stage persiapan +4, menang dengan hero Hollow di party +1 ekstra. 2 Jejak = +1% buff pilihan (ATK/HP/DEF), maks +10%.',
+              'Preparation: win any stage +2 Trace, prep stage +4, win with a Hollow hero in party +1 extra. 2 Trace = +1% chosen buff (ATK/HP/DEF), cap +10%.'),
+          L('Ganti Buff', 'Cycle Buff'),
+          () => { const order = ['atk', 'hp', 'def'];
+            f.buff = order[(order.indexOf(f.buff) + 1) % 3]; persist(); render(); });
+        y += row(y, 'crown-seal-moon',
+          w.phase === 'prep' ? L('Stage Persiapan', 'Preparation Stage')
+                              : L('Berburu: Hollow King', 'Hunt: Hollow King'),
+          w.phase === 'prep'
+            ? L('Lacak iblis bersama faksi istana. Menang = +4 Jejak Iblis.',
+                'Track the fiend with the palace factions. Win = +4 Fiend Trace.')
+            : L('Boss Hollow King + pengiring. Buff persiapanmu (', 'Boss Hollow King + escorts. Your prep buff (')
+              + f.buff.toUpperCase() + ' +' + pct + '%) '
+              + L('aktif di battle ini. Skor = % HP boss terkuras, terbaik ',
+                  'is active in this battle. Score = % boss HP drained, best ')
+              + Math.round(f.bestPct) + '%.',
+          w.phase === 'prep' ? L('Mulai Persiapan', 'Start Prep') : L('Mulai Berburu', 'Start Hunt'),
+          () => {
+            root.destroy();
+            if (w.phase === 'prep')
+              scene.scene.start('Battle', { crownStage: { id: 'FIEND884-PREP',
+                enemies: ['scout', 'ember', 'cursed'], gold_reward: 120, gems_reward: 0,
+                xp_reward: 60, drop_tier: 'mid', material: 'void-shard' }, fiend884: 'prep' });
+            else
+              scene.scene.start('Battle', { crownStage: { id: 'FIEND884-HUNT',
+                enemies: ['hollowking', 'hollowknight', 'hollowshade'], boss: true,
+                gold_reward: 300, gems_reward: 0, xp_reward: 120, drop_tier: 'boss',
+                material: 'void-shard' }, fiend884: 'hunt' });
+          });
+        const rank = fiendRanking();
+        const myRank = rank.findIndex(r => r.you) + 1;
+        y += row(y, 'crown-seal-cup',
+          L('Ranking guild (lokal, NPC simulasi berlabel): peringkat ', 'Guild ranking (local, labelled simulated NPCs): rank ')
+            + myRank + '/' + rank.length,
+          rank.map((r, i) => (i + 1) + '. ' + r.name + ' ' + r.pct + '%').join(' · '),
+          null, null);
+        for (const tier of FIEND_TIERS){
+          const claimed = !!f.claimed[tier.pct];
+          const ready = w.phase === 'hunt' && f.bestPct >= tier.pct;
+          y += row(y, 'emoji-chest',
+            L('Hadiah skor ', 'Score reward ') + tier.pct + '% — ' + tier.gems
+              + ' Diamond + ' + tier.qty + ' ' + tier.mat,
+            claimed ? L('Sudah diklaim siklus ini.', 'Claimed this cycle.')
+              : w.phase !== 'hunt' ? L('Klaim dibuka fase Berburu.', 'Claim opens in the Hunt phase.')
+              : L('Skor terbaikmu ', 'Your best score ') + Math.round(f.bestPct) + '%.',
+            claimed ? L('Selesai', 'Done') : ready ? L('Klaim', 'Claim') : L('Belum', 'Not Yet'),
+            () => {
+              if (claimed || !ready){ uiToast(scene, L('Hadiah belum terbuka', 'Reward not unlocked yet')); return; }
+              f.claimed[tier.pct] = true; HC.save.gems += tier.gems;
+              HC.save.materials[tier.mat] = materialCount(tier.mat) + tier.qty;
+              persist();
+              uiToast(scene, '+' + tier.gems + ' Diamond + ' + tier.qty + ' ' + tier.mat);
+              render();
+            }, claimed);
+        }
+      } else if (tab === 'banner'){
+        const { s, b } = bannerState884();
+        y += row(y, 'crown868-banner848',
+          L('Jadwal banner musim ini (diumumkan di awal)', 'This season banner schedule (announced upfront)'),
+          L('Unggulan semusim ', 'Featured all season ') + fmtDate(s.start) + ' – ' + fmtDate(s.end - DAY)
+            + L(' · Rerun fase 1 ', ' · Rerun phase 1 ') + fmtDate(s.start) + ' – ' + fmtDate(s.mid - DAY)
+            + L(' · Rerun fase 2 ', ' · Rerun phase 2 ') + fmtDate(s.mid) + ' – ' + fmtDate(s.end - DAY)
+            + L('. Banner unggulan tidak tutup tengah musim.', '. The featured banner never closes mid-season.'),
+          L('Ke Summon', 'To Summon'),
+          () => { root.destroy(); scene.scene.start('Summon'); });
+        const bannerRow = (kind, hero, label, range, pity, pulls) => {
+          y += row(y, hero && scene.textures.exists(portraitKey(hero.id)) ? portraitKey(hero.id) : 'icon2-summon',
+            label + ': ' + (hero ? hero.name : '-') + ' · SSR',
+            range + L(' · 30 Diamond/pull · peluang target 50%, sisanya pool standar · pity target ',
+                      ' · 30 Diamonds/pull · 50% target chance, rest standard pool · target pity ')
+              + pity + '/50 · pull musim ini ' + pulls
+              + L(' · Diamond kamu ', ' · your Diamonds ') + (HC.save.gems || 0) + '.',
+            L('Pull (30)', 'Pull (30)'),
+            () => {
+              const r = pull884(kind);
+              if (!r){ uiToast(scene, L('Diamond kurang: butuh 30', 'Not enough Diamonds: need 30')); return; }
+              uiToast(scene, r.res.hero.name + ' (' + r.res.hero.rarity + ')'
+                + (r.res.isNew ? L(' BARU', ' NEW') : ''));
+              render();
+            });
+        };
+        bannerRow('featured', s.featured, L('Unggulan semusim', 'Season featured'),
+          fmtDate(s.start) + ' – ' + fmtDate(s.end - DAY), b.pityF, b.pullsF);
+        bannerRow('rerun', s.rerun, L('Rerun fase ', 'Rerun phase ') + s.phase,
+          s.phase === 1 ? fmtDate(s.start) + ' – ' + fmtDate(s.mid - DAY)
+                        : fmtDate(s.mid) + ' – ' + fmtDate(s.end - DAY), b.pityR, b.pullsR);
+        y += row(y, 'spirit2-ember-fox',
+          L('Rerun berikutnya: ', 'Next rerun: ')
+            + (s.phase === 1 ? (s.rerun2 ? s.rerun2.name : '-') : L('musim depan', 'next season')),
+          s.phase === 1
+            ? L('Mulai ', 'Starts ') + fmtDate(s.mid) + L(', diumumkan sejak awal musim supaya diamond bisa direncanakan. Pity rerun berlanjut antar fase dalam musim yang sama.',
+                ', announced since season start so Diamonds can be planned. Rerun pity carries across phases within the season.')
+            : L('Fase 2 berjalan sampai ', 'Phase 2 runs until ') + fmtDate(s.end - DAY)
+              + L('. Unggulan tetap terbuka sampai akhir musim.', '. Featured stays open until season end.'),
+          null, null);
+      } else if (tab === 'weekend'){
+        const info = (typeof weekend856Info === 'function') ? weekend856Info(new Date(now884())) : { wins: [] };
+        const t = st884();
+        y += row(y, 'crown868-weekend856',
+          info.active ? L('AKHIR PEKAN MAHKOTA AKTIF — reward dobel', 'CROWN WEEKEND ACTIVE — double rewards')
+                      : L('Akhir Pekan Mahkota — belum aktif', 'Crown Weekend — not active yet'),
+          L('Sabtu–Senin, Sabtu pertama & ketiga tiap bulan (maks 2 akhir pekan/bulan, diumumkan sebulan di muka). Drop material stage/Hunt x2 + bonus 1 Buku Jurus (material talent/skill) + 1 Tiket Arena per kemenangan stage/Hunt. Energy cap tetap 150, dobel hanya material, bukan diamond/hero.',
+              'Saturday–Monday, first & third Saturday monthly (max 2 weekends/month, announced a month ahead). Stage/Hunt material drops x2 + bonus 1 Skill Book (talent/skill material) + 1 Arena Ticket per stage/Hunt win. Energy cap stays 150, double is materials only, not Diamonds/heroes.'),
+          L('Ke Hunt', 'To Hunt'),
+          () => { root.destroy(); scene.scene.start('Hunt'); });
+        for (const w of info.wins || []){
+          const now = now884();
+          y += row(y, 'icon2-adventure',
+            fmtDate(w.start.getTime()) + ' – ' + fmtDate(w.end.getTime() - DAY),
+            (now >= w.start && now < w.end)
+              ? L('SEDANG BERLANGSUNG · material x2 + Buku Jurus/Tiket Arena · energy normal',
+                  'LIVE · materials x2 + Skill Book/Arena Ticket · normal energy')
+              : w.end <= now ? L('Sudah lewat', 'Already passed')
+              : L('Terjadwal · material x2 + Buku Jurus/Tiket Arena · energy normal',
+                  'Scheduled · materials x2 + Skill Book/Arena Ticket · normal energy'),
+            null, null);
+        }
+        y += row(y, 'item2-skill-book',
+          L('Bonus akhir pekan terkumpul: ', 'Weekend bonus collected: ') + t.weekend.bonus
+            + L(' item dari ', ' items from ') + t.weekend.wins + L(' kemenangan', ' wins'),
+          L('Bonus diberikan otomatis saat menang stage/Hunt selama akhir pekan aktif. Hari biasa tidak dirugikan: tidak ada diamond/hero eksklusif akhir pekan.',
+              'Bonus is granted automatically on stage/Hunt wins during an active weekend. Weekdays lose nothing: no weekend-exclusive Diamonds/heroes.'),
+          L('Ke Arena', 'To Arena'),
+          () => { root.destroy(); scene.scene.start('Arena'); });
+      } else if (tab === 'gear'){
+        const active = partyActiveSets();
+        y += row(y, 'gearskill-ward',
+          L('Ikon skill gear unik per efek', 'Unique gear skill icons per effect'),
+          L('Tiap efek set gear punya ikon gambar asli sendiri, sama di panel ini, Equipment, dan label battle. Ikon sama = efek sama. Bintang/lingkaran generik tidak dipakai untuk efek gear.',
+              'Every gear set effect has its own real image icon, the same here, in Equipment, and in the battle label. Same icon = same effect. No generic star/circle for gear effects.'),
+          L('Ke Equipment', 'To Equipment'),
+          () => { root.destroy(); scene.scene.start('Equipment'); });
+        for (const set of HC.tuning.equipment.sets || []){
+          const n = ownedSetCount(set.id);
+          const on = active.includes(set.id);
+          y += row(y, gearSkillIcon(set.id),
+            set.name + ' — ' + (ID() ? set.desc_id : set.desc_en),
+            L('Bonus set aktif bila hero memakai minimal 2 piece set ini. Piece dimiliki: ',
+              'Set bonus activates when a hero wears at least 2 pieces of this set. Pieces owned: ')
+              + n + (on ? L(' · AKTIF di party sekarang', ' · ACTIVE in your party now') : ''),
+            L('Ke Bag', 'To Bag'),
+            () => { root.destroy(); scene.scene.start('Bag'); });
+        }
+      } else { // hpbar
+        y += row(y, 'gearskill-ward',
+          L('Bar HP jejak tertunda + shield terpisah', 'Delayed-trail HP bar + separate shield'),
+          L('Damage menampilkan jejak berarsir pudar yang menyusul turun sekitar 1,6 detik, jadi besar damage terbaca. Jejak arsir bukan HP asli. Shield tampil sebagai segmen baja-biru terpisah DI ATAS bar HP plus angka "Shield N", tidak dicampur ke warna HP. Warna HP lembut tidak ngejreng, merah hanya HP rendah.',
+              'Damage shows a pale hatched trail that drains after it over about 1.6 seconds, so damage size reads clearly. The hatched trail is not real HP. Shield shows as a separate steel-blue segment ABOVE the HP bar plus a "Shield N" number, never mixed into HP color. HP colors stay soft, red only at low HP.'),
+          L('Coba Battle', 'Try Battle'),
+          () => { root.destroy(); scene.scene.start('Battle', { stageId: '1-1' }); });
+        y += row(y, 'icon-hollow',
+          L('Berlaku semua unit + boss', 'Applies to every unit + boss'),
+          L('Hero, musuh, arena, hunt, dan bar HP boss di atas layar memakai jejak arsir + segmen shield yang sama. Angka HP tetap tampil di bar, angka Shield tetap di atas bar.',
+              'Heroes, enemies, arena, hunt, and the top boss HP bar all use the same hatched trail + shield segment. HP numbers stay on the bar, Shield numbers stay above it.'),
+          null, null);
+      }
+      const maxY = py + ph - 16;
+      const maskG884 = scene.make.graphics({ x: 0, y: 0 }, false); // scan885 audit: baris panel tidak tumpah keluar
+      maskG884.fillStyle(0xffffff, 1);
+      maskG884.fillRect(px + 14, py + 86, pw - 28, ph - 100);
+      body.setMask(maskG884.createGeometryMask());
+      const cull884 = () => { for (const o of body.list || []){
+        if (o && typeof o.y === 'number' && o.type !== 'Zone')
+          o.setVisible(o.y + body.y > py + 84 && o.y + body.y < py + ph - 4);
+      } };
+      cull884();
+      if (y > maxY){
+        let dy = 0;
+        const zone = scene.add.zone(px + pw / 2, (py + 92 + maxY) / 2, pw - 30, maxY - py - 92)
+          .setInteractive().setName('scan884-scroll-zone');
+        root.addAt(zone, Math.max(0, root.getIndex(body))); // scan891 audit: zona scroll di atas dim, di bawah tombol
+        let lastY = null;
+        zone.on('pointerdown', p => { lastY = p.y; });
+        zone.on('pointermove', p => {
+          if (lastY == null || !p.isDown) return;
+          dy = Math.max(-(y - maxY), Math.min(0, dy + (p.y - lastY)));
+          lastY = p.y; body.y = dy; cull884();
+        });
+        zone.on('pointerup', () => { lastY = null; });
+        scene.input.on('wheel', (p, o, dx, dyy) => {
+          if (!root.active) return;
+          dy = Math.max(-(y - maxY), Math.min(0, dy - Math.sign(dyy) * 48));
+          body.y = dy; cull884();
+        });
+      }
+    }
+    render();
+    window.__hc884Open = () => tab;
+    return root;
+  }
+
+  /* ---------- Hub entry + kalender akhir pekan di lobby ---------- */
+  const _hubCreate884 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hubCreate884.apply(this, a);
+    try {
+      const land = LAND(this), W = SW(this), H = SH(this);
+      const b = uiButton(this, land ? W - 242 : W / 2, land ? 430 : H - 196, 196, 38,
+        L('Perburuan Iblis', 'Fiend Hunt'), () => open884(this), { fontSize: 14 });
+      b.setName('scan884-hub-btn'); b.setDepth(30);
+      const info = (typeof weekend856Info === 'function') ? weekend856Info(new Date(now884())) : null;
+      if (info && (info.active || info.next)){
+        const txt = info.active
+          ? L('Akhir Pekan AKTIF: material x2', 'Weekend ACTIVE: materials x2')
+          : L('Akhir Pekan: ', 'Weekend: ') + fmtDate(info.next.start.getTime());
+        const cal = this.add.text(land ? W - 242 : W / 2, land ? 456 : H - 170, txt,
+          { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold', color: '#b8e6a0' })
+          .setOrigin(0.5).setDepth(30).setName('scan884-weekend-calendar');
+        cal.setShadow(0, 2, '#000', 5, true, true);
+      }
+    } catch(e){ console.warn('scan884 hub', e); }
+    return r;
+  };
+
+  /* ---------- Summon: jadwal banner diumumkan di layar summon ---------- */
+  const _summonCreate884 = SummonScene.prototype.create;
+  SummonScene.prototype.create = function(...a){
+    const r = _summonCreate884.apply(this, a);
+    try {
+      const { s } = bannerState884();
+      const W = SW(this);
+      const txt = L('Unggulan semusim: ', 'Season featured: ')
+        + (s.featured ? s.featured.name : '-') + ' ' + fmtDate(s.start) + '–' + fmtDate(s.end - DAY)
+        + L(' · Rerun fase ', ' · Rerun phase ') + s.phase + ': '
+        + (s.rerun ? s.rerun.name : '-')
+        + (s.phase === 1 ? L(' · Fase 2: ', ' · Phase 2: ') + (s.rerun2 ? s.rerun2.name : '-')
+                         + ' ' + fmtDate(s.mid) : '');
+      const t = this.add.text(W / 2, 64, txt,
+        { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold', color: '#f0d9a0',
+          wordWrap: { width: W - 240 }, align: 'center' })
+        .setOrigin(0.5, 0).setDepth(40).setName('scan884-summon-schedule');
+      t.setShadow(0, 2, '#000', 5, true, true);
+    } catch(e){ console.warn('scan884 summon', e); }
+    return r;
+  };
+
+  /* ---------- Battle: buff berburu + label ikon set aktif ---------- */
+  const _battleCreate884 = BattleScene.prototype.create;
+  BattleScene.prototype.create = function(...a){
+    const r = _battleCreate884.apply(this, a);
+    try {
+      const cd = this._crownData || {};
+      if (cd.fiend884 === 'hunt'){
+        const { f } = fiendState();
+        const pct = buffPct884(f.jejak);
+        for (const h of this.heroes || []){
+          if (f.buff === 'atk') h.atk = Math.round(h.atk * (1 + pct / 100));
+          else if (f.buff === 'def') h.def = Math.round((h.def || 0) * (1 + pct / 100));
+          else { h.maxHp = Math.round(h.maxHp * (1 + pct / 100)); h.hp = h.maxHp; }
+          h._fiendBuff884 = pct;
+        }
+        const label = this.add.text(16, 104,
+          L('Buff Jejak Iblis: ', 'Fiend Trace buff: ') + f.buff.toUpperCase() + ' +' + pct + '%',
+          { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold', color: '#d8b8ff' })
+          .setDepth(30).setName('scan884-fiend-buff-label');
+        label.setShadow(0, 2, '#000', 5, true, true);
+        window.__hc884FiendBattle = { buff: f.buff, pct };
+      }
+      // Ikon skill gear aktif di battle: sama persis ikon panel/Equipment.
+      const active = partyActiveSets();
+      if (active.length){
+        const label = this.add.text(16, 124, L('Set gear aktif:', 'Active gear sets:'),
+          { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold', color: '#f0d9a0' })
+          .setDepth(30).setName('scan884-gearset-label');
+        label.setShadow(0, 2, '#000', 5, true, true);
+        active.forEach((setId, i) => {
+          const icon = gearSkillIcon(setId);
+          const add = () => {
+            if (!this.scene.isActive() || !this.textures.exists(icon)) return;
+            const im = this.add.image(118 + i * 34, 130, icon)
+              .setDepth(30).setName('scan884-gearset-icon-' + setId);
+            im.setScale(28 / Math.max(im.width, im.height));
+          };
+          if (this.textures.exists(icon)) add(); else queueIcon860(this, icon, add);
+        });
+        window.__hc884ActiveSets = active;
+      }
+    } catch(e){ console.warn('scan884 battle create', e); }
+    return r;
+  };
+
+  function recordFiendScore884(scene){
+    const boss = (scene.enemies || []).find(e => e.boss) || (scene.enemies || [])[0];
+    if (!boss || !boss.maxHp) return 0;
+    const pct = Math.max(0, Math.min(100,
+      (boss.maxHp - Math.max(0, boss.hp)) / boss.maxHp * 100));
+    const { f } = fiendState();
+    if (pct > f.bestPct) f.bestPct = pct;
+    window.__hc884FiendScore = { pct: Math.round(pct), best: Math.round(f.bestPct) };
+    return pct;
+  }
+
+  /* ---------- Victory: jejak persiapan + skor berburu + bonus akhir pekan ---------- */
+  const _victory884 = BattleScene.prototype.victory;
+  BattleScene.prototype.victory = function(...a){
+    const r = _victory884.apply(this, a);
+    try {
+      const cd = this._crownData || {}, st = this.stage || {};
+      const { w, f } = fiendState();
+      if (w.phase === 'prep'){
+        let gain = cd.fiend884 === 'prep' ? 4 : 2;
+        if ((this.heroes || []).some(h => ['nyx', 'seraphine', 'morvain'].includes(h.id))) gain += 1;
+        f.jejak = Math.min(20, f.jejak + gain);
+        window.__hc884Jejak = { gain, jejak: f.jejak };
+      }
+      if (cd.fiend884 === 'hunt'){
+        recordFiendScore884(this);
+        f.huntWins++;
+      }
+      const info = (typeof weekend856Info === 'function') ? weekend856Info(new Date(now884())) : null;
+      if (info && info.active && (st.huntId || /^\d+-/.test(st.id || '') || st.id === 'F-B'
+          || cd.fiend884)){
+        grantItemV49('skill-book', 1);
+        grantItemV49('arena-ticket', 1);
+        const t = st884(); t.weekend.bonus += 2; t.weekend.wins++;
+        window.__hc884WeekendBonus = { bonus: t.weekend.bonus, wins: t.weekend.wins };
+      }
+      persist();
+    } catch(e){ console.warn('scan884 victory', e); }
+    return r;
+  };
+  // Kalah berburu tetap mencatat skor % HP boss terkuras.
+  if (typeof crownBattleResult === 'function'){
+    const _result884 = crownBattleResult;
+    crownBattleResult = function(scene, win){
+      const r = _result884(scene, win);
+      try {
+        if (!win && scene && scene._crownData && scene._crownData.fiend884 === 'hunt'){
+          recordFiendScore884(scene); persist();
+        }
+      } catch(e){ console.warn('scan884 defeat score', e); }
+      return r;
+    };
+  }
+
+  window.__hcScan884 = true;
+  window.__hc884 = { st884, fiendWindow, fiendState, buffPct884, fiendRanking,
+    season884, bannerState884, pull884, gearSkillIcon, partyActiveSets, open884,
+    _setQcOffsetMs: ms => { qcOffsetMs = ms || 0; return fiendWindow(); } };
+})();
+
+/* ===== scan885 (19 Des 2026 14:51, gas Zulfan 14:55) + audit 883 =====
+   1 Bag Tiga Tanda: Favorit terkunci jual massal, Tong Sampah antre
+     jual massal (konfirmasi 2 langkah), peringkat otomatis per slot.
+   2 Talent tanpa batas poin: node pasif kecil (cost 1) yang sudah
+     dibuka (prasyarat dibeli) bisa dipasang semua tanpa poin, bonus
+     total dibatasi cap jujur; cabang besar (cost>=2) tetap pakai poin.
+   3 Sort 2 tingkat + 2 filter bersamaan (elemen+kelas) daftar hero,
+     banding 2-3 gear berdampingan selisih stat bertanda.
+   4 Auto x10: modal sweep x1/x3/x5/x10, biaya energy total di muka,
+     berhenti bila bag gear penuh (cap 200), ringkasan drop 1 layar.
+   5 Ritme pengumuman mingguan: Senin siluet, Rabu detail kit,
+     Jumat banner buka — tanggal minggu ini dihitung jujur, hero
+     dari jadwal banner scan884 yang sama.
+   Ikon gambar asli generate tool assets/qol-885/, emoji 0.
+   State save.scan885 lazy-init, save lama aman. */
+(function scan885(){
+  const ID = () => HC.lang === 'id';
+  const L = (id, en) => ID() ? id : en;
+  const DAY = 864e5;
+  function st885(){
+    const s = HC.save;
+    if (!s.scan885 || typeof s.scan885 !== 'object') s.scan885 = {};
+    const t = s.scan885;
+    if (!t.marks) t.marks = {};            // uid -> 'fav' | 'trash'
+    if (!Array.isArray(t.talentFree)) t.talentFree = [];
+    if (!t.sort) t.sort = { p: 'rarity', s: 'level', el: 'all', cls: 'all' };
+    if (!Array.isArray(t.compare)) t.compare = [];
+    return t;
+  }
+  const fmtDate = ms => new Date(ms).toLocaleDateString(ID() ? 'id-ID' : 'en-GB',
+    { weekday: 'short', day: 'numeric', month: 'short' });
+
+  /* ---------- 1: Bag tiga tanda ---------- */
+  const RARITY_RANK = { UR: 6, SSR: 5, SR: 4, R: 3, N: 2 };
+  function gearScore885(inst){
+    const d = gearDef(inst.id); if (!d) return 0;
+    const mult = 1 + ((inst.lvl || 0) * 0.18);
+    return Math.round(((d.atk || 0) * 3 + (d.def || 0) * 3 + (d.spd || 0) * 4
+      + (d.hp || 0) / 4 + (RARITY_RANK[d.rarity] || 1) * 6) * mult);
+  }
+  function equippedUids885(){
+    const out = new Set();
+    for (const hid of Object.keys(HC.save.equipped || {}))
+      for (const slot of Object.keys(HC.save.equipped[hid] || {}))
+        if (HC.save.equipped[hid][slot]) out.add(HC.save.equipped[hid][slot]);
+    return out;
+  }
+  function gearRank885(inst){
+    const d = gearDef(inst.id); if (!d) return 0;
+    const same = (HC.save.gearInv || []).filter(g => { const gd = gearDef(g.id);
+      return gd && gd.slot === d.slot; })
+      .sort((a, b) => gearScore885(b) - gearScore885(a));
+    return same.findIndex(g => g.uid === inst.uid) + 1;
+  }
+  function sellValue885(inst){
+    const d = gearDef(inst.id); if (!d) return 0;
+    const base = { N: 8, R: 20, SR: 55, SSR: 130, UR: 0 }[d.rarity] || 5;
+    return base + (inst.lvl || 0) * 6;
+  }
+  function trashList885(){
+    const t = st885(), eq = equippedUids885();
+    return (HC.save.gearInv || []).filter(g => t.marks[g.uid] === 'trash' && !eq.has(g.uid));
+  }
+  window.__hc885 = { gearScore: gearScore885, trashCount: () => trashList885().length };
+
+  /* ---------- 2: Talent tanpa batas poin (pasif kecil) ---------- */
+  const TALENT_FREE_CAP = { atk: 3, def: 3, hp: 12, spd: 1, crit: 0.02 };
+  function talentFreeEligible885(){
+    const out = [];
+    for (const br of (talentData().branches || []))
+      for (const n of br.nodes || [])
+        if ((n.cost || 0) <= 1 && (!n.requires || talentBought(n.requires) || talentBought(n.id)))
+          out.push({ branch: br, node: n });
+    return out;
+  }
+  function talentFreeBonus885(){
+    const t = st885(), out = { hp: 0, atk: 0, def: 0, spd: 0, crit: 0 };
+    const elig = new Set(talentFreeEligible885().map(e => e.node.id));
+    for (const id of t.talentFree){
+      if (!elig.has(id) || talentBought(id)) continue;
+      const n = talentNode(id); if (!n) continue;
+      for (const k of Object.keys(out)) if (n.bonus && n.bonus[k]) out[k] += n.bonus[k];
+    }
+    for (const k of Object.keys(out)) out[k] = Math.min(out[k], TALENT_FREE_CAP[k]);
+    return out;
+  }
+  // Bonus talent total = node dibeli pakai poin + pasif kecil terpasang
+  // bebas poin (cap di atas). talentStats() battle memakai ini.
+  const _talentBonus885 = talentBonus;
+  talentBonus = function(){
+    const out = _talentBonus885();
+    try {
+      const free = talentFreeBonus885();
+      for (const k of Object.keys(out)) out[k] += free[k] || 0;
+    } catch(e){}
+    return out;
+  };
+  window.__hc885.talentFreeBonus = talentFreeBonus885;
+  window.__hc885.talentBonusTotal = () => talentBonus();
+
+  /* ---------- 5: Ritme mingguan ---------- */
+  function weekly885(){
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const dow = (now.getDay() + 6) % 7; // Senin=0
+    const mon = now.getTime() - dow * DAY;
+    const season = (window.__hc884 && window.__hc884.season884) ? window.__hc884.season884() : null;
+    const hero = season && (season.rerun2 || season.featured);
+    return { mon, wed: mon + 2 * DAY, fri: mon + 4 * DAY, todayIdx: dow, hero,
+      featured: season && season.featured };
+  }
+
+  /* ---------- Panel ---------- */
+  function open885(scene, startTab){
+    const land = LAND(scene), W = SW(scene), H = SH(scene);
+    const pw = land ? Math.min(880, W - 70) : W - 24;
+    const ph = land ? Math.min(524, H - 16) : H - 90;
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    const root = scene.add.container(0, 0).setDepth(90).setName('scan885-root');
+    const dim = scene.add.rectangle(0, 0, W, H, 0x05030c, 0.72).setOrigin(0, 0).setInteractive();
+    root.add(dim);
+    const panel = uiPanel(scene, px, py, pw, ph, 0x14101f, 0.97);
+    panel.setName('scan885-panel'); root.add(panel);
+    root.add(scene.add.text(px + 22, py + 14,
+      L('TAS, TALENT & JADWAL', 'BAG, TALENT & SCHEDULE'),
+      { fontFamily: FONT_DISPLAY, fontSize: '21px', fontStyle: 'bold', color: '#f0d9a0' })
+      .setName('scan885-title'));
+    let tab = startTab || 'bag';
+    let bagFilter = 'all', sellArmed = false;
+    const body = scene.add.container(0, 0); root.add(body);
+    const close = uiButton(scene, px + pw - 30, py + 26, 40, 34, '✕', () => root.destroy(),
+      { fontSize: 15 });
+    close.setName('scan885-close'); root.add(close);
+    const tabs = [
+      ['bag', L('Tanda Bag', 'Bag Marks')], ['talent', L('Talent Bebas', 'Free Talent')],
+      ['sort', L('Sort & Banding', 'Sort & Compare')], ['auto', L('Auto x10', 'Auto x10')],
+      ['weekly', L('Mingguan', 'Weekly')],
+    ];
+    const tabW = (pw - 44) / tabs.length;
+    tabs.forEach(([id, label], i) => {
+      const b = uiButton(scene, px + 22 + tabW * i + tabW / 2, py + 62, tabW - 10, 36, label,
+        () => { tab = id; sellArmed = false; render(); }, { fontSize: 13 });
+      b.setName('scan885-tab-' + id); root.add(b);
+    });
+    function row(y, icon, titleTxt, desc, btnLabel, onBtn, disabled, btn2Label, onBtn2){
+      const rh = 68; // scan885 audit: desc 3 baris muat
+      const bg = scene.add.graphics();
+      bg.fillStyle(0x1d1830, 0.92); bg.lineStyle(1, 0x8a6d3b, 0.55);
+      bg.fillRoundedRect(px + 22, y, pw - 44, rh, 10);
+      bg.strokeRoundedRect(px + 22, y, pw - 44, rh, 10);
+      body.add(bg);
+      if (icon){
+        const addIcon = () => {
+          if (!body.active || !scene.textures.exists(icon)) return;
+          const im = scene.add.image(px + 58, y + rh / 2, icon).setName('scan885-row-icon');
+          im.setScale(52 / Math.max(im.width, im.height)); body.add(im);
+        };
+        if (scene.textures.exists(icon)) addIcon();
+        else queueIcon860(scene, icon, addIcon);
+      }
+      const btnW = btn2Label ? (land ? 104 : 76) : (land ? 150 : 104);
+      const textW = Math.max(140, pw - 96 - btnW * (btn2Label ? 2 : 1) - 40);
+      const tt = scene.add.text(px + 96, y + 7, titleTxt,
+        { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold', color: '#f0d9a0',
+          wordWrap: { width: textW } }).setName('scan885-row-title');
+      const dd = scene.add.text(px + 96, y + 28, desc,
+        { fontFamily: FONT_BODY, fontSize: '12px', color: '#d8d0f0', lineSpacing: 2,
+          wordWrap: { width: textW } }).setName('scan885-row-desc');
+      body.add([tt, dd]);
+      if (btnLabel){
+        const bx = px + pw - 22 - btnW / 2 - (btn2Label ? btnW + 8 : 0);
+        const b = uiButton(scene, bx, y + rh / 2, btnW, 42, btnLabel, onBtn,
+          { fontSize: 12.5, disabled: !!disabled });
+        b.setName('scan885-row-btn'); body.add(b);
+      }
+      if (btn2Label){
+        const b2 = uiButton(scene, px + pw - 22 - btnW / 2, y + rh / 2, btnW, 42, btn2Label, onBtn2,
+          { fontSize: 12.5 });
+        b2.setName('scan885-row-btn2'); body.add(b2);
+      }
+      return rh + 6;
+    }
+    function render(){
+      body.removeAll(true); body.y = 0;
+      let y = py + 88;
+      const t = st885();
+      if (tab === 'bag'){
+        const eq = equippedUids885();
+        const trash = trashList885();
+        const trashGold = trash.reduce((a, g) => a + sellValue885(g), 0);
+        const favN = Object.values(t.marks).filter(v => v === 'fav').length;
+        y += row(y, 'qol885-favorite',
+          L('Tiga tanda bag: Favorit, Tong Sampah, Peringkat', 'Three bag marks: Favorite, Trash, Rank'),
+          L('Favorit terkunci dari jual massal. Tong Sampah masuk antrean jual massal. Peringkat otomatis per slot dari skor stat. Gear terpasang tidak bisa masuk tong sampah. Favorit: ',
+            'Favorites are locked out of bulk selling. Trash queues for bulk sale. Rank is automatic per slot from stat score. Equipped gear cannot be trashed. Favorites: ')
+            + favN + L(' · Tong sampah: ', ' · Trash: ') + trash.length
+            + L(' gear = ', ' gear = ') + trashGold + ' gold.',
+          L('Filter: ', 'Filter: ') + bagFilter.toUpperCase(),
+          () => { const order = ['all', 'fav', 'trash', 'unmarked'];
+            bagFilter = order[(order.indexOf(bagFilter) + 1) % 4]; sellArmed = false; render(); },
+          false,
+          sellArmed ? L('Yakin Jual?', 'Confirm Sale?')
+            : L('Jual Tong (', 'Sell Trash (') + trash.length + ')',
+          () => {
+            if (!trash.length){ uiToast(scene, L('Tong sampah kosong', 'Trash is empty')); return; }
+            if (!sellArmed){ sellArmed = true; render(); return; }
+            const uids = new Set(trash.map(g => g.uid));
+            HC.save.gearInv = (HC.save.gearInv || []).filter(g => !uids.has(g.uid));
+            for (const u of uids) delete t.marks[u];
+            t.compare = t.compare.filter(u => !uids.has(u));
+            HC.save.gold += trashGold; sellArmed = false; persist();
+            uiToast(scene, '+' + trashGold + ' gold · ' + uids.size + ' gear');
+            render();
+          });
+        let items = (HC.save.gearInv || []).slice()
+          .sort((a, b) => gearScore885(b) - gearScore885(a));
+        if (bagFilter !== 'all')
+          items = items.filter(g => bagFilter === 'unmarked' ? !t.marks[g.uid]
+            : t.marks[g.uid] === bagFilter);
+        if (!items.length)
+          y += row(y, 'qol885-trash', L('Tidak ada gear pada filter ini', 'No gear in this filter'),
+            L('Ganti filter atau dapatkan gear dari stage/craft.', 'Change the filter or earn gear from stages/craft.'),
+            L('Ke Bag', 'To Bag'), () => { root.destroy(); scene.scene.start('Bag'); });
+        for (const inst of items.slice(0, 40)){
+          const d = gearDef(inst.id); if (!d) continue;
+          const mark = t.marks[inst.uid];
+          const worn = eq.has(inst.uid);
+          y += row(y, d.image ? null : 'qol885-favorite',
+            gearName(d) + ' · ' + d.rarity + ' +' + (inst.lvl || 0)
+              + ' · ' + L('Peringkat ', 'Rank #') + gearRank885(inst) + ' ' + d.slot
+              + (mark === 'fav' ? ' · FAVORIT' : mark === 'trash' ? ' · TONG SAMPAH' : '')
+              + (worn ? L(' · TERPASANG', ' · EQUIPPED') : ''),
+            d.slot + ' · ' + (d.set || '-') + ' set · ATK ' + (d.atk || 0) + ' DEF ' + (d.def || 0)
+              + ' SPD ' + (d.spd || 0) + L(' · skor ', ' · score ') + gearScore885(inst)
+              + L(' · nilai jual ', ' · sell value ') + sellValue885(inst) + ' gold',
+            mark === 'fav' ? L('Lepas Favorit', 'Unfavorite') : L('Favorit', 'Favorite'),
+            () => { if (mark === 'fav') delete t.marks[inst.uid]; else t.marks[inst.uid] = 'fav';
+              sellArmed = false; persist(); render(); },
+            false,
+            mark === 'trash' ? L('Keluarkan', 'Untrash') : L('Tong Sampah', 'Trash'),
+            () => {
+              if (worn){ uiToast(scene, L('Gear terpasang tidak bisa dibuang', 'Equipped gear cannot be trashed')); return; }
+              if (mark === 'trash') delete t.marks[inst.uid]; else t.marks[inst.uid] = 'trash';
+              sellArmed = false; persist(); render();
+            });
+          // ikon gear asli di kiri baris
+          const gkey = 'gear-' + inst.id;
+          const addG = () => { if (!body.active || !scene.textures.exists(gkey)) return;
+            const im = scene.add.image(px + 58, y - 66 + 30, gkey).setName('scan885-gear-icon');
+            im.setScale(50 / Math.max(im.width, im.height)); body.add(im); };
+          if (scene.textures.exists(gkey)) addG(); else queueIcon860(scene, gkey, addG);
+        }
+      } else if (tab === 'talent'){
+        const elig = talentFreeEligible885();
+        const free = talentFreeBonus885();
+        const freeTxt = Object.entries(free).filter(([, v]) => v > 0)
+          .map(([k, v]) => k.toUpperCase() + ' +' + (k === 'crit' ? (v * 100).toFixed(1) + '%' : v)).join(' · ')
+          || L('belum ada', 'none yet');
+        y += row(y, 'qol885-talent-tree',
+          L('Talent pasif kecil tanpa batas poin', 'Small passive talents with no point cap'),
+          L('Node cost 1 yang prasyaratnya sudah dibeli bisa dipasang semua sekaligus tanpa poin. Bonus bebas sekarang: ',
+            'Cost-1 nodes whose prerequisite is bought can all be equipped at once with no points. Current free bonus: ')
+            + freeTxt + L('. Cap jujur: ATK +3, DEF +3, HP +12, SPD +1, Crit +2%. Node besar cost 2+ tetap pakai poin talent (poinmu: ',
+              '. Honest cap: ATK +3, DEF +3, HP +12, SPD +1, Crit +2%. Big cost-2+ nodes still use talent points (your points: ')
+            + talentPoints() + ').',
+          L('Pasang Semua', 'Equip All'),
+          () => { t.talentFree = elig.map(e => e.node.id); persist();
+            uiToast(scene, L('Semua pasif kecil terpasang', 'All small passives equipped')); render(); },
+          false, L('Ke Talent', 'To Talent'),
+          () => { root.destroy(); scene.scene.start('Talent'); });
+        if (!elig.length)
+          y += row(y, 'qol885-talent-tree',
+            L('Belum ada pasif kecil terbuka', 'No small passives unlocked yet'),
+            L('Beli node pertama sebuah cabang di layar Talent, pasif kecil berikutnya terbuka untuk dipasang bebas poin.',
+              'Buy the first node of a branch on the Talent screen; the next small passives unlock for point-free equipping.'),
+            L('Ke Talent', 'To Talent'), () => { root.destroy(); scene.scene.start('Talent'); });
+        for (const { branch, node } of elig.slice(0, 40)){
+          const on = t.talentFree.includes(node.id);
+          const bought = talentBought(node.id);
+          y += row(y, branch.icon || 'qol885-talent-tree',
+            (ID() ? node.name_id : node.name_en) + ' · '
+              + (ID() ? branch.name_id : branch.name_en)
+              + (bought ? L(' · SUDAH DIBELI', ' · BOUGHT') : on ? L(' · TERPASANG BEBAS', ' · EQUIPPED FREE') : ''),
+            (ID() ? node.desc_id : node.desc_en)
+              + L(' Tanpa poin, masuk cap bonus bebas di atas.', ' No points, counts toward the free bonus cap above.'),
+            bought ? L('Aktif', 'Active') : on ? L('Lepas', 'Unequip') : L('Pasang', 'Equip'),
+            () => { if (bought) return;
+              t.talentFree = on ? t.talentFree.filter(x => x !== node.id)
+                : [...t.talentFree, node.id];
+              persist(); render(); }, bought);
+        }
+      } else if (tab === 'sort'){
+        const so = t.sort;
+        const keyVal = (h, key) => key === 'rarity' ? (RARITY_RANK[h.rarity] || 0)
+          : key === 'level' ? ((HC.save.owned[h.id] || {}).lvl || 0)
+          : key === 'cp' ? heroCP(h.id) : h.name;
+        const elements = ['all', ...new Set((HC.heroes || []).map(h => h.element))];
+        const classes = ['all', ...new Set((HC.heroes || []).map(h => h.class))];
+        let heroes = (HC.heroes || []).filter(h => HC.save.owned[h.id]);
+        if (so.el !== 'all') heroes = heroes.filter(h => h.element === so.el);
+        if (so.cls !== 'all') heroes = heroes.filter(h => h.class === so.cls);
+        heroes.sort((a, b) => {
+          const va = keyVal(a, so.p), vb = keyVal(b, so.p);
+          const c1 = typeof va === 'string' ? va.localeCompare(vb) : vb - va;
+          if (c1) return c1;
+          const wa = keyVal(a, so.s), wb = keyVal(b, so.s);
+          return typeof wa === 'string' ? wa.localeCompare(wb) : wb - wa;
+        });
+        const cycle = (arr, cur) => arr[(arr.indexOf(cur) + 1) % arr.length];
+        y += row(y, 'qol885-sort-compare',
+          L('Sort dua tingkat + dua filter bersamaan', 'Two-level sort + two filters at once'),
+          L('Utama: ', 'Primary: ') + so.p + L(' · Kedua: ', ' · Secondary: ') + so.s
+            + L(' · Filter elemen: ', ' · Element filter: ') + so.el
+            + L(' · Filter kelas: ', ' · Class filter: ') + so.cls
+            + L(' · Hasil: ', ' · Results: ') + heroes.length + L(' hero dimiliki.', ' owned heroes.'),
+          L('Ganti Utama', 'Cycle Primary'),
+          () => { so.p = cycle(['rarity', 'level', 'cp', 'name'], so.p); persist(); render(); },
+          false, L('Ganti Kedua', 'Cycle Secondary'),
+          () => { so.s = cycle(['rarity', 'level', 'cp', 'name'], so.s); persist(); render(); });
+        y += row(y, 'qol885-sort-compare',
+          L('Filter elemen + kelas aktif bersamaan', 'Element + class filters active together'),
+          L('Kedua filter menyaring sekaligus, bukan bergantian. Hasil kosong ditampilkan jujur, bukan daftar lama.',
+            'Both filters narrow at once, not one at a time. Empty results show honestly, not a stale list.'),
+          L('Elemen: ', 'Element: ') + so.el,
+          () => { so.el = cycle(elements, so.el); persist(); render(); },
+          false, L('Kelas: ', 'Class: ') + so.cls,
+          () => { so.cls = cycle(classes, so.cls); persist(); render(); });
+        if (!heroes.length)
+          y += row(y, 'qol885-sort-compare',
+            L('Hasil kosong untuk filter ini', 'Empty result for this filter'),
+            L('Longgarkan salah satu filter.', 'Loosen one of the filters.'), null, null);
+        for (const h of heroes.slice(0, 12)){
+          const o = HC.save.owned[h.id] || {};
+          y += row(y, scene.textures.exists(portraitKey(h.id)) ? portraitKey(h.id) : 'qol885-sort-compare',
+            h.name + ' · ' + h.rarity + ' · Lv' + (o.lvl || 1) + ' · CP ' + fmt(heroCP(h.id)),
+            h.element + ' · ' + h.class + L(' · urutan ', ' · order ') + so.p + ' > ' + so.s,
+            L('Ke Hero', 'To Heroes'),
+            () => { root.destroy(); scene.scene.start('Roster'); });
+        }
+        // Banding gear 2-3
+        const cmp = t.compare.map(u => (HC.save.gearInv || []).find(g => g.uid === u)).filter(Boolean);
+        y += row(y, 'qol885-sort-compare',
+          L('Banding gear (', 'Compare gear (') + cmp.length + '/3)',
+          cmp.length < 2
+            ? L('Ketuk tombol Banding pada gear di bawah untuk memilih 2-3 gear. Selisih stat ditampilkan bertanda +/− terhadap gear pertama.',
+                'Tap Compare on gear below to pick 2-3 pieces. Stat differences show signed +/− against the first piece.')
+            : cmp.map((g, i) => { const d = gearDef(g.id);
+                return String.fromCharCode(65 + i) + ' ' + gearName(d) + ' +' + (g.lvl || 0)
+                  + ' ATK ' + (d.atk || 0) + ' DEF ' + (d.def || 0) + ' SPD ' + (d.spd || 0)
+                  + L(' skor ', ' score ') + gearScore885(g); }).join('  |  ')
+              + '  ||  ' + cmp.slice(1).map((g, i) => { const d0 = gearDef(cmp[0].id), d = gearDef(g.id);
+                  const diff = k => { const v = (d[k] || 0) - (d0[k] || 0);
+                    return k.toUpperCase() + ' ' + (v >= 0 ? '+' : '') + v; };
+                  return String.fromCharCode(66 + i) + '-A: ' + diff('atk') + ' ' + diff('def')
+                    + ' ' + diff('spd') + L(' skor ', ' score ')
+                    + ((gearScore885(g) - gearScore885(cmp[0])) >= 0 ? '+' : '')
+                    + (gearScore885(g) - gearScore885(cmp[0])); }).join('  |  '),
+          L('Bersihkan', 'Clear'),
+          () => { t.compare = []; persist(); render(); });
+        const gearSorted = (HC.save.gearInv || []).slice()
+          .sort((a, b) => gearScore885(b) - gearScore885(a)).slice(0, 15);
+        for (const inst of gearSorted){
+          const d = gearDef(inst.id); if (!d) continue;
+          const idx = t.compare.indexOf(inst.uid);
+          y += row(y, 'gear-' + inst.id,
+            (idx >= 0 ? '[' + String.fromCharCode(65 + idx) + '] ' : '')
+              + gearName(d) + ' · ' + d.rarity + ' +' + (inst.lvl || 0),
+            d.slot + ' · ATK ' + (d.atk || 0) + ' DEF ' + (d.def || 0) + ' SPD ' + (d.spd || 0)
+              + L(' · skor ', ' · score ') + gearScore885(inst)
+              + (t.marks[inst.uid] === 'fav' ? ' · FAVORIT' : t.marks[inst.uid] === 'trash' ? ' · TONG SAMPAH' : ''),
+            idx >= 0 ? L('Lepas Banding', 'Uncompare') : L('Banding', 'Compare'),
+            () => { if (idx >= 0) t.compare = t.compare.filter(u => u !== inst.uid);
+              else if (t.compare.length < 3) t.compare = [...t.compare, inst.uid];
+              else { uiToast(scene, L('Maksimal 3 gear', 'Max 3 gear')); return; }
+              persist(); render(); });
+        }
+      } else if (tab === 'auto'){
+        const gearN = (HC.save.gearInv || []).length;
+        y += row(y, 'qol885-auto-repeat',
+          L('Pengulangan otomatis x1/x3/x5/x10', 'Auto repeat x1/x3/x5/x10'),
+          L('Stage 3-bintang bisa diulang sekali jalan dari tombol Sweep di detail stage. Biaya energy total tampil di muka pada tiap tombol (energy kamu: ',
+            '3-star stages repeat in one run from the Sweep button on stage detail. Total energy cost shows upfront on each button (your energy: ')
+            + (HC.save.energy || 0) + '/150). '
+            + L('Berhenti otomatis bila bag gear penuh: sekarang ', 'Stops automatically when the gear bag is full: now ')
+            + gearN + '/200. '
+            + L('Ringkasan drop satu layar sesudah selesai, bukan toast hilang.',
+                'One-screen drop summary after finishing, not a vanishing toast.'),
+          L('Ke Stage', 'To Stages'),
+          () => { root.destroy(); scene.scene.start('Chapters'); });
+        y += row(y, 'qol885-auto-repeat',
+          L('Aturan jujur auto', 'Honest auto rules'),
+          L('Reward repeat normal per run (gold/XP/material), tanpa relic/shard/gear eksklusif battle manual. Energy tidak pernah dipotong melebihi pilihanmu; bila energy atau ruang bag kurang, run dikurangi dan diberitahu di ringkasan.',
+            'Normal repeat rewards per run (gold/XP/materials), no manual-battle exclusive relic/shard/gear. Energy is never charged beyond your choice; if energy or bag space runs short, runs are reduced and the summary says so.'),
+          null, null);
+      } else { // weekly
+        const wk = weekly885();
+        const dayName = i => [L('Senin', 'Monday'), L('Selasa', 'Tuesday'), L('Rabu', 'Wednesday'),
+          L('Kamis', 'Thursday'), L('Jumat', 'Friday'), L('Sabtu', 'Saturday'),
+          L('Minggu', 'Sunday')][i];
+        y += row(y, 'qol885-weekly-announce',
+          L('Ritme pengumuman mingguan tetap', 'Fixed weekly announcement rhythm'),
+          L('Senin siluet, Rabu detail kit, Jumat banner buka. Hari ini: ', 'Monday silhouette, Wednesday kit detail, Friday banner opens. Today: ')
+            + dayName(wk.todayIdx) + '. '
+            + L('Hanya yang sudah siap yang diumumkan; tanggal di bawah minggu ini persis.',
+                'Only ready content is announced; dates below are this exact week.'),
+          null, null);
+        const hero = wk.hero;
+        y += row(y, 'qol885-weekly-announce',
+          L('Senin ', 'Monday ') + fmtDate(wk.mon) + L(' — Siluet hero berikutnya', ' — Next hero silhouette'),
+          hero ? L('Siluet: ??? · elemen ', 'Silhouette: ??? · element ') + hero.element
+              + L(' · kelas ', ' · class ') + hero.class + ' · SSR. '
+              + L('Nama dibuka Rabu, bukan ditebak dari siluet.', 'Name revealed Wednesday, not guessed from the silhouette.')
+            : L('Belum ada hero terjadwal.', 'No hero scheduled yet.'),
+          null, null);
+        y += row(y, 'qol885-weekly-announce',
+          L('Rabu ', 'Wednesday ') + fmtDate(wk.wed) + L(' — Detail kit', ' — Kit detail'),
+          hero ? hero.name + ' · ' + hero.element + ' · ' + hero.class + ' · '
+              + (hero.skills || []).map(s => s.name).join(' / ')
+              + L('. Angka kit final di layar Hero saat rilis.', '. Final kit numbers on the Hero screen at release.')
+            : L('Belum ada kit terjadwal.', 'No kit scheduled yet.'),
+          L('Ke Hero', 'To Heroes'), () => { root.destroy(); scene.scene.start('Roster'); });
+        y += row(y, 'qol885-weekly-announce',
+          L('Jumat ', 'Friday ') + fmtDate(wk.fri) + L(' — Banner buka', ' — Banner opens'),
+          (wk.featured ? L('Unggulan semusim ', 'Season featured ') + wk.featured.name + ' · ' : '')
+            + L('jadwal banner penuh ada di panel Perburuan & Musim + layar Summon, pity dan tanggal diumumkan di muka.',
+                'full banner schedule is in the Fiend Hunt & Season panel + Summon screen, pity and dates announced upfront.'),
+          L('Ke Summon', 'To Summon'), () => { root.destroy(); scene.scene.start('Summon'); });
+      }
+      // scroll wheel + drag + mask: baris tidak tumpah keluar panel
+      const maxY = py + ph - 16;
+      const maskG = scene.make.graphics({ x: 0, y: 0 }, false);
+      maskG.fillStyle(0xffffff, 1);
+      maskG.fillRect(px + 14, py + 86, pw - 28, ph - 100);
+      body.setMask(maskG.createGeometryMask());
+      const cull885 = () => { for (const o of body.list || []){
+        if (o && typeof o.y === 'number' && o.type !== 'Zone')
+          o.setVisible(o.y + body.y > py + 84 && o.y + body.y < py + ph - 4);
+      } };
+      cull885();
+      body.y = 0;
+      if (y > maxY){
+        let dy = 0;
+        const zone = scene.add.zone(px + pw / 2, (py + 92 + maxY) / 2, pw - 30, maxY - py - 92)
+          .setInteractive().setName('scan885-scroll-zone');
+        root.addAt(zone, Math.max(0, root.getIndex(body))); // scan891 audit: zona scroll di atas dim, di bawah tombol
+        let lastY = null;
+        zone.on('pointerdown', p => { lastY = p.y; });
+        zone.on('pointermove', p => {
+          if (lastY == null || !p.isDown) return;
+          dy = Math.max(-(y - maxY), Math.min(0, dy + (p.y - lastY)));
+          lastY = p.y; body.y = dy; cull885();
+        });
+        zone.on('pointerup', () => { lastY = null; });
+        const onWheel = (pointer, objs, dx, dyy) => {
+          if (!root.active) return;
+          dy = Math.max(-(y - maxY), Math.min(0, dy - Math.sign(dyy) * 48));
+          body.y = dy; cull885();
+        };
+        scene.input.off('wheel', scene._scan885Wheel);
+        scene._scan885Wheel = onWheel;
+        scene.input.on('wheel', onWheel);
+        root.once('destroy', () => scene.input.off('wheel', onWheel));
+      }
+    }
+    render();
+    return root;
+  }
+  window.__hc885Open = open885;
+
+  /* ---------- Entry: Hub + Bag + Talent + Roster + Chapters ---------- */
+  function addBtn885(scene, x, y, label){
+    if (scene.children.getByName('scan885-btn')) return;
+    const b = uiButton(scene, x, y, 190, 40, label, () => open885(scene), { fontSize: 13 });
+    b.setName('scan885-btn'); b.setDepth(30);
+  }
+  const _hubCreate885 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hubCreate885.apply(this, a);
+    try {
+      const W = SW(this), H = SH(this), land = LAND(this);
+      addBtn885(this, land ? 118 : W / 2, land ? 252 : H - 196,
+        L('Tas & Talent', 'Bag & Talent'));
+      const wk = weekly885();
+      const txt = this.add.text(land ? 118 : W / 2, land ? 278 : H - 168,
+        L('Mingguan: Sen siluet · Rab kit · Jum banner',
+          'Weekly: Mon silhouette · Wed kit · Fri banner'),
+        { fontFamily: FONT_BODY, fontSize: '11px', color: '#d8d0f0',
+          backgroundColor: 'rgba(10,8,18,0.55)', padding: { x: 6, y: 3 } })
+        .setOrigin(0.5, 0).setDepth(30).setName('scan885-weekly-line');
+    } catch(e){ console.warn('scan885 hub', e); }
+    return r;
+  };
+  // audit: tombol hanya Hub + Chapters; di Bag/Talent/Roster tombol
+  // menimpa chip filter/header/grid (contact sheet scan885)
+  for (const [Cls, x, y] of [[ChaptersScene, 0, 0]]){
+    if (typeof Cls === 'undefined' || !Cls.prototype) continue;
+    const _create = Cls.prototype.create;
+    Cls.prototype.create = function(...a){
+      const r = _create.apply(this, a);
+      try {
+        const W = SW(this);
+        addBtn885(this, 118, 152, L('Tas & Talent', 'Bag & Talent'));
+      } catch(e){ console.warn('scan885 scene btn', e); }
+      return r;
+    };
+  }
+})();
+
+/* ===== scan886 (19 Des 2026 15:51, gas Zulfan 15:53 "Gas aj semua") =====
+   1 Mahkota Tiga Slot: kalahkan boss chapter -> skill pasif boss
+     terbuka; tepat 3 slot jiwa, pasang/ganti bebas, bonus kecil
+     nyata di battle semua hero party. Gelar kombinasi tampil.
+   2 Slot Fondasi: level Fondasi permanen per slot equip
+     (weapon/armor/helm/acc) nempel ke hero mana pun yang memakai
+     slot itu; naik pakai material stage + gold; masuk heroStats.
+   3 Log Ekspedisi + rentang roll: kemenangan stage & sweep dicatat
+     (stage, gold, material, item); katalog drop per chapter
+     sudah/belum pernah dapat; gear substat tampil nilai + rentang
+     roll rarity-nya (posisi jujur).
+   4 Tipografi wilayah: masuk battle stage chapter/boss, nama
+     wilayah tampil besar font khas wilayah di zona aman atas,
+     memudar <=2,5 dtk, tap untuk hilangkan (gerbang QC 353).
+   5 Nama stage selalu tampil di battle + wave/round, dan satu bar
+     tipis progres hadiah terdekat (quest mingguan) di lobby.
+   Ikon gambar asli generate tool assets/crown-886/, emoji 0.
+   State save.scan886 lazy-init, save lama aman. UI EN/ID. */
+(function scan886(){
+  const ID = () => HC.lang === 'id';
+  const L = (id, en) => ID() ? id : en;
+
+  /* ---------- Data boss -> skill jiwa ---------- */
+  const BOSS_SOULS = [
+    ['1-B','Thorn King','Raja Duri','Thorn','Duri',{atk:2,def:1}],
+    ['2-B','Cinder King','Raja Bara','Ember','Bara',{atk:3}],
+    ['3-B','Frost Queen','Ratu Beku','Frost','Beku',{def:2,hp:10}],
+    ['4-B','Admiral Salt','Laksamana Garam','Salt','Garam',{spd:1,atk:1}],
+    ['5-B','Vault Tyrant','Tiran Brankas','Vault','Brankas',{hp:16}],
+    ['6-B','Raven Matriarch','Matriark Gagak','Raven','Gagak',{crit:0.01,spd:1}],
+    ['7-B','Nocturne Master','Master Nocturne','Nocturne','Nocturne',{crit:0.02}],
+    ['8-B','Prophet Corvath','Nabi Corvath','Dusk','Senja',{atk:2,hp:8}],
+    ['9-B','Vayne Patriarch','Patriark Vayne','Vayne','Vayne',{atk:3,def:1}],
+    ['10-B','Council Inquisitor','Inkuisitor Dewan','Council','Dewan',{def:3}],
+    ['11-B','Mirror Dean','Dekan Cermin','Mirror','Cermin',{spd:1,def:1}],
+    ['12-B','Bell Keeper','Penjaga Lonceng','Bell','Lonceng',{hp:20,def:1}],
+    ['13-B','Ash Librarian','Pustakawan Abu','Ash','Abu',{atk:2,crit:0.01}],
+    ['14-B','Storm Examiner','Penguji Badai','Storm','Badai',{spd:2}],
+    ['15-B','Dusk Hierophant','Hierofan Senja','Pilgrim','Peziarah',{hp:12,atk:2}],
+    ['16-B','False Heir','Pewaris Palsu','Thorn Court','Thorn Court',{atk:3,crit:0.01}],
+    ['17-B','Hollow General','Jenderal Hollow','Dawn','Fajar',{atk:3,def:2}],
+    ['F-B','Hollow King','Raja Hollow','Hollow','Hollow',{atk:4,hp:16,crit:0.01}],
+  ].map(([stage,boss,bossId,word,wordId,bonus]) =>
+    ({ stage, boss, bossId, word, wordId, bonus }));
+  const soulOf = stage => BOSS_SOULS.find(s => s.stage === stage) || null;
+  const bonusTxt = b => Object.entries(b || {}).map(([k,v]) =>
+    k === 'crit' ? 'Crit +' + Math.round(v*100) + '%'
+                 : k.toUpperCase() + ' +' + v).join(' · ');
+
+  const FOUND_SLOTS = ['weapon','armor','helm','acc'];
+  const FOUND_MAX = 10;
+  const foundBonusPerLvl = slot =>
+    slot === 'weapon' ? { atk: 2 } : slot === 'armor' ? { def: 2 }
+    : slot === 'helm' ? { hp: 14 } : { spd: 0, crit: 0.002 };
+  const foundCost = lvl => ({ gold: 120 * (lvl + 1), mat: 'dawn-ore', qty: 1 + Math.floor(lvl / 3) });
+
+  function st886(){
+    const s = HC.save;
+    if (!s.scan886 || typeof s.scan886 !== 'object') s.scan886 = {};
+    const t = s.scan886;
+    if (!Array.isArray(t.souls)) t.souls = [];        // stage boss terbuka
+    if (!Array.isArray(t.crown)) t.crown = [];        // maks 3 terpasang
+    if (!t.foundation) t.foundation = {};             // slot -> level
+    if (!Array.isArray(t.log)) t.log = [];            // log ekspedisi
+    if (!t.seenDrops) t.seenDrops = {};               // itemId -> stage
+    // Sinkron jujur dari save lama: boss yang sudah cleared = jiwa terbuka.
+    for (const bs of BOSS_SOULS)
+      if (s.cleared && s.cleared[bs.stage] && !t.souls.includes(bs.stage))
+        t.souls.push(bs.stage);
+    t.crown = t.crown.filter(x => t.souls.includes(x)).slice(0, 3);
+    return t;
+  }
+  function crownBonus(){
+    const out = { atk:0, def:0, hp:0, spd:0, crit:0 };
+    for (const stg of st886().crown){
+      const s = soulOf(stg); if (!s) continue;
+      for (const [k,v] of Object.entries(s.bonus)) out[k] = (out[k] || 0) + v;
+    }
+    return out;
+  }
+  function crownTitle(){
+    const t = st886();
+    if (!t.crown.length) return L('Mahkota Berongga', 'The Hollow Crown');
+    return L('Mahkota ', 'Crown of ')
+      + t.crown.map(stg => { const s = soulOf(stg);
+          return s ? (ID() ? s.wordId : s.word) : stg; }).join('–');
+  }
+  function foundationBonus(){
+    const t = st886(), out = { atk:0, def:0, hp:0, spd:0, crit:0 };
+    for (const slot of FOUND_SLOTS){
+      const lvl = Math.min(FOUND_MAX, t.foundation[slot] || 0);
+      const per = foundBonusPerLvl(slot);
+      for (const [k,v] of Object.entries(per)) out[k] = (out[k] || 0) + v * lvl;
+    }
+    return out;
+  }
+  function upgradeFoundation(slot){
+    const t = st886(), lvl = t.foundation[slot] || 0;
+    if (lvl >= FOUND_MAX) return { ok:false, reason:'max' };
+    const c = foundCost(lvl);
+    if ((HC.save.gold || 0) < c.gold) return { ok:false, reason:'gold', cost:c };
+    if (materialCount(c.mat) < c.qty) return { ok:false, reason:'mat', cost:c };
+    HC.save.gold -= c.gold;
+    HC.save.materials[c.mat] = materialCount(c.mat) - c.qty;
+    t.foundation[slot] = lvl + 1;
+    persist();
+    return { ok:true, lvl: lvl + 1, cost:c };
+  }
+
+  /* ---------- 3: Log Ekspedisi ---------- */
+  function logExpedition(entry){
+    const t = st886();
+    t.log.unshift(Object.assign({ at: Date.now() }, entry));
+    if (t.log.length > 60) t.log.length = 60;
+    for (const it of (entry.items || []))
+      if (it && !t.seenDrops[it]) t.seenDrops[it] = entry.stage;
+  }
+  function dropCatalog(){
+    // Katalog jujur dari gear yang bisa drop: per rarity, sudah/belum.
+    const t = st886();
+    const owned = new Set((HC.save.gearInv || []).map(g => g.id));
+    const all = (HC.tuning.equipment.items || []);
+    return all.map(g => ({ gear:g,
+      seen: owned.has(g.id) || !!t.seenDrops[g.id],
+      from: t.seenDrops[g.id] || null }));
+  }
+  function rollRangeText(inst){
+    if (!inst || !inst.sub) return '';
+    const d = gearDef(inst.id); if (!d) return '';
+    const [lo, hi] = reforgeRange(d.rarity, inst.sub.id);
+    const pct = hi > lo ? Math.round((inst.sub.value - lo) / (hi - lo) * 100) : 100;
+    return L('roll ', 'roll ') + inst.sub.value + ' ' + L('dari', 'of')
+      + ' ' + lo + '–' + hi + ' (' + pct + '%)';
+  }
+
+  /* ---------- Stat masuk heroStats (fondasi + mahkota) ---------- */
+  const _heroStats886 = heroStats;
+  heroStats = function(heroId){
+    const out = _heroStats886(heroId);
+    try {
+      const fb = foundationBonus(), cb = crownBonus();
+      // heroStats sudah di-scale bal846 (HP x40, ATK/DEF x20): bonus
+      // kecil scan886 ditambah sesudah scale sebagai angka akhir.
+      out.atk += (fb.atk + cb.atk) * 4;
+      out.def += (fb.def + cb.def) * 4;
+      out.hp  += (fb.hp + cb.hp) * 10;
+      out.spd += (fb.spd + cb.spd);
+      out.crit = (out.crit || 0) + (fb.crit + cb.crit);
+      out._found886 = fb; out._crown886 = cb;
+    } catch(e){ console.warn('scan886 heroStats', e); }
+    return out;
+  };
+
+  /* ---------- Sweep tercatat di Log Ekspedisi ---------- */
+  const _doSweep886 = doSweep;
+  doSweep = function(stageId, times, hard){
+    const r = _doSweep886(stageId, times, hard);
+    try {
+      if (r && r.ok){
+        logExpedition({ stage: stageId, kind: 'sweep x' + r.times,
+          gold: r.gold, gems: r.gems || 0,
+          mats: (r.materials || []).map(m => m.id + ' x' + m.qty),
+          items: (r.items || []).map(it => it.id || it.name).filter(Boolean) });
+        persist();
+      }
+    } catch(e){ console.warn('scan886 sweep log', e); }
+    return r;
+  };
+
+  /* ---------- 4: Tipografi wilayah ---------- */
+  const REGION_FONT = {
+    1:"'Cinzel Decorative', Cinzel, serif", 2:"'New Rocker', Cinzel, serif",
+    3:"'Metamorphous', Cinzel, serif", 4:"'Pirata One', Cinzel, serif",
+    5:"'Cinzel Decorative', Cinzel, serif", 6:"'Macondo', Cinzel, serif",
+    7:"'Metal Mania', Cinzel, serif", 8:"'Almendra Display', Cinzel, serif",
+  };
+  try { // muat font wilayah di muka, bukan fallback diam (QC352)
+    for (const fn of ['Cinzel Decorative','New Rocker','Metamorphous',
+      'Pirata One','Macondo','Metal Mania','Almendra Display'])
+      if (document.fonts && document.fonts.load)
+        document.fonts.load('44px "' + fn + '"');
+  } catch(e){}
+  function regionOf(stage){
+    if (!stage || !stage.id) return null;
+    const m = String(stage.id).match(/^(\d+|F)-/);
+    if (!m) return null;
+    const num = m[1] === 'F' ? 18 : parseInt(m[1], 10);
+    let name = null;
+    if (num === 1) name = L('Chapter 1 · Thornwood', 'Chapter 1 · Thornwood');
+    else {
+      const ch = chapterList().find(c => c.num === num);
+      if (ch) name = chapterName(ch);
+    }
+    if (!name) return null;
+    return { num, name, font: REGION_FONT[((num - 1) % 8) + 1] };
+  }
+  function showRegionType(scene, stage){
+    const reg = regionOf(stage);
+    if (!reg) return null;
+    const W = SW(scene);
+    const boss = stage.boss ? soulOf(stage.id) : null;
+    const title = boss ? (ID() ? boss.bossId : boss.boss) : reg.name;
+    const sub = boss ? reg.name : '';
+    const c = scene.add.container(W / 2, 118).setDepth(120)
+      .setName('scan886-region-type');
+    const t1 = scene.add.text(0, 0, title,
+      { fontFamily: reg.font, fontSize: boss ? '44px' : '38px',
+        fontStyle: 'bold', color: '#f0d9a0', align: 'center',
+        wordWrap: { width: W - 160 } }).setOrigin(0.5, 0.5)
+      .setName('scan886-region-name');
+    t1.setShadow(0, 3, '#000000', 8, true, true);
+    c.add(t1);
+    if (sub){
+      const t2 = scene.add.text(0, 40, sub,
+        { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold',
+          color: '#d8d0f0', align: 'center' }).setOrigin(0.5, 0.5)
+        .setName('scan886-region-sub');
+      t2.setShadow(0, 2, '#000000', 6, true, true);
+      c.add(t2);
+    }
+    c.setAlpha(0);
+    scene.tweens.add({ targets: c, alpha: 1, duration: 350 });
+    let killed886 = false;
+    const kill = () => { if (killed886) return; killed886 = true;
+      if (c.active) scene.tweens.add(
+        { targets: c, alpha: 0, duration: 400,
+          onComplete: () => { if (c.active) c.destroy(); } });
+      setTimeout(() => { if (c.active) c.destroy(); }, 450); };
+    setTimeout(kill, 2000); // total tampil <=2,5 dtk (QC 353), timer nyata
+    const zone = scene.add.zone(W / 2, 118, W - 120, 110)
+      .setInteractive().setDepth(121).setName('scan886-region-tap');
+    zone.on('pointerdown', () => { kill(); zone.destroy(); });
+    setTimeout(() => { if (zone.active) zone.destroy(); }, 2600);
+    window.__hc886Region = { name: title, font: reg.font, num: reg.num };
+    return c;
+  }
+
+  /* ---------- 5: nama stage selalu tampil + bar hadiah lobby ---------- */
+  function stageLabel(stage){
+    if (!stage) return '';
+    const nm = ID() ? (stage.name_id || stage.name_en) : stage.name_en;
+    return (stage.id || '') + (nm ? ' · ' + nm : '')
+      + (stage.boss ? ' · BOSS' : stage.miniboss ? ' · MINI-BOSS' : '');
+  }
+  function nearestReward(){
+    // Hadiah terdekat = quest mingguan belum klaim dengan progres tertinggi.
+    try {
+      const defs = weeklyQuestDefs();
+      let best = null;
+      for (const d of defs){
+        if (HC.save.weekly && HC.save.weekly.claimed
+            && HC.save.weekly.claimed[d.id]) continue;
+        const p = (QUEST_PROGRESS[d.id] || (() => 0))(HC.save);
+        const t = weeklyTarget(d.id);
+        const frac = t > 0 ? Math.min(1, p / t) : 0;
+        if (!best || frac > best.frac)
+          best = { id: d.id, p: Math.min(p, t), t, frac,
+            name: (ID() ? (d.name_id || d.name_en) : d.name_en) || d.id };
+      }
+      return best;
+    } catch(e){ return null; }
+  }
+
+  /* ---------- Panel ---------- */
+  function open886(scene, startTab){
+    const land = LAND(scene), W = SW(scene), H = SH(scene);
+    const pw = land ? Math.min(880, W - 70) : W - 24;
+    const ph = land ? Math.min(524, H - 16) : H - 90;
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    const root = scene.add.container(0, 0).setDepth(90).setName('scan886-root');
+    const dim = scene.add.rectangle(0, 0, W, H, 0x05030c, 0.72)
+      .setOrigin(0, 0).setInteractive();
+    root.add(dim);
+    const panel = uiPanel(scene, px, py, pw, ph, 0x14101f, 0.97);
+    panel.setName('scan886-panel'); root.add(panel);
+    root.add(scene.add.text(px + 22, py + 14,
+      L('MAHKOTA & FONDASI', 'CROWN & FOUNDATION'),
+      { fontFamily: FONT_DISPLAY, fontSize: '21px', fontStyle: 'bold',
+        color: '#f0d9a0' }).setName('scan886-title'));
+    let tab = startTab || 'crown';
+    const body = scene.add.container(0, 0); root.add(body);
+    const close = uiButton(scene, px + pw - 30, py + 26, 40, 34, '✕',
+      () => root.destroy(), { fontSize: 15 });
+    close.setName('scan886-close'); root.add(close);
+    const tabs = [
+      ['crown', L('Mahkota', 'Crown')], ['found', L('Fondasi', 'Foundation')],
+      ['log', L('Log Ekspedisi', 'Expedition Log')],
+      ['roll', L('Rentang Roll', 'Roll Ranges')],
+      ['region', L('Wilayah', 'Regions')],
+    ];
+    const tabW = (pw - 44) / tabs.length;
+    tabs.forEach(([id, label], i) => {
+      const b = uiButton(scene, px + 22 + tabW * i + tabW / 2, py + 62,
+        tabW - 10, 36, label, () => { tab = id; render(); }, { fontSize: 13 });
+      b.setName('scan886-tab-' + id); root.add(b);
+    });
+    function row(y, icon, titleTxt, desc, btnLabel, onBtn, disabled){
+      const rh = 68;
+      const bg = scene.add.graphics();
+      bg.fillStyle(0x1d1830, 0.92); bg.lineStyle(1, 0x8a6d3b, 0.55);
+      bg.fillRoundedRect(px + 22, y, pw - 44, rh, 10);
+      bg.strokeRoundedRect(px + 22, y, pw - 44, rh, 10);
+      body.add(bg);
+      if (icon){
+        const addIcon = () => {
+          if (!body.active || !scene.textures.exists(icon)) return;
+          const im = scene.add.image(px + 58, y + rh / 2, icon)
+            .setName('scan886-row-icon');
+          im.setScale(54 / Math.max(im.width, im.height)); body.add(im);
+        };
+        if (scene.textures.exists(icon)) addIcon();
+        else queueIcon860(scene, icon, addIcon);
+      }
+      const btnW = land ? 150 : 104;
+      const textW = Math.max(150, pw - 96 - btnW - 34);
+      const tt = scene.add.text(px + 96, y + 7, titleTxt,
+        { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold',
+          color: '#f0d9a0', wordWrap: { width: textW } })
+        .setName('scan886-row-title');
+      const dd = scene.add.text(px + 96, y + 28, desc,
+        { fontFamily: FONT_BODY, fontSize: '12px', color: '#d8d0f0',
+          lineSpacing: 2, wordWrap: { width: textW } })
+        .setName('scan886-row-desc');
+      body.add([tt, dd]);
+      if (btnLabel){
+        const b = uiButton(scene, px + pw - 22 - btnW / 2, y + rh / 2,
+          btnW, 42, btnLabel, onBtn, { fontSize: 13, disabled: !!disabled });
+        b.setName('scan886-row-btn'); body.add(b);
+      }
+      return rh + 6;
+    }
+    function render(){
+      body.removeAll(true); body.y = 0;
+      const t = st886();
+      let y = py + 88;
+      if (tab === 'crown'){
+        const cb = crownBonus();
+        y += row(y, 'crown886-crown-souls',
+          crownTitle() + ' · ' + t.crown.length + '/3 '
+            + L('slot jiwa', 'soul slots'),
+          L('Kalahkan boss chapter untuk menyerap skill pasifnya. Tepat 3 slot: memasang yang keempat berarti melepas satu dulu. Bonus aktif sekarang: ',
+            'Defeat chapter bosses to absorb their passive skill. Exactly 3 slots: a fourth means removing one first. Active bonus now: ')
+            + (bonusTxt(cb) || L('belum ada', 'none yet'))
+            + L(' untuk semua hero party di battle.', ' for every party hero in battle.'),
+          null, null);
+        for (const bs of BOSS_SOULS){
+          const open = t.souls.includes(bs.stage);
+          const equipped = t.crown.includes(bs.stage);
+          y += row(y, 'crown886-crown-souls',
+            (open ? (ID() ? bs.bossId : bs.boss) : L('Jiwa terkunci', 'Locked soul'))
+              + ' · ' + bs.stage + (equipped ? ' · ' + L('TERPASANG', 'EQUIPPED') : ''),
+            open ? bonusTxt(bs.bonus) + ' — '
+                + L('skill pasif boss ini, aktif di battle selama terpasang.',
+                    'this boss passive, active in battle while equipped.')
+              : L('Kalahkan boss stage ', 'Defeat the boss of stage ') + bs.stage
+                + L(' untuk membuka jiwa ini.', ' to unlock this soul.'),
+            open ? (equipped ? L('Lepas', 'Remove') : L('Pasang', 'Equip'))
+                 : L('Terkunci', 'Locked'),
+            () => {
+              if (equipped) t.crown = t.crown.filter(x => x !== bs.stage);
+              else if (t.crown.length >= 3){
+                uiToast(scene, L('3 slot penuh — lepas satu jiwa dulu',
+                  'All 3 slots full — remove a soul first')); return;
+              } else t.crown.push(bs.stage);
+              persist(); render();
+            }, !open);
+        }
+      } else if (tab === 'found'){
+        const fb = foundationBonus();
+        y += row(y, 'crown886-foundation',
+          L('Fondasi permanen per slot equip', 'Permanent foundation per equip slot'),
+          L('Level Fondasi nempel ke slot, bukan gear: hero baru langsung dapat lantai stat ini, gear yang diburu = efek/substat. Total sekarang: ',
+            'Foundation level sticks to the slot, not the gear: new heroes inherit this stat floor, hunted gear is for effects/substats. Total now: ')
+            + (bonusTxt(fb) || L('belum ada', 'none yet')) + '.',
+          null, null);
+        const slotName = { weapon: L('Senjata','Weapon'), armor: L('Armor','Armor'),
+          helm: L('Helm','Helm'), acc: L('Aksesori','Accessory') };
+        for (const slot of FOUND_SLOTS){
+          const lvl = t.foundation[slot] || 0;
+          const per = foundBonusPerLvl(slot);
+          const c = foundCost(lvl);
+          y += row(y, 'crown886-foundation',
+            slotName[slot] + ' · ' + L('Fondasi Lv', 'Foundation Lv')
+              + lvl + '/' + FOUND_MAX,
+            L('Per level: ', 'Per level: ')
+              + (bonusTxt(per) || 'Crit +0.2%')
+              + L('. Berlaku untuk hero mana pun, gear apa pun di slot ini.',
+                  '. Applies to any hero, any gear in this slot.')
+              + (lvl < FOUND_MAX
+                ? L(' Naik: ', ' Upgrade: ') + c.gold + ' gold + '
+                  + c.qty + ' Dawn Ore (' + materialCount('dawn-ore')
+                  + L(' punya).', ' owned).')
+                : L(' Sudah maksimal.', ' Maxed.')),
+            lvl >= FOUND_MAX ? L('Maksimal', 'Maxed')
+              : L('Naikkan', 'Upgrade'),
+            () => {
+              const r = upgradeFoundation(slot);
+              if (!r.ok) uiToast(scene, r.reason === 'gold'
+                ? L('Gold kurang', 'Not enough gold')
+                : r.reason === 'mat' ? L('Dawn Ore kurang — farming stage mana pun',
+                    'Not enough Dawn Ore — farm any stage')
+                : L('Sudah maksimal', 'Already maxed'));
+              else uiToast(scene, slotName[slot] + ' '
+                + L('Fondasi Lv', 'Foundation Lv') + r.lvl);
+              render();
+            }, lvl >= FOUND_MAX);
+        }
+      } else if (tab === 'log'){
+        const cat = dropCatalog();
+        const seenN = cat.filter(c => c.seen).length;
+        y += row(y, 'crown886-expedition-log',
+          L('Log Ekspedisi Istana', 'Palace Expedition Log') + ' · '
+            + seenN + '/' + cat.length + ' '
+            + L('gear pernah didapat', 'gear ever obtained'),
+          L('Kemenangan stage dan sweep tercatat di sini beserta drop-nya. Gear yang belum pernah dapat tampil sebagai belum ditemukan, tanpa membocorkan boss cerita.',
+            'Stage wins and sweeps are recorded here with their drops. Gear never obtained shows as undiscovered, without spoiling story bosses.'),
+          null, null);
+        if (!t.log.length)
+          y += row(y, 'crown886-expedition-log',
+            L('Belum ada catatan', 'No entries yet'),
+            L('Menang stage atau sweep sekali, hasilnya masuk log ini.',
+              'Win a stage or sweep once and the result lands in this log.'),
+            null, null);
+        for (const e of t.log.slice(0, 24)){
+          const when = new Date(e.at).toLocaleString(ID() ? 'id-ID' : 'en-GB',
+            { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+          y += row(y, 'crown886-expedition-log',
+            e.stage + ' · ' + e.kind + ' · ' + when,
+            '+' + (e.gold || 0) + ' gold'
+              + (e.gems ? ' · +' + e.gems + ' Diamond' : '')
+              + ((e.mats && e.mats.length) ? ' · ' + e.mats.join(', ') : '')
+              + ((e.items && e.items.length)
+                  ? ' · ' + L('drop: ', 'drops: ') + e.items.join(', ')
+                  : ' · ' + L('tanpa drop item', 'no item drops')),
+            null, null);
+        }
+        for (const c of cat.slice(0, 30)){
+          y += row(y, 'crown886-roll-range',
+            c.seen ? gearName(c.gear) + ' · ' + c.gear.rarity
+                   : L('Belum ditemukan', 'Undiscovered') + ' · ' + c.gear.rarity
+                     + ' · ' + c.gear.slot,
+            c.seen ? L('Sudah pernah didapat', 'Obtained before')
+                + (c.from ? L(' dari stage ', ' from stage ') + c.from : '')
+              : L('Belum pernah drop. Farming stage chapter mana pun bisa menjatuhkannya.',
+                  'Never dropped yet. Farming any chapter stage can drop it.'),
+            null, null);
+        }
+      } else if (tab === 'roll'){
+        y += row(y, 'crown886-roll-range',
+          L('Rentang roll substat terlihat', 'Substat roll ranges, visible'),
+          L('Tiap gear bersubstat menampilkan nilai roll-nya dan rentang penuh rarity-nya, jadi posisi roll jujur terlihat. Contoh: ATK roll 8 dari 5–12.',
+            'Every substat gear shows its roll value and the full range for its rarity, so roll quality is honestly visible. Example: ATK roll 8 of 5-12.'),
+          null, null);
+        const withSub = (HC.save.gearInv || []).filter(g => g.sub);
+        if (!withSub.length)
+          y += row(y, 'crown886-roll-range',
+            L('Belum ada gear bersubstat', 'No substat gear yet'),
+            L('Reforge gear di Equipment untuk mendapat substat; rentang roll-nya tampil di sini dan di detail gear.',
+              'Reforge gear in Equipment to gain a substat; its roll range shows here and in gear detail.'),
+            null, null);
+        for (const inst of withSub.slice(0, 30)){
+          const d = gearDef(inst.id); if (!d) continue;
+          y += row(y, 'crown886-roll-range',
+            gearName(d) + ' · ' + d.rarity + ' · '
+              + (typeof gearSubstatText === 'function' ? gearSubstatText(inst) : ''),
+            rollRangeText(inst) + ' · '
+              + L('100% = roll sempurna rarity ini.',
+                  '100% = a perfect roll for this rarity.'),
+            null, null);
+        }
+        for (const rar of ['N','R','SR','SSR','UR']){
+          const parts = (typeof reforgePool === 'function' ? reforgePool() : [])
+            .map(p => { const [lo,hi] = reforgeRange(rar, p.id);
+              return (p.name_en || p.id) + ' ' + lo + '–' + hi; });
+          y += row(y, 'crown886-roll-range',
+            L('Rentang ', 'Range ') + rar,
+            parts.join(' · ') || '-',
+            null, null);
+        }
+      } else if (tab === 'region'){
+        y += row(y, 'crown886-typography',
+          L('Tipografi wilayah', 'Region typography'),
+          L('Masuk battle chapter atau boss, nama wilayah tampil besar dengan font khas wilayahnya di zona aman atas, memudar dalam 2,5 detik, ketuk untuk menghilangkan. Figur dan tombol tidak tertutup.',
+            'Entering a chapter or boss battle shows the region name large in its own typeface in the safe top zone, fading within 2.5 seconds, tap to dismiss. Figures and buttons stay uncovered.'),
+          null, null);
+        for (let num = 1; num <= 18; num++){
+          const reg = regionOf({ id: (num === 18 ? 'F' : num) + '-1' });
+          if (!reg) continue;
+          const bs = BOSS_SOULS.find(s => s.stage ===
+            ((num === 18 ? 'F' : num) + '-B'));
+          y += row(y, 'crown886-typography',
+            reg.name,
+            L('Font wilayah: ', 'Region font: ')
+              + reg.font.split(',')[0].replace(/'/g, '')
+              + (bs ? ' · Boss: ' + (ID() ? bs.bossId : bs.boss) : ''),
+            L('Pratinjau', 'Preview'),
+            () => showRegionType(scene,
+              { id: (num === 18 ? 'F' : num) + '-B', boss: true }),
+            false);
+        }
+        const nr = nearestReward();
+        y += row(y, 'crown886-stage-banner',
+          L('Nama stage + bar hadiah', 'Stage name + reward bar'),
+          L('Battle selalu menampilkan nama stage dan ronde di tepi atas. Lobby menampilkan satu bar tipis hadiah terdekat: ',
+            'Battle always shows the stage name and round at the top edge. The lobby shows one thin nearest-reward bar: ')
+            + (nr ? nr.name + ' ' + nr.p + '/' + nr.t
+                  : L('tidak ada quest mingguan aktif', 'no active weekly quest'))
+            + '.',
+          null, null);
+      }
+      // scroll (tanpa slide): mask + drag + wheel, pola scan884/885
+      const maxY = py + ph - 16;
+      const maskG = scene.make.graphics({ x: 0, y: 0 }, false);
+      maskG.fillStyle(0xffffff, 1);
+      maskG.fillRect(px + 14, py + 86, pw - 28, ph - 100);
+      body.setMask(maskG.createGeometryMask());
+      const cull886 = () => {
+        for (const o of body.list || []){
+          const oy = (o.y || 0) + body.y;
+          o.visible = oy > py + 40 && oy < py + ph + 40;
+        }
+      };
+      if (y > maxY){
+        let dy = 0, lastY = null;
+        const zone = scene.add.zone(px + pw / 2, (py + 92 + maxY) / 2,
+          pw - 30, maxY - py - 92).setInteractive()
+          .setName('scan886-scroll-zone');
+        root.addAt(zone, Math.max(0, root.getIndex(body))); // scan891 audit: zona di atas dim, di bawah body/tombol
+        zone.on('pointerdown', p => { lastY = p.y; });
+        zone.on('pointermove', p => {
+          if (lastY == null || !p.isDown) return;
+          dy = Math.max(-(y - maxY), Math.min(0, dy + (p.y - lastY)));
+          lastY = p.y; body.y = dy; cull886();
+        });
+        zone.on('pointerup', () => { lastY = null; });
+        const onWheel = (pointer, objs, dx, dyy) => {
+          if (!root.active) return;
+          dy = Math.max(-(y - maxY), Math.min(0, dy - Math.sign(dyy) * 48));
+          body.y = dy; cull886();
+        };
+        scene.input.off('wheel', scene._scan886Wheel);
+        scene._scan886Wheel = onWheel;
+        scene.input.on('wheel', onWheel);
+        root.once('destroy', () => scene.input.off('wheel', onWheel));
+      }
+      cull886();
+    }
+    render();
+    window.__hc886Open = () => tab;
+    return root;
+  }
+
+  /* ---------- Hub: tombol + bar hadiah terdekat ---------- */
+  const _hubCreate886 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hubCreate886.apply(this, a);
+    try {
+      const land = LAND(this), W = SW(this), H = SH(this);
+      if (!this.children.getByName('scan886-hub-btn')){
+        const b = uiButton(this, land ? 118 : W / 2, land ? 330 : H - 120,
+          190, 40, L('Mahkota & Fondasi', 'Crown & Foundation'),
+          () => open886(this), { fontSize: 13 });
+        b.setName('scan886-hub-btn'); b.setDepth(30);
+      }
+      const nr = nearestReward();
+      if (nr && land){
+        const bx = 118, by = 358, bw = 190, bh = 8;
+        const g = this.add.graphics().setDepth(30)
+          .setName('scan886-reward-bar');
+        g.fillStyle(0x14101f, 0.85); g.fillRoundedRect(bx - bw/2, by, bw, bh, 4);
+        g.lineStyle(1, 0x8a6d3b, 0.8); g.strokeRoundedRect(bx - bw/2, by, bw, bh, 4);
+        g.fillStyle(0xd4af37, 0.95);
+        if (nr.frac > 0) g.fillRoundedRect(bx - bw/2 + 1, by + 1,
+          Math.max(4, (bw - 2) * nr.frac), bh - 2, 3);
+        const txt = this.add.text(bx, by + 12,
+          L('Hadiah terdekat: ', 'Nearest reward: ')
+            + nr.name + ' ' + nr.p + '/' + nr.t,
+          { fontFamily: FONT_BODY, fontSize: '10px', fontStyle: 'bold',
+            color: '#f0d9a0', wordWrap: { width: 200 }, align: 'center',
+            backgroundColor: 'rgba(10,8,18,0.55)', padding: { x: 5, y: 2 } })
+          .setOrigin(0.5, 0).setDepth(30).setName('scan886-reward-text');
+        window.__hc886Reward = nr;
+      }
+    } catch(e){ console.warn('scan886 hub', e); }
+    return r;
+  };
+
+  /* ---------- Battle: nama stage + tipografi + label mahkota ---------- */
+  const _battleCreate886 = BattleScene.prototype.create;
+  BattleScene.prototype.create = function(...a){
+    const r = _battleCreate886.apply(this, a);
+    try {
+      const st = this.stage || {};
+      const W = SW(this);
+      const label = this.add.text(W / 2, 8,
+        stageLabel(st) + ' · ' + L('Ronde ', 'Round ') + (this.round || 1),
+        { fontFamily: FONT_BODY, fontSize: '12px', fontStyle: 'bold',
+          color: '#f0d9a0', backgroundColor: 'rgba(10,8,18,0.6)',
+          padding: { x: 8, y: 3 } })
+        .setOrigin(0.5, 0).setDepth(55).setName('scan886-stage-name');
+      this._stageName886 = label;
+      const cb = crownBonus(), fb = foundationBonus();
+      if (st886().crown.length || Object.keys(st886().foundation).length){
+        const cl = this.add.text(16, 144,
+          crownTitle() + ': ' + (bonusTxt(cb) || '-')
+            + ' · ' + L('Fondasi: ', 'Foundation: ') + (bonusTxt(fb) || '-'),
+          { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold',
+            color: '#d8b8ff' }).setDepth(30).setName('scan886-crown-label');
+        cl.setShadow(0, 2, '#000', 5, true, true);
+      }
+      /* scan888: selama intro boss tampil, label nama/HP party +
+         nama stage disembunyikan (tidak bertumpuk judul intro),
+         dipulihkan saat intro hancur. */
+      if (this.introOverlay){
+        const hide888 = [];
+        for (const nm of ['battle-label-layer','scan886-stage-name','scan886-crown-label']){
+          const o = this.children.getByName(nm);
+          if (o){ o.setVisible(false); hide888.push(o); }
+        }
+        this.introOverlay.once('destroy', () => {
+          for (const o of hide888) if (o.active) o.setVisible(true);
+        });
+      }
+      /* scan888: boss/miniboss sudah dinamai intro bersih di atas;
+         tipografi wilayah hanya untuk stage biasa — tidak dobel. */
+      if (!st.boss && !st.miniboss) showRegionType(this, st);
+      window.__hc886Battle = { stage: st.id, label: stageLabel(st),
+        crown: st886().crown.slice(), crownBonus: cb, foundBonus: fb };
+    } catch(e){ console.warn('scan886 battle create', e); }
+    return r;
+  };
+  if (typeof BattleScene.prototype.startRound === 'function'){
+    const _startRound886 = BattleScene.prototype.startRound;
+    BattleScene.prototype.startRound = function(...a){
+      const r = _startRound886.apply(this, a);
+      try {
+        if (this._stageName886 && this._stageName886.active)
+          this._stageName886.setText(stageLabel(this.stage || {})
+            + ' · ' + L('Ronde ', 'Round ') + (this.round || 1));
+      } catch(e){}
+      return r;
+    };
+  }
+
+  /* ---------- Victory: serap jiwa boss + catat log ---------- */
+  const _victory886 = BattleScene.prototype.victory;
+  BattleScene.prototype.victory = function(...a){
+    const stageBefore886 = this.stage || {};
+    const soulsBefore886 = st886().souls.slice();
+    const clearedBefore886 = !!(HC.save.cleared && HC.save.cleared[stageBefore886.id]);
+    const r = _victory886.apply(this, a);
+    try {
+      const st = stageBefore886, t = st886();
+      let absorbed = null;
+      if (st.boss && soulOf(st.id) && !clearedBefore886){ // serap saat boss pertama kalah
+        if (!t.souls.includes(st.id)) t.souls.push(st.id); absorbed = st.id;
+        uiToast(this, L('Mahkota menyerap jiwa ', 'The Crown absorbs the soul of ')
+          + (ID() ? soulOf(st.id).bossId : soulOf(st.id).boss)
+          + ' — ' + bonusTxt(soulOf(st.id).bonus));
+      }
+      logExpedition({ stage: st.id || '?',
+        kind: st.boss ? 'boss win' : 'stage win',
+        gold: st.gold_reward || 0, gems: st.gems_reward || 0,
+        mats: [], items: [] });
+      window.__hc886Victory = { stage: st.id, absorbed,
+        souls: t.souls.slice(), log: t.log.length };
+      persist();
+    } catch(e){ console.warn('scan886 victory', e); }
+    return r;
+  };
+
+  window.__hcScan886 = true;
+  window.__hc886 = { st886, BOSS_SOULS, soulOf, crownBonus, crownTitle,
+    foundationBonus, upgradeFoundation, foundCost, logExpedition,
+    dropCatalog, rollRangeText, regionOf, showRegionType, stageLabel,
+    nearestReward, open886 };
+})();
+window.__hc887 = { lobbySingleHero: true, bartender: false };
+/* scan888 mode ringan: partikel dihalving, watchdog FPS sekali —
+   bila frame rate nyata <24fps selama 4 detik pertama dan belum
+   ringan, nyalakan mode ringan + reload sekali (sessionStorage
+   mencegah loop). Ini menangkap HP lemah yang lolos deteksi awal. */
+(function(){
+  try {
+    if (window.__hcLite && window.Phaser && Phaser.GameObjects
+        && Phaser.GameObjects.GameObjectFactory){
+      const proto = Phaser.GameObjects.GameObjectFactory.prototype;
+      if (proto.particles && !proto._hc888Lite){
+        const orig = proto.particles;
+        proto.particles = function(x, y, texture, config){
+          try {
+            if (config && typeof config === 'object'){
+              config = Object.assign({}, config);
+              if (config.quantity != null)
+                config.quantity = Math.max(1, Math.ceil(config.quantity / 2));
+              if (config.maxParticles != null)
+                config.maxParticles = Math.ceil(config.maxParticles / 2);
+              if (config.frequency != null && config.frequency > 0)
+                config.frequency = config.frequency * 2;
+            }
+          } catch(e){}
+          return orig.call(this, x, y, texture, config);
+        };
+        proto._hc888Lite = true;
+      }
+    }
+    if (!window.__hcLite && !sessionStorage.getItem('hc-lite-tried')){
+      let n = 0; const t0 = performance.now();
+      const tick = (t) => { n++;
+        if (t - t0 < 4000) requestAnimationFrame(tick);
+        else {
+          const fps = n / ((t - t0) / 1000);
+          window.__hc888Fps = Math.round(fps);
+          if (fps < 24){
+            sessionStorage.setItem('hc-lite', '1');
+            sessionStorage.setItem('hc-lite-tried', '1');
+            location.reload();
+          }
+        } };
+      requestAnimationFrame(tick);
+    }
+  } catch(e){}
+  window.__hc888 = { lite: !!window.__hcLite,
+    renderScale: window.__hcRenderScale, bossIntroClean: true,
+    entranceSweep: false };
+})();
+
+/* ===== scan889 (19 Des 2026 16:51, gas Zulfan) =====
+   1 Kapsul Mahkota: pilih 1 event lore lama per musim 14 hari,
+     terkunci; stage+shop+banner rerun hero event bisa diakses;
+     event yang sudah tamat penuh = reward ringkas (repeat stage
+     memang gems 0) + koin event/material, bukan diamond penuh.
+   2 Peti Undian Mahkota: tiket dari stage event kapsul ditukar
+     putaran kotak berlapis (30 hadiah/kotak, isi transparan
+     sebelum putar), putar 1x/10x, BUKAN diamond.
+   3 Quest Kebangkitan: 5 hero SR/R, quest permanen stage pendek
+     khas hero; selesai = skill 1 naik 1 peringkat (potency nyata
+     di battle lewat skillLevel + tampil di detail hero).
+   4 Background tamat chapter: boss chapter kalah = background
+     lobby wilayah itu gratis (stagebg bersih tanpa figur/UI),
+     dipilih di panel ini, terpisah dari background diamond.
+   5 Tantangan Bulanan Mahkota: 4 boss bernama per bulan,
+     kesulitan Normal/Hard, kemenangan terlacak nyata, reward
+     material langka + frame musiman.
+   Ikon gambar asli yang sudah ada (crown-icons generate tool),
+   emoji 0. State save.scan889 lazy-init, save lama aman. */
+(function scan889(){
+  const ID = () => HC.lang === 'id';
+  const L = (id, en) => ID() ? id : en;
+  const DAY = 86400000;
+  const EPOCH889 = Date.UTC(2026, 11, 19);
+  const seasonIdx = (now) => Math.max(0,
+    Math.floor(((now || Date.now()) - EPOCH889) / (14 * DAY)));
+  const seasonEnd = (idx) => EPOCH889 + (idx + 1) * 14 * DAY;
+  const monthKey = (now) => { const d = new Date(now || Date.now());
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+
+  /* ---------- 1: data event kapsul ---------- */
+  const EVENTS889 = [
+    { id:'thorn', ch:1, hero:'bram',
+      name_en:'Thornwood Oath', name_id:'Sumpah Thornwood',
+      lore_en:'The first thorns, the blacksmith who armed a village.',
+      lore_id:'Duri pertama, pandai besi yang mempersenjatai desa.' },
+    { id:'ember', ch:2, hero:'ansel',
+      name_en:'Ember Caravan', name_id:'Karavan Bara',
+      lore_en:'Dawn-glass across the dunes, sold twice to the Cult.',
+      lore_id:'Kaca-fajar menyeberangi bukit, dijual dua kali ke Kultus.' },
+    { id:'frost', ch:3, hero:'nia',
+      name_en:'Frostmere Ledger', name_id:'Buku Frostmere',
+      lore_en:'A river thief audits the Thorn Court in the snow.',
+      lore_id:'Pencuri sungai mengaudit Thorn Court di salju.' },
+    { id:'salt', ch:4, hero:'farah',
+      name_en:'Saltmere Stage', name_id:'Panggung Saltmere',
+      lore_en:'A street performer whose tricks turned real at sea.',
+      lore_id:'Pengamen yang triknya jadi nyata di laut.' },
+  ];
+  function chapterStages889(ch){
+    return allStages().filter(s => s && s.chapter === ch && !s.hard && s.id !== 'P');
+  }
+  function eventStages889(ev){
+    const st = chapterStages889(ev.ch);
+    if (!st.length) return [];
+    const boss = st.find(s => s.boss) || st[st.length - 1];
+    const picks = [st[0], st[Math.floor(st.length / 2)], boss];
+    return [...new Map(picks.filter(Boolean).map(s => [s.id, s])).values()];
+  }
+  const SHOP889 = [
+    { id:'dawn-ore', qty:3, cost:20, stock:5 },
+    { id:'void-shard', qty:1, cost:45, stock:3 },
+    { id:'frost-crystal', qty:3, cost:25, stock:5 },
+  ];
+
+  /* ---------- 3: quest kebangkitan ---------- */
+  const RANKUP889 = [
+    { hero:'bram', enemies:['slime','wolf','goblin'],
+      title_en:'The Forge That Stayed Lit', title_id:'Tungku yang Tetap Menyala',
+      story_en:'Bram reforges the village gate while thorn-beasts circle the forge.',
+      story_id:'Bram menempa ulang gerbang desa saat binatang duri mengepung tungku.' },
+    { hero:'nia', enemies:['wisp','skeleton','wolf'],
+      title_en:'Half Returned', title_id:'Separuh Dikembalikan',
+      story_en:'Nia steals the Court tax chest back, then returns half to the poor.',
+      story_id:'Nia mencuri kembali peti pajak Court, lalu mengembalikan separuhnya ke rakyat.' },
+    { hero:'ansel', enemies:['cinderspawn','dunewolf','cinderspawn'],
+      title_en:'The Last Blade', title_id:'Pedang Terakhir',
+      story_en:'Ansel finishes his master\'s blade in a forge already burning.',
+      story_id:'Ansel menyelesaikan pedang gurunya di tungku yang sudah terbakar.' },
+    { hero:'farah', enemies:['goblin','wisp','skeleton'],
+      title_en:'Tricks Made Real', title_id:'Trik Jadi Nyata',
+      story_en:'Farah\'s stage fire stops being a trick the night the crystal breaks.',
+      story_id:'Api panggung Farah berhenti jadi trik pada malam kristal pecah.' },
+    { hero:'gideon', enemies:['skeleton','wisp','goblin'],
+      title_en:'The Inquisitor\'s Debt', title_id:'Utang Sang Inkuisitor',
+      story_en:'Gideon hunts the corruption that disgraced him, one verdict at a time.',
+      story_id:'Gideon memburu korupsi yang mempermalukannya, satu vonis demi satu.' },
+  ];
+
+  /* ---------- 5: boss bulanan ---------- */
+  const MONTHLY_POOL889 = ['1-B','2-B','3-B','4-B','5-B','6-B','7-B','8-B',
+    '9-B','10-B','11-B','12-B','13-B','14-B','15-B','16-B','17-B'];
+  function monthlyBosses889(mk){
+    const n = parseInt(String(mk).replace('-', ''), 10) || 0;
+    const out = [];
+    for (let i = 0; i < 4; i++)
+      out.push(MONTHLY_POOL889[(n + i * 4) % MONTHLY_POOL889.length]);
+    return [...new Set(out)];
+  }
+
+  /* ---------- 4: background chapter ---------- */
+  function ensureChapterBgs889(){
+    for (let ch = 1; ch <= 18; ch++){
+      const id = 'chbg' + ch;
+      if (LOBBY_BGS.some(b => b.id === id)) continue;
+      const chDef = chapterList().find(c => c.num === ch);
+      const nm = ch === 1 ? 'Chapter 1 · Thornwood'
+        : chDef ? chapterName(chDef) : 'Chapter ' + ch;
+      LOBBY_BGS.push({ id, name: nm + ' (Chapter)', price: 0,
+        land: 'lobby-bg-' + id, port: 'lobby-bg-' + id,
+        tint: 0xffffff, glow: 0xd4af37, shade: 0.30,
+        file: 'assets/stagebg/ch' + ch + '.webp?v=889',
+        chapter889: ch });
+    }
+  }
+  function chapterDone889(ch){
+    const boss = chapterStages889(ch).find(s => s.boss)
+      || (ch === 18 ? stageDef('F-B') : null);
+    return !!(boss && HC.save.cleared && HC.save.cleared[boss.id]);
+  }
+
+  /* ---------- state ---------- */
+  function st889(){
+    const s = HC.save;
+    if (!s.scan889 || typeof s.scan889 !== 'object') s.scan889 = {};
+    const t = s.scan889;
+    if (!t.capsule || typeof t.capsule !== 'object') t.capsule = {};
+    if (!t.lottery || typeof t.lottery !== 'object') t.lottery = {};
+    if (!t.rankup || typeof t.rankup !== 'object') t.rankup = {};
+    if (!t.monthly || typeof t.monthly !== 'object') t.monthly = {};
+    if (!Array.isArray(t.frames)) t.frames = [];
+    const c = t.capsule;
+    if (c.season !== seasonIdx()){ // musim baru: pilihan dibuka lagi
+      c.season = seasonIdx(); c.eventId = null; c.chosenAt = 0;
+      c.shopBought = {};
+    }
+    if (typeof c.coins !== 'number') c.coins = 0;
+    if (!c.shopBought) c.shopBought = {};
+    if (!c.cleared) c.cleared = {};
+    const lo = t.lottery;
+    if (typeof lo.tickets !== 'number') lo.tickets = 0;
+    if (typeof lo.box !== 'number' || lo.box < 1) lo.box = 1;
+    if (!Array.isArray(lo.remaining) || !lo.remaining.length)
+      lo.remaining = boxContents889(lo.box);
+    if (!Array.isArray(lo.last)) lo.last = [];
+    if (!t.rankup.done) t.rankup.done = {};
+    const mo = t.monthly;
+    if (mo.month !== monthKey()){
+      mo.month = monthKey(); mo.kills = {}; mo.claimed = {};
+      mo.frameClaimed = false;
+    }
+    if (!mo.kills) mo.kills = {};
+    if (!mo.claimed) mo.claimed = {};
+    // 4: background chapter tamat = gratis otomatis (sinkron jujur
+    // dari save lama juga), terpisah dari background diamond.
+    ensureChapterBgs889();
+    if (!Array.isArray(s.lobbyBgOwned)) s.lobbyBgOwned = ['tavern','academy'];
+    for (let ch = 1; ch <= 18; ch++){
+      const id = 'chbg' + ch;
+      if (chapterDone889(ch)){
+        if (!s.lobbyBgOwned.includes(id)) s.lobbyBgOwned.push(id);
+      } else if (s.lobbyBgOwned.includes(id)){
+        // audit panel sejenis: picker background lama tidak boleh
+        // memberi background chapter sebelum chapter tamat.
+        s.lobbyBgOwned = s.lobbyBgOwned.filter(x => x !== id);
+        if (s.lobbyBg === id) s.lobbyBg = 'tavern';
+      }
+    }
+    return t;
+  }
+  function capsuleEvent889(){
+    const t = st889();
+    return EVENTS889.find(e => e.id === t.capsule.eventId) || null;
+  }
+  function chooseCapsule889(eventId){
+    const t = st889();
+    if (t.capsule.eventId)
+      return { ok:false, reason:'locked', eventId:t.capsule.eventId };
+    if (!EVENTS889.some(e => e.id === eventId))
+      return { ok:false, reason:'unknown' };
+    t.capsule.eventId = eventId;
+    t.capsule.chosenAt = Date.now();
+    persist();
+    return { ok:true, eventId, until: seasonEnd(t.capsule.season) };
+  }
+  function buyShop889(itemId){
+    const t = st889();
+    if (!t.capsule.eventId) return { ok:false, reason:'no-event' };
+    const it = SHOP889.find(x => x.id === itemId);
+    if (!it) return { ok:false, reason:'unknown' };
+    const bought = t.capsule.shopBought[itemId] || 0;
+    if (bought >= it.stock) return { ok:false, reason:'stock' };
+    if (t.capsule.coins < it.cost) return { ok:false, reason:'coins' };
+    t.capsule.coins -= it.cost;
+    t.capsule.shopBought[itemId] = bought + 1;
+    if (!HC.save.materials) HC.save.materials = {};
+    HC.save.materials[it.id] = materialCount(it.id) + it.qty;
+    persist();
+    return { ok:true, item:it, coins:t.capsule.coins };
+  }
+  function rerunSummon889(){
+    const t = st889(), ev = capsuleEvent889();
+    if (!ev) return { ok:false, reason:'no-event' };
+    const cost = 150;
+    if ((HC.save.gems || 0) < cost) return { ok:false, reason:'gems', cost };
+    HC.save.gems -= cost;
+    const isNew = !HC.save.owned[ev.hero];
+    if (isNew) HC.save.owned[ev.hero] =
+      { lvl:1, xp:0, bond:0, battles:0, star:1 };
+    else {
+      HC.save.owned[ev.hero].star =
+        Math.min(5, (HC.save.owned[ev.hero].star || 1) + 1);
+      if (typeof grantHeroFragments === 'function')
+        grantHeroFragments(ev.hero, 10);
+    }
+    persist();
+    return { ok:true, hero:ev.hero, isNew, cost,
+      star: HC.save.owned[ev.hero].star };
+  }
+
+  /* ---------- 2: peti undian ---------- */
+  function boxContents889(box){
+    // 30 hadiah/kotak, transparan; kotak lebih dalam = lebih langka.
+    const out = [];
+    const add = (kind, id, qty, n) => {
+      for (let i = 0; i < n; i++) out.push({ kind, id, qty }); };
+    add('gold', 'gold', 400 + box * 100, 10);
+    add('mat', 'thornwood', 4, 6);
+    add('mat', 'dawn-ore', 3, 6);
+    add('mat', 'ember-coal', 3, 4);
+    add('mat', 'frost-crystal', 3, 3);
+    add('mat', 'void-shard', 1 + Math.floor(box / 2), 1);
+    return out.slice(0, 30);
+  }
+  function boxSummary889(){
+    const t = st889(), agg = {};
+    for (const p of t.lottery.remaining){
+      const k = p.kind === 'gold' ? 'Gold x' + p.qty
+        : p.id + ' x' + p.qty;
+      agg[k] = (agg[k] || 0) + 1;
+    }
+    return agg;
+  }
+  function spin889(times){
+    const t = st889(), lo = t.lottery;
+    times = Math.max(1, Math.min(10, times | 0));
+    if (lo.tickets < times)
+      return { ok:false, reason:'tickets', tickets:lo.tickets };
+    lo.tickets -= times;
+    const got = [];
+    for (let i = 0; i < times; i++){
+      if (!lo.remaining.length){
+        lo.box += 1;
+        lo.remaining = boxContents889(lo.box);
+      }
+      const idx = Math.floor(Math.random() * lo.remaining.length);
+      const p = lo.remaining.splice(idx, 1)[0];
+      got.push(p);
+      if (p.kind === 'gold') HC.save.gold = (HC.save.gold || 0) + p.qty;
+      else {
+        if (!HC.save.materials) HC.save.materials = {};
+        HC.save.materials[p.id] = materialCount(p.id) + p.qty;
+      }
+    }
+    if (!lo.remaining.length){ // kotak habis -> lapisan berikutnya
+      lo.box += 1;
+      lo.remaining = boxContents889(lo.box);
+    }
+    lo.last = got.map(p => p.kind === 'gold'
+      ? 'Gold x' + p.qty : p.id + ' x' + p.qty);
+    persist();
+    return { ok:true, got:lo.last.slice(), box:lo.box,
+      remaining:lo.remaining.length, tickets:lo.tickets };
+  }
+
+  /* ---------- 3: peringkat skill nyata ---------- */
+  const _skillLevel889 = skillLevel;
+  skillLevel = function(heroId, idx){
+    const base = _skillLevel889(heroId, idx);
+    try {
+      const t = st889();
+      if (idx === 0 && t.rankup.done[heroId])
+        return Math.min(MAX_SKILL_LVL + 1, base + 1);
+    } catch(e){}
+    return base;
+  };
+  function rankupInfo889(heroId){
+    const def = RANKUP889.find(r => r.hero === heroId) || null;
+    if (!def) return null;
+    const hero = heroDef(heroId) || {};
+    const sk = (hero.skills || [])[0] || {};
+    const t = st889();
+    return { def, hero, skill:sk, done:!!t.rankup.done[heroId],
+      owned:!!(HC.save.owned && HC.save.owned[heroId]),
+      levelNow: skillLevel(heroId, 0),
+      effect: typeof skillEffectAt === 'function'
+        ? skillEffectAt(sk, skillLevel(heroId, 0)) : null };
+  }
+
+  /* ---------- 5: klaim bulanan ---------- */
+  function claimMonthly889(stageId){
+    const t = st889(), mo = t.monthly;
+    if (!monthlyBosses889(mo.month).includes(stageId))
+      return { ok:false, reason:'not-this-month' };
+    if (!mo.kills[stageId]) return { ok:false, reason:'no-kill' };
+    if (mo.claimed[stageId]) return { ok:false, reason:'claimed' };
+    mo.claimed[stageId] = true;
+    if (!HC.save.materials) HC.save.materials = {};
+    HC.save.materials['void-shard'] = materialCount('void-shard') + 3;
+    HC.save.materials['dawn-ore'] = materialCount('dawn-ore') + 5;
+    let frame = null;
+    if (monthlyBosses889(mo.month).every(id => mo.claimed[id])
+        && !mo.frameClaimed){
+      mo.frameClaimed = true;
+      frame = 'crown-frame-' + mo.month;
+      if (!t.frames.includes(frame)) t.frames.push(frame);
+      t.frameEquipped = frame;
+    }
+    persist();
+    return { ok:true, stageId, frame };
+  }
+  function selectChapterBg889(ch){
+    st889();
+    const id = 'chbg' + ch;
+    if (!chapterDone889(ch)) return { ok:false, reason:'locked' };
+    if (!HC.save.lobbyBgOwned.includes(id))
+      HC.save.lobbyBgOwned.push(id);
+    HC.save.lobbyBg = id;
+    persist();
+    return { ok:true, id };
+  }
+
+  /* ---------- kemenangan: koin/tiket kapsul, rankup, bulanan ---------- */
+  const _victory889 = BattleScene.prototype.victory;
+  BattleScene.prototype.victory = function(...a){
+    const stageBefore = this.stage || {};
+    const clearedBefore = !!(HC.save.cleared
+      && HC.save.cleared[stageBefore.id]);
+    const r = _victory889.apply(this, a);
+    try {
+      const t = st889(), ev = capsuleEvent889();
+      const notes = [];
+      if (ev && eventStages889(ev).some(s => s.id === stageBefore.id)){
+        const coins = stageBefore.boss ? 30 : 15;
+        const tickets = stageBefore.boss ? 10 : 6;
+        t.capsule.coins += coins;
+        t.lottery.tickets += tickets;
+        t.capsule.cleared[stageBefore.id] = true;
+        notes.push(L('Kapsul: +', 'Capsule: +') + coins
+          + L(' koin event, +', ' event coins, +') + tickets
+          + L(' tiket undian', ' lottery tickets')
+          + (clearedBefore
+            ? L(' (event sudah tamat: reward ringkas, tanpa diamond penuh)',
+                ' (event already finished: compact reward, no full diamonds)')
+            : ''));
+      }
+      const ru = RANKUP889.find(x => 'RU889-' + x.hero === stageBefore.id);
+      if (ru && !t.rankup.done[ru.hero]){
+        t.rankup.done[ru.hero] = true;
+        const info = rankupInfo889(ru.hero);
+        notes.push(L('Quest Kebangkitan selesai: ', 'Awakening Quest done: ')
+          + (info.hero.name || ru.hero) + ' · '
+          + (info.skill.name || 'Skill 1') + ' '
+          + L('naik peringkat (Lv', 'ranked up (Lv')
+          + info.levelNow + ')');
+      }
+      if (monthlyBosses889(t.monthly.month).includes(stageBefore.id)){
+        t.monthly.kills[stageBefore.id] =
+          (t.monthly.kills[stageBefore.id] || 0) + 1;
+        notes.push(L('Tantangan Bulanan: boss ', 'Monthly Challenge: boss ')
+          + stageBefore.id + L(' tercatat kalah (', ' recorded defeated (')
+          + t.monthly.kills[stageBefore.id] + 'x)');
+      }
+      window.__hc889Victory = { stage:stageBefore.id,
+        coins:t.capsule.coins, tickets:t.lottery.tickets,
+        rankup:Object.assign({}, t.rankup.done),
+        monthlyKills:Object.assign({}, t.monthly.kills) };
+      if (notes.length) uiToast(this, notes.join(' · '));
+      persist();
+    } catch(e){ console.warn('scan889 victory', e); }
+    return r;
+  };
+
+  /* ---------- panel ---------- */
+  const ICON889 = { capsule:'crown-mode-mahkota864',
+    lottery:'crown-mode-lotto', rankup:'crown-mode-ujian863',
+    bg:'crown-mode-studio', monthly:'crown-mode-boss864' };
+  function open889(scene, startTab){
+    st889();
+    const land = LAND(scene), W = SW(scene), H = SH(scene);
+    const pw = land ? Math.min(880, W - 70) : W - 24;
+    const ph = land ? Math.min(524, H - 16) : H - 90;
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    const root = scene.add.container(0, 0).setDepth(90)
+      .setName('scan889-root');
+    const dim = scene.add.rectangle(0, 0, W, H, 0x05030c, 0.72)
+      .setOrigin(0, 0).setInteractive();
+    root.add(dim);
+    const panel = uiPanel(scene, px, py, pw, ph, 0x14101f, 0.97);
+    panel.setName('scan889-panel'); root.add(panel);
+    root.add(scene.add.text(px + 22, py + 14,
+      L('KAPSUL & TANTANGAN MAHKOTA', 'CROWN CAPSULE & CHALLENGES'),
+      { fontFamily: FONT_DISPLAY, fontSize: '21px', fontStyle: 'bold',
+        color: '#f0d9a0' }).setName('scan889-title'));
+    let tab = startTab || 'capsule';
+    const body = scene.add.container(0, 0); root.add(body);
+    const close = uiButton(scene, px + pw - 30, py + 26, 40, 34, '✕',
+      () => root.destroy(), { fontSize: 15 });
+    close.setName('scan889-close'); root.add(close);
+    const tabs = [
+      ['capsule', L('Kapsul', 'Capsule')],
+      ['lottery', L('Peti Undian', 'Lottery Box')],
+      ['rankup', L('Kebangkitan', 'Awakening')],
+      ['bg', L('Background', 'Backgrounds')],
+      ['monthly', L('Bulanan', 'Monthly')],
+    ];
+    const tabW = (pw - 44) / tabs.length;
+    tabs.forEach(([id, label], i) => {
+      const b = uiButton(scene, px + 22 + tabW * i + tabW / 2, py + 62,
+        tabW - 10, 36, label, () => { tab = id; render(); },
+        { fontSize: 13 });
+      b.setName('scan889-tab-' + id); root.add(b);
+    });
+    function row(y, icon, titleTxt, desc, btnLabel, onBtn, disabled){
+      const rh = 68;
+      const bg = scene.add.graphics();
+      bg.fillStyle(0x1d1830, 0.92); bg.lineStyle(1, 0x8a6d3b, 0.55);
+      bg.fillRoundedRect(px + 22, y, pw - 44, rh, 10);
+      bg.strokeRoundedRect(px + 22, y, pw - 44, rh, 10);
+      body.add(bg);
+      if (icon){
+        const addIcon = () => {
+          if (!body.active || !scene.textures.exists(icon)) return;
+          const im = scene.add.image(px + 58, y + rh / 2, icon)
+            .setName('scan889-row-icon');
+          im.setScale(54 / Math.max(im.width, im.height));
+          body.add(im);
+        };
+        if (scene.textures.exists(icon)) addIcon();
+        else queueIcon860(scene, icon, addIcon);
+      }
+      const btnW = land ? 150 : 104;
+      const textW = Math.max(150, pw - 96 - btnW - 34);
+      body.add(scene.add.text(px + 96, y + 7, titleTxt,
+        { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold',
+          color: '#f0d9a0', wordWrap: { width: textW } })
+        .setName('scan889-row-title'));
+      body.add(scene.add.text(px + 96, y + 28, desc,
+        { fontFamily: FONT_BODY, fontSize: '12px', color: '#d8d0f0',
+          lineSpacing: 2, wordWrap: { width: textW } })
+        .setName('scan889-row-desc'));
+      if (btnLabel){
+        const b = uiButton(scene, px + pw - 22 - btnW / 2, y + rh / 2,
+          btnW, 42, btnLabel, onBtn,
+          { fontSize: 13, disabled: !!disabled });
+        b.setName('scan889-row-btn'); body.add(b);
+      }
+      return rh + 6;
+    }
+    function render(){
+      body.removeAll(true); body.y = 0;
+      const t = st889();
+      let y = py + 88;
+      if (tab === 'capsule'){
+        const ev = capsuleEvent889();
+        const until = new Date(seasonEnd(t.capsule.season))
+          .toLocaleDateString(ID() ? 'id-ID' : 'en-GB',
+            { day:'numeric', month:'short', year:'numeric' });
+        y += row(y, ICON889.capsule,
+          L('Kapsul Mahkota — musim 14 hari', 'Crown Capsule — 14-day season')
+            + ' · ' + t.capsule.coins + L(' koin event', ' event coins'),
+          ev ? L('Event aktif: ', 'Active event: ')
+              + (ID() ? ev.name_id : ev.name_en)
+              + L('. Pilihan terkunci sampai ', '. Choice locked until ')
+              + until + L('. Stage, shop, dan banner rerun di bawah bisa diakses.',
+                '. Its stages, shop, and rerun banner below are open.')
+            : L('Pilih 1 event lore lama untuk dibuka lagi 14 hari (stage + shop + banner rerun hero event). Sekali dipilih terkunci sampai musim berikutnya (',
+                'Pick 1 past lore event to reopen for 14 days (stages + shop + its hero rerun banner). Once picked it locks until next season (')
+              + until + ').',
+          null, null);
+        for (const e of EVENTS889){
+          const hero = heroDef(e.hero) || {};
+          const active = ev && ev.id === e.id;
+          const doneFull = eventStages889(e)
+            .every(s => HC.save.cleared && HC.save.cleared[s.id]);
+          y += row(y, ICON889.capsule,
+            (ID() ? e.name_id : e.name_en) + ' · '
+              + (hero.name || e.hero) + ' ' + (hero.rarity || '')
+              + (active ? ' · ' + L('AKTIF', 'ACTIVE') : '')
+              + (doneFull ? ' · ' + L('sudah tamat', 'finished') : ''),
+            (ID() ? e.lore_id : e.lore_en) + ' '
+              + (doneFull
+                ? L('Sudah tamat penuh: reward ringkas (koin/material), bukan diamond penuh dua kali.',
+                    'Already fully finished: compact reward (coins/materials), not full diamonds twice.')
+                : L('Belum tamat: reward stage penuh masih bisa didapat.',
+                    'Not finished yet: full stage rewards still available.')),
+            active ? L('Aktif', 'Active')
+              : ev ? L('Terkunci', 'Locked')
+              : L('Pilih Event', 'Pick Event'),
+            () => {
+              const r = chooseCapsule889(e.id);
+              uiToast(scene, r.ok
+                ? L('Kapsul dibuka: ', 'Capsule opened: ')
+                  + (ID() ? e.name_id : e.name_en)
+                : L('Pilihan musim ini sudah terkunci',
+                    'This season\'s pick is already locked'));
+              render();
+            }, !!ev);
+        }
+        if (ev){
+          for (const s of eventStages889(ev)){
+            const nm = ID() ? (s.name_id || s.name_en) : s.name_en;
+            y += row(y, ICON889.capsule,
+              s.id + ' · ' + (nm || '') + (s.boss ? ' · BOSS' : '')
+                + (t.capsule.cleared[s.id]
+                  ? ' · ' + L('kapsul selesai', 'capsule cleared') : ''),
+              L('Stage event kapsul. Menang: +', 'Capsule event stage. Win: +')
+                + (s.boss ? 30 : 15) + L(' koin event, +', ' event coins, +')
+                + (s.boss ? 10 : 6)
+                + L(' tiket undian. Reward stage mengikuti aturan tamat/ulang biasa.',
+                    ' lottery tickets. Stage rewards follow normal first-clear/repeat rules.'),
+              L('Masuk Stage', 'Enter Stage'),
+              () => { root.destroy();
+                scene.scene.start('Battle', { stageId: s.id }); },
+              false);
+          }
+          for (const it of SHOP889){
+            const bought = t.capsule.shopBought[it.id] || 0;
+            const md = materialDef(it.id);
+            y += row(y, ICON889.capsule,
+              L('Shop event: ', 'Event shop: ')
+                + (md ? materialName(md) : it.id) + ' x' + it.qty,
+              L('Harga ', 'Price ') + it.cost
+                + L(' koin event · stok musim ini ', ' event coins · season stock ')
+                + bought + '/' + it.stock
+                + L(' · punya ', ' · owned ') + materialCount(it.id) + '.',
+              bought >= it.stock ? L('Habis', 'Sold Out')
+                : L('Tukar', 'Exchange'),
+              () => {
+                const r = buyShop889(it.id);
+                uiToast(scene, r.ok
+                  ? L('Ditukar: ', 'Exchanged: ') + it.id + ' x' + it.qty
+                  : r.reason === 'coins'
+                    ? L('Koin event kurang — main stage kapsul',
+                        'Not enough event coins — play capsule stages')
+                    : L('Stok habis', 'Out of stock'));
+                render();
+              }, bought >= it.stock);
+          }
+          const hero = heroDef(ev.hero) || {};
+          y += row(y, ICON889.capsule,
+            L('Banner rerun: ', 'Rerun banner: ') + (hero.name || ev.hero)
+              + ' ' + (hero.rarity || ''),
+            L('150 Diamond = hero event ini pasti didapat selama kapsul aktif. Sudah punya: bintang naik + 10 fragmen. Diamond punya: ',
+                '150 Diamonds = this event hero guaranteed while the capsule is active. Already owned: star up + 10 fragments. Diamonds owned: ')
+              + (HC.save.gems || 0) + '.',
+            L('Summon 150', 'Summon 150'),
+            () => {
+              const r = rerunSummon889();
+              uiToast(scene, r.ok
+                ? (hero.name || ev.hero) + (r.isNew
+                    ? L(' bergabung!', ' joined!')
+                    : L(' bintang naik ke ', ' star up to ') + r.star)
+                : L('Diamond kurang', 'Not enough Diamonds'));
+              render();
+            }, false);
+        }
+      } else if (tab === 'lottery'){
+        const lo = t.lottery;
+        const summary = Object.entries(boxSummary889())
+          .map(([k, n]) => k + ' x' + n).join(' · ');
+        y += row(y, ICON889.lottery,
+          L('Peti Undian Mahkota — Kotak ', 'Crown Lottery Box — Box ')
+            + lo.box + ' · ' + lo.tickets + L(' tiket', ' tickets'),
+          L('Tiket hanya dari stage event kapsul, bukan diamond. Isi kotak tersisa (transparan, ',
+              'Tickets come only from capsule event stages, never diamonds. Remaining box contents (transparent, ')
+            + lo.remaining.length + '/30): ' + summary + '.',
+          null, null);
+        if (lo.last.length)
+          y += row(y, ICON889.lottery,
+            L('Hasil putaran terakhir', 'Last spin results'),
+            lo.last.join(' · '), null, null);
+        y += row(y, ICON889.lottery,
+          L('Putar 1x — 1 tiket', 'Spin x1 — 1 ticket'),
+          L('Satu hadiah acak dari isi kotak yang tampil di atas. Kotak habis = naik lapisan, hadiah langka makin besar.',
+              'One random prize from the contents shown above. Emptying a box moves to the next layer with rarer prizes.'),
+          L('Putar 1x', 'Spin x1'),
+          () => { const r = spin889(1);
+            uiToast(scene, r.ok ? r.got.join(' · ')
+              : L('Tiket kurang — main stage kapsul',
+                  'Not enough tickets — play capsule stages'));
+            render(); }, false);
+        y += row(y, ICON889.lottery,
+          L('Putar 10x — 10 tiket', 'Spin x10 — 10 tickets'),
+          L('Sepuluh hadiah sekaligus dari kotak yang sama, tanpa diamond.',
+              'Ten prizes at once from the same box, no diamonds.'),
+          L('Putar 10x', 'Spin x10'),
+          () => { const r = spin889(10);
+            uiToast(scene, r.ok ? r.got.join(' · ')
+              : L('Tiket kurang — main stage kapsul',
+                  'Not enough tickets — play capsule stages'));
+            render(); }, false);
+      } else if (tab === 'rankup'){
+        y += row(y, ICON889.rankup,
+          L('Quest Kebangkitan hero lama', 'Awakening Quests for older heroes'),
+          L('Quest permanen stage pendek khas hero. Selesai = skill pertama naik 1 peringkat permanen (potency +10% nyata di battle, tampil di detail hero).',
+              'Permanent short hero quests. Clearing one permanently ranks up the first skill (+10% potency for real in battle, shown on hero detail).'),
+          null, null);
+        for (const def of RANKUP889){
+          const info = rankupInfo889(def.hero);
+          const eff = info.effect
+            ? info.effect.label + ' ' + info.effect.now : '';
+          y += row(y, ICON889.rankup,
+            (info.hero.name || def.hero) + ' ' + (info.hero.rarity || '')
+              + ' · ' + (ID() ? def.title_id : def.title_en)
+              + (info.done ? ' · ' + L('SELESAI', 'DONE') : ''),
+            (ID() ? def.story_id : def.story_en) + ' '
+              + (info.skill.name || 'Skill 1') + ' Lv' + info.levelNow
+              + (eff ? ' (' + eff + ')' : '')
+              + (info.done
+                ? L(' — peringkat naik permanen.', ' — permanently ranked up.')
+                : info.owned
+                  ? L(' — selesaikan quest untuk naik peringkat.',
+                      ' — clear the quest to rank up.')
+                  : L(' — hero belum dimiliki.', ' — hero not owned yet.')),
+            info.done ? L('Selesai', 'Done')
+              : info.owned ? L('Masuk Quest', 'Enter Quest')
+              : L('Belum Punya', 'Not Owned'),
+            () => {
+              root.destroy();
+              const party = [def.hero,
+                ...(HC.save.party || []).filter(id => id !== def.hero)]
+                .filter(id => HC.save.owned[id]).slice(0, 4);
+              scene.scene.start('Battle', {
+                crownStage: { id:'RU889-' + def.hero,
+                  enemies: def.enemies.slice(),
+                  name_en: def.title_en, name_id: def.title_id,
+                  gold_reward: 120, gems_reward: 0, xp_reward: 80,
+                  drop_tier: 'early' },
+                partyOverride: party });
+            }, info.done || !info.owned);
+        }
+      } else if (tab === 'bg'){
+        y += row(y, ICON889.bg,
+          L('Background tamat chapter — gratis', 'Chapter-clear backgrounds — free'),
+          L('Kalahkan boss chapter untuk membuka background lobby wilayah itu (versi bersih tanpa figur/UI). Terpisah dari background diamond di toko lobby.',
+              'Defeat a chapter boss to unlock that region\'s lobby background (clean version, no figures/UI). Separate from diamond backgrounds in the lobby shop.'),
+          null, null);
+        for (let ch = 1; ch <= 18; ch++){
+          const def = LOBBY_BGS.find(b => b.id === 'chbg' + ch);
+          const done = chapterDone889(ch);
+          const sel = HC.save.lobbyBg === 'chbg' + ch;
+          y += row(y, ICON889.bg,
+            (def ? def.name : 'Chapter ' + ch)
+              + (sel ? ' · ' + L('DIPAKAI', 'IN USE') : ''),
+            done ? L('Chapter tamat — background ini gratis dan bisa dipakai di lobby.',
+                    'Chapter finished — this background is free and usable in the lobby.')
+              : L('Terkunci: kalahkan boss chapter ini dulu.',
+                  'Locked: defeat this chapter\'s boss first.'),
+            sel ? L('Dipakai', 'In Use')
+              : done ? L('Pakai di Lobby', 'Use in Lobby')
+              : L('Terkunci', 'Locked'),
+            () => {
+              const r = selectChapterBg889(ch);
+              if (r.ok){ root.destroy(); scene.scene.restart(); }
+              else uiToast(scene, L('Chapter belum tamat',
+                'Chapter not finished yet'));
+            }, !done || sel);
+        }
+      } else if (tab === 'monthly'){
+        const mo = t.monthly;
+        const bosses = monthlyBosses889(mo.month);
+        y += row(y, ICON889.monthly,
+          L('Tantangan Bulanan Mahkota — ', 'Monthly Crown Challenge — ')
+            + mo.month,
+          L('Kalahkan 4 boss bernama bulan ini (Normal atau Hard). Tiap boss: 3 Void Shard + 5 Dawn Ore. Keempatnya diklaim = frame musiman ',
+              'Defeat this month\'s 4 named bosses (Normal or Hard). Each: 3 Void Shards + 5 Dawn Ore. Claiming all four grants the seasonal frame ')
+            + mo.month + '.'
+            + (t.frameEquipped
+              ? L(' Frame terpasang: ', ' Frame equipped: ')
+                + t.frameEquipped + '.' : ''),
+          null, null);
+        for (const sid of bosses){
+          const st = stageDef(sid) || {};
+          const nm = ID() ? (st.name_id || st.name_en) : st.name_en;
+          const kills = mo.kills[sid] || 0;
+          const claimed = !!mo.claimed[sid];
+          y += row(y, ICON889.monthly,
+            sid + ' · ' + (nm || sid)
+              + (claimed ? ' · ' + L('DIKLAIM', 'CLAIMED')
+                : kills ? ' · ' + L('kalah ', 'defeated ') + kills + 'x'
+                : ''),
+            L('Kesulitan bertingkat: masuk Normal untuk target dasar, atau Hard bila tim sudah kuat. Kemenangan tercatat otomatis.',
+                'Tiered difficulty: enter Normal for the base target, or Hard when your team is ready. Wins are recorded automatically.'),
+            claimed ? L('Diklaim', 'Claimed')
+              : kills ? L('Klaim Reward', 'Claim Reward')
+              : L('Masuk Normal', 'Enter Normal'),
+            () => {
+              if (kills && !claimed){
+                const r = claimMonthly889(sid);
+                uiToast(scene, r.ok
+                  ? L('Reward: 3 Void Shard + 5 Dawn Ore',
+                      'Reward: 3 Void Shards + 5 Dawn Ore')
+                    + (r.frame ? ' · Frame ' + mo.month + '!' : '')
+                  : L('Belum bisa diklaim', 'Cannot claim yet'));
+                render();
+              } else {
+                root.destroy();
+                scene.scene.start('Battle', { stageId: sid });
+              }
+            }, claimed);
+          y += row(y, ICON889.monthly,
+            sid + ' · Hard',
+            L('Versi Hard boss yang sama; kemenangan Hard juga menghitung tantangan bulan ini.',
+                'Hard version of the same boss; a Hard win also counts for this month.'),
+            L('Masuk Hard', 'Enter Hard'),
+            () => { root.destroy();
+              scene.scene.start('Battle', { stageId: sid, hard: true }); },
+            false);
+        }
+      }
+      // scroll (tanpa slide): mask + drag + wheel, pola scan886.
+      // Gerbang 357: semua interupsi melepas state drag.
+      const maxY = py + ph - 16;
+      const maskG = scene.make.graphics({ x: 0, y: 0 }, false);
+      maskG.fillStyle(0xffffff, 1);
+      maskG.fillRect(px + 14, py + 86, pw - 28, ph - 100);
+      body.setMask(maskG.createGeometryMask());
+      const cull889 = () => {
+        for (const o of body.list || []){
+          const oy = (o.y || 0) + body.y;
+          o.visible = oy > py + 40 && oy < py + ph + 40;
+        }
+      };
+      if (y > maxY){
+        let dy = 0, lastY = null;
+        const zone = scene.add.zone(px + pw / 2, (py + 92 + maxY) / 2,
+          pw - 30, maxY - py - 92).setInteractive()
+          .setName('scan889-scroll-zone');
+        root.addAt(zone, Math.max(0, root.getIndex(body))); // scan891 audit: zona di atas dim, di bawah body/tombol
+        const release889 = () => { lastY = null; };
+        zone.on('pointerdown', p => { lastY = p.y; });
+        zone.on('pointermove', p => {
+          if (lastY == null || !p.isDown) return;
+          dy = Math.max(-(y - maxY), Math.min(0, dy + (p.y - lastY)));
+          lastY = p.y; body.y = dy; cull889();
+        });
+        zone.on('pointerup', release889);
+        zone.on('pointerupoutside', release889);
+        scene.input.on('pointerup', release889);
+        scene.input.on('pointercancel', release889);
+        const onBlur889 = () => release889();
+        const onVis889 = () => { if (document.hidden) release889(); };
+        window.addEventListener('blur', onBlur889);
+        document.addEventListener('visibilitychange', onVis889);
+        const onWheel = (pointer, objs, dx, dyy) => {
+          if (!root.active) return;
+          dy = Math.max(-(y - maxY),
+            Math.min(0, dy - Math.sign(dyy) * 48));
+          body.y = dy; cull889();
+        };
+        scene.input.off('wheel', scene._scan889Wheel);
+        scene._scan889Wheel = onWheel;
+        scene.input.on('wheel', onWheel);
+        root.once('destroy', () => {
+          scene.input.off('wheel', onWheel);
+          scene.input.off('pointerup', release889);
+          scene.input.off('pointercancel', release889);
+          window.removeEventListener('blur', onBlur889);
+          document.removeEventListener('visibilitychange', onVis889);
+        });
+      }
+      cull889();
+    }
+    render();
+    window.__hc889Open = () => tab;
+    return root;
+  }
+
+  /* ---------- Hub: tombol + frame musiman ---------- */
+  const _hubCreate889 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hubCreate889.apply(this, a);
+    try {
+      const t = st889();
+      const land = LAND(this), W = SW(this), H = SH(this);
+      if (!this.children.getByName('scan889-hub-btn')){
+        const b = uiButton(this, land ? 118 : W / 2, land ? 398 : H - 76,
+          190, 40, L('Kapsul & Tantangan', 'Capsule & Challenges'),
+          () => open889(this), { fontSize: 13 });
+        b.setName('scan889-hub-btn'); b.setDepth(30);
+      }
+      if (t.frameEquipped && land
+          && !this.children.getByName('scan889-frame-badge')){
+        const badge = this.add.text(118, 424,
+          L('Frame ', 'Frame ') + t.frameEquipped.replace('crown-frame-', ''),
+          { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold',
+            color: '#ffe9a8',
+            backgroundColor: 'rgba(10,8,18,0.65)',
+            padding: { x: 7, y: 3 } })
+          .setOrigin(0.5, 0).setDepth(30).setName('scan889-frame-badge');
+        badge.setShadow(0, 2, '#000', 5, true, true);
+      }
+      window.__hc889Hub = { capsule: t.capsule.eventId,
+        coins: t.capsule.coins, tickets: t.lottery.tickets,
+        frame: t.frameEquipped || null, lobbyBg: HC.save.lobbyBg };
+    } catch(e){ console.warn('scan889 hub', e); }
+    return r;
+  };
+
+  /* ---------- Detail hero: peringkat kebangkitan tampil ---------- */
+  const _hdCreate889 = HeroDetailScene.prototype.create;
+  HeroDetailScene.prototype.create = function(data){
+    const r = _hdCreate889.apply(this, arguments);
+    try {
+      const heroId = (data && data.heroId)
+        || ((this.scene.settings.data || {}).heroId);
+      const info = heroId ? rankupInfo889(heroId) : null;
+      if (info){
+        const txt = this.add.text(16, SH(this) - 34,
+          L('Quest Kebangkitan: ', 'Awakening Quest: ')
+            + (info.done ? L('selesai', 'done')
+              : L('belum selesai', 'not done yet'))
+            + ' · ' + (info.skill.name || 'Skill 1')
+            + ' Lv' + info.levelNow
+            + (info.effect ? ' (' + info.effect.label + ' '
+              + info.effect.now + ')' : ''),
+          { fontFamily: FONT_BODY, fontSize: '12px', fontStyle: 'bold',
+            color: '#ffe9a8',
+            backgroundColor: 'rgba(10,8,18,0.65)',
+            padding: { x: 8, y: 4 } })
+          .setDepth(40).setName('scan889-rankup-detail');
+        txt.setShadow(0, 2, '#000', 5, true, true);
+      }
+    } catch(e){ console.warn('scan889 hero detail', e); }
+    return r;
+  };
+
+  window.__hcScan889 = true;
+  window.__hc889 = { st889, EVENTS889, RANKUP889, SHOP889,
+    seasonIdx, seasonEnd, monthKey, capsuleEvent889, chooseCapsule889,
+    buyShop889, rerunSummon889, eventStages889, boxContents889,
+    boxSummary889, spin889, rankupInfo889, monthlyBosses889,
+    claimMonthly889, chapterDone889, selectChapterBg889, open889 };
+})();
+
+/* ===== scan890 (19 Des 2026 17:51, gas Zulfan) =====
+   1 Jeda Mahkota: 1 jeda streak gratis/bulan (maks simpan 1, tidak
+     dijual), bolong 1 hari memakai jeda + pemberitahuan, kalender
+     menampilkan tersedia/terpakai + hari diselamatkan beda tanda.
+   2 Bag Anti-Hilang: drag material asli menampilkan slot tujuan +
+     sisa di tangan sebelum lepas; tutup/Esc/pointercancel di tengah
+     drag mengembalikan item tanpa mengubah state; tap-pilih lalu
+     tap-tujuan tetap ada. Bag lama tap-only, jadi permukaan drag
+     nyata ini terhubung dari Bag + panel, memakai material save asli
+     (pindah Bag <-> Cadangan Tempa benar-benar mengubah save).
+   3 Anggaran Ritual Harian <=15 menit: estimasi per quest harian
+     asli (rotasi hari ini), quest battle yang tumpang tindih
+     DIGABUNG (satu battle memajukan banyak quest), total sesudah
+     gabung wajib <=15; estimasi dibulatkan ke atas.
+   4 Bonus Hero Event ringan: hero unggulan kapsul scan889 +10%
+     per hero berbeda, cap 20%, hanya koin event, tampil di formasi
+     sebelum battle + baris terpisah di hasil battle. Tanpa hero
+     event stage tetap selesai penuh (bonus 0).
+   5 Banner Profil kerajaan: kosmetik ketiga sesudah skin+background;
+     versi event dari shop kapsul (koin event), versi premium diamond;
+     tampil di kartu profil panel + strip profil lobby + guild,
+     nama kontras di atas scrim. Aset gambar asli existing
+     (stagebg/scene-bg bersih), tanpa potret kotak, figur lobby
+     tetap 1 hero utama.
+   Audit sejenis: attendance kumulatif lama tidak reset (tetap),
+   login calendar 14 hari tetap; drag formasi lama sudah ghost+
+   highlight+cancel aman (gerbang 78) dan kini pointercancel/blur
+   ikut membatalkan lewat listener global panel ini tidak cukup,
+   jadi formasi dibiarkan apa adanya sesudah dicek; bonus851 lama
+   cap 50% tiket DITURUNKAN ke cap 20% supaya sejalan gerbang 363;
+   kosmetik skin/background lama tidak disentuh.
+   Ikon gambar asli crown-icons existing, emoji 0. State
+   save.scan890 lazy-init, save lama (termasuk scan889) aman. */
+(function scan890(){
+  const ID = () => HC.lang === 'id';
+  const L = (id, en) => ID() ? id : en;
+  const DAY = 86400000;
+  const dayKeyOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const monthKeyOf = (day) => String(day).slice(0, 7);
+  const parseDay = (day) => Date.parse(day + 'T00:00:00Z');
+
+  /* ---------- state ---------- */
+  function st890(){
+    const s = HC.save;
+    if (!s.scan890 || typeof s.scan890 !== 'object') s.scan890 = {};
+    const t = s.scan890;
+    if (!t.streak || typeof t.streak !== 'object') t.streak = {};
+    if (!t.bagReserve || typeof t.bagReserve !== 'object') t.bagReserve = {};
+    if (!t.banners || typeof t.banners !== 'object') t.banners = {};
+    if (!Array.isArray(t.banners.owned)) t.banners.owned = [];
+    const st = t.streak;
+    if (typeof st.count !== 'number') st.count = 0;
+    if (!st.days || typeof st.days !== 'object') st.days = {};
+    if (!st.rescued || typeof st.rescued !== 'object') st.rescued = {};
+    if (typeof st.freezeAvailable !== 'boolean') st.freezeAvailable = true;
+    if (!st.freezeMonth) st.freezeMonth = monthKeyOf(dayKeyOf(Date.now()));
+    if (!st.notice) st.notice = '';
+    return t;
+  }
+
+  /* ---------- 1: Jeda Mahkota ---------- */
+  function processLogin890(day){
+    const t = st890(), st = t.streak;
+    day = day || dayKeyOf(Date.now());
+    // jeda gratis 1/bulan, maks simpan 1 (tidak menumpuk, tidak dijual)
+    const mk = monthKeyOf(day);
+    if (st.freezeMonth !== mk){
+      st.freezeMonth = mk;
+      st.freezeAvailable = true; // isi ulang ke 1, bukan bertambah
+    }
+    if (st.lastDay === day)
+      return { ok:true, same:true, count:st.count,
+        freezeAvailable:st.freezeAvailable, notice:st.notice };
+    let result;
+    if (!st.lastDay){
+      st.count = 1;
+      result = { ok:true, started:true, count:1 };
+      st.notice = L('Streak login dimulai: hari ke-1. Jeda Mahkota bulan ini tersedia (1x, gratis).',
+        'Login streak started: day 1. This month Crown Pause is available (1x, free).');
+    } else {
+      const gap = Math.round((parseDay(day) - parseDay(st.lastDay)) / DAY);
+      if (gap <= 0){
+        return { ok:true, same:true, count:st.count,
+          freezeAvailable:st.freezeAvailable, notice:st.notice };
+      } else if (gap === 1){
+        st.count += 1;
+        result = { ok:true, consecutive:true, count:st.count };
+        st.notice = L('Streak login ', 'Login streak ') + st.count
+          + L(' hari. Jeda Mahkota bulan ini: ',
+              ' days. Crown Pause this month: ')
+          + (st.freezeAvailable ? L('tersedia (1x).', 'available (1x).')
+                                 : L('sudah terpakai.', 'already used.'));
+      } else if (gap === 2 && st.freezeAvailable){
+        const missed = dayKeyOf(parseDay(st.lastDay) + DAY);
+        st.freezeAvailable = false;
+        st.freezeUsedDay = missed;
+        st.rescued[missed] = true;
+        st.count += 1; // streak selamat, tidak reset
+        result = { ok:true, rescued:missed, count:st.count };
+        st.notice = L('Bolong 1 hari (' + missed + '): Jeda Mahkota terpakai otomatis, streak TIDAK reset (sekarang ',
+            'Missed 1 day (' + missed + '): Crown Pause used automatically, streak NOT reset (now ')
+          + st.count + L(' hari). Jeda bulan ini habis.',
+                         ' days). This month pause is spent.');
+      } else {
+        const before = st.count;
+        st.count = 1;
+        st.lastResetDay = day;
+        result = { ok:true, reset:true, before, count:1, gap };
+        st.notice = gap === 2
+          ? L('Bolong 1 hari dan Jeda Mahkota bulan ini sudah terpakai: streak reset dari ',
+              'Missed 1 day and this month Crown Pause was already used: streak reset from ')
+            + before + L(' ke 1. Jeda gratis baru datang bulan depan (maks simpan 1, tidak dijual).',
+                         ' to 1. A new free pause arrives next month (max stored 1, never sold).')
+          : L('Bolong ' + (gap - 1) + ' hari: Jeda Mahkota hanya menyelamatkan 1 hari bolong, streak reset dari ',
+              'Missed ' + (gap - 1) + ' days: Crown Pause only saves a single missed day, streak reset from ')
+            + before + L(' ke 1.', ' to 1.');
+      }
+    }
+    st.lastDay = day;
+    st.days[day] = true;
+    st.noticeDay = day;
+    persist();
+    result.freezeAvailable = st.freezeAvailable;
+    result.notice = st.notice;
+    return result;
+  }
+  function calendar890(days){
+    const t = st890(), st = t.streak;
+    const today = dayKeyOf(Date.now());
+    const out = [];
+    for (let i = (days || 14) - 1; i >= 0; i--){
+      const d = dayKeyOf(parseDay(today) - i * DAY);
+      let status = 'missed';
+      if (st.rescued[d]) status = 'rescued';
+      else if (st.days[d]) status = 'login';
+      else {
+        try {
+          const c = crownEnsure();
+          if (c.attendance && c.attendance.days && c.attendance.days[d])
+            status = 'login';
+        } catch(e){}
+      }
+      out.push({ day:d, status, today:d === today });
+    }
+    return out;
+  }
+
+  /* ---------- 2: Bag Anti-Hilang ---------- */
+  // Pindah 1 unit material Bag <-> Cadangan Tempa. Hanya dipanggil
+  // saat drop/tap tujuan sah; drag itu sendiri tidak menyentuh save.
+  function moveBag890(matId, toReserve){
+    const t = st890();
+    if (!HC.save.materials) HC.save.materials = {};
+    if (toReserve){
+      if (materialCount(matId) < 1) return { ok:false, reason:'empty' };
+      HC.save.materials[matId] = materialCount(matId) - 1;
+      t.bagReserve[matId] = (t.bagReserve[matId] || 0) + 1;
+    } else {
+      if ((t.bagReserve[matId] || 0) < 1) return { ok:false, reason:'empty' };
+      t.bagReserve[matId] -= 1;
+      HC.save.materials[matId] = materialCount(matId) + 1;
+    }
+    persist();
+    return { ok:true, matId, toReserve,
+      bag:materialCount(matId), reserve:t.bagReserve[matId] || 0 };
+  }
+  function bagSnapshot890(){
+    const t = st890();
+    return JSON.stringify({ materials:HC.save.materials || {},
+      reserve:t.bagReserve });
+  }
+
+  /* ---------- 3: Anggaran Ritual Harian <=15 menit ---------- */
+  // Dasar ukur: stage pendek aktif/auto x2 sekitar 90 detik per
+  // battle (load+bertarung+hasil), aksi panel (summon/shop/craft/
+  // upgrade/talent/reforge/relic/spend) sekitar 1 menit, expedition
+  // battle lebih panjang (+1 menit). Semua dibulatkan KE ATAS.
+  // Quest battle tumpang tindih digabung: satu kemenangan memajukan
+  // win/skills/heal/guard/crit/items/flawless/fullparty/auto/gold/
+  // boss/hard/hunt sekaligus (victory() generik menaikkan stats.wins
+  // untuk semua mode), jadi menit battle dihitung sekali dari target
+  // kemenangan terbesar, bukan dijumlah per quest.
+  const RITUAL890 = {
+    win3:{ min:5, battle:3 }, win5:{ min:8, battle:5 },
+    boss:{ min:2, battle:1 }, skills:{ min:2, battle:1 },
+    heal:{ min:2, battle:1 }, guard:{ min:2, battle:1 },
+    items:{ min:2, battle:1 }, crit:{ min:2, battle:1 },
+    flawless:{ min:2, battle:1 }, fullparty:{ min:2, battle:1 },
+    auto:{ min:2, battle:1 }, gold:{ min:2, battle:1 },
+    hard:{ min:2, battle:1 }, hunt:{ min:2, battle:1 },
+    sweep:{ min:1, battle:0 }, expedition:{ min:3, battle:1, extra:1 },
+    upgrade:{ min:1 }, summon:{ min:1 }, summon2:{ min:1 },
+    spend:{ min:1 }, relic:{ min:1 }, shop:{ min:1 },
+    craft:{ min:1 }, talent:{ min:1 }, reforge:{ min:1 },
+  };
+  function ritualPlan890(defs){
+    defs = defs || todayQuestDefs();
+    const rows = defs.map(d => {
+      const r = RITUAL890[d.id] || { min:2, battle:1 };
+      return { id:d.id, name:questName(d.key), pts:d.pts,
+        standalone:r.min, battle:r.battle || 0, extra:r.extra || 0,
+        done:questDone(d), progress:questProgressText(d),
+        marginal:0, merged:false };
+    });
+    const battles = rows.reduce((m, r) => Math.max(m, r.battle), 0);
+    const extra = rows.reduce((m, r) => Math.max(m, r.extra), 0);
+    const battleMin = battles ? Math.ceil(battles * 1.5) + extra : 0;
+    let carrier = null;
+    for (const r of rows)
+      if (r.battle && (!carrier || r.battle > carrier.battle
+          || (r.battle === carrier.battle && r.extra > carrier.extra)))
+        carrier = r;
+    let total = 0;
+    for (const r of rows){
+      if (r.battle){
+        if (r === carrier){ r.marginal = battleMin; }
+        else { r.marginal = 0; r.merged = true; }
+      } else r.marginal = r.standalone;
+      total += r.marginal;
+    }
+    const raw = rows.reduce((a, r) => a + r.standalone, 0);
+    return { rows, battles, battleMin, raw, total,
+      budget:15, within:total <= 15,
+      mergedCount:rows.filter(r => r.merged).length };
+  }
+
+  /* ---------- 4: Bonus Hero Event ringan ---------- */
+  const FEATURED890 = {
+    thorn:['bram', 'ryn'], ember:['ansel', 'finn'],
+    frost:['nia', 'lyra'], salt:['farah', 'mira'],
+  };
+  function featured890(){
+    try {
+      const ev = window.__hc889 && window.__hc889.capsuleEvent889();
+      if (!ev) return { event:null, heroes:[] };
+      return { event:ev, heroes:(FEATURED890[ev.id] || [ev.hero]).slice() };
+    } catch(e){ return { event:null, heroes:[] }; }
+  }
+  function bonus890(partyIds){
+    const f = featured890();
+    const party = [...new Set((partyIds
+      || formationSlots().filter(Boolean)).filter(Boolean))];
+    const inParty = f.heroes.filter(id => party.includes(id));
+    // +10% per hero unggulan BERBEDA, cap 20%, hanya koin event.
+    const pct = Math.min(20, inParty.length * 10);
+    return { event:f.event, featured:f.heroes, inParty, pct, cap:20 };
+  }
+  // Audit bonus sejenis: bonus851 lama cap 50% tiket -> cap 20%.
+  if (typeof bonus851Calc === 'function'){
+    const _bonus851 = bonus851Calc;
+    bonus851Calc = function(){
+      const b = _bonus851();
+      const pct = Math.min(20, b.pct);
+      return Object.assign({}, b, { pct,
+        total:Math.round(b.base * (1 + pct / 100)) });
+    };
+  }
+  const _victory890 = BattleScene.prototype.victory;
+  BattleScene.prototype.victory = function(...a){
+    const stageBefore = this.stage || {};
+    const b = bonus890(this.heroes ? this.heroes.map(h => h.id) : null);
+    let isCapsule = false, base = 0;
+    try {
+      const ev = b.event;
+      isCapsule = !!(ev && window.__hc889
+        && window.__hc889.eventStages889(ev)
+          .some(s => s.id === stageBefore.id));
+      base = stageBefore.boss ? 30 : 15;
+    } catch(e){}
+    const r = _victory890.apply(this, a); // scan889 memberi koin dasar
+    try {
+      if (isCapsule){
+        const bonusCoins = Math.round(base * b.pct / 100);
+        if (bonusCoins > 0 && window.__hc889){
+          const t889 = window.__hc889.st889();
+          t889.capsule.coins += bonusCoins;
+          persist();
+        }
+        const line = L('Bonus hero event: +', 'Event hero bonus: +')
+          + b.pct + '% = +' + bonusCoins
+          + L(' koin event (dasar ', ' event coins (base ') + base
+          + L(', cap 20%, hanya koin event)', ', cap 20%, event coins only)')
+          + (b.inParty.length ? ' · ' + b.inParty
+              .map(id => (heroDef(id) || {}).name || id).join(', ')
+            : L(' · tanpa hero unggulan, stage tetap selesai penuh',
+                ' · no featured hero, stage still fully clearable'));
+        window.__hc890Victory = { stage:stageBefore.id, base,
+          pct:b.pct, bonusCoins, inParty:b.inParty.slice(),
+          coins:window.__hc889 ? window.__hc889.st889().capsule.coins : null };
+        const txt = this.add.text(SW(this) / 2, SH(this) - 86, line,
+          { fontFamily:FONT_BODY, fontSize:'13px', fontStyle:'bold',
+            color:'#ffe9a8', align:'center',
+            backgroundColor:'rgba(10,8,18,0.78)',
+            padding:{ x:10, y:5 }, wordWrap:{ width:SW(this) - 80 } })
+          .setOrigin(0.5, 0.5).setDepth(95)
+          .setName('scan890-bonus-result');
+        txt.setShadow(0, 2, '#000', 5, true, true);
+        // popup reward DOM menutupi canvas: baris bonus ikut di popup
+        try {
+          const wrap = document.getElementById('hc-reward-popup867');
+          if (wrap && wrap.firstChild
+              && !document.getElementById('scan890-bonus-result-dom')){
+            const div = document.createElement('div');
+            div.id = 'scan890-bonus-result-dom';
+            div.textContent = line;
+            div.style.cssText = 'margin-top:12px;font-size:14px;'
+              + 'font-weight:bold;color:#ffe9a8';
+            const okBtn = document.getElementById('hc-reward-ok867');
+            if (okBtn) wrap.firstChild.insertBefore(div, okBtn);
+            else wrap.firstChild.appendChild(div);
+          }
+        } catch(e){}
+        uiToast(this, line);
+      }
+    } catch(e){ console.warn('scan890 victory', e); }
+    return r;
+  };
+
+  /* ---------- 5: Banner Profil kerajaan ---------- */
+  const BANNERS890 = [
+    { id:'banner-thornwood', kind:'event', costCoins:30,
+      name_en:'Thornwood Royal Banner', name_id:'Banner Kerajaan Thornwood',
+      file:'assets/stagebg/ch1.webp?v=890' },
+    { id:'banner-frostmere', kind:'event', costCoins:30,
+      name_en:'Frostmere Royal Banner', name_id:'Banner Kerajaan Frostmere',
+      file:'assets/stagebg/ch3.webp?v=890' },
+    { id:'banner-hollow-throne', kind:'premium', costGems:180,
+      name_en:'Hollow Throne Banner', name_id:'Banner Takhta Hampa',
+      file:'assets/scene-bg-v74/cathedral.webp?v=890' },
+    { id:'banner-arena-crown', kind:'premium', costGems:240,
+      name_en:'Arena Crown Banner', name_id:'Banner Mahkota Arena',
+      file:'assets/scene-bg-v74/arena.webp?v=890' },
+  ];
+  function bannerDef890(id){ return BANNERS890.find(b => b.id === id) || null; }
+  function buyBanner890(id){
+    const t = st890(), def = bannerDef890(id);
+    if (!def) return { ok:false, reason:'unknown' };
+    if (t.banners.owned.includes(id)) return { ok:false, reason:'owned' };
+    if (def.kind === 'event'){
+      if (!window.__hc889 || !window.__hc889.capsuleEvent889())
+        return { ok:false, reason:'no-event' };
+      const t889 = window.__hc889.st889();
+      if (t889.capsule.coins < def.costCoins)
+        return { ok:false, reason:'coins', coins:t889.capsule.coins };
+      t889.capsule.coins -= def.costCoins;
+    } else {
+      if ((HC.save.gems || 0) < def.costGems)
+        return { ok:false, reason:'gems', gems:HC.save.gems || 0 };
+      HC.save.gems -= def.costGems;
+    }
+    t.banners.owned.push(id);
+    if (!t.banners.equipped) t.banners.equipped = id;
+    persist();
+    return { ok:true, id, gems:HC.save.gems,
+      coins:window.__hc889 ? window.__hc889.st889().capsule.coins : null };
+  }
+  function equipBanner890(id){
+    const t = st890();
+    if (id && !t.banners.owned.includes(id))
+      return { ok:false, reason:'not-owned' };
+    t.banners.equipped = id || null;
+    persist();
+    return { ok:true, equipped:t.banners.equipped };
+  }
+  // Strip banner profil: gambar asli + scrim gelap + nama kontras.
+  function drawProfileBanner890(scene, x, y, w, h, name, depth){
+    const t = st890(), def = bannerDef890(t.banners.equipped);
+    if (!def) return null;
+    const key = 'scan890-' + def.id;
+    const draw = () => {
+      try {
+      if (!scene.scene || !scene.textures.exists(key)) return;
+      const _src890 = scene.textures.get(key).getSourceImage();
+      if (!_src890 || !_src890.width){
+        setTimeout(draw, 600); return;
+      }
+      if (scene.children.getByName(name)) return;
+      const c = scene.add.container(x, y).setDepth(depth || 44).setName(name);
+      const im = scene.add.image(0, 0, key).setOrigin(0, 0);
+      im.setDisplaySize(w, h);
+      const scrim = scene.add.graphics();
+      scrim.fillGradientStyle(0x05030c, 0x05030c, 0x05030c, 0x05030c,
+        0.72, 0.25, 0.72, 0.25);
+      scrim.fillRect(0, 0, w, h);
+      scrim.lineStyle(1.2, 0xc9a24d, 0.85);
+      scrim.strokeRoundedRect(0.6, 0.6, w - 1.2, h - 1.2, 8);
+      const _full891 = (HC.save.playerName || 'Tenguu0') + ' · '
+        + (ID() ? def.name_id : def.name_en);
+      const nm = scene.add.text(12, h / 2, _full891,
+        { fontFamily:FONT_BODY, fontSize:'12px', fontStyle:'bold',
+          color:'#ffffff' })
+        .setOrigin(0, 0.5).setName(name + '-name');
+      if (nm.width > w - 24){
+        nm.setFontSize(10);
+        let _t891 = _full891;
+        while (_t891.length > 4 && nm.width > w - 24){
+          _t891 = _t891.slice(0, -2);
+          nm.setText(_t891 + '…');
+        }
+      }
+      nm.setShadow(0, 2, '#000', 6, true, true);
+      c.add([im, scrim, nm]);
+      return c;
+      } catch(e){ return null; }
+    };
+    if (scene.textures.exists(key)) return draw();
+    queueImageOnce(scene, key, def.file);
+    scene.load.once('complete', draw);
+    if (!scene.load.isLoading()) scene.load.start();
+    return null;
+  }
+
+  /* ---------- panel ---------- */
+  const ICON890 = { pause:'crown-mode-seeddaily',
+    bag:'crown-mode-planner', ritual:'crown-mode-ujian863',
+    bonus:'crown-mode-mahkota864', banner:'crown-mode-wardrobe' };
+  function open890(scene, startTab){
+    st890(); processLogin890();
+    const land = LAND(scene), W = SW(scene), H = SH(scene);
+    const pw = land ? Math.min(880, W - 70) : W - 24;
+    const ph = land ? Math.min(524, H - 16) : H - 90;
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    const root = scene.add.container(0, 0).setDepth(90)
+      .setName('scan890-root');
+    const dim = scene.add.rectangle(0, 0, W, H, 0x05030c, 0.72)
+      .setOrigin(0, 0).setInteractive();
+    root.add(dim);
+    const panel = uiPanel(scene, px, py, pw, ph, 0x14101f, 0.97);
+    panel.setName('scan890-panel'); root.add(panel);
+    root.add(scene.add.text(px + 22, py + 14,
+      L('MAHKOTA HARIAN', 'DAILY CROWN'),
+      { fontFamily:FONT_DISPLAY, fontSize:'21px', fontStyle:'bold',
+        color:'#f0d9a0' }).setName('scan890-title'));
+    let tab = startTab || 'pause';
+    const body = scene.add.container(0, 0); root.add(body);
+    // --- state drag bag (tidak menyentuh save sampai drop sah) ---
+    let drag = null; // {matId, fromReserve, ghost, moved, selected}
+    const cancelDrag890 = (why) => {
+      if (!drag) return false;
+      if (drag.ghost) drag.ghost.destroy();
+      drag = null;
+      window.__hc890Drag = { active:false, cancelled:why || 'cancel' };
+      return true;
+    };
+    const close890 = () => { cancelDrag890('close');
+      const _c = scene.children.getByName('scan890-profile-card');
+      if (_c) _c.destroy();
+      root.destroy(); };
+    const close = uiButton(scene, px + pw - 30, py + 26, 40, 34, '✕',
+      close890, { fontSize:15 });
+    close.setName('scan890-close'); root.add(close);
+    const onKey890 = (ev) => {
+      if (ev.key === 'Escape') close890();
+    };
+    window.addEventListener('keydown', onKey890);
+    const onBlur890 = () => cancelDrag890('blur');
+    const onVis890 = () => { if (document.hidden) cancelDrag890('hidden'); };
+    window.addEventListener('blur', onBlur890);
+    document.addEventListener('visibilitychange', onVis890);
+    root.once('destroy', () => {
+      cancelDrag890('destroy');
+      window.removeEventListener('keydown', onKey890);
+      window.removeEventListener('blur', onBlur890);
+      document.removeEventListener('visibilitychange', onVis890);
+    });
+    const tabs = [
+      ['pause', L('Jeda', 'Pause')],
+      ['bag', L('Bag Aman', 'Safe Bag')],
+      ['ritual', L('Ritual 15m', 'Ritual 15m')],
+      ['bonus', L('Bonus Event', 'Event Bonus')],
+      ['banner', L('Banner Profil', 'Profile Banner')],
+    ];
+    const tabW = (pw - 44) / tabs.length;
+    tabs.forEach(([id, label], i) => {
+      const b = uiButton(scene, px + 22 + tabW * i + tabW / 2, py + 62,
+        tabW - 10, 36, label, () => { cancelDrag890('tab'); tab = id; render(); },
+        { fontSize:13 });
+      b.setName('scan890-tab-' + id); root.add(b);
+    });
+    function row(y, icon, titleTxt, desc, btnLabel, onBtn, disabled){
+      const rh = 68;
+      const bg = scene.add.graphics();
+      bg.fillStyle(0x1d1830, 0.92); bg.lineStyle(1, 0x8a6d3b, 0.55);
+      bg.fillRoundedRect(px + 22, y, pw - 44, rh, 10);
+      bg.strokeRoundedRect(px + 22, y, pw - 44, rh, 10);
+      body.add(bg);
+      if (icon){
+        const addIcon = () => {
+          if (!body.active || !scene.textures.exists(icon)) return;
+          const im = scene.add.image(px + 58, y + rh / 2, icon)
+            .setName('scan890-row-icon');
+          im.setScale(54 / Math.max(im.width, im.height));
+          body.add(im);
+        };
+        if (scene.textures.exists(icon)) addIcon();
+        else queueIcon860(scene, icon, addIcon);
+      }
+      const btnW = land ? 160 : 110;
+      const textW = Math.max(150, pw - 96 - btnW - 34);
+      body.add(scene.add.text(px + 96, y + 7, titleTxt,
+        { fontFamily:FONT_BODY, fontSize:'14px', fontStyle:'bold',
+          color:'#f0d9a0', wordWrap:{ width:textW } })
+        .setName('scan890-row-title'));
+      body.add(scene.add.text(px + 96, y + 28, desc,
+        { fontFamily:FONT_BODY, fontSize:'12px', color:'#d8d0f0',
+          lineSpacing:2, wordWrap:{ width:textW } })
+        .setName('scan890-row-desc'));
+      if (btnLabel){
+        const b = uiButton(scene, px + pw - 22 - btnW / 2, y + rh / 2,
+          btnW, 42, btnLabel, onBtn,
+          { fontSize:13, disabled:!!disabled });
+        b.setName('scan890-row-btn'); body.add(b);
+      }
+      return rh + 6;
+    }
+    function renderBag(y){
+      const t = st890();
+      y += row(y, ICON890.bag,
+        L('Bag Anti-Hilang — seret atau ketuk-pilih',
+          'Safe Bag — drag or tap-select'),
+        L('Seret material ke Cadangan Tempa (atau balik ke Bag). Saat diseret, slot tujuan + sisa di tangan tampil sebelum lepas. Tutup panel/Esc di tengah seret = item kembali ke asal, state tidak berubah. Ketuk item lalu ketuk tujuan juga bisa.',
+          'Drag a material to the Forge Reserve (or back to the Bag). While dragging, the destination slot and what remains in hand show before you release. Closing/Esc mid-drag returns the item, state unchanged. Tap item then tap destination also works.'),
+        null, null);
+      const mats = craftMaterials()
+        .map(m => ({ m, bag:materialCount(m.id),
+          reserve:t.bagReserve[m.id] || 0 }))
+        .filter(x => x.bag > 0 || x.reserve > 0); // scan891 audit: semua jenis tampil
+      const preview = scene.add.text(px + 22, y + 2,
+        L('Pratinjau: belum ada item dipilih/disaret.',
+          'Preview: no item selected or dragged yet.'),
+        { fontFamily:FONT_BODY, fontSize:'13px', fontStyle:'bold',
+          color:'#ffe9a8', wordWrap:{ width:pw - 44 } })
+        .setName('scan890-drag-preview');
+      body.add(preview);
+      y += 30;
+      if (!mats.length){
+        y += row(y, ICON890.bag,
+          L('Bag kosong', 'Bag is empty'),
+          L('Menang stage untuk mendapat material, lalu seret di sini.',
+            'Win stages to earn materials, then drag them here.'),
+          null, null);
+        return y;
+      }
+      // zona tujuan
+      const _chipCount891 = mats.reduce((n, x) =>
+        n + (x.bag > 0 ? 1 : 0) + (x.reserve > 0 ? 1 : 0), 0);
+      const _chipRows891 = Math.max(1, Math.ceil(_chipCount891 / 3));
+      const zoneW = (pw - 56) / 2, zoneH = 64,
+        zoneY = y + 34 + _chipRows891 * 52 + 12;
+      const zones = [
+        { id:'bag', x:px + 22, label:L('SLOT TUJUAN: BAG', 'DESTINATION: BAG') },
+        { id:'reserve', x:px + 34 + zoneW,
+          label:L('SLOT TUJUAN: CADANGAN TEMPA', 'DESTINATION: FORGE RESERVE') },
+      ];
+      const zoneObjs = zones.map(z => {
+        const g = scene.add.graphics().setName('scan890-zone-' + z.id);
+        const drawZone = (hot) => {
+          if (!g.active) return;
+          g.clear();
+          g.fillStyle(hot ? 0x3a2f14 : 0x17121f, 0.95);
+          g.fillRoundedRect(z.x, zoneY, zoneW, zoneH, 10);
+          g.lineStyle(hot ? 3 : 1.4, hot ? 0xffe9a8 : 0x8a6d3b, 0.95);
+          g.strokeRoundedRect(z.x, zoneY, zoneW, zoneH, 10);
+        };
+        drawZone(false);
+        body.add(g);
+        const txt = scene.add.text(z.x + zoneW / 2, zoneY + zoneH / 2,
+          z.label + '\n' + mats.map(x => materialName(x.m) + ' '
+            + (z.id === 'bag' ? x.bag : x.reserve)).join(' · '),
+          { fontFamily:FONT_BODY, fontSize:'12px', fontStyle:'bold',
+            color:'#f0d9a0', align:'center',
+            wordWrap:{ width:zoneW - 16 } })
+          .setOrigin(0.5, 0.5).setName('scan890-zone-label-' + z.id);
+        body.add(txt);
+        const hit = scene.add.rectangle(z.x + zoneW / 2,
+          zoneY + zoneH / 2, zoneW, zoneH, 0xffffff, 0)
+          .setInteractive().setName('scan890-zone-hit-' + z.id);
+        body.add(hit);
+        hit.on('pointerup', () => {
+          // jalur tap-pilih lalu tap-tujuan
+          if (drag && drag.selected && !drag.moved){
+            const r = moveBag890(drag.matId, z.id === 'reserve');
+            uiToast(scene, r.ok
+              ? L('Dipindah: ', 'Moved: ') + drag.matId
+                + ' · Bag ' + r.bag + ' · '
+                + L('Cadangan ', 'Reserve ') + r.reserve
+              : L('Tidak ada yang bisa dipindah dari asal itu.',
+                  'Nothing to move from that origin.'));
+            drag = null;
+            render();
+          }
+        });
+        return Object.assign({}, z, { y:zoneY, w:zoneW, h:zoneH, drawZone });
+      });
+      const zoneAt = (x, y2) => zoneObjs.find(z =>
+        x >= z.x && x <= z.x + z.w && y2 >= z.y && y2 <= z.y + z.h) || null;
+      const previewText = (matId, fromReserve, zone) => {
+        const md = materialDef(matId);
+        const nm = md ? materialName(md) : matId;
+        const inHand = 1;
+        const remainBag = materialCount(matId) - (fromReserve ? 0 : 1);
+        const remainRes = (st890().bagReserve[matId] || 0)
+          - (fromReserve ? 1 : 0);
+        return L('Di tangan: ', 'In hand: ') + nm + ' x' + inHand
+          + L(' · sisa Bag x', ' · Bag left x') + Math.max(0, remainBag)
+          + L(' · sisa Cadangan x', ' · Reserve left x')
+          + Math.max(0, remainRes)
+          + L(' · slot tujuan: ', ' · destination slot: ')
+          + (zone ? (zone.id === 'reserve'
+              ? L('CADANGAN TEMPA', 'FORGE RESERVE') : 'BAG')
+            : L('belum di atas slot (lepas = batal, item kembali)',
+                'not over a slot (release = cancel, item returns)'));
+      };
+      // chip item (dari Bag dan dari Cadangan)
+      let cx = px + 22;
+      const chipY = y + 34;
+      const chips = [];
+      for (const x of mats){
+        if (x.bag > 0) chips.push({ matId:x.m.id, fromReserve:false,
+          label:materialName(x.m) + ' x' + x.bag + ' · Bag' });
+        if (x.reserve > 0) chips.push({ matId:x.m.id, fromReserve:true,
+          label:materialName(x.m) + ' x' + x.reserve + ' · '
+            + L('Cadangan', 'Reserve') });
+      }
+      chips.forEach((chip, i) => {
+        const cw = Math.min(190, (pw - 64) / Math.min(3, chips.length));
+        if (i % 3 === 0){ cx = px + 22; }
+        const cy = chipY + Math.floor(i / 3) * 52;
+        const c = scene.add.container(cx + cw / 2, cy)
+          .setName('scan890-chip-' + chip.matId
+            + (chip.fromReserve ? '-reserve' : '-bag'));
+        const g = scene.add.graphics();
+        g.fillStyle(0x232833, 0.97);
+        g.fillRoundedRect(-cw / 2, -22, cw, 44, 10);
+        g.lineStyle(1.4, 0xc9a24d, 0.9);
+        g.strokeRoundedRect(-cw / 2, -22, cw, 44, 10);
+        const txt = scene.add.text(0, 0, chip.label,
+          { fontFamily:FONT_BODY, fontSize:'12px', fontStyle:'bold',
+            color:'#f5e9c8', align:'center', wordWrap:{ width:cw - 12 } })
+          .setOrigin(0.5, 0.5);
+        c.add([g, txt]);
+        c.setSize(cw, 44);
+        c.setInteractive(new Phaser.Geom.Rectangle(-cw / 2, -22, cw, 44),
+          Phaser.Geom.Rectangle.Contains);
+        body.add(c);
+        c.on('pointerdown', (ptr) => {
+          cancelDrag890('new');
+          drag = { matId:chip.matId, fromReserve:chip.fromReserve,
+            moved:false, selected:false, downX:ptr.x, downY:ptr.y,
+            ghost:null };
+          preview.setText(previewText(chip.matId, chip.fromReserve, null));
+          window.__hc890Drag = { active:true, matId:chip.matId,
+            fromReserve:chip.fromReserve, preview:preview.text };
+        });
+        cx += cw + 10;
+      });
+      const onMove = (ptr) => {
+        if (!drag || !ptr.isDown) return;
+        if (Math.hypot(ptr.x - drag.downX, ptr.y - drag.downY) > 10)
+          drag.moved = true;
+        if (!drag.moved) return;
+        if (!drag.ghost){
+          const md = materialDef(drag.matId);
+          drag.ghost = scene.add.text(ptr.x, ptr.y,
+            (md ? materialName(md) : drag.matId) + ' x1',
+            { fontFamily:FONT_BODY, fontSize:'13px', fontStyle:'bold',
+              color:'#ffffff', backgroundColor:'rgba(20,16,31,0.92)',
+              padding:{ x:9, y:5 } })
+            .setOrigin(0.5, 0.5).setDepth(99)
+            .setName('scan890-drag-ghost');
+          root.add(drag.ghost);
+        }
+        drag.ghost.setPosition(ptr.x, ptr.y - 34);
+        const zone = zoneAt(ptr.x, ptr.y);
+        zoneObjs.forEach(z => z.drawZone(zone && z.id === zone.id));
+        if (preview.active) preview.setText(previewText(drag.matId, drag.fromReserve, zone));
+        window.__hc890Drag = { active:true, matId:drag.matId,
+          fromReserve:drag.fromReserve, moved:true,
+          zone:zone ? zone.id : null, preview:preview.text };
+      };
+      const onUp = (ptr) => {
+        if (!drag) return;
+        if (!drag.moved){
+          // tap-pilih: tunggu tap tujuan
+          drag.selected = true;
+          if (preview.active) preview.setText(previewText(drag.matId, drag.fromReserve, null)
+            + L(' Ketuk slot tujuan untuk memindah.',
+                ' Tap a destination slot to move.'));
+          window.__hc890Drag = { active:true, selected:true,
+            matId:drag.matId, preview:preview.text };
+          return;
+        }
+        const zone = zoneAt(ptr.x, ptr.y);
+        const d = drag;
+        if (d.ghost) d.ghost.destroy();
+        drag = null;
+        if (!zone){
+          uiToast(scene, L('Drag dibatalkan — item kembali ke asal, state tidak berubah.',
+            'Drag cancelled — item returned, state unchanged.'));
+          window.__hc890Drag = { active:false, cancelled:'outside' };
+          render();
+          return;
+        }
+        const toReserve = zone.id === 'reserve';
+        if (toReserve === !d.fromReserve){
+          const r = moveBag890(d.matId, toReserve);
+          uiToast(scene, r.ok
+            ? L('Dipindah ke ', 'Moved to ')
+              + (toReserve ? L('Cadangan Tempa', 'Forge Reserve') : 'Bag')
+              + ': ' + d.matId + ' · Bag ' + r.bag + ' · '
+              + L('Cadangan ', 'Reserve ') + r.reserve
+            : L('Tidak ada yang bisa dipindah.', 'Nothing to move.'));
+        } else {
+          uiToast(scene, L('Sudah di slot itu — tidak ada perubahan.',
+            'Already in that slot — no change.'));
+        }
+        window.__hc890Drag = { active:false, dropped:zone.id };
+        render();
+      };
+      const onCancel = () => {
+        if (cancelDrag890('pointercancel')) render();
+      };
+      scene.input.on('pointermove', onMove);
+      scene.input.on('pointerup', onUp);
+      scene.input.on('pointercancel', onCancel);
+      root.once('destroy', () => {
+        scene.input.off('pointermove', onMove);
+        scene.input.off('pointerup', onUp);
+        scene.input.off('pointercancel', onCancel);
+      });
+      return zoneY + zoneH + 14;
+    }
+    function render(){
+      body.removeAll(true); body.y = 0;
+      const t = st890();
+      let y = py + 88;
+      if (tab === 'pause'){
+        const st = t.streak;
+        y += row(y, ICON890.pause,
+          L('Jeda Mahkota — streak ', 'Crown Pause — streak ')
+            + st.count + L(' hari', ' days'),
+          (st.notice || '') + ' '
+            + L('Jeda bulan ini: ', 'Pause this month: ')
+            + (st.freezeAvailable
+              ? L('TERSEDIA (1x gratis, maks simpan 1, tidak dijual diamond). Bolong 1 hari memakai jeda otomatis.',
+                  'AVAILABLE (1x free, max stored 1, never sold for diamonds). Missing 1 day uses it automatically.')
+              : L('TERPAKAI' + (st.freezeUsedDay
+                    ? ' untuk ' + st.freezeUsedDay : '')
+                  + '. Jeda gratis baru bulan depan.',
+                  'USED' + (st.freezeUsedDay
+                    ? ' for ' + st.freezeUsedDay : '')
+                  + '. A new free pause arrives next month.')),
+          null, null);
+        // kalender 14 hari: login asli vs diselamatkan jeda vs bolong
+        const cal = calendar890(14);
+        const cellW = (pw - 44 - 6 * 8) / 7;
+        cal.forEach((c, i) => {
+          const cx = px + 22 + (i % 7) * (cellW + 8);
+          const cy = y + Math.floor(i / 7) * 64;
+          const g = scene.add.graphics();
+          const fill = c.status === 'login' ? 0x1e3a24
+            : c.status === 'rescued' ? 0x3a2f14 : 0x1d1830;
+          g.fillStyle(fill, 0.95);
+          g.fillRoundedRect(cx, cy, cellW, 56, 9);
+          g.lineStyle(c.today ? 2.4 : 1.1,
+            c.status === 'rescued' ? 0xffe9a8 : 0x8a6d3b, 0.95);
+          g.strokeRoundedRect(cx, cy, cellW, 56, 9);
+          body.add(g);
+          body.add(scene.add.text(cx + cellW / 2, cy + 8,
+            c.day.slice(5) + (c.today ? ' · ' + L('hari ini', 'today') : ''),
+            { fontFamily:FONT_BODY, fontSize:'11px', fontStyle:'bold',
+              color:'#f0d9a0', align:'center' })
+            .setOrigin(0.5, 0).setName('scan890-cal-' + c.day));
+          body.add(scene.add.text(cx + cellW / 2, cy + 28,
+            c.status === 'login' ? L('LOGIN', 'LOGIN')
+              : c.status === 'rescued' ? L('DISELAMATKAN JEDA', 'SAVED BY PAUSE')
+              : L('bolong', 'missed'),
+            { fontFamily:FONT_BODY, fontSize:'10px', fontStyle:'bold',
+              color:c.status === 'rescued' ? '#ffe9a8' : '#d8d0f0',
+              align:'center', wordWrap:{ width:cellW - 8 } })
+            .setOrigin(0.5, 0).setName('scan890-cal-status-' + c.day));
+        });
+        y += 2 * 64 + 8;
+        y += row(y, ICON890.pause,
+          L('Aturan jeda', 'Pause rules'),
+          L('1 jeda gratis per bulan, maks simpan 1, tidak pernah dijual. Bolong 1 hari = jeda terpakai + pemberitahuan di sini. Bolong tanpa jeda atau bolong 2+ hari = streak reset dengan penjelasan, tidak pernah diam-diam. Absensi kumulatif lama tetap tidak reset.',
+            '1 free pause per month, max stored 1, never sold. Missing 1 day uses the pause with a notice here. Missing without a pause, or 2+ days, resets the streak with an explanation, never silently. Legacy cumulative attendance still never resets.'),
+          null, null);
+      } else if (tab === 'bag'){
+        y = renderBag(y);
+      } else if (tab === 'ritual'){
+        const plan = ritualPlan890();
+        y += row(y, ICON890.ritual,
+          L('Anggaran Ritual Harian: ', 'Daily Ritual Budget: ')
+            + plan.total + L(' / 15 menit', ' / 15 minutes')
+            + (plan.within ? L(' — DALAM ANGGARAN', ' — WITHIN BUDGET')
+                           : L(' — LEWAT ANGGARAN', ' — OVER BUDGET')),
+          L('Quest harian hari ini bila dijumlah mentah ', 'Today daily quests raw-summed would be ')
+            + plan.raw + L(' menit. Quest battle tumpang tindih digabung: ', ' minutes. Overlapping battle quests are merged: ')
+            + plan.battles + L(' battle (', ' battles (') + plan.battleMin
+            + L(' menit) memajukan ', ' min) advance ')
+            + (plan.mergedCount + (plan.battles ? 1 : 0))
+            + L(' quest sekaligus. Estimasi dibulatkan ke atas: battle pendek aktif/auto sekitar 90 detik, aksi panel 1 menit, expedition +1. Event opsional tidak dihitung.',
+                ' quests at once. Estimates rounded up: short active/auto battle about 90 seconds, panel action 1 minute, expedition +1. Optional events excluded.'),
+          L('Ke Quest', 'Open Quests'),
+          () => { close890(); scene.scene.start('Quests'); }, false);
+        for (const r of plan.rows){
+          y += row(y, ICON890.ritual,
+            r.name + ' · ' + r.progress
+              + (r.done ? ' · ' + L('SELESAI', 'DONE') : ''),
+            L('Estimasi sendiri ', 'Standalone estimate ') + r.standalone
+              + L(' menit · sesudah gabung ', ' min · after merging ')
+              + r.marginal + L(' menit', ' min')
+              + (r.merged
+                ? L(' (digabung ke battle yang sama, tanpa waktu tambahan).',
+                    ' (merged into the same battles, no extra time).')
+                : '.')
+              + ' +' + r.pts + ' pts.',
+            null, null);
+        }
+      } else if (tab === 'bonus'){
+        const b = bonus890();
+        const evName = b.event ? (ID() ? b.event.name_id : b.event.name_en)
+          : L('belum ada kapsul aktif', 'no capsule active yet');
+        y += row(y, ICON890.bonus,
+          L('Bonus Hero Event: +', 'Event Hero Bonus: +') + b.pct
+            + L('% koin event', '% event coins'),
+          L('Event kapsul: ', 'Capsule event: ') + evName + '. '
+            + L('Hero unggulan: ', 'Featured heroes: ')
+            + (b.featured.map(id => (heroDef(id) || {}).name || id)
+                .join(', ') || '-')
+            + L('. Di formasi kamu: ', '. In your formation: ')
+            + (b.inParty.map(id => (heroDef(id) || {}).name || id)
+                .join(', ') || L('tidak ada', 'none'))
+            + L('. +10% per hero unggulan berbeda, cap 20%, hanya mata uang event (bukan damage/akses). Tanpa hero unggulan event tetap selesai penuh. Persen ini juga tampil di layar Formasi dan sebagai baris terpisah di hasil battle.',
+                '. +10% per distinct featured hero, cap 20%, event currency only (not damage/access). Without featured heroes the event still fully clears. This percent also shows on the Formation screen and as a separate battle-result line.'),
+          L('Ke Formasi', 'Formation'),
+          () => { close890(); scene.scene.start('Formation'); }, false);
+        if (b.event && window.__hc889){
+          for (const s of window.__hc889.eventStages889(b.event)){
+            const base = s.boss ? 30 : 15;
+            const bonusCoins = Math.round(base * b.pct / 100);
+            y += row(y, ICON890.bonus,
+              s.id + ' · ' + (ID() ? (s.name_id || s.name_en) : s.name_en)
+                + (s.boss ? ' · BOSS' : ''),
+              L('Koin event dasar ', 'Base event coins ') + base
+                + L(' · bonus +', ' · bonus +') + b.pct + '% = +'
+                + bonusCoins + L(' · total ', ' · total ')
+                + (base + bonusCoins)
+                + L(' koin event. Tiket undian tidak ikut bonus.',
+                    ' event coins. Lottery tickets are not bonused.'),
+              L('Masuk Stage', 'Enter Stage'),
+              () => { close890();
+                scene.scene.start('Battle', { stageId:s.id }); }, false);
+          }
+        } else {
+          y += row(y, ICON890.bonus,
+            L('Pilih kapsul dulu', 'Pick a capsule first'),
+            L('Buka Kapsul & Tantangan di lobby, pilih event musim ini, lalu hero unggulannya memberi bonus di sini.',
+              'Open Capsule & Challenges in the lobby and pick this season event; its featured heroes then grant the bonus here.'),
+            null, null);
+        }
+      } else if (tab === 'banner'){
+        const coins = window.__hc889
+          ? window.__hc889.st889().capsule.coins : 0;
+        y += row(y, ICON890.banner,
+          L('Banner Profil Kerajaan — kosmetik ketiga',
+            'Royal Profile Banner — third cosmetic line'),
+          L('Sesudah skin dan background lobby. Banner jadi latar nama di kartu profil, strip profil lobby, dan guild. Figur lobby tetap 1 hero besar; banner hanya kartu profil. Koin event: ',
+            'After skins and lobby backgrounds. The banner backs your name on the profile card, lobby profile strip, and guild. The lobby figure stays 1 big hero; the banner is profile-card only. Event coins: ')
+            + coins + L(' · Diamond: ', ' · Diamonds: ')
+            + (HC.save.gems || 0) + '.',
+          null, null);
+        // kartu profil pratinjau (banner terpasang + nama kontras)
+        const equipped = bannerDef890(t.banners.equipped);
+        if (equipped){
+          const cardW = Math.min(420, pw - 44);
+          drawProfileBanner890(scene, px + 22, y, cardW, 54,
+            'scan890-profile-card', 95);
+          // drawProfileBanner menambah ke scene, bukan body: pindah ke body
+          // kartu profil sticky di atas panel (depth 95)
+          y += 62;
+        }
+        for (const def of BANNERS890){
+          const owned = t.banners.owned.includes(def.id);
+          const sel = t.banners.equipped === def.id;
+          const price = def.kind === 'event'
+            ? def.costCoins + L(' koin event (shop kapsul)', ' event coins (capsule shop)')
+            : def.costGems + ' Diamond';
+          y += row(y, ICON890.banner,
+            (ID() ? def.name_id : def.name_en)
+              + (sel ? ' · ' + L('DIPAKAI', 'EQUIPPED') : ''),
+            (def.kind === 'event'
+              ? L('Versi event dari shop kapsul. ', 'Event version from the capsule shop. ')
+              : L('Versi premium diamond. ', 'Premium diamond version. '))
+              + L('Harga ', 'Price ') + price + '. '
+              + L('Nama tetap putih kontras di atas scrim gelap.',
+                  'Name stays white and contrasted over a dark scrim.'),
+            sel ? L('Dipakai', 'Equipped')
+              : owned ? L('Pasang', 'Equip')
+              : def.kind === 'event' ? L('Ambil di Shop Event', 'Get in Event Shop')
+              : L('Beli Diamond', 'Buy Diamonds'),
+            () => {
+              if (owned){
+                equipBanner890(def.id);
+                uiToast(scene, L('Banner dipasang: ', 'Banner equipped: ')
+                  + (ID() ? def.name_id : def.name_en));
+              } else {
+                const r = buyBanner890(def.id);
+                uiToast(scene, r.ok
+                  ? L('Banner didapat: ', 'Banner obtained: ')
+                    + (ID() ? def.name_id : def.name_en)
+                  : r.reason === 'coins'
+                    ? L('Koin event kurang — main stage kapsul.',
+                        'Not enough event coins — play capsule stages.')
+                    : r.reason === 'no-event'
+                      ? L('Pilih kapsul dulu di Kapsul & Tantangan.',
+                          'Pick a capsule first in Capsule & Challenges.')
+                      : L('Diamond kurang.', 'Not enough Diamonds.'));
+                if (r.ok) equipBanner890(def.id);
+              }
+              render();
+            }, sel);
+        }
+      }
+      // scroll (tanpa slide): mask + drag + wheel, pola scan889.
+      // Tab bag tidak ikut scroll-drag supaya drag item tidak rebutan.
+      const maxY = py + ph - 16;
+      const maskG = scene.make.graphics({ x:0, y:0 }, false);
+      maskG.fillStyle(0xffffff, 1);
+      maskG.fillRect(px + 14, py + 86, pw - 28, ph - 100);
+      body.setMask(maskG.createGeometryMask());
+      const cull890 = () => {
+        for (const o of body.list || []){
+          if (o.type === 'Graphics') continue; // digambar absolut y=0
+          const oy = (o.y || 0) + body.y;
+          o.visible = oy > py + 40 && oy < py + ph + 40;
+        }
+      };
+      if (y > maxY && tab !== 'bag'){
+        let dy = 0, lastY = null;
+        const zone = scene.add.zone(px + pw / 2, (py + 92 + maxY) / 2,
+          pw - 30, maxY - py - 92).setInteractive()
+          .setName('scan890-scroll-zone');
+        root.addAt(zone, Math.max(0, root.getIndex(body))); // scan891 audit: zona di atas dim, di bawah body/tombol
+        const release890 = () => { lastY = null; };
+        zone.on('pointerdown', p => { lastY = p.y; });
+        zone.on('pointermove', p => {
+          if (lastY == null || !p.isDown) return;
+          dy = Math.max(-(y - maxY), Math.min(0, dy + (p.y - lastY)));
+          lastY = p.y; body.y = dy; cull890();
+        });
+        zone.on('pointerup', release890);
+        zone.on('pointerupoutside', release890);
+        scene.input.on('pointerup', release890);
+        scene.input.on('pointercancel', release890);
+        const onWheel = (pointer, objs, dx, dyy) => {
+          if (!root.active) return;
+          dy = Math.max(-(y - maxY),
+            Math.min(0, dy - Math.sign(dyy) * 48));
+          body.y = dy; cull890();
+        };
+        scene.input.off('wheel', scene._scan890Wheel);
+        scene._scan890Wheel = onWheel;
+        scene.input.on('wheel', onWheel);
+        root.once('destroy', () => {
+          scene.input.off('wheel', onWheel);
+          scene.input.off('pointerup', release890);
+          scene.input.off('pointercancel', release890);
+        });
+      }
+      cull890();
+    }
+    render();
+    window.__hc890Open = () => tab;
+    return root;
+  }
+
+  /* ---------- Hub: tombol + strip profil banner ---------- */
+  const _hubCreate890 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hubCreate890.apply(this, a);
+    try {
+      const t = st890();
+      const login = processLogin890();
+      const land = LAND(this), W = SW(this), H = SH(this);
+      if (!this.children.getByName('scan890-hub-btn')){
+        const b = uiButton(this, land ? 118 : W / 2, land ? 440 : H - 120,
+          190, 34, L('Mahkota Harian', 'Daily Crown'),
+          () => open890(this), { fontSize:13 });
+        b.setName('scan890-hub-btn'); b.setDepth(30);
+      }
+      const badge = this.children.getByName('scan889-frame-badge');
+      if (badge && land) badge.setPosition(300, 440);
+      if (land && t.banners.equipped)
+        drawProfileBanner890(this, 12, 70, 196, 30,
+          'scan890-lobby-profile-banner');
+      if (login && (login.rescued || login.reset))
+        uiToast(this, login.notice);
+      window.__hc890Hub = { streak:t.streak.count,
+        freezeAvailable:t.streak.freezeAvailable,
+        banner:t.banners.equipped || null,
+        ritual:ritualPlan890().total, bonus:bonus890().pct };
+    } catch(e){ console.warn('scan890 hub', e); }
+    return r;
+  };
+
+  /* ---------- Formasi: persen bonus sebelum battle ---------- */
+  const _formCreate890 = FormationScene.prototype.create;
+  FormationScene.prototype.create = function(...a){
+    const r = _formCreate890.apply(this, a);
+    try {
+      const b = bonus890();
+      if (b.event){
+        const txt = this.add.text(LAND(this) ? 345 : SW(this) / 2, 128,
+          L('Bonus hero event: +', 'Event hero bonus: +') + b.pct
+            + L('% koin event (cap 20%)', '% event coins (cap 20%)')
+            + ' · ' + (ID() ? b.event.name_id : b.event.name_en)
+            + ' · ' + b.featured
+              .map(id => (heroDef(id) || {}).name || id).join(', ')
+            + (b.inParty.length
+              ? L(' di formasi: ', ' in formation: ')
+                + b.inParty.map(id => (heroDef(id) || {}).name || id)
+                    .join(', ')
+              : L(' — belum ada di formasi, event tetap selesai penuh',
+                  ' — none in formation, event still fully clearable')),
+          { fontFamily:FONT_BODY, fontSize:'12.5px', fontStyle:'bold',
+            color:'#ffe9a8', align:'center',
+            backgroundColor:'rgba(10,8,18,0.72)',
+            padding:{ x:10, y:4 }, wordWrap:{ width:540 } })
+          .setOrigin(0.5, 0.5).setDepth(60)
+          .setName('scan890-formation-bonus');
+        txt.setShadow(0, 2, '#000', 5, true, true);
+      }
+    } catch(e){ console.warn('scan890 formation', e); }
+    return r;
+  };
+
+  /* ---------- Quest: total ritual di panel quest asli ---------- */
+  const _questsCreate890 = QuestsScene.prototype.create;
+  QuestsScene.prototype.create = function(data){
+    const r = _questsCreate890.apply(this, arguments);
+    try {
+      if (!data || !data.tab || data.tab === 'quests'){
+        const plan = ritualPlan890();
+        const txt = this.add.text(SW(this) / 2, SH(this) - 24,
+          L('Ritual harian: ', 'Daily ritual: ') + plan.total
+            + L(' / 15 menit (quest battle digabung, mentah ',
+                ' / 15 min (battle quests merged, raw ')
+            + plan.raw + L(' menit) — rincian di Mahkota Harian',
+                           ' min) — details in Daily Crown'),
+          { fontFamily:FONT_BODY, fontSize:'12.5px', fontStyle:'bold',
+            color:'#ffe9a8', align:'center',
+            backgroundColor:'rgba(10,8,18,0.72)',
+            padding:{ x:10, y:4 } })
+          .setOrigin(0.5, 0.5).setDepth(60)
+          .setName('scan890-ritual-quests');
+        txt.setShadow(0, 2, '#000', 5, true, true);
+      }
+    } catch(e){ console.warn('scan890 quests', e); }
+    return r;
+  };
+
+  /* ---------- Bag asli: pintu ke drag anti-hilang ---------- */
+  const _bagCreate890 = BagScene.prototype.create;
+  BagScene.prototype.create = function(data){
+    const r = _bagCreate890.apply(this, arguments);
+    try {
+      const b = uiButton(this, SW(this) - 96, 66, 168, 36,
+        L('Seret Aman', 'Safe Drag'),
+        () => open890(this, 'bag'), { fontSize:13 });
+      b.setName('scan890-bag-btn'); b.setDepth(40);
+    } catch(e){ console.warn('scan890 bag', e); }
+    return r;
+  };
+
+  /* ---------- Guild: banner profil di permukaan sosial ---------- */
+  const _guildCreate890 = GuildScene.prototype.create;
+  GuildScene.prototype.create = function(data){
+    const r = _guildCreate890.apply(this, arguments);
+    try {
+      if (st890().banners.equipped)
+        drawProfileBanner890(this, 14, 116, 230, 36,
+          'scan890-guild-profile-banner');
+    } catch(e){ console.warn('scan890 guild', e); }
+    return r;
+  };
+
+  window.__hcScan890 = true;
+  window.__hc890 = { st890, processLogin890, calendar890,
+    moveBag890, bagSnapshot890, ritualPlan890, RITUAL890,
+    featured890, bonus890, FEATURED890, BANNERS890,
+    buyBanner890, equipBanner890, bannerDef890, open890 };
+})();
+
+/* ===== scan891 (19 Des 2026 18:54, gas Zulfan: 5 usulan 18:51) ===== */
+
+/* ===== scan891: Ujian Banyak Regu, Penjaga Gerbang, Liga Gear,
+   Tantangan Banked + Hollow Pass tunggal, Skin Musiman Gratis =====
+   Basis scan890 + temuan audit890 (banner nama panjang, drag-scroll
+   panel, chip Bag, victory idempoten). State save.scan891 lazy-init.
+   Ikon gambar asli existing, emoji 0, scroll bukan slide, semua aksi
+   tap/toggle (gerbang 364), aktif saat lepas via uiButton (365),
+   panel cermin tangan kiri (366), prompt binding aktif (367). */
+(function scan891(){
+  const ID = () => HC.lang === 'id';
+  const L = (id, en) => ID() ? id : en;
+  const DAY = 86400000;
+  const dayKeyOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const monthKeyOf = (ms) => new Date(ms).toISOString().slice(0, 7);
+  const parseDay = (d) => Date.parse(d + 'T00:00:00Z');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const heroName = (id) => (heroDef(id) || {}).name || id;
+
+  /* ---------- state ---------- */
+  function st891(){
+    sanitize891();
+    const s = HC.save;
+    if (!s.scan891 || typeof s.scan891 !== 'object') s.scan891 = {};
+    const t = s.scan891;
+    if (!t.access || typeof t.access !== 'object') t.access = {};
+    if (typeof t.access.leftHand !== 'boolean') t.access.leftHand = false;
+    if (!['Escape', 'q', 'f'].includes(t.access.closeKey)) t.access.closeKey = 'Escape';
+    if (!t.trial || typeof t.trial !== 'object') t.trial = {};
+    if (!Array.isArray(t.trial.teams) || t.trial.teams.length !== 3)
+      t.trial.teams = [[], [], []];
+    t.trial.teams = t.trial.teams.map(a => Array.isArray(a) ? a.filter(Boolean) : []);
+    if (!t.trial.best || typeof t.trial.best !== 'object') t.trial.best = {};
+    if (!t.trial.claimed || typeof t.trial.claimed !== 'object') t.trial.claimed = {};
+    if (!t.guild || typeof t.guild !== 'object') t.guild = {};
+    if (!t.guild.gate || typeof t.guild.gate !== 'object')
+      t.guild.gate = { armor:false, ult:false };
+    if (!t.guild.attempts || typeof t.guild.attempts !== 'object')
+      t.guild.attempts = { day:'', count:0 };
+    if (!t.league || typeof t.league !== 'object') t.league = {};
+    const lg = t.league;
+    if (!lg.placement || typeof lg.placement !== 'object')
+      lg.placement = { played:0, wins:0, done:false };
+    if (typeof lg.tier !== 'number') lg.tier = 0;
+    if (typeof lg.lp !== 'number') lg.lp = 50;
+    if (typeof lg.wins !== 'number') lg.wins = 0;
+    if (typeof lg.losses !== 'number') lg.losses = 0;
+    if (typeof lg.tokens !== 'number') lg.tokens = 0;
+    if (typeof lg.bestTier !== 'number') lg.bestTier = 0;
+    if (!Array.isArray(lg.history)) lg.history = [];
+    if (!t.weekly || typeof t.weekly !== 'object') t.weekly = {};
+    if (!Array.isArray(t.weekly.entries)) t.weekly.entries = [];
+    if (!t.weekly.origin || typeof t.weekly.origin !== 'object') t.weekly.origin = {};
+    if (!t.pass || typeof t.pass !== 'object') t.pass = {};
+    const ps = t.pass;
+    if (typeof ps.points !== 'number') ps.points = 0;
+    if (typeof ps.pendingPoints !== 'number') ps.pendingPoints = 0;
+    if (typeof ps.weekEarned !== 'number') ps.weekEarned = 0;
+    if (!ps.claimed || typeof ps.claimed !== 'object') ps.claimed = {};
+    if (!Array.isArray(ps.bankedTiers)) ps.bankedTiers = [];
+    if (!t.skin || typeof t.skin !== 'object') t.skin = {};
+    if (!t.skin.claimedSeasons || typeof t.skin.claimedSeasons !== 'object')
+      t.skin.claimedSeasons = {};
+    return t;
+  }
+  function sanitize891(){
+    const s = HC.save;
+    if (!s) return;
+    const _now891 = Date.now();
+    if (HC._scan891SanitizedFor === s
+        && _now891 - (HC._scan891SanitizedAt || 0) < 1000) return;
+    HC._scan891SanitizedFor = s; HC._scan891SanitizedAt = _now891;
+    const num = (v, max) => (typeof v === 'number' && isFinite(v))
+      ? clamp(Math.floor(v), 0, max == null ? 999999999 : max) : 0;
+    s.gems = num(s.gems); s.gold = num(s.gold);
+    s.energy = num(s.energy, 9999);
+    if (!s.owned || typeof s.owned !== 'object' || Array.isArray(s.owned))
+      s.owned = {};
+    for (const id of Object.keys(s.owned)){
+      const o = s.owned[id];
+      if (!o || typeof o !== 'object') s.owned[id] = { lvl:1, xp:0 };
+      else { o.lvl = clamp(num(o.lvl) || 1, 1, 99); o.xp = num(o.xp); }
+    }
+    if (!Array.isArray(s.party)) s.party = [];
+    s.party = [...new Set(s.party.filter(id => s.owned[id]))].slice(0, 5);
+    if (!s.materials || typeof s.materials !== 'object'
+        || Array.isArray(s.materials)) s.materials = {};
+    for (const k of Object.keys(s.materials)) s.materials[k] = num(s.materials[k]);
+    if (s.scan890 && s.scan890.bagReserve
+        && typeof s.scan890.bagReserve === 'object')
+      for (const k of Object.keys(s.scan890.bagReserve))
+        s.scan890.bagReserve[k] = num(s.scan890.bagReserve[k]);
+    if (s.scan886 && typeof s.scan886 === 'object'){
+      if (Array.isArray(s.scan886.souls))
+        s.scan886.souls = [...new Set(s.scan886.souls.filter(x =>
+          typeof x === 'string'))];
+      if (Array.isArray(s.scan886.crown))
+        s.scan886.crown = [...new Set(s.scan886.crown.filter(x =>
+          typeof x === 'string'))].slice(0, 3);
+      if (!s.scan886.foundation || typeof s.scan886.foundation !== 'object')
+        s.scan886.foundation = {};
+      for (const k of Object.keys(s.scan886.foundation))
+        s.scan886.foundation[k] = clamp(num(s.scan886.foundation[k]), 0, 10);
+    }
+    if (s.scan889 && typeof s.scan889 === 'object'){
+      if (s.scan889.capsule && typeof s.scan889.capsule === 'object')
+        s.scan889.capsule.coins = num(s.scan889.capsule.coins);
+      if (s.scan889.lottery && typeof s.scan889.lottery === 'object')
+        s.scan889.lottery.tickets = num(s.scan889.lottery.tickets);
+    }
+    if (!s.stats || typeof s.stats !== 'object' || Array.isArray(s.stats))
+      s.stats = {};
+    for (const k of Object.keys(s.stats))
+      if (typeof s.stats[k] !== 'number' || !isFinite(s.stats[k])
+          || s.stats[k] < 0) s.stats[k] = 0;
+    if (!Array.isArray(s.mailbox)) s.mailbox = [];
+    s.mailbox = s.mailbox.filter(m => m && typeof m === 'object');
+    try { persist(); } catch(e){}
+  }
+  function mailbox891(id, title, body, gold, gems, item, qty){
+    if (!Array.isArray(HC.save.mailbox)) HC.save.mailbox = [];
+    if (HC.save.mailbox.some(m => m.id === id)) return false;
+    HC.save.mailbox.unshift({ id, title, body, gold:gold || 0, gems:gems || 0,
+      item:item || null, qty:qty || 0, claimed:false });
+    return true;
+  }
+
+  /* ---------- 5 (awal): skin earnable masuk katalog ---------- */
+  const SKIN891 = { id:'frostmere-winter', name_en:'Frostmere Winter',
+    name_id:'Musim Dingin Frostmere', tint:0xbfe3ff, aura:0x7fc4e8,
+    gems:0, dawn:0, earnable:true,
+    dye:{ mainDeg:205, mainSat:0.72, accentDeg:118, accentSat:0.85,
+      fx:0x9fd8f0 } };
+  if (!SKINS.some(x => x.id === SKIN891.id)) SKINS.push(SKIN891);
+  function skinSeason891(ms){
+    const d = new Date(ms || Date.now());
+    return { key:monthKeyOf(d.getTime()),
+      start:d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-01',
+      end:new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0))
+        .toISOString().slice(0, 10) };
+  }
+  function skinProgress891(){
+    const season = skinSeason891();
+    let attendance = 0;
+    try {
+      const days = (crownEnsure().attendance || {}).days || {};
+      attendance = Object.keys(days).filter(d => d.startsWith(season.key)).length;
+    } catch(e){}
+    let streak = 0;
+    try { streak = window.__hc890 ? window.__hc890.st890().streak.count : 0; }
+    catch(e){}
+    const cur = Math.max(attendance, streak);
+    return { season, attendance, streak, cur, target:7, ready:cur >= 7 };
+  }
+  function skinProgressText891(){
+    const p = skinProgress891();
+    return L('Gratis earnable: login ', 'Free earnable: log in ')
+      + p.cur + '/7 ' + L('hari musim ini (streak ', 'days this season (streak ')
+      + p.streak + L(', absensi kumulatif ', ', cumulative attendance ')
+      + p.attendance + ') · ' + p.season.start + ' - ' + p.season.end
+      + L(' · tanpa diamond, permanen sesudah klaim, rerun musim sama tahun depan',
+          ' · no diamonds, permanent once claimed, reruns next year');
+  }
+  function claimSkin891(heroId){
+    if (!HC.save.owned[heroId]) return { ok:false, reason:'not-owned' };
+    const p = skinProgress891(), t = st891();
+    if (!p.ready) return { ok:false, reason:'locked', cur:p.cur, target:7 };
+    if (!HC.save.skins) HC.save.skins = {};
+    if (!HC.save.skinEquipped) HC.save.skinEquipped = {};
+    const already = !!HC.save.skins[heroId + '|' + SKIN891.id];
+    HC.save.skins[heroId + '|' + SKIN891.id] = 1;
+    HC.save.skinEquipped[heroId] = SKIN891.id;
+    t.skin.claimedSeasons[p.season.key] = true;
+    persist();
+    return { ok:true, already, equipped:SKIN891.id, gems:HC.save.gems };
+  }
+  const _buySkin891 = buyOrEquipSkin;
+  buyOrEquipSkin = function(heroId, skinId){
+    if (skinId === SKIN891.id){
+      if (ownsSkin(heroId, skinId)){
+        if (!HC.save.skinEquipped) HC.save.skinEquipped = {};
+        HC.save.skinEquipped[heroId] = skinId; persist();
+        return { ok:true, equipped:skinId };
+      }
+      return claimSkin891(heroId);
+    }
+    return _buySkin891(heroId, skinId);
+  };
+  function skinDye891(heroId){
+    if (equippedSkin(heroId) !== SKIN891.id) return null;
+    let user = null;
+    try { user = (typeof s1651b_heroDye === 'function')
+      ? s1651b_heroDye(heroId) : null; } catch(e){}
+    return { main:SKIN891.dye,
+      accent:(user && user.accent) || SKIN891.dye,
+      fx:(user && user.fx) || null };
+  }
+  const _dyeFigure891 = (typeof s1651b_dyeFigure === 'function')
+    ? s1651b_dyeFigure : null;
+  if (_dyeFigure891){
+    s1651b_dyeFigure = function(obj, heroId){
+      const dye = skinDye891(heroId);
+      if (dye && typeof s1651b_applyDye === 'function')
+        return s1651b_applyDye(obj, dye, heroId);
+      return _dyeFigure891(obj, heroId);
+    };
+  }
+  const _applyTint891 = applySkinTint;
+  applySkinTint = function(img, heroId){
+    const dye = skinDye891(heroId);
+    if (dye && img && typeof s1651b_applyDye === 'function'){
+      s1651b_applyDye(img, dye, heroId);
+      return skinDef(SKIN891.id);
+    }
+    return _applyTint891(img, heroId);
+  };
+  const _makeCard891 = makeHeroCard;
+  makeHeroCard = function(scene, x, y, w, h, hero, opts){
+    const c = _makeCard891(scene, x, y, w, h, hero, opts);
+    try {
+      if (hero && !(opts && opts.locked) && skinDye891(hero.id)){
+        const img = c.getByName && c.getByName('hero-card-img-' + hero.id);
+        if (img && typeof s1651b_applyDye === 'function')
+          s1651b_applyDye(img, skinDye891(hero.id), hero.id);
+      }
+    } catch(e){}
+    return c;
+  };
+  if (typeof serbuk854LabelFor === 'function'){
+    const _serbukLabel891 = serbuk854LabelFor;
+    serbuk854LabelFor = function(kind, id){
+      if (kind === 'skin' && id === SKIN891.id)
+        return L('Earnable musiman — tidak masuk Toko Serbuk',
+                 'Seasonal earnable — never enters the Powder Shop');
+      return _serbukLabel891(kind, id);
+    };
+  }
+  if (typeof pinCatalog === 'function'){
+    const _pinCatalog891 = pinCatalog;
+    pinCatalog = function(){
+      const cat = _pinCatalog891();
+      const paid = SKINS.filter(x => x.gems > 0);
+      if (paid.length && (!cat.skin || !(cat.skin.gems > 0)))
+        cat.skin = paid[new Date().getUTCMonth() % paid.length];
+      return cat;
+    };
+  }
+
+  /* ---------- 4: weekly baseline + banked ---------- */
+  function mondayOf891(ms){
+    const d = new Date(ms);
+    const base = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    const dow = (new Date(base).getUTCDay() + 6) % 7;
+    return base - dow * DAY;
+  }
+  function idsForWeek891(weekKey){
+    const order = (HC.storyData && HC.storyData.daily_rotation
+      && HC.storyData.daily_rotation.quest_order)
+      || questDefs().map(d => d.id);
+    const seed = parseInt(String(weekKey).replace(/-W/, ''), 10) || 0;
+    const ids = [];
+    for (let i = 0; i < 5; i++) ids.push(order[(seed + i * 7) % order.length]);
+    return ids;
+  }
+  function rawProgress891(id){
+    return (QUEST_PROGRESS[id] || (() => 0))(HC.save) || 0;
+  }
+  function entryProgress891(entry){
+    const t = st891();
+    const available = rawProgress891(entry.id) - (t.weekly.origin[entry.id] || 0);
+    let prev = 0;
+    for (const e of t.weekly.entries){
+      if (e === entry) break;
+      if (e.id === entry.id && !e.converted) prev += e.target;
+    }
+    return clamp(available - prev - (entry.offset || 0), 0, entry.target);
+  }
+  function createEntry891(weekKey, id, currentWeek){
+    const t = st891();
+    const key = weekKey + ':' + id;
+    if (t.weekly.entries.some(e => e.key === key)) return null;
+    if (t.weekly.origin[id] == null) t.weekly.origin[id] = rawProgress891(id);
+    // Kedaluwarsa dari Senin minggu ISO entri itu sendiri:
+    // akhir bulan berikutnya sesudah bulan Senin tersebut.
+    const _yr891 = parseInt(weekKey.slice(0, 4), 10);
+    const _wk891 = parseInt(weekKey.slice(6), 10) || 1;
+    const _jan4 = Date.UTC(_yr891, 0, 4);
+    const _jan4Dow = (new Date(_jan4).getUTCDay() + 6) % 7;
+    const monday = _jan4 - _jan4Dow * DAY + (_wk891 - 1) * 7 * DAY;
+    const entry = { key, week:weekKey, id, target:weeklyTarget(id),
+      offset:0, claimed:false, converted:false,
+      expires:new Date(Date.UTC(
+        new Date(monday).getUTCFullYear(),
+        new Date(monday).getUTCMonth() + 2, 0))
+        .toISOString().slice(0, 10) };
+    t.weekly.entries.push(entry);
+    if (currentWeek){
+      const available = rawProgress891(id) - t.weekly.origin[id];
+      let prev = 0;
+      for (const e of t.weekly.entries)
+        if (e !== entry && e.id === id && !e.converted) prev += e.target;
+      entry.offset = Math.max(0, available - prev);
+    }
+    return entry;
+  }
+  function convertEntry891(entry, why){
+    if (!entry || entry.claimed || entry.converted) return false;
+    const rw = weeklyReward();
+    const prog = entryProgress891(entry);
+    const earned = prog >= entry.target;
+    const frac = earned ? 1 : prog / Math.max(1, entry.target);
+    const gold = Math.round(rw.gold * frac) + (earned ? (rw.energy || 0) * 10 : 0);
+    const gems = Math.floor(rw.gems * frac);
+    mailbox891('scan891-weekly-' + entry.key,
+      L('Tugas Tertunda dikonversi', 'Banked task converted'),
+      L('Quest mingguan ', 'Weekly quest ') + entry.key + ' (' + why + '): '
+        + prog + '/' + entry.target
+        + L('. Hadiah masuk mailbox, tidak hangus diam-diam.',
+            '. Reward sent to mailbox, never silently lost.'),
+      gold, gems, earned ? 'voucher-premium' : null, earned ? 1 : 0);
+    entry.converted = true;
+    entry.convertedWhy = why;
+    return true;
+  }
+  function ensureWeekly891(){
+    const t = st891(), w = t.weekly;
+    const now = Date.now();
+    const curMonday = mondayOf891(now);
+    const curWeek = isoWeekKey(new Date(now));
+    if (!w.lastWeek){
+      w.lastMonday = dayKeyOf(curMonday);
+      w.lastWeek = curWeek;
+      for (const id of idsForWeek891(curWeek)){
+        if (w.origin[id] == null) w.origin[id] = rawProgress891(id);
+        createEntry891(curWeek, id, false);
+      }
+      // Klaim minggu berjalan dari sistem lama dihormati.
+      const oldClaimed = (HC.save.weekly && HC.save.weekly.week === curWeek
+        && HC.save.weekly.claimed) || {};
+      for (const e of w.entries)
+        if (e.week === curWeek && oldClaimed[e.id]) e.claimed = true;
+      w.notice = L('Progres mingguan dihitung mulai sekarang (baseline baru), veteran tidak langsung selesai dari statistik lama. Yang belum selesai menumpuk sebagai Tugas Tertunda, bukan hangus.',
+                   'Weekly progress counts from now (new baseline); veterans do not auto-complete from lifetime stats. Unfinished tasks bank instead of vanishing.');
+      persist();
+      return w;
+    }
+    let guard = 0;
+    while (w.lastWeek !== curWeek && guard++ < 60){
+      const nextMonday = parseDay(w.lastMonday) + 7 * DAY;
+      const nextWeek = isoWeekKey(new Date(nextMonday));
+      w.lastMonday = dayKeyOf(nextMonday);
+      w.lastWeek = nextWeek;
+      const isCurrent = nextWeek === curWeek;
+      for (const id of idsForWeek891(nextWeek))
+        createEntry891(nextWeek, id, isCurrent);
+      if (!isCurrent)
+        w.notice = L('Minggu terlewat masuk Tugas Tertunda (maks tumpuk 15), bisa dikerjakan menyusul sampai tanggal kedaluwarsa tiap entri.',
+                     'Missed weeks banked as catch-up tasks (max stack 15), playable until each entry expiry.');
+    }
+    // Kedaluwarsa + batas tumpukan: konversi ke mailbox, tidak hangus.
+    const today = dayKeyOf(now);
+    for (const e of w.entries)
+      if (!e.claimed && !e.converted && e.week !== curWeek && today > e.expires)
+        convertEntry891(e, L('kedaluwarsa', 'expired'));
+    let banked = w.entries.filter(e => e.week !== curWeek
+      && !e.claimed && !e.converted);
+    while (banked.length > 15){
+      convertEntry891(banked[0], L('tumpukan penuh 15', 'stack full at 15'));
+      banked = w.entries.filter(e => e.week !== curWeek
+        && !e.claimed && !e.converted);
+    }
+    // Cermin claimed minggu berjalan untuk pembaca lama.
+    if (!HC.save.weekly || typeof HC.save.weekly !== 'object')
+      HC.save.weekly = { week:curWeek, claimed:{} };
+    HC.save.weekly.week = curWeek;
+    HC.save.weekly.claimed = {};
+    for (const e of w.entries)
+      if (e.week === curWeek && e.claimed) HC.save.weekly.claimed[e.id] = true;
+    return w;
+  }
+  function currentEntry891(id){
+    ensureWeekly891();
+    const curWeek = isoWeekKey(new Date());
+    return st891().weekly.entries.find(e => e.week === curWeek && e.id === id)
+      || null;
+  }
+  function claimEntry891(entry){
+    ensureWeekly891();
+    if (!entry) return { ok:false, reason:'no-quest' };
+    if (entry.claimed) return { ok:false, reason:'claimed' };
+    if (entry.converted) return { ok:false, reason:'converted' };
+    if (entryProgress891(entry) < entry.target)
+      return { ok:false, reason:'not-done',
+        progress:entryProgress891(entry), target:entry.target };
+    const rw = weeklyReward();
+    entry.claimed = true;
+    HC.save.gold += rw.gold;
+    HC.save.gems += rw.gems;
+    HC.save.energy = Math.min(energyCfg().max,
+      (HC.save.energy || 0) + (rw.energy || 0));
+    grantItemV49('voucher-premium', 1);
+    HC.save.stats.goldEarned = (HC.save.stats.goldEarned || 0) + rw.gold;
+    HC.save.stats.maxGoldHeld = Math.max(HC.save.stats.maxGoldHeld || 0, HC.save.gold);
+    HC.save.stats.maxGemsHeld = Math.max(HC.save.stats.maxGemsHeld || 0, HC.save.gems);
+    HC.save.stats.weeklyClaims = (HC.save.stats.weeklyClaims || 0) + 1;
+    addPassPoints891(20, 'weekly');
+    ensureWeekly891();
+    persist();
+    return { ok:true, gold:rw.gold, gems:rw.gems, energy:rw.energy,
+      voucher:'voucher-premium', passPoints:20 };
+  }
+  const _weeklyReset891 = weeklyResetIfNeeded;
+  weeklyResetIfNeeded = function(){ ensureWeekly891(); };
+  weeklyDone = function(d){
+    const e = currentEntry891(d.id);
+    return !!e && entryProgress891(e) >= e.target;
+  };
+  weeklyProgressText = function(d){
+    const e = currentEntry891(d.id);
+    if (!e) return '0/' + weeklyTarget(d.id);
+    return entryProgress891(e) + '/' + e.target;
+  };
+  doWeeklyClaim = function(questId){
+    return claimEntry891(currentEntry891(questId));
+  };
+
+  /* ---------- 4b: Hollow Pass tunggal ---------- */
+  const PASS891_TIERS = 10, PASS891_PER_TIER = 50, PASS891_WEEK_CAP = 100;
+  function passLevel891(){ return Math.min(PASS891_TIERS,
+    Math.floor(st891().pass.points / PASS891_PER_TIER)); }
+  function ensurePass891(){
+    const t = st891(), ps = t.pass;
+    const season = monthKeyOf(Date.now());
+    const week = isoWeekKey(new Date());
+    if (!ps.season){
+      ps.season = season; ps.week = week;
+      // Kompensasi pembeli pass lama yang kosong (pas860 XP 0 / LiveOps).
+      let legacy = false;
+      try { legacy = !!(HC.save.liveops && HC.save.liveops.passPremium); }
+      catch(e){}
+      try {
+        if (typeof s860_state === 'function' && s860_state().pas.premium)
+          legacy = true;
+      } catch(e){}
+      if (legacy && !ps.legacyCompensated){
+        ps.legacyCompensated = true;
+        ps.premium = true;
+        ps.notice = L('Premium pass lama dikompensasi: Premium Hollow Pass musim ini aktif tanpa bayar lagi.',
+                      'Legacy pass premium compensated: this season Hollow Pass Premium is active at no extra cost.');
+      }
+      persist();
+      return ps;
+    }
+    if (ps.season !== season){
+      const lvl = passLevel891();
+      for (let lv = 1; lv <= lvl; lv++){
+        for (const track of ['free', 'prem']){
+          if (track === 'prem' && !ps.premium) continue;
+          const key = ps.season + ':' + lv + ':' + track;
+          if (!ps.claimed[key]
+              && !ps.bankedTiers.some(b => b.key === key))
+            ps.bankedTiers.push({ key, season:ps.season, level:lv, track,
+              premium:!!ps.premium,
+              expires:new Date(Date.UTC(
+                parseInt(season.slice(0, 4), 10),
+                parseInt(season.slice(5, 7), 10) + 1, 0))
+                .toISOString().slice(0, 10) });
+        }
+      }
+      ps.season = season;
+      ps.points = 0;
+      ps.claimed = {};
+      ps.premium = false;
+      ps.week = week;
+      ps.weekEarned = 0;
+      ps.notice = L('Musim Hollow Pass baru. Tier tercapai yang belum diklaim masuk Banked Tier (termasuk snapshot premium musim lalu), tidak hangus.',
+                    'New Hollow Pass season. Reached unclaimed tiers banked (with last season premium snapshot), never lost.');
+      // Lepas poin tertunda ke musim baru sampai cap minggu ini.
+      const release = Math.min(ps.pendingPoints, PASS891_WEEK_CAP);
+      ps.pendingPoints -= release;
+      ps.points += release;
+      ps.weekEarned = release;
+      persist();
+      return ps;
+    }
+    if (ps.week !== week){
+      ps.week = week;
+      ps.weekEarned = 0;
+      const release = Math.min(ps.pendingPoints, PASS891_WEEK_CAP);
+      ps.pendingPoints -= release;
+      ps.points += release;
+      ps.weekEarned = release;
+      if (release) ps.notice = L('Poin Pass tertunda dilepas minggu ini: +',
+        'Banked Pass points released this week: +') + release;
+      persist();
+    }
+    return ps;
+  }
+  function addPassPoints891(n, source){
+    const ps = ensurePass891();
+    const room = Math.max(0, PASS891_WEEK_CAP - ps.weekEarned);
+    const added = Math.min(n, room);
+    ps.points += added;
+    ps.weekEarned += added;
+    ps.pendingPoints += (n - added);
+    persist();
+    return { added, pending:ps.pendingPoints, points:ps.points,
+      level:passLevel891(), source:source || '' };
+  }
+  function passReward891(level, track){
+    if (track === 'prem')
+      return { gold:level * 300, gems:5 + level * 2,
+        item:level % 3 === 0 ? 'voucher-premium' : 'voucher-normal',
+        qty:1 };
+    return { gold:level * 200, gems:0,
+      item:level % 4 === 0 ? 'voucher-normal' : null, qty:1 };
+  }
+  function grantPassReward891(rw){
+    HC.save.gold += rw.gold || 0;
+    HC.save.gems += rw.gems || 0;
+    if (rw.item) grantItemV49(rw.item, rw.qty || 1);
+  }
+  function claimPassTier891(level, track){
+    const ps = ensurePass891();
+    if (level < 1 || level > PASS891_TIERS)
+      return { ok:false, reason:'level' };
+    if (passLevel891() < level) return { ok:false, reason:'locked' };
+    if (track === 'prem' && !ps.premium)
+      return { ok:false, reason:'premium' };
+    const key = ps.season + ':' + level + ':' + track;
+    if (ps.claimed[key]) return { ok:false, reason:'claimed' };
+    ps.claimed[key] = true;
+    const rw = passReward891(level, track);
+    grantPassReward891(rw);
+    persist();
+    return { ok:true, reward:rw };
+  }
+  function claimBankedTier891(key){
+    const ps = ensurePass891();
+    const b = ps.bankedTiers.find(x => x.key === key);
+    if (!b) return { ok:false, reason:'no-tier' };
+    if (b.claimed) return { ok:false, reason:'claimed' };
+    if (b.track === 'prem' && !b.premium)
+      return { ok:false, reason:'premium' };
+    b.claimed = true;
+    const rw = passReward891(b.level, b.track);
+    grantPassReward891(rw);
+    persist();
+    return { ok:true, reward:rw };
+  }
+  function buyPassPremium891(){
+    const ps = ensurePass891();
+    if (ps.premium) return { ok:false, reason:'owned' };
+    if ((HC.save.gems || 0) < 300)
+      return { ok:false, reason:'gems', gems:HC.save.gems || 0 };
+    HC.save.gems -= 300;
+    ps.premium = true;
+    persist();
+    return { ok:true, gems:HC.save.gems };
+  }
+  if (typeof crownClaimableCount === 'function'){
+    const _claimable891 = crownClaimableCount;
+    crownClaimableCount = function(){
+      let n = 0;
+      try { n = _claimable891(); } catch(e){}
+      try {
+        ensureWeekly891(); ensurePass891();
+        const curWeek = isoWeekKey(new Date());
+        for (const e of st891().weekly.entries)
+          if (e.week !== curWeek && !e.claimed && !e.converted
+              && entryProgress891(e) >= e.target) n++;
+        const ps = st891().pass, lvl = passLevel891();
+        for (let lv = 1; lv <= lvl; lv++){
+          if (!ps.claimed[ps.season + ':' + lv + ':free']) n++;
+          if (ps.premium && !ps.claimed[ps.season + ':' + lv + ':prem']) n++;
+        }
+        for (const b of ps.bankedTiers) if (!b.claimed) n++;
+      } catch(e){}
+      return n;
+    };
+  }
+
+  /* ---------- 1: Ujian Banyak Regu ---------- */
+  const TRIAL891 = [
+    { id:'TRIAL891-1', base:'1-5', enemies:['scout', 'ember', 'ember'],
+      roundLimit:6, name_en:'Shattered Crown Trial I',
+      name_id:'Ujian Mahkota Retak I' },
+    { id:'TRIAL891-2', base:'1-10', enemies:['warden', 'goblin', 'goblin'],
+      roundLimit:7, name_en:'Shattered Crown Trial II',
+      name_id:'Ujian Mahkota Retak II' },
+    { id:'TRIAL891-3', base:'1-15', enemies:['warden', 'thornarcher', 'cursed'],
+      roundLimit:8, name_en:'Shattered Crown Trial III',
+      name_id:'Ujian Mahkota Retak III' },
+  ];
+  const TRIAL891_REWARDS = [
+    { stars:3, gold:2000, gems:20, item:'voucher-normal' },
+    { stars:6, gold:4000, gems:40, item:'voucher-normal' },
+    { stars:9, gold:8000, gems:80, item:'voucher-premium' },
+  ];
+  function ensureTrial891(){
+    const t = st891(), month = monthKeyOf(Date.now());
+    if (t.trial.month !== month){
+      t.trial.month = month;
+      t.trial.best = {};
+      t.trial.claimed = {};
+      t.trial.pending = null;
+      persist();
+    }
+    return t.trial;
+  }
+  function trialTotalStars891(){
+    const tr = ensureTrial891();
+    return TRIAL891.reduce((a, s) => a + (tr.best[s.id] || 0), 0);
+  }
+  function trialAutoFill891(){
+    const tr = ensureTrial891();
+    const owned = Object.keys(HC.save.owned || {})
+      .filter(id => heroDef(id))
+      .sort((a, b) => heroCP(b) - heroCP(a)).slice(0, 12);
+    tr.teams = [[], [], []];
+    owned.forEach((id, i) => {
+      const round = Math.floor(i / 3);
+      const idx = round % 2 === 0 ? i % 3 : 2 - (i % 3);
+      if (tr.teams[idx].length < 4) tr.teams[idx].push(id);
+    });
+    persist();
+    return tr.teams.map(a => a.slice());
+  }
+  function trialValidate891(stageIdx){
+    const tr = ensureTrial891();
+    const team = tr.teams[stageIdx] || [];
+    const ownedCount = Object.keys(HC.save.owned || {}).length;
+    if (ownedCount < 9)
+      return { ok:false, reason:'roster', owned:ownedCount,
+        msg:L('Butuh minimal 9 hero dimiliki untuk 3 regu berbeda (punya ',
+              'Need at least 9 owned heroes for 3 distinct squads (have ')
+          + ownedCount + ').' };
+    if (team.length < 3 || team.length > 5)
+      return { ok:false, reason:'size', team:team.slice(),
+        msg:L('Regu harus 3-5 hero.', 'Squad must have 3-5 heroes.') };
+    const seen = new Set();
+    for (let i = 0; i < 3; i++)
+      for (const id of tr.teams[i]){
+        if (seen.has(id))
+          return { ok:false, reason:'duplicate', hero:id,
+            msg:heroName(id) + L(' sudah dipakai regu lain — hero tidak boleh dipakai ulang antar-stage.',
+              ' is already used by another squad — heroes cannot repeat across stages.') };
+        seen.add(id);
+        if (!HC.save.owned[id])
+          return { ok:false, reason:'not-owned', hero:id,
+            msg:heroName(id) + L(' belum dimiliki.', ' is not owned.') };
+      }
+    return { ok:true, team:team.slice() };
+  }
+  function startTrial891(scene, stageIdx){
+    const v = trialValidate891(stageIdx);
+    if (!v.ok){ uiToast(scene, v.msg); return v; }
+    const def = TRIAL891[stageIdx], tr = ensureTrial891();
+    tr.pending = { stageIdx, stageId:def.id, team:v.team.slice(),
+      startedAt:Date.now() };
+    persist();
+    scene.scene.start('Battle', { partyOverride:v.team.slice(),
+      returnTab891:'trial',
+      crownStage:{ id:def.id, enemies:def.enemies.slice(), miniboss:true,
+        gold_reward:0, gems_reward:0, xp_reward:0, drop_tier:'early',
+        crownTitle:ID() ? def.name_id : def.name_en } });
+    return { ok:true, team:v.team.slice() };
+  }
+  function claimTrialReward891(stars){
+    const tr = ensureTrial891();
+    const rw = TRIAL891_REWARDS.find(r => r.stars === stars);
+    if (!rw) return { ok:false, reason:'reward' };
+    if (trialTotalStars891() < stars)
+      return { ok:false, reason:'locked', total:trialTotalStars891() };
+    if (tr.claimed[stars]) return { ok:false, reason:'claimed' };
+    tr.claimed[stars] = true;
+    HC.save.gold += rw.gold;
+    HC.save.gems += rw.gems;
+    grantItemV49(rw.item, 1);
+    persist();
+    return { ok:true, reward:rw };
+  }
+
+  /* ---------- 2: Penjaga Gerbang guild ---------- */
+  function ensureGuild891(){
+    const t = st891(), g = guildEnsure();
+    const week = (g.boss && g.boss.week) || isoWeekKey(new Date());
+    if (t.guild.week !== week){
+      t.guild.week = week;
+      t.guild.gate = { armor:false, ult:false };
+      t.guild.attempts = { day:dayKeyOf(Date.now()), count:0 };
+      t.guild.pending = null;
+      persist();
+    }
+    const today = dayKeyOf(Date.now());
+    if (t.guild.attempts.day !== today)
+      t.guild.attempts = { day:today, count:0 };
+    return t.guild;
+  }
+  function guildBoss891(){
+    const g = guildEnsure();
+    if (!g.boss || g.boss.week !== isoWeekKey(new Date())){
+      const hp = 120000 + (g.lvl || 1) * 30000;
+      g.boss = { week:isoWeekKey(new Date()), hp, maxHp:hp,
+        myDamage:0, claimed:false };
+      persist();
+    }
+    ensureGuild891();
+    return g.boss;
+  }
+  function startGate891(scene, which){
+    const gu = ensureGuild891();
+    if (gu.gate[which]){
+      uiToast(scene, L('Penjaga itu sudah tumbang minggu ini.',
+                       'That gatekeeper already fell this week.'));
+      return { ok:false, reason:'done' };
+    }
+    const armor = which === 'armor';
+    gu.pending = { kind:'gate', which, startedAt:Date.now() };
+    persist();
+    scene.scene.start('Battle', { returnTab891:'guild',
+      crownStage:{ id:'GATE891-' + which.toUpperCase(),
+        enemies:armor ? ['warden', 'scout'] : ['cursed', 'ember'],
+        miniboss:true, gold_reward:0, gems_reward:0, xp_reward:0,
+        drop_tier:'early',
+        crownTitle:armor ? L('Penjaga Gerbang Armor', 'Armor Gatekeeper')
+                         : L('Penjaga Gerbang Ultimate', 'Ultimate Gatekeeper') } });
+    return { ok:true };
+  }
+  function startGuildBoss891(scene){
+    const boss = guildBoss891(), gu = ensureGuild891();
+    if (boss.hp <= 0){
+      uiToast(scene, L('Boss sudah tumbang — ambil jarahan di tab Event guild.',
+                       'Boss already down — claim loot in the guild Event tab.'));
+      return { ok:false, reason:'dead' };
+    }
+    if (gu.attempts.count >= 3){
+      uiToast(scene, L('Percobaan boss hari ini habis (3/3). Besok lagi.',
+                       'Boss attempts today exhausted (3/3). Come back tomorrow.'));
+      return { ok:false, reason:'attempts' };
+    }
+    gu.attempts.count++;
+    gu.pending = { kind:'boss', startedAt:Date.now(),
+      gate:{ armor:!!gu.gate.armor, ult:!!gu.gate.ult } };
+    persist();
+    scene.scene.start('Battle', { returnTab891:'guild',
+      crownStage:{ id:'GUILDBOSS891',
+        enemies:['thornking', 'warden', 'ember'], boss:true,
+        gold_reward:0, gems_reward:0, xp_reward:0, drop_tier:'early',
+        crownTitle:L('Boss Guild Mingguan', 'Weekly Guild Boss') } });
+    return { ok:true, attemptsLeft:3 - gu.attempts.count };
+  }
+  function creditGuildDamage891(scene, fled){
+    const gu = ensureGuild891(), boss = guildBoss891();
+    const initial = scene && scene._scan891EnemyHp0;
+    const remaining = scene && scene.enemies
+      ? scene.enemies.reduce((a, e) => a + Math.max(0, e.hp || 0), 0) : 0;
+    let credit = 0;
+    if (typeof initial === 'number' && initial > 0)
+      credit = Math.max(0, Math.round(initial - remaining));
+    credit = Math.min(credit, Math.max(0, boss.hp));
+    boss.hp = Math.max(0, boss.hp - credit);
+    boss.myDamage = (boss.myDamage || 0) + credit;
+    let npc = 0;
+    if (boss.hp > 0){
+      npc = Math.min(boss.hp, Math.round(boss.maxHp * 0.02));
+      boss.hp -= npc;
+    }
+    gu.lastDamage = { credit, npc, fled:!!fled, at:Date.now(),
+      bossHp:boss.hp, myDamage:boss.myDamage };
+    persist();
+    return gu.lastDamage;
+  }
+
+  /* ---------- 3: Liga Arena berbatas tier gear ---------- */
+  const LEAGUE891 = [
+    { id:'bronze', name_en:'Bronze', name_id:'Perunggu', budget:120 },
+    { id:'silver', name_en:'Silver', name_id:'Perak', budget:220 },
+    { id:'gold', name_en:'Gold', name_id:'Emas', budget:340 },
+    { id:'platinum', name_en:'Platinum', name_id:'Platinum', budget:500 },
+    { id:'diamond', name_en:'Diamond', name_id:'Berlian', budget:700 },
+    { id:'master', name_en:'Master', name_id:'Master', budget:950 },
+    { id:'crown', name_en:'Crown', name_id:'Mahkota', budget:999999 },
+  ];
+  function leagueTierName891(i){
+    const d = LEAGUE891[clamp(i || 0, 0, LEAGUE891.length - 1)];
+    return ID() ? d.name_id : d.name_en;
+  }
+  function leagueTitle891(){
+    const lg = st891().league;
+    if (!lg.placement.done && lg.bestTier === 0 && !lg.history.length)
+      return '';
+    return leagueTierName891(lg.bestTier)
+      + L(' Liga Gear', ' Gear League');
+  }
+  function ensureLeague891(){
+    const t = st891(), lg = t.league;
+    const season = monthKeyOf(Date.now());
+    if (!lg.season){ lg.season = season; persist(); return lg; }
+    if (lg.season !== season){
+      const played = lg.placement.played > 0 || lg.wins + lg.losses > 0;
+      if (played){
+        const gems = 20 + lg.tier * 15, gold = 2000 + lg.tier * 1500;
+        mailbox891('scan891-league-' + lg.season,
+          L('Hadiah musim Liga Gear', 'Gear League season reward'),
+          leagueTierName891(lg.tier) + ' · ' + lg.wins + 'W/' + lg.losses
+            + 'L · ' + L('token dan gelar tetap permanen.',
+                         'tokens and title stay permanent.'),
+          gold, gems, lg.tier >= 4 ? 'voucher-premium' : 'voucher-normal', 1);
+        lg.history.push({ season:lg.season, tier:lg.tier,
+          wins:lg.wins, losses:lg.losses });
+        lg.tier = Math.max(0, lg.tier - 2);
+      }
+      lg.season = season;
+      lg.lp = 50;
+      lg.wins = 0; lg.losses = 0;
+      lg.pending = null;
+      lg.placement = { played:0, wins:0, done:true };
+      persist();
+    }
+    if (lg.pending && lg.pending.startedAt
+        && Date.now() - lg.pending.startedAt > 30 * 60 * 1000
+        && !window.__hc891ResolvingLeague){
+      window.__hc891ResolvingLeague = true;
+      try { resolveLeague891(false,
+        L('pending kedaluwarsa', 'pending expired')); }
+      finally { window.__hc891ResolvingLeague = false; }
+    }
+    return lg;
+  }
+  function gearDelta891(heroId){
+    const full = reforgeStats(heroId);
+    const savedEq = HC.save.equipped[heroId];
+    let bare;
+    try {
+      HC.save.equipped[heroId] = {};
+      bare = reforgeStats(heroId);
+    } finally {
+      if (savedEq === undefined) delete HC.save.equipped[heroId];
+      else HC.save.equipped[heroId] = savedEq;
+    }
+    const delta = {};
+    for (const k of ['hp', 'atk', 'def', 'spd', 'mp', 'crit'])
+      delta[k] = (full[k] || 0) - (bare[k] || 0);
+    const score = Math.max(0,
+      (delta.hp / BAL846.hp) + (delta.atk / BAL846.atkDef) * 6
+      + (delta.def / BAL846.atkDef) * 6 + delta.spd * 4 + delta.mp
+      + delta.crit * 100);
+    return { full, bare, delta, score:Math.round(score) };
+  }
+  function cappedStats891(heroId, tierIdx){
+    const budget = LEAGUE891[clamp(tierIdx || 0, 0,
+      LEAGUE891.length - 1)].budget;
+    const g = gearDelta891(heroId);
+    const scale = g.score > 0 ? Math.min(1, budget / g.score) : 1;
+    const capped = { ...g.full };
+    for (const k of ['hp', 'atk', 'def', 'spd', 'mp'])
+      capped[k] = Math.round(g.bare[k] + g.delta[k] * scale);
+    capped.crit = (g.bare.crit || 0) + g.delta.crit * scale;
+    capped.hp = Math.min(BAL846.hpCap, capped.hp);
+    return { full:g.full, bare:g.bare, capped, score:g.score,
+      budget, scale };
+  }
+  function cpFromStats891(heroId, st){
+    const cfg = (HC.tuning && HC.tuning.combat_power) || {};
+    const w = cfg.weights || { hp:1, atk:6, def:6, spd:4, mp:1 };
+    const util = (cfg.utility_by_class || {})
+      [(heroDef(heroId) || {}).class] || 1;
+    return Math.max(0, Math.round((((st.hp || 0) / BAL846.hp) * (w.hp || 0)
+      + ((st.atk || 0) / BAL846.atkDef) * (w.atk || 0)
+      + ((st.def || 0) / BAL846.atkDef) * (w.def || 0)
+      + (st.spd || 0) * (w.spd || 0) + (st.mp || 0) * (w.mp || 0))
+      * (Number.isFinite(util) ? util : 1)) * 18);
+  }
+  function leaguePreview891(){
+    const lg = ensureLeague891();
+    const team = arenaEnsure().attack.filter(id => HC.save.owned[id]);
+    const rows = team.map(id => {
+      const c = cappedStats891(id, lg.tier);
+      return { id, name:heroName(id), score:c.score, budget:c.budget,
+        scale:c.scale, full:c.full, capped:c.capped,
+        fullCp:cpFromStats891(id, c.full),
+        cappedCp:cpFromStats891(id, c.capped) };
+    });
+    return { team, rows,
+      fullCp:rows.reduce((a, r) => a + r.fullCp, 0),
+      cappedCp:rows.reduce((a, r) => a + r.cappedCp, 0) };
+  }
+  function startLeague891(scene){
+    const lg = ensureLeague891();
+    if (lg.pending){
+      resolveLeague891(false, L('match sebelumnya ditinggal',
+                                'previous match abandoned'));
+    }
+    const prev = leaguePreview891();
+    if (!prev.team.length){
+      uiToast(scene, L('Lineup serang arena kosong.',
+                       'Arena attack lineup is empty.'));
+      return { ok:false, reason:'team' };
+    }
+    const matchNo = lg.placement.played + lg.wins + lg.losses;
+    const rnd = arenaSeeded(parseInt(lg.season.replace('-', ''), 10) * 131
+      + matchNo * 17 + lg.tier * 7);
+    const power = lg.placement.done ? 0.45 + lg.tier * 0.09
+      : 0.35 + lg.placement.played * 0.1;
+    const lineup = arenaBotLineup(rnd, clamp(power, 0, 1));
+    const ratio = lg.placement.done ? 0.9 + lg.tier * 0.05
+      : 0.85 + lg.placement.played * 0.05;
+    const opp = { name:ARENA_BOT_NAMES[
+        Math.floor(rnd() * ARENA_BOT_NAMES.length)],
+      level:Math.max(1, Math.round(partyAvgLevel())),
+      cp:Math.round(prev.cappedCp * ratio),
+      rating:arenaEnsure().rating, lineup };
+    lg.pending = { startedAt:Date.now(), tier:lg.tier,
+      placement:!lg.placement.done, team:prev.team.slice(),
+      cappedCp:prev.cappedCp, fullCp:prev.fullCp, oppName:opp.name };
+    persist();
+    scene.scene.start('Battle', { arena:opp,
+      partyOverride:prev.team.slice(), returnTab891:'arena',
+      scan891League:{ tier:lg.tier } });
+    return { ok:true, opp, preview:prev };
+  }
+  function resolveLeague891(win, why){
+    const lg = ensureLeague891();
+    if (!lg.pending) return null;
+    const pending = lg.pending;
+    lg.pending = null;
+    let tokens = win ? 30 : 10, lpDelta = 0, promoted = false,
+      demoted = false, placementDone = false;
+    if (!lg.placement.done){
+      lg.placement.played++;
+      if (win) lg.placement.wins++;
+      tokens = win ? 40 : 20;
+      if (lg.placement.played >= 5){
+        lg.placement.done = true;
+        placementDone = true;
+        lg.tier = [0, 0, 1, 2, 3, 4][clamp(lg.placement.wins, 0, 5)];
+        lg.lp = 50;
+      }
+    } else {
+      lpDelta = win ? 20 : -15;
+      lg.lp += lpDelta;
+      if (lg.lp >= 100 && lg.tier < LEAGUE891.length - 1){
+        lg.tier++; lg.lp = 20; promoted = true; tokens += 100;
+      } else if (lg.lp < 0 && lg.tier > 0){
+        lg.tier--; lg.lp = 80; demoted = true;
+      }
+      lg.lp = clamp(lg.lp, 0, 100);
+    }
+    if (win){ lg.wins++; addPassPoints891(15, 'league'); }
+    else lg.losses++;
+    lg.tokens += tokens;
+    lg.bestTier = Math.max(lg.bestTier, lg.tier);
+    lg.lastResult = { win:!!win, why:why || '', tokens, lpDelta,
+      promoted, demoted, placementDone, tier:lg.tier, lp:lg.lp,
+      at:Date.now() };
+    persist();
+    return lg.lastResult;
+  }
+  function leagueShop891(kind){
+    const lg = ensureLeague891();
+    const offers = { normal:{ cost:100, item:'voucher-normal', qty:1 },
+      premium:{ cost:250, item:'voucher-premium', qty:1 },
+      gold:{ cost:150, gold:5000 } };
+    const offer = offers[kind];
+    if (!offer) return { ok:false, reason:'offer' };
+    if (lg.tokens < offer.cost)
+      return { ok:false, reason:'tokens', tokens:lg.tokens, cost:offer.cost };
+    lg.tokens -= offer.cost;
+    if (offer.item) grantItemV49(offer.item, offer.qty);
+    if (offer.gold) HC.save.gold += offer.gold;
+    persist();
+    return { ok:true, tokens:lg.tokens, offer };
+  }
+
+  /* ---------- panel musiman ---------- */
+  const ICON891 = { trial:'crown-mode-ujian863', guild:'crown-mode-gate',
+    arena:'crown-mode-arena864', pass:'crown-seal-key',
+    skin:'crown-mode-wardrobe' };
+  function open891(scene, startTab, opts){
+    ensureWeekly891(); ensurePass891(); ensureTrial891();
+    ensureGuild891(); ensureLeague891();
+    const o = opts || {};
+    const land = LAND(scene), W = SW(scene), H = SH(scene);
+    const pw = land ? Math.min(880, W - 70) : W - 24;
+    const ph = land ? Math.min(524, H - 16) : H - 90;
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    const root = scene.add.container(0, 0).setDepth(95)
+      .setName('scan891-root');
+    const _guildInput891 = document.getElementById('guild-name-input');
+    const _guildInputDisplay891 = _guildInput891
+      ? _guildInput891.style.display : null;
+    if (_guildInput891) _guildInput891.style.display = 'none';
+    const dim = scene.add.rectangle(0, 0, W, H, 0x05030c, 0.72)
+      .setOrigin(0, 0).setInteractive();
+    root.add(dim);
+    const panel = uiPanel(scene, px, py, pw, ph, 0x14101f, 0.97);
+    panel.setName('scan891-panel'); root.add(panel);
+    let tab = startTab || 'trial';
+    const body = scene.add.container(0, 0); root.add(body);
+    const close891 = () => {
+      if (_guildInput891)
+        _guildInput891.style.display = _guildInputDisplay891 || '';
+      root.destroy();
+      if (o.closeToHub) scene.scene.start('Hub');
+    };
+    const renderChrome = () => {
+      const t = st891(), left = t.access.leftHand;
+      const old = root.getByName('scan891-chrome');
+      if (old) old.destroy();
+      const chrome = scene.add.container(0, 0).setName('scan891-chrome');
+      root.add(chrome);
+      chrome.add(scene.add.text(left ? px + pw - 22 : px + 22, py + 12,
+        L('MAHKOTA MUSIMAN', 'SEASONAL CROWN'),
+        { fontFamily:FONT_DISPLAY, fontSize:'21px', fontStyle:'bold',
+          color:'#f0d9a0' }).setOrigin(left ? 1 : 0, 0)
+        .setName('scan891-title'));
+      const close = uiButton(scene,
+        left ? px + 30 : px + pw - 30, py + 26, 40, 34, '✕',
+        close891, { fontSize:15 });
+      close.setName('scan891-close'); chrome.add(close);
+      const prompt = scene.add.text(left ? px + pw - 22 : px + 22, py + 40,
+        L('Tutup: tombol ✕ atau tombol ', 'Close: ✕ button or ')
+          + t.access.closeKey + L(' · semua aksi ketuk, tanpa tahan',
+                                  ' key · all actions are taps, no holding'),
+        { fontFamily:FONT_BODY, fontSize:'11.5px', color:'#b8add8' })
+        .setOrigin(left ? 1 : 0, 0).setName('scan891-close-prompt');
+      chrome.add(prompt);
+      const handBtn = uiButton(scene,
+        left ? px + 92 : px + pw - 92, py + 48, 150, 30,
+        left ? L('Tangan Kiri: ON', 'Left Hand: ON')
+             : L('Tangan Kiri: OFF', 'Left Hand: OFF'),
+        () => { t.access.leftHand = !t.access.leftHand; persist();
+          renderChrome(); render(); }, { fontSize:11.5 });
+      handBtn.setName('scan891-left-hand'); chrome.add(handBtn);
+      const keyBtn = uiButton(scene,
+        left ? px + 252 : px + pw - 252, py + 48, 150, 30,
+        L('Tombol Tutup: ', 'Close Key: ') + t.access.closeKey,
+        () => {
+          const keys = ['Escape', 'q', 'f'];
+          t.access.closeKey = keys[(keys.indexOf(t.access.closeKey) + 1) % 3];
+          persist(); renderChrome();
+        }, { fontSize:11.5 });
+      keyBtn.setName('scan891-close-key'); chrome.add(keyBtn);
+      const tabs = [
+        ['trial', L('Ujian Regu', 'Squad Trial')],
+        ['guild', L('Penjaga Guild', 'Guild Gate')],
+        ['arena', L('Liga Gear', 'Gear League')],
+        ['pass', L('Banked + Pass', 'Banked + Pass')],
+        ['skin', L('Skin Gratis', 'Free Skin')],
+      ];
+      const ordered = left ? tabs.slice().reverse() : tabs;
+      const tabW = (pw - 44) / tabs.length;
+      ordered.forEach(([id, label], i) => {
+        const b = uiButton(scene, px + 22 + tabW * i + tabW / 2, py + 82,
+          tabW - 10, 36, label, () => { tab = id; render(); },
+          { fontSize:12.5, fill:tab === id ? 0x2a2f3a : 0x12151c });
+        b.setName('scan891-tab-' + id); chrome.add(b);
+      });
+      root.bringToTop(chrome);
+      root.bringToTop(body);
+    };
+    function row(y, icon, titleTxt, desc, btnLabel, onBtn, disabled, btnName){
+      const left = st891().access.leftHand;
+      const btnW = btnLabel ? (land ? 154 : 108) : 0;
+      const iconX = left ? px + 22 + btnW + 36 : px + 58;
+      const textX = left ? px + 22 + btnW + 78 : px + 96;
+      const textW = Math.max(150, pw - 96 - btnW - 34);
+      const tt = scene.add.text(textX, y + 7, titleTxt,
+        { fontFamily:FONT_BODY, fontSize:'14px', fontStyle:'bold',
+          color:'#f0d9a0', wordWrap:{ width:textW } })
+        .setName('scan891-row-title');
+      const dd = scene.add.text(textX, y + 29, desc,
+        { fontFamily:FONT_BODY, fontSize:'12px', color:'#d8d0f0',
+          lineSpacing:2, wordWrap:{ width:textW } })
+        .setName('scan891-row-desc');
+      const rh = Math.max(68, dd.y + dd.height - y + 12,
+        tt.y + tt.height - y + 34);
+      const bg = scene.add.graphics();
+      bg.fillStyle(0x1d1830, 0.92); bg.lineStyle(1, 0x8a6d3b, 0.55);
+      bg.fillRoundedRect(px + 22, y, pw - 44, rh, 10);
+      bg.strokeRoundedRect(px + 22, y, pw - 44, rh, 10);
+      body.add(bg); body.add([tt, dd]);
+      if (icon){
+        const addIcon = () => {
+          if (!body.active || !scene.textures.exists(icon)) return;
+          const im = scene.add.image(iconX, y + rh / 2, icon)
+            .setName('scan891-row-icon');
+          im.setScale(54 / Math.max(im.width, im.height)); body.add(im);
+        };
+        if (scene.textures.exists(icon)) addIcon();
+        else queueIcon860(scene, icon, addIcon);
+      }
+      if (btnLabel){
+        const b = uiButton(scene,
+          left ? px + 22 + btnW / 2 : px + pw - 22 - btnW / 2,
+          y + rh / 2, btnW, 42, btnLabel, onBtn,
+          { fontSize:12.5, disabled:!!disabled });
+        b.setName(btnName || 'scan891-row-btn'); body.add(b);
+      }
+      return rh + 6;
+    }
+    function picker891(stageIdx){
+      const tr = ensureTrial891();
+      const c = scene.add.container(0, 0).setDepth(140)
+        .setName('scan891-picker');
+      root.add(c);
+      const dim2 = scene.add.rectangle(0, 0, W, H, 0x000000, 0.72)
+        .setOrigin(0, 0).setInteractive();
+      const mw = Math.min(W - 40, 640), mh = Math.min(H - 40, 470);
+      const mx = (W - mw) / 2, my = (H - mh) / 2;
+      c.add([dim2, uiPanel(scene, mx, my, mw, mh, 0x14101f, 0.98)]);
+      c.add(scene.add.text(mx + 22, my + 14,
+        L('Pilih hero Regu ', 'Pick heroes for Squad ') + (stageIdx + 1)
+          + ' · ' + tr.teams[stageIdx].length + '/5',
+        { fontFamily:FONT_DISPLAY, fontSize:'19px', fontStyle:'bold',
+          color:'#f0d9a0' }).setName('scan891-picker-title'));
+      const owned = Object.keys(HC.save.owned || {})
+        .filter(id => heroDef(id))
+        .sort((a, b) => heroCP(b) - heroCP(a));
+      const scroll = makeVScroll(scene, mx + 14, my + 54, mw - 28,
+        mh - 118, owned.length * 50 + 8, 'scan891-picker-scroll');
+      c.add(scroll.c);
+      owned.forEach((id, i) => {
+        const inTeam = tr.teams[stageIdx].includes(id);
+        const otherIdx = tr.teams.findIndex((a, j) =>
+          j !== stageIdx && a.includes(id));
+        const label = (inTeam ? '✓ ' : '') + heroName(id) + ' · '
+          + heroDef(id).rarity + ' · CP ' + fmt(heroCP(id))
+          + (otherIdx >= 0
+            ? L(' · dipakai Regu ', ' · used by Squad ') + (otherIdx + 1)
+            : '');
+        const b = uiButton(scene, (mw - 28) / 2, i * 50 + 25,
+          mw - 64, 42, label, () => {
+            if (scene._vscrollMoved > HC_TAP_MAX_MOVE) return;
+            if (otherIdx >= 0){
+              uiToast(scene, heroName(id)
+                + L(' sudah dipakai regu lain.', ' is used by another squad.'));
+              return;
+            }
+            if (inTeam)
+              tr.teams[stageIdx] = tr.teams[stageIdx].filter(x => x !== id);
+            else if (tr.teams[stageIdx].length >= 5){
+              uiToast(scene, L('Regu penuh 5 hero.', 'Squad is full at 5 heroes.'));
+              return;
+            } else tr.teams[stageIdx].push(id);
+            persist(); c.destroy(); render();
+          }, { fontSize:12.5, disabled:otherIdx >= 0,
+            fill:inTeam ? 0x2a2f3a : 0x12151c });
+        b.setName('scan891-picker-' + id);
+        scroll.c.add(b);
+      });
+      const done = uiButton(scene, mx + mw / 2, my + mh - 32, 180, 42,
+        L('Selesai', 'Done'), () => { c.destroy(); render(); },
+        { fontSize:14 });
+      done.setName('scan891-picker-done'); c.add(done);
+    }
+    function render(){
+      body.removeAll(true); body.y = 0;
+      let y = py + 108;
+      if (tab === 'trial'){
+        const tr = ensureTrial891();
+        const ownedCount = Object.keys(HC.save.owned || {}).length;
+        y += row(y, ICON891.trial,
+          L('Ujian Mahkota Retak — ', 'Shattered Crown Trial — ')
+            + trialTotalStars891() + '/9 '
+            + L('bintang', 'stars'),
+          L('3 stage, tiap stage regu berbeda, hero tidak boleh dipakai ulang. Tanpa energy, retry bebas, bintang terbaik tercatat. Bintang: clear + ronde <= batas + tidak ada hero tumbang di akhir. Roster dimiliki ',
+            '3 stages, a different squad each, no hero repeats. No energy, free retries, best stars kept. Stars: clear + rounds within limit + no hero down at the end. Owned roster ')
+            + ownedCount + L(' (butuh minimal 9). Hadiah awal 3 bintang terjangkau.',
+              ' (need at least 9). The 3-star reward is reachable early.'),
+          L('Isi Otomatis', 'Auto-fill'),
+          () => { trialAutoFill891(); render(); }, false,
+          'scan891-trial-autofill');
+        TRIAL891.forEach((def, i) => {
+          const team = tr.teams[i];
+          const v = trialValidate891(i);
+          y += row(y, ICON891.trial,
+            (ID() ? def.name_id : def.name_en) + ' · '
+              + (tr.best[def.id] || 0) + '/3 '
+              + L('bintang', 'stars'),
+            L('Regu: ', 'Squad: ')
+              + (team.map(heroName).join(', ') || L('belum dipilih', 'not picked'))
+              + L(' · batas ', ' · limit ') + def.roundLimit
+              + L(' ronde · tanpa energy · ', ' rounds · no energy · ')
+              + (v.ok ? L('siap masuk', 'ready') : v.msg),
+            L('Pilih Hero', 'Pick Heroes'),
+            () => picker891(i), false, 'scan891-trial-pick-' + i);
+          y += row(y, ICON891.trial,
+            L('Masuk Stage ', 'Enter Stage ') + (i + 1),
+            L('Formasi permanen tidak berubah. Kalah/kabur tidak menghapus bintang terbaik.',
+              'Permanent formation is untouched. Losing/fleeing never erases best stars.'),
+            L('Mulai Tanpa Energy', 'Start, No Energy'),
+            () => { const r = startTrial891(scene, i);
+              if (!r.ok) render(); }, !v.ok, 'scan891-trial-start-' + i);
+        });
+        for (const rw of TRIAL891_REWARDS){
+          const claimed = !!tr.claimed[rw.stars];
+          y += row(y, ICON891.trial,
+            L('Hadiah ', 'Reward ') + rw.stars + ' '
+              + L('bintang', 'stars'),
+            '+' + fmt(rw.gold) + ' gold · +' + rw.gems + ' Diamond · '
+              + rw.item + ' x1',
+            claimed ? L('Diklaim', 'Claimed') : L('Klaim', 'Claim'),
+            () => { const r = claimTrialReward891(rw.stars);
+              uiToast(scene, r.ok ? L('Hadiah ujian diklaim.', 'Trial reward claimed.')
+                : L('Bintang belum cukup / sudah diklaim.', 'Not enough stars / already claimed.'));
+              render(); },
+            claimed || trialTotalStars891() < rw.stars,
+            'scan891-trial-claim-' + rw.stars);
+        }
+      } else if (tab === 'guild'){
+        const boss = guildBoss891(), gu = ensureGuild891();
+        y += row(y, ICON891.guild,
+          L('Boss Guild Mingguan — HP ', 'Weekly Guild Boss — HP ')
+            + fmt(Math.max(0, boss.hp)) + '/' + fmt(boss.maxHp),
+          L('Damage kamu ', 'Your damage ') + fmt(boss.myDamage || 0)
+            + L(' · percobaan boss hari ini ', ' · boss attempts today ')
+            + gu.attempts.count + '/3'
+            + L(' (terpakai saat masuk, kabur/reload tidak mengembalikan). Guild masih simulasi lokal/NPC, belum server pemain asli. Pelemahan Penjaga adalah bonus, bukan syarat menyerang boss.',
+                ' (spent on entry; fleeing/reloading does not refund). Guild is still local/NPC simulation, not a real player server. Gatekeeper weakening is a bonus, never required to attack the boss.'),
+          null, null);
+        y += row(y, ICON891.guild,
+          L('Penjaga Gerbang Armor', 'Armor Gatekeeper')
+            + (gu.gate.armor ? L(' — TUMBANG', ' — DOWN') : ''),
+          gu.gate.armor
+            ? L('Armor/DEF boss -30% permanen minggu ini.', 'Boss armor/DEF -30% for this week.')
+            : L('Tumbangkan untuk armor/DEF boss -30% permanen minggu ini. Pemain lemah tetap berkontribusi nyata di sini.',
+                'Defeat it for boss armor/DEF -30% this week. Weaker players contribute meaningfully here.'),
+          gu.gate.armor ? L('Selesai', 'Done') : L('Lawan Penjaga', 'Fight Gatekeeper'),
+          () => startGate891(scene, 'armor'), gu.gate.armor,
+          'scan891-gate-armor');
+        y += row(y, ICON891.guild,
+          L('Penjaga Gerbang Ultimate', 'Ultimate Gatekeeper')
+            + (gu.gate.ult ? L(' — TUMBANG', ' — DOWN') : ''),
+          gu.gate.ult
+            ? L('Ultimate boss lebih lambat: ATK -15%, SPD -20% minggu ini.', 'Boss ultimate slower: ATK -15%, SPD -20% this week.')
+            : L('Tumbangkan untuk ultimate boss lebih lambat (ATK -15%, SPD -20%) minggu ini.',
+                'Defeat it to slow the boss ultimate (ATK -15%, SPD -20%) this week.'),
+          gu.gate.ult ? L('Selesai', 'Done') : L('Lawan Penjaga', 'Fight Gatekeeper'),
+          () => startGate891(scene, 'ult'), gu.gate.ult,
+          'scan891-gate-ult');
+        y += row(y, ICON891.guild,
+          L('Serang Boss (battle nyata)', 'Attack Boss (real battle)'),
+          L('Damage dikreditkan dari HP musuh yang benar-benar hilang, di-cap sisa HP boss, overkill tidak dihitung. Anggota NPC simulasi menambah 2% HP maks sesudah percobaanmu, terpisah dari damage kamu.',
+            'Damage credited from enemy HP actually lost, capped at remaining boss HP; overkill does not count. Simulated NPC members add 2% max HP after your attempt, separate from your damage.'),
+          boss.hp <= 0 ? L('Boss Tumbang', 'Boss Down')
+            : gu.attempts.count >= 3 ? L('Percobaan Habis', 'No Attempts')
+            : L('Serang Boss', 'Attack Boss'),
+          () => startGuildBoss891(scene),
+          boss.hp <= 0 || gu.attempts.count >= 3, 'scan891-guild-boss');
+        if (gu.lastDamage)
+          y += row(y, ICON891.guild,
+            L('Hasil serangan terakhir', 'Last attack result'),
+            L('Damage kamu +', 'Your damage +') + fmt(gu.lastDamage.credit)
+              + L(' · NPC simulasi +', ' · simulated NPC +')
+              + fmt(gu.lastDamage.npc) + ' · HP boss '
+              + fmt(gu.lastDamage.bossHp),
+            null, null);
+      } else if (tab === 'arena'){
+        const lg = ensureLeague891(), prev = leaguePreview891();
+        y += row(y, ICON891.arena,
+          L('Liga Gear — ', 'Gear League — ') + leagueTierName891(lg.tier)
+            + ' · LP ' + lg.lp + '/100',
+          (lg.placement.done
+            ? L('Placement selesai. Menang +20 LP, kalah -15 LP, promosi di 100, demosi di bawah 0.',
+                'Placement done. Win +20 LP, loss -15 LP, promotion at 100, demotion below 0.')
+            : L('Placement ', 'Placement ') + lg.placement.played
+              + '/5 · ' + lg.placement.wins
+              + L(' menang. Sesudah 5 match tier ditentukan dari kemenangan.',
+                  ' wins. After 5 matches your tier is set by wins.'))
+            + L(' Token ', ' Tokens ') + lg.tokens
+            + (leagueTitle891()
+              ? L(' · Gelar profil: ', ' · Profile title: ') + leagueTitle891()
+              : '')
+            + L('. Rival simulasi lokal, belum pemain online. Battle liga tidak mengubah rating/gold/gems arena biasa.',
+                '. Simulated local rivals, not online players yet. League battles never change normal arena rating/gold/gems.'),
+          null, null);
+        y += row(y, ICON891.arena,
+          L('Batas gear tier ini: skor ', 'This tier gear cap: score ')
+            + LEAGUE891[lg.tier].budget,
+          L('Bonus gear termasuk set/substat diskala ke anggaran tier. Level/bintang/bond/relic/talent tidak dibatasi. CP penuh ',
+            'Gear bonus including sets/substats scales to the tier budget. Level/stars/bond/relic/talent are not capped. Full CP ')
+            + fmt(prev.fullCp) + L(' -> CP liga ', ' -> league CP ')
+            + fmt(prev.cappedCp)
+            + L('. Musuh ikut diskala mengikuti CP liga, bukan hukuman sepihak.',
+                '. Enemies scale to league CP too, not a one-sided penalty.'),
+          L('Mulai Match Liga', 'Start League Match'),
+          () => startLeague891(scene), !prev.team.length,
+          'scan891-league-start');
+        for (const r of prev.rows)
+          y += row(y, ICON891.arena,
+            r.name + ' · ' + L('skor gear ', 'gear score ')
+              + r.score + '/' + r.budget
+              + (r.scale < 1 ? ' · x' + r.scale.toFixed(2) : ''),
+            'HP ' + fmt(r.full.hp) + ' -> ' + fmt(r.capped.hp)
+              + ' · ATK ' + fmt(r.full.atk) + ' -> ' + fmt(r.capped.atk)
+              + ' · DEF ' + fmt(r.full.def) + ' -> ' + fmt(r.capped.def)
+              + ' · CP ' + fmt(r.fullCp) + ' -> ' + fmt(r.cappedCp),
+            null, null);
+        const offers = [
+          ['normal', L('Tukar 100 token: Voucher Normal', 'Trade 100 tokens: Normal Voucher')],
+          ['gold', L('Tukar 150 token: 5.000 gold', 'Trade 150 tokens: 5,000 gold')],
+          ['premium', L('Tukar 250 token: Voucher Premium', 'Trade 250 tokens: Premium Voucher')],
+        ];
+        for (const [kind, label] of offers)
+          y += row(y, ICON891.arena, label,
+            L('Token liga permanen antar-musim. Tokenmu ', 'League tokens are permanent across seasons. Your tokens ')
+              + lg.tokens + '.',
+            L('Tukar', 'Trade'),
+            () => { const r = leagueShop891(kind);
+              uiToast(scene, r.ok ? L('Penukaran berhasil.', 'Trade complete.')
+                : L('Token kurang.', 'Not enough tokens.')); render(); },
+            lg.tokens < { normal:100, gold:150, premium:250 }[kind],
+            'scan891-league-shop-' + kind);
+        if (lg.lastResult)
+          y += row(y, ICON891.arena,
+            L('Hasil match terakhir', 'Last match result'),
+            (lg.lastResult.win ? L('Menang', 'Won') : L('Kalah', 'Lost'))
+              + ' · +' + lg.lastResult.tokens + ' token · LP '
+              + lg.lastResult.lp
+              + (lg.lastResult.promoted ? L(' · PROMOSI', ' · PROMOTED') : '')
+              + (lg.lastResult.demoted ? L(' · DEMOSI', ' · DEMOTED') : ''),
+            null, null);
+      } else if (tab === 'pass'){
+        const ps = ensurePass891(), w = ensureWeekly891();
+        const curWeek = isoWeekKey(new Date());
+        const rw = weeklyReward();
+        y += row(y, ICON891.pass,
+          L('Tugas Tertunda + Hollow Pass tunggal', 'Banked Tasks + single Hollow Pass'),
+          (w.notice || '') + ' '
+            + L('Quest harian tetap harian. Quest mingguan belum selesai menumpuk maks 15 sebagai pilihan catch-up, bukan utang merah. Hadiah per quest ',
+                'Daily quests stay daily. Unfinished weekly quests bank up to 15 as catch-up choices, not red debt. Reward per quest ')
+            + rw.gold + ' gold + ' + rw.gems + ' Diamond + '
+            + rw.energy + L(' energy + 1 Voucher Premium + 20 poin Pass.',
+                             ' energy + 1 Premium Voucher + 20 Pass points.'),
+          null, null);
+        for (const e of w.entries.filter(x => x.week === curWeek)){
+          const prog = entryProgress891(e);
+          y += row(y, ICON891.pass,
+            L('Minggu ini: ', 'This week: ') + questName(
+              (questDefs().find(d => d.id === e.id) || {}).key || e.id)
+              + ' · ' + prog + '/' + e.target,
+            e.claimed ? L('Sudah diklaim.', 'Already claimed.')
+              : prog >= e.target ? L('Selesai, siap klaim.', 'Done, ready to claim.')
+              : L('Progres dihitung dari baseline minggu ini, bukan statistik seumur hidup.',
+                  'Progress counts from this week baseline, not lifetime stats.'),
+            e.claimed ? L('Diklaim', 'Claimed') : L('Klaim', 'Claim'),
+            () => { const r = claimEntry891(e);
+              uiToast(scene, r.ok ? L('Quest mingguan diklaim.', 'Weekly quest claimed.')
+                : L('Belum selesai / sudah diklaim.', 'Not done / already claimed.'));
+              render(); },
+            e.claimed || prog < e.target, 'scan891-weekly-' + e.id);
+        }
+        const banked = w.entries.filter(x => x.week !== curWeek
+          && !x.claimed && !x.converted);
+        if (!banked.length)
+          y += row(y, ICON891.pass,
+            L('Tugas Tertunda kosong', 'No banked tasks'),
+            L('Minggu yang terlewat akan masuk ke sini, maks tumpuk 15, kedaluwarsa tertulis per entri.',
+              'Missed weeks land here, max stack 15, expiry written per entry.'),
+            null, null);
+        for (const e of banked){
+          const prog = entryProgress891(e);
+          y += row(y, ICON891.pass,
+            L('Tertunda ', 'Banked ') + e.week + ': ' + questName(
+              (questDefs().find(d => d.id === e.id) || {}).key || e.id)
+              + ' · ' + prog + '/' + e.target,
+            (prog >= e.target
+              ? L('Sudah earned, siap klaim. ', 'Earned, ready to claim. ')
+              : L('Catch-up: kerjakan menyusul, progres mengalir ke entri tertua dulu. ',
+                  'Catch-up: finish it later; progress flows to the oldest entry first. '))
+              + L('Kedaluwarsa ', 'Expires ') + e.expires
+              + L(' — sesudah itu dikonversi ke mailbox, tidak hangus diam-diam.',
+                  ' — after that it converts to mailbox, never silently lost.'),
+            L('Klaim Tertunda', 'Claim Banked'),
+            () => { const r = claimEntry891(e);
+              uiToast(scene, r.ok ? L('Tugas tertunda diklaim.', 'Banked task claimed.')
+                : L('Belum selesai / sudah diklaim.', 'Not done / already claimed.'));
+              render(); },
+            prog < e.target, 'scan891-banked-' + e.key);
+        }
+        y += row(y, ICON891.pass,
+          'Hollow Pass ' + ps.season + ' · '
+            + L('Level ', 'Level ') + passLevel891() + '/10 · '
+            + ps.points + ' ' + L('poin', 'points'),
+          (ps.notice || '') + ' '
+            + L('Poin dari klaim mingguan/banked +20 dan menang liga +15. Cap ',
+                'Points from weekly/banked claims +20 and league wins +15. Cap ')
+            + PASS891_WEEK_CAP + L('/minggu (minggu ini ', '/week (this week ')
+            + ps.weekEarned + '), ' + L('kelebihan tertunda ', 'excess banks ')
+            + ps.pendingPoints + L(' dan dilepas minggu depan.',
+                                    ' and releases next week.'),
+          ps.premium ? L('Premium Aktif', 'Premium Active')
+                     : L('Beli Premium 300', 'Buy Premium 300'),
+          () => { const r = buyPassPremium891();
+            uiToast(scene, r.ok ? L('Premium Hollow Pass aktif.', 'Hollow Pass Premium active.')
+              : L('Diamond kurang / sudah premium.', 'Not enough Diamonds / already premium.'));
+            render(); },
+          !!ps.premium, 'scan891-pass-premium');
+        for (let lv = 1; lv <= PASS891_TIERS; lv++){
+          for (const track of ['free', 'prem']){
+            const key = ps.season + ':' + lv + ':' + track;
+            const claimed = !!ps.claimed[key];
+            const reward = passReward891(lv, track);
+            y += row(y, ICON891.pass,
+              L('Tier ', 'Tier ') + lv + ' · '
+                + (track === 'prem' ? 'Premium' : L('Gratis', 'Free'))
+                + ' · ' + (lv * PASS891_PER_TIER) + ' '
+                + L('poin', 'points'),
+              '+' + fmt(reward.gold) + ' gold'
+                + (reward.gems ? ' · +' + reward.gems + ' Diamond' : '')
+                + (reward.item ? ' · ' + reward.item + ' x1' : '')
+                + (track === 'prem' && !ps.premium
+                  ? L(' · butuh Premium musim ini', ' · needs this season Premium')
+                  : ''),
+              claimed ? L('Diklaim', 'Claimed') : L('Klaim Tier', 'Claim Tier'),
+              () => { const r = claimPassTier891(lv, track);
+                uiToast(scene, r.ok ? L('Tier Pass diklaim.', 'Pass tier claimed.')
+                  : L('Tier terkunci / butuh premium / sudah diklaim.',
+                      'Tier locked / needs premium / already claimed.'));
+                render(); },
+              claimed || passLevel891() < lv
+                || (track === 'prem' && !ps.premium),
+              'scan891-pass-tier-' + lv + '-' + track);
+          }
+        }
+        for (const b of ps.bankedTiers.filter(x => !x.claimed)){
+          const reward = passReward891(b.level, b.track);
+          y += row(y, ICON891.pass,
+            L('Banked Tier ', 'Banked Tier ') + b.season + ' · '
+              + L('Level ', 'Level ') + b.level + ' · '
+              + (b.track === 'prem' ? 'Premium' : L('Gratis', 'Free')),
+            '+' + fmt(reward.gold) + ' gold'
+              + (reward.gems ? ' · +' + reward.gems + ' Diamond' : '')
+              + L(' · kedaluwarsa ', ' · expires ') + b.expires,
+            L('Klaim Banked', 'Claim Banked'),
+            () => { const r = claimBankedTier891(b.key);
+              uiToast(scene, r.ok ? L('Banked tier diklaim.', 'Banked tier claimed.')
+                : L('Tidak bisa diklaim.', 'Cannot claim.')); render(); },
+            false, 'scan891-pass-banked-' + b.key);
+        }
+      } else if (tab === 'skin'){
+        const p = skinProgress891();
+        const featured = HC.save.owned.mira ? 'mira'
+          : Object.keys(HC.save.owned || {})[0];
+        y += row(y, ICON891.skin,
+          (ID() ? SKIN891.name_id : SKIN891.name_en) + ' · '
+            + p.cur + '/7',
+          skinProgressText891() + ' '
+            + L('Recolor matriks dye Frostmere perak-biru, kulit tidak membiru, tampil di lobby/battle/roster/kartu/detail/cutin. Premium tetap art asli exclusive/bikini/dual-form/dye diamond; gratis hanya recolor tanpa art/pose/voice/stat baru. Rental aktif menimpa skin terpasang selama rental berjalan.',
+                'Frostmere silver-blue dye-matrix recolor, skin tone protected, shown in lobby/battle/roster/card/detail/cutin. Premium stays real exclusive/bikini/dual-form art and diamond dyes; free is recolor only, no new art/pose/voice/stats. An active rental overrides the equipped skin while it runs.'),
+          null, null);
+        if (featured){
+          const imgY = y + 6;
+          const key = 'cardthumb-' + featured;
+          const addPreview = () => {
+            if (!body.active || !scene.textures.exists(key)) return;
+            const im = scene.add.image(px + pw / 2, imgY + 86, key)
+              .setName('scan891-skin-preview');
+            im.setScale(172 / Math.max(im.width, im.height));
+            body.add(im);
+            if (typeof s1651b_applyDye === 'function')
+              s1651b_applyDye(im, { main:SKIN891.dye,
+                accent:SKIN891.dye }, featured);
+          };
+          if (scene.textures.exists(key)) addPreview();
+          else if (queueImageOnce(scene, key,
+              heroArtPath847(featured, 'thumb'))){
+            scene.load.once('complete', addPreview);
+            if (!scene.load.isLoading()) scene.load.start();
+          }
+          const cap = scene.add.text(px + pw / 2, imgY + 182,
+            heroName(featured) + ' · '
+              + (ID() ? SKIN891.name_id : SKIN891.name_en),
+            { fontFamily:FONT_BODY, fontSize:'13px', fontStyle:'bold',
+              color:'#f0d9a0' }).setOrigin(0.5, 0)
+            .setName('scan891-skin-preview-name');
+          body.add(cap);
+          y += 214;
+        }
+        const leader = (HC.save.party || []).find(id => HC.save.owned[id])
+          || featured;
+        for (const hid of [...new Set([featured, leader].filter(Boolean))]){
+          const ownedSk = ownsSkin(hid, SKIN891.id);
+          const equipped = equippedSkin(hid) === SKIN891.id;
+          y += row(y, ICON891.skin,
+            heroName(hid) + ' · '
+              + (ID() ? SKIN891.name_id : SKIN891.name_en),
+            equipped ? L('Sedang dipakai.', 'Currently equipped.')
+              : ownedSk ? L('Sudah dimiliki, tinggal pasang.', 'Owned, just equip it.')
+              : p.ready ? L('Syarat terpenuhi: klaim + pasang tanpa diamond.',
+                            'Requirement met: claim + equip with no Diamonds.')
+              : L('Belum cukup login musim ini: ', 'Not enough logins this season: ')
+                + p.cur + '/7.',
+            equipped ? L('Dipakai', 'Equipped')
+              : ownedSk ? L('Pasang', 'Equip')
+              : L('Klaim + Pasang Gratis', 'Claim + Equip Free'),
+            () => { const before = HC.save.gems;
+              const r = buyOrEquipSkin(hid, SKIN891.id);
+              uiToast(scene, r.ok
+                ? heroName(hid) + ' · '
+                  + (ID() ? SKIN891.name_id : SKIN891.name_en)
+                  + L(' terpasang, diamond tetap ', ' equipped, Diamonds unchanged ')
+                  + before
+                : L('Syarat login belum cukup: ', 'Login requirement not met: ')
+                  + p.cur + '/7');
+              render(); },
+            equipped, 'scan891-skin-claim-' + hid);
+        }
+        y += row(y, ICON891.skin,
+          L('Skin premium tetap diamond', 'Premium skins stay Diamond'),
+          L('Dawn Festival 120, Twilight Court 180, Thornbound 300/achievement, exclusive/bikini art asli tetap jalur premium/quest lama. Skin gratis ini tidak masuk Toko Serbuk dan bukan target pin diamond.',
+            'Dawn Festival 120, Twilight Court 180, Thornbound 300/achievement, and real exclusive/bikini art keep their premium/quest paths. This free skin never enters the Powder Shop and is not a Diamond pin target.'),
+          null, null);
+      }
+      const maxY = py + ph - 16;
+      const maskG = scene.make.graphics({ x:0, y:0 }, false);
+      maskG.fillStyle(0xffffff, 1);
+      maskG.fillRect(px + 14, py + 104, pw - 28, ph - 118);
+      body.setMask(maskG.createGeometryMask());
+      const cull891 = () => {
+        for (const o of body.list || []){
+          if (o.type === 'Graphics') continue;
+          const oy = (o.y || 0) + body.y;
+          o.visible = oy > py + 60 && oy < py + ph + 40;
+        }
+      };
+      if (y > maxY){
+        let dy = 0, lastY = null;
+        const zone = scene.add.zone(px + pw / 2, (py + 108 + maxY) / 2,
+          pw - 30, maxY - py - 108).setInteractive()
+          .setName('scan891-scroll-zone');
+        root.add(zone);
+        root.moveBelow(zone, body);
+        root.bringToTop(body);
+        const chrome = root.getByName('scan891-chrome');
+        if (chrome) root.bringToTop(chrome);
+        zone.on('pointerdown', p => { lastY = p.y; });
+        zone.on('pointermove', p => {
+          if (lastY == null || !p.isDown) return;
+          dy = clamp(dy + (p.y - lastY), -(y - maxY), 0);
+          lastY = p.y; body.y = dy; cull891();
+        });
+        const release = () => { lastY = null; };
+        zone.on('pointerup', release);
+        zone.on('pointerupoutside', release);
+        scene.input.on('pointerup', release);
+        scene.input.on('pointercancel', release);
+        const onWheel = (pointer, objs, dx, dyy) => {
+          if (!root.active) return;
+          dy = clamp(dy - Math.sign(dyy) * 48, -(y - maxY), 0);
+          body.y = dy; cull891();
+        };
+        scene.input.off('wheel', scene._scan891Wheel);
+        scene._scan891Wheel = onWheel;
+        scene.input.on('wheel', onWheel);
+        root.once('destroy', () => {
+          scene.input.off('wheel', onWheel);
+          scene.input.off('pointerup', release);
+          scene.input.off('pointercancel', release);
+        });
+      }
+      cull891();
+      window.__hc891Open = () => tab;
+    }
+    const onKey891 = (ev) => {
+      const key = st891().access.closeKey;
+      if (ev.key === key || (key.length === 1
+          && ev.key.toLowerCase() === key)) close891();
+    };
+    window.addEventListener('keydown', onKey891);
+    root.once('destroy', () =>
+      window.removeEventListener('keydown', onKey891));
+    renderChrome();
+    render();
+    return root;
+  }
+
+  /* ---------- battle: cap liga, pelemahan guild, hasil ---------- */
+  function resultLine891(scene, line){
+    try {
+      const txt = scene.add.text(SW(scene) / 2, SH(scene) - 86, line,
+        { fontFamily:FONT_BODY, fontSize:'13px', fontStyle:'bold',
+          color:'#ffe9a8', align:'center',
+          backgroundColor:'rgba(10,8,18,0.82)',
+          padding:{ x:10, y:5 }, wordWrap:{ width:SW(scene) - 80 } })
+        .setOrigin(0.5, 0.5).setDepth(96).setName('scan891-result-line');
+      txt.setShadow(0, 2, '#000', 5, true, true);
+      const wrap = document.getElementById('hc-reward-popup867');
+      if (wrap && wrap.firstChild
+          && !document.getElementById('scan891-result-dom')){
+        const div = document.createElement('div');
+        div.id = 'scan891-result-dom';
+        div.textContent = line;
+        div.style.cssText = 'margin-top:12px;font-size:14px;'
+          + 'font-weight:bold;color:#ffe9a8';
+        const okBtn = document.getElementById('hc-reward-ok867');
+        if (okBtn) wrap.firstChild.insertBefore(div, okBtn);
+        else wrap.firstChild.appendChild(div);
+      }
+      uiToast(scene, line);
+    } catch(e){}
+  }
+  function resolveBattle891(scene, win, fled){
+    const data = scene._crownData || {};
+    const stageId = (scene.stage || {}).id;
+    const tr = ensureTrial891(), gu = ensureGuild891();
+    if (tr.pending && tr.pending.stageId === stageId){
+      const def = TRIAL891[tr.pending.stageIdx];
+      tr.pending = null;
+      if (win){
+        const rounds = scene.round || 0;
+        const noDown = scene.heroes.every(h => !h.fell && h.hp > 0);
+        const stars = 1 + (rounds <= def.roundLimit ? 1 : 0)
+          + (noDown ? 1 : 0);
+        tr.best[def.id] = Math.max(tr.best[def.id] || 0, stars);
+        tr.lastResult = { stageId:def.id, win:true, stars,
+          best:tr.best[def.id], rounds, noDown, at:Date.now() };
+        persist();
+        resultLine891(scene,
+          (ID() ? def.name_id : def.name_en) + ': ' + stars + '/3 '
+            + L('bintang (clear', 'stars (clear')
+            + (rounds <= def.roundLimit
+              ? L(', ronde ', ', rounds ') + rounds + '/' + def.roundLimit
+              : L(', ronde lewat ', ', rounds over ') + rounds + '/'
+                + def.roundLimit)
+            + (noDown ? L(', tanpa tumbang di akhir', ', none down at end')
+                      : L(', ada hero tumbang di akhir', ', a hero down at end'))
+            + ') · ' + L('total ', 'total ') + trialTotalStars891() + '/9');
+      } else {
+        tr.lastResult = { stageId:def.id, win:false, fled:!!fled,
+          at:Date.now() };
+        persist();
+        resultLine891(scene, (ID() ? def.name_id : def.name_en) + ': '
+          + (fled ? L('kabur, bintang terbaik tetap ', 'fled, best stars kept ')
+                  : L('kalah, bintang terbaik tetap ', 'lost, best stars kept '))
+          + (tr.best[def.id] || 0) + '/3');
+      }
+      return true;
+    }
+    if (gu.pending && stageId
+        && stageId.startsWith('GATE891-')){
+      const which = gu.pending.which;
+      gu.pending = null;
+      if (win){
+        gu.gate[which] = true;
+        persist();
+        resultLine891(scene, which === 'armor'
+          ? L('Penjaga Armor tumbang: DEF boss -30% minggu ini.',
+              'Armor Gatekeeper down: boss DEF -30% this week.')
+          : L('Penjaga Ultimate tumbang: ATK boss -15%, SPD -20% minggu ini.',
+              'Ultimate Gatekeeper down: boss ATK -15%, SPD -20% this week.'));
+      } else {
+        persist();
+        resultLine891(scene, L('Penjaga belum tumbang. Boss tetap boleh diserang tanpa pelemahan.',
+          'Gatekeeper still standing. The boss can still be attacked without weakening.'));
+      }
+      return true;
+    }
+    if (gu.pending && stageId === 'GUILDBOSS891'){
+      gu.pending = null;
+      const r = creditGuildDamage891(scene, fled);
+      resultLine891(scene, L('Damage boss kamu +', 'Your boss damage +')
+        + fmt(r.credit) + L(' · NPC simulasi +', ' · simulated NPC +')
+        + fmt(r.npc) + ' · HP boss ' + fmt(r.bossHp)
+        + L(' · total damage kamu ', ' · your total damage ')
+        + fmt(r.myDamage));
+      return true;
+    }
+    return false;
+  }
+  const _battleCreate891 = BattleScene.prototype.create;
+  BattleScene.prototype.create = function(data){
+    const r = _battleCreate891.apply(this, arguments);
+    try {
+      const d = data || this._crownData || {};
+      if (d.scan891League){
+        const prev = leaguePreview891();
+        const byId = {};
+        for (const row of prev.rows) byId[row.id] = row;
+        for (const h of this.heroes){
+          const row = byId[h.id];
+          if (!row) continue;
+          h.maxHp = row.capped.hp; h.hp = row.capped.hp;
+          h.atk = row.capped.atk; h.def = row.capped.def;
+          h.spd = row.capped.spd; h.crit = row.capped.crit;
+          h.maxMp = row.capped.mp; h.mp = Math.min(h.mp, h.maxMp);
+        }
+        const ratio = prev.fullCp > 0
+          ? clamp(prev.cappedCp / prev.fullCp, 0.35, 1) : 1;
+        for (const e of this.enemies){
+          e.maxHp = Math.max(1, Math.round(e.maxHp * ratio));
+          e.hp = e.maxHp;
+          e.atk = Math.max(1, Math.round(e.atk * ratio));
+          e.def = Math.max(0, Math.round(e.def * ratio));
+        }
+        this._scan891LeagueRatio = ratio;
+      }
+      if ((this.stage || {}).id === 'GUILDBOSS891'){
+        const gu = ensureGuild891();
+        for (const e of this.enemies){
+          if (gu.gate.armor) e.def = Math.round(e.def * 0.7);
+          if (gu.gate.ult){
+            e.atk = Math.round(e.atk * 0.85);
+            e.spd = Math.round(e.spd * 0.8);
+          }
+        }
+      }
+      this._scan891EnemyHp0 = this.enemies
+        ? this.enemies.reduce((a, e) => a + Math.max(0, e.hp || 0), 0) : 0;
+      if (d.scan891League || (this.stage || {}).id === 'GUILDBOSS891'){
+        if (typeof this.render === 'function') this.render();
+        if (typeof this.companion846Draw === 'function')
+          this.companion846Draw();
+      }
+    } catch(e){ console.warn('scan891 battle create', e); }
+    return r;
+  };
+  const _victory891 = BattleScene.prototype.victory;
+  BattleScene.prototype.victory = function(...a){
+    if (this.over) return; // idempoten: wrapper lama tidak jalan dua kali
+    const d = this._crownData || {};
+    if (d.scan891League){
+      this.over = true;
+      const res = resolveLeague891(true, '');
+      const line = L('Liga Gear menang: +', 'Gear League won: +')
+        + (res ? res.tokens : 0) + ' token · '
+        + leagueTierName891(res ? res.tier : 0) + ' LP '
+        + (res ? res.lp : 0)
+        + (res && res.promoted ? L(' · PROMOSI', ' · PROMOTED') : '')
+        + L(' · rating arena biasa tidak berubah',
+            ' · normal arena rating unchanged');
+      persist();
+      this.showEndOverlay(true, { returnTab891:'arena',
+        extraLines:[line] });
+      resultLine891(this, line);
+      return;
+    }
+    const r = _victory891.apply(this, a);
+    try { resolveBattle891(this, true, false); }
+    catch(e){ console.warn('scan891 victory', e); }
+    return r;
+  };
+  const _defeat891 = BattleScene.prototype.defeat;
+  BattleScene.prototype.defeat = function(...a){
+    if (this.over) return;
+    const d = this._crownData || {};
+    if (d.scan891League){
+      this.over = true;
+      const res = resolveLeague891(false, '');
+      const line = L('Liga Gear kalah: +', 'Gear League lost: +')
+        + (res ? res.tokens : 0) + ' token · '
+        + leagueTierName891(res ? res.tier : 0) + ' LP '
+        + (res ? res.lp : 0)
+        + (res && res.demoted ? L(' · DEMOSI', ' · DEMOTED') : '')
+        + L(' · rating arena biasa tidak berubah',
+            ' · normal arena rating unchanged');
+      persist();
+      this.showEndOverlay(false, { returnTab891:'arena',
+        extraLines:[line] });
+      resultLine891(this, line);
+      return;
+    }
+    const r = _defeat891.apply(this, a);
+    try { resolveBattle891(this, false, false); }
+    catch(e){ console.warn('scan891 defeat', e); }
+    return r;
+  };
+  window.__hc891BattleFlee = function(scene){
+    try {
+      const d = scene._crownData || {};
+      if (d.scan891League){
+        resolveLeague891(false, L('kabur', 'fled'));
+        window.__hc891OpenTab = 'arena';
+        return true;
+      }
+      if (resolveBattle891(scene, false, true)){
+        window.__hc891OpenTab = d.returnTab891 || 'trial';
+        return true;
+      }
+      if (d.returnTab891){
+        window.__hc891OpenTab = d.returnTab891;
+        return true;
+      }
+    } catch(e){ console.warn('scan891 flee', e); }
+    return false;
+  };
+
+  /* ---------- pintu masuk scene terkait ---------- */
+  function maybeOpen891(scene){
+    if (window.__hc891OpenTab){
+      const tab = window.__hc891OpenTab;
+      window.__hc891OpenTab = null;
+      scene.time.delayedCall(60, () => open891(scene, tab));
+    }
+  }
+  function titleText891(scene, x, y, alignRight){
+    const title = leagueTitle891();
+    if (!title) return;
+    const txt = scene.add.text(x, y, title,
+      { fontFamily:FONT_BODY, fontSize:'12px', fontStyle:'bold',
+        color:'#ffe9a8', backgroundColor:'rgba(10,8,18,0.72)',
+        padding:{ x:8, y:3 } })
+      .setOrigin(alignRight ? 1 : 0, 0).setDepth(61)
+      .setName('scan891-league-title');
+    txt.setShadow(0, 2, '#000', 5, true, true);
+  }
+  const _hub891 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hub891.apply(this, a);
+    try {
+      ensureWeekly891(); ensurePass891(); ensureLeague891();
+      if (HC._saveCorruptNotice){
+        const txt = this.add.text(SW(this) / 2, 128, HC._saveCorruptNotice,
+          { fontFamily:FONT_BODY, fontSize:'13px', fontStyle:'bold',
+            color:'#ffe9a8', align:'center',
+            backgroundColor:'rgba(60,20,20,0.88)',
+            padding:{ x:12, y:6 }, wordWrap:{ width:SW(this) - 80 } })
+          .setOrigin(0.5, 0).setDepth(80)
+          .setName('scan891-save-corrupt-notice');
+        txt.setShadow(0, 2, '#000', 5, true, true);
+        uiToast(this, HC._saveCorruptNotice);
+      }
+      if (LAND(this)) titleText891(this, 12, 104, false);
+      maybeOpen891(this);
+    } catch(e){ console.warn('scan891 hub', e); }
+    return r;
+  };
+  const _liveOps891 = LiveOpsScene.prototype.create;
+  LiveOpsScene.prototype.create = function(data){
+    const r = _liveOps891.apply(this, arguments);
+    try {
+      const tab = (data && data.tab) || 'pass';
+      if (tab === 'pass'){
+        this.time.delayedCall(40, () =>
+          open891(this, 'pass', { closeToHub:true }));
+      } else {
+        const b = uiButton(this, SW(this) - 105, 132, 190, 30,
+          L('Ujian Regu + Skin Gratis', 'Squad Trial + Free Skin'),
+          () => open891(this, tab === 'event' ? 'trial' : 'skin'),
+          { fontSize:11.5 });
+        b.setName('scan891-liveops-btn'); b.setDepth(40);
+      }
+      maybeOpen891(this);
+    } catch(e){ console.warn('scan891 liveops', e); }
+    return r;
+  };
+  const _guild891 = GuildScene.prototype.create;
+  GuildScene.prototype.create = function(data){
+    const r = _guild891.apply(this, arguments);
+    try {
+      ensureGuild891();
+      titleText891(this, 14, 156, false);
+      const bossBtn = this.children.getByName('guild-boss-btn');
+      const boss = guildEnsure().boss;
+      if (bossBtn && boss && boss.hp > 0){
+        let downX = 0, downY = 0, downAt = 0;
+        bossBtn.on('pointerdown', (ptr) => {
+          const q = hcPtr(ptr); downX = q.x; downY = q.y; downAt = Date.now();
+        });
+        bossBtn.removeAllListeners('pointerup');
+        bossBtn.on('pointerup', (ptr) => {
+          bossBtn.setScale(1.04);
+          if (!hcTapClean(this, { x:downX, y:downY, t:downAt }, ptr)) return;
+          if (this._vscrollMoved > HC_TAP_MAX_MOVE) return;
+          AudioMan.sfx(this, 'sfx-click');
+          open891(this, 'guild');
+        });
+      }
+      const gateBtn = uiButton(this, SW(this) - 105, 66, 190, 34,
+        L('Penjaga Gerbang', 'Gatekeepers'),
+        () => open891(this, 'guild'), { fontSize:12.5 });
+      gateBtn.setName('scan891-guild-btn'); gateBtn.setDepth(40);
+      maybeOpen891(this);
+    } catch(e){ console.warn('scan891 guild', e); }
+    return r;
+  };
+  const _arena891 = ArenaScene.prototype.create;
+  ArenaScene.prototype.create = function(data){
+    const r = _arena891.apply(this, arguments);
+    try {
+      ensureLeague891();
+      const land = LAND(this);
+      const b = uiButton(this, land ? 164 : SW(this) / 2,
+        land ? SH(this) - 38 : SH(this) - 38, 272, 36,
+        L('Liga Gear: ', 'Gear League: ')
+          + leagueTierName891(st891().league.tier)
+          + ' · LP ' + st891().league.lp,
+        () => open891(this, 'arena'), { fontSize:12.5 });
+      b.setName('scan891-arena-btn'); b.setDepth(40);
+      titleText891(this, SW(this) - 14, 52, true);
+      maybeOpen891(this);
+    } catch(e){ console.warn('scan891 arena', e); }
+    return r;
+  };
+  const _quests891 = QuestsScene.prototype.create;
+  QuestsScene.prototype.create = function(data){
+    const r = _quests891.apply(this, arguments);
+    try {
+      ensureWeekly891(); ensurePass891();
+      if (data && data.tab === 'weekly'){
+        const b = uiButton(this, SW(this) - 105, 66, 190, 34,
+          L('Tertunda + Pass', 'Banked + Pass'),
+          () => open891(this, 'pass'), { fontSize:12.5 });
+        b.setName('scan891-quests-btn'); b.setDepth(40);
+      }
+      maybeOpen891(this);
+    } catch(e){ console.warn('scan891 quests', e); }
+    return r;
+  };
+  const _heroDetail891 = HeroDetailScene.prototype.create;
+  HeroDetailScene.prototype.create = function(...a){
+    const r = _heroDetail891.apply(this, a);
+    try { maybeOpen891(this); } catch(e){}
+    return r;
+  };
+  if (typeof CrownScene !== 'undefined'
+      && CrownScene.prototype.mode_pas860){
+    CrownScene.prototype.mode_pas860 = function(W, H){
+      ensurePass891();
+      this.note(L('Hollow Pass sekarang satu sistem: poin dari quest mingguan/banked dan menang Liga Gear, cap mingguan dengan poin tertunda, tier tercapai belum klaim masuk banked. Pass lama yang kosong sudah dikompensasi bila premium pernah dibeli.',
+        'Hollow Pass is now one system: points from weekly/banked quests and Gear League wins, weekly cap with banked points, reached unclaimed tiers bank. Empty legacy passes were compensated if premium was bought.'));
+      this.rowBig(L('Buka Hollow Pass + Tugas Tertunda',
+                    'Open Hollow Pass + Banked Tasks'),
+        L('Premium memberi reward nyata per tier. Tier musim lalu yang belum diklaim tetap bisa diklaim dari banked.',
+          'Premium grants real per-tier rewards. Last season unclaimed tiers stay claimable from banked.'),
+        L('Buka Pass', 'Open Pass'),
+        () => open891(this, 'pass'), false,
+        this.textures.exists('crown-seal-key') ? 'crown-seal-key' : null);
+    };
+  }
+
+  window.__hcScan891 = true;
+  window.__hc891 = { st891, open891, ensureWeekly891, ensurePass891,
+    ensureTrial891, ensureGuild891, ensureLeague891,
+    entryProgress891, claimEntry891, currentEntry891,
+    addPassPoints891, claimPassTier891, claimBankedTier891,
+    buyPassPremium891, passLevel891, trialAutoFill891,
+    trialValidate891, startTrial891, claimTrialReward891,
+    trialTotalStars891, TRIAL891, startGate891, startGuildBoss891,
+    guildBoss891, leaguePreview891, cappedStats891, gearDelta891,
+    startLeague891, resolveLeague891, leagueShop891, leagueTitle891,
+    LEAGUE891, skinProgress891, skinProgressText891, claimSkin891,
+    SKIN891 };
+})();
+
+/* ===== scan892 (19 Des 2026 19:52, gas Zulfan: 5 usulan 19:51) =====
+   Pilihan Cerdas Formasi, Kriteria+Plakat, Emote Lobby/Guild,
+   Perabot Interaktif+Pesan Hero, Buronan Berotasi Buff Faksi.
+   Basis scan891. State save.scan892 lazy-init. Ikon gambar asli
+   existing, emoji 0, scroll bukan slide, tap saja. Gerbang QC
+   368-371: teks odds/pity tidak disentuh (kontras AAA tetap),
+   reveal summon tidak diubah, grid summon tidak diubah, animasi
+   panel memakai tween scene (jalan saat pause battle tidak relevan
+   karena panel di luar battle). */
+(function scan892(){
+  const ID = () => HC.lang === 'id';
+  const L = (id, en) => ID() ? id : en;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const heroName = (id) => (heroDef(id) || {}).name || id;
+  const dayKey = () => new Date().toISOString().slice(0, 10);
+
+  function st892(){
+    const s = HC.save;
+    if (!s.scan892 || typeof s.scan892 !== 'object') s.scan892 = {};
+    const t = s.scan892;
+    if (!t.criteria || typeof t.criteria !== 'object') t.criteria = {};
+    if (!Array.isArray(t.criteria.selected)) t.criteria.selected = [];
+    if (!t.criteria.plaques || typeof t.criteria.plaques !== 'object')
+      t.criteria.plaques = {};
+    if (!t.emote || typeof t.emote !== 'object') t.emote = {};
+    if (!t.emote.owned || typeof t.emote.owned !== 'object')
+      t.emote.owned = { royal:true };
+    if (!Array.isArray(t.emote.board)) t.emote.board = [];
+    if (!t.furniture || typeof t.furniture !== 'object') t.furniture = {};
+    if (!t.furniture.owned || typeof t.furniture.owned !== 'object')
+      t.furniture.owned = { throne:true };
+    if (!t.bounty || typeof t.bounty !== 'object') t.bounty = {};
+    if (!t.bounty.wins || typeof t.bounty.wins !== 'object')
+      t.bounty.wins = {};
+    return t;
+  }
+  const factionOf = (id) => loreField(id, 'faction')
+    || loreField(id, 'org') || 'Guild of Dawn';
+
+  /* ---------- 1: Pilihan Cerdas Formasi ---------- */
+  const COUNTER = { fire:'wind', wind:'earth', earth:'water',
+    water:'fire', light:'shadow', shadow:'light' };
+  function smartSuggest892(enemyEl){
+    const owned = Object.keys(HC.save.owned || {}).filter(id => heroDef(id));
+    const scored = owned.map(id => {
+      const d = heroDef(id);
+      let score = heroCP(id), reasons = [];
+      if (enemyEl && COUNTER[d.element] === enemyEl){
+        score *= 1.35;
+        reasons.push(L('elemen melawan ' + enemyEl,
+                       'element counters ' + enemyEl));
+      } else if (enemyEl && COUNTER[enemyEl] === d.element){
+        score *= 0.8;
+        reasons.push(L('elemen lemah lawan ' + enemyEl,
+                       'element weak vs ' + enemyEl));
+      }
+      if (!reasons.length) reasons.push(L('elemen ' + d.element + ' netral lawan ' + (enemyEl || '-'),
+                       d.element + ' element neutral vs ' + (enemyEl || '-')));
+      reasons.push(d.class + ' · CP ' + fmt(heroCP(id)));
+      return { id, score, reasons, cls:d.class };
+    }).sort((a, b) => b.score - a.score);
+    const team = [], usedCls = {};
+    for (const want of [['Healer','Cleric'], ['Guardian']]){
+      const pick = scored.find(r => want.includes(r.cls)
+        && !team.some(x => x.id === r.id));
+      if (pick && scored.length >= 4){
+        pick.reasons.push(L('peran ' + want[0] + ' dibutuhkan tim',
+                            want[0] + ' role the team needs'));
+        team.push(pick);
+      }
+    }
+    for (const r of scored){
+      if (team.length >= 4) break;
+      if (team.some(x => x.id === r.id)) continue;
+      if (usedCls[r.cls] && team.length < 3) continue;
+      team.push(r);
+    }
+    for (const r of scored){
+      if (team.length >= 4) break;
+      if (!team.some(x => x.id === r.id)) team.push(r);
+    }
+    return team.slice(0, 4);
+  }
+  function applySmart892(enemyEl){
+    const team = smartSuggest892(enemyEl).map(r => r.id);
+    if (!team.length) return { ok:false };
+    HC.save.party = team.slice();
+    HC.save.formation = team.slice();
+    persist();
+    return { ok:true, team };
+  }
+
+  /* ---------- 2: Kriteria + Plakat ---------- */
+  const CRIT892 = [
+    { id:'nohealer', name_id:'Tanpa Healer', name_en:'No Healer',
+      desc_id:'Menang tanpa hero kelas Healer/Cleric.',
+      desc_en:'Win with no Healer/Cleric class hero.', gems:15 },
+    { id:'trio', name_id:'Maksimal 3 Hero', name_en:'At Most 3 Heroes',
+      desc_id:'Menang dengan regu 3 hero atau kurang.',
+      desc_en:'Win with a squad of 3 heroes or fewer.', gems:15 },
+    { id:'fast5', name_id:'Selesai ≤5 Giliran', name_en:'Clear in ≤5 Rounds',
+      desc_id:'Menang dalam 5 giliran atau kurang.',
+      desc_en:'Win within 5 rounds or fewer.', gems:20 },
+    { id:'onefaction', name_id:'Satu Faksi Saja', name_en:'One Faction Only',
+      desc_id:'Semua hero regu dari faksi yang sama.',
+      desc_en:'Every squad hero from the same faction.', gems:20 },
+  ];
+  function critValidate892(ids, team){
+    const bad = [];
+    for (const id of ids){
+      if (id === 'nohealer' && team.some(h =>
+          ['Healer', 'Cleric'].includes((heroDef(h) || {}).class)))
+        bad.push(id);
+      if (id === 'trio' && team.length > 3) bad.push(id);
+      if (id === 'onefaction'
+          && new Set(team.map(factionOf)).size > 1) bad.push(id);
+    }
+    return bad;
+  }
+  function startCriteria892(scene){
+    const t = st892();
+    const team = (HC.save.party || []).filter(id => HC.save.owned[id]);
+    if (!t.criteria.selected.length || !team.length){
+      uiToast(scene, L('Pilih kriteria dan isi formasi dulu.',
+                       'Pick criteria and fill your formation first.'));
+      return { ok:false };
+    }
+    const bad = critValidate892(t.criteria.selected, team);
+    if (bad.length){
+      uiToast(scene, L('Formasi melanggar kriteria: ',
+                       'Formation breaks criteria: ') + bad.join(', '));
+      return { ok:false, bad };
+    }
+    t.criteria.pending = { ids:t.criteria.selected.slice(),
+      team:team.slice(), at:Date.now() };
+    persist();
+    scene.scene.start('Battle', { partyOverride:team.slice(),
+      crownStage:{ id:'CRIT892', enemies:['warden', 'scout', 'cursed'],
+        miniboss:true, gold_reward:0, gems_reward:0, xp_reward:0,
+        drop_tier:'early',
+        crownTitle:L('Tantangan Kriteria', 'Criteria Challenge') } });
+    return { ok:true };
+  }
+
+  /* ---------- 3: Emote Lobby + Papan Guild ---------- */
+  const EMOTE892 = [
+    { id:'royal', name_id:'Set Kerajaan', name_en:'Royal Set', cost:0,
+      acts:[['Hormat Kerajaan', 'Royal Salute'],
+            ['Tertawa Istana', 'Court Laugh'],
+            ['Menunjuk Takhta', 'Point at the Throne']] },
+    { id:'thorn', name_id:'Set Duri', name_en:'Thorn Set', cost:80,
+      acts:[['Senyum Berduri', 'Thorn Smile'],
+            ['Lambaian Duri', 'Thorn Wave']] },
+    { id:'dawn', name_id:'Set Fajar', name_en:'Dawn Set', cost:80,
+      acts:[['Salam Fajar', 'Dawn Greeting'],
+            ['Tepuk Semangat', 'Cheer Clap']] },
+  ];
+  function buyEmote892(id){
+    const t = st892(), def = EMOTE892.find(e => e.id === id);
+    if (!def || t.emote.owned[id]) return { ok:false };
+    if ((HC.save.gems || 0) < def.cost) return { ok:false, reason:'gems' };
+    HC.save.gems -= def.cost;
+    t.emote.owned[id] = true;
+    persist();
+    return { ok:true };
+  }
+  function postEmote892(setId, actIdx){
+    const t = st892();
+    if (!t.emote.owned[setId]) return { ok:false };
+    const def = EMOTE892.find(e => e.id === setId);
+    t.emote.board.unshift({ who:HC.save.playerName || 'You',
+      set:setId, act:actIdx, at:Date.now() });
+    t.emote.board = t.emote.board.slice(0, 12);
+    persist();
+    return { ok:true, def };
+  }
+
+  /* ---------- 4: Perabot Interaktif + Pesan Hero ---------- */
+  const FURN892 = [
+    { id:'throne', name_id:'Takhta Retak', name_en:'Cracked Throne',
+      cost:0,
+      react_id:'Hero duduk sebentar di takhta retak. "Suatu hari takhta ini utuh lagi."',
+      react_en:'The hero sits a moment on the cracked throne. "One day this throne will be whole again."' },
+    { id:'warmap', name_id:'Meja Peta Perang', name_en:'War Map Table',
+      cost:120,
+      react_id:'Jari hero menelusuri peta perang, berhenti di wilayah yang belum dibebaskan.',
+      react_en:'The hero traces the war map, stopping at a region not yet freed.' },
+    { id:'mirror', name_id:'Cermin Mahkota', name_en:'Crown Mirror',
+      cost:180,
+      react_id:'Di cermin mahkota, bayangan hero memakai mahkota yang belum ia miliki.',
+      react_en:'In the crown mirror, the hero reflection wears a crown not yet theirs.' },
+  ];
+  function buyFurniture892(id){
+    const t = st892(), def = FURN892.find(f => f.id === id);
+    if (!def || t.furniture.owned[id]) return { ok:false };
+    if ((HC.save.gems || 0) < def.cost) return { ok:false, reason:'gems' };
+    HC.save.gems -= def.cost;
+    t.furniture.owned[id] = true;
+    t.furniture.placed = id;
+    persist();
+    return { ok:true };
+  }
+  function interactFurniture892(id){
+    const t = st892();
+    if (!t.furniture.owned[id]) return { ok:false };
+    t.furniture.placed = id;
+    let gold = 0;
+    if (t.furniture.lastGiftDay !== dayKey()){
+      t.furniture.lastGiftDay = dayKey();
+      gold = 150;
+      HC.save.gold = (HC.save.gold || 0) + gold;
+    }
+    persist();
+    return { ok:true, gold };
+  }
+  function heroMessage892(){
+    const cleared = Object.keys(HC.save.cleared || {}).length;
+    const hero = (HC.save.party || []).find(id => HC.save.owned[id])
+      || Object.keys(HC.save.owned || {})[0];
+    if (!hero) return null;
+    if (cleared < 3) return { hero, locked:true, cleared };
+    return { hero, locked:false, cleared,
+      text:L(heroName(hero) + ': "Kita sudah sejauh ini. Istana ini mulai terasa seperti rumah lagi — jangan berhenti sekarang."',
+             heroName(hero) + ': "We have come this far. This palace is starting to feel like home again — do not stop now."') };
+  }
+
+  /* ---------- 5: Buronan Berotasi Buff Faksi ---------- */
+  const BOUNTY892 = [
+    { id:'ruined-road', name_id:'Jalan Runtuh', name_en:'Ruined Road',
+      faction:'Guild of Dawn', enemies:['scout', 'warden'],
+      gold:1200, mat:'mat-iron' },
+    { id:'thorn-manor', name_id:'Mansion Duri', name_en:'Thorn Manor',
+      faction:'Thorn Court', enemies:['cursed', 'ember'],
+      gold:1400, mat:'mat-thorn' },
+    { id:'frost-hollow', name_id:'Cekungan Beku', name_en:'Frost Hollow',
+      faction:'Dawn Archive', enemies:['warden', 'cursed'],
+      gold:1600, mat:'mat-frost' },
+  ];
+  function bountyAreas892(){
+    const wk = isoWeekKey(new Date());
+    const seed = [...wk].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const rot = BOUNTY892.slice(seed % 3).concat(BOUNTY892.slice(0, seed % 3));
+    return { week:wk, areas:rot.slice(0, 3) };
+  }
+  function startBounty892(scene, areaId){
+    const t = st892();
+    const area = BOUNTY892.find(a => a.id === areaId);
+    if (!area) return { ok:false };
+    const today = dayKey();
+    if (t.bounty.day !== today){ t.bounty.day = today; t.bounty.count = 0; }
+    if ((t.bounty.count || 0) >= 3){
+      uiToast(scene, L('Buronan hari ini habis (3/3). Besok lagi.',
+                       'Bounties today exhausted (3/3). Come back tomorrow.'));
+      return { ok:false, reason:'cap' };
+    }
+    t.bounty.count = (t.bounty.count || 0) + 1;
+    t.bounty.pending = { area:areaId, at:Date.now() };
+    persist();
+    scene.scene.start('Battle', {
+      crownStage:{ id:'BOUNTY892-' + areaId.toUpperCase(),
+        enemies:area.enemies.slice(), miniboss:true,
+        gold_reward:0, gems_reward:0, xp_reward:0, drop_tier:'early',
+        crownTitle:(ID() ? area.name_id : area.name_en) } });
+    return { ok:true };
+  }
+
+  /* ---------- panel ---------- */
+  const ICON892 = { smart:'icon2-formation', criteria:'crown-mode-arena864',
+    emote:'crown-mode-gate', furniture:'crown-mode-wardrobe',
+    bounty:'emoji-hunt' };
+  function open892(scene, startTab){
+    st892();
+    const land = LAND(scene), W = SW(scene), H = SH(scene);
+    const pw = land ? Math.min(880, W - 70) : W - 24;
+    const ph = land ? Math.min(524, H - 16) : H - 90;
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    const root = scene.add.container(0, 0).setDepth(95)
+      .setName('scan892-root');
+    const dim = scene.add.rectangle(0, 0, W, H, 0x05030c, 0.72)
+      .setOrigin(0, 0).setInteractive();
+    root.add(dim);
+    const panel = uiPanel(scene, px, py, pw, ph, 0x14101f, 0.97);
+    panel.setName('scan892-panel'); root.add(panel);
+    let tab = startTab || 'smart';
+    let enemyEl = 'fire';
+    const body = scene.add.container(0, 0); root.add(body);
+    const close = () => root.destroy();
+    function renderChrome(){
+      const old = root.getByName('scan892-chrome');
+      if (old) old.destroy();
+      const chrome = scene.add.container(0, 0).setName('scan892-chrome');
+      root.add(chrome);
+      chrome.add(scene.add.text(px + 22, py + 12,
+        L('ISTANA HIDUP', 'LIVING PALACE'),
+        { fontFamily:FONT_DISPLAY, fontSize:'21px', fontStyle:'bold',
+          color:'#f0d9a0' }).setName('scan892-title'));
+      const cb = uiButton(scene, px + pw - 30, py + 26, 40, 34, '✕',
+        close, { fontSize:15 });
+      cb.setName('scan892-close'); chrome.add(cb);
+      const tabs = [
+        ['smart', L('Formasi Cerdas', 'Smart Picks')],
+        ['criteria', L('Kriteria+Plakat', 'Criteria+Plaques')],
+        ['emote', 'Emote'],
+        ['furniture', L('Perabot+Pesan', 'Furniture+Notes')],
+        ['bounty', L('Buronan', 'Bounty')],
+      ];
+      const tabW = (pw - 44) / tabs.length;
+      tabs.forEach(([id, label], i) => {
+        const b = uiButton(scene, px + 22 + tabW * i + tabW / 2, py + 66,
+          tabW - 10, 36, label, () => { tab = id; renderChrome(); render(); },
+          { fontSize:12, fill:tab === id ? 0x2a2f3a : 0x12151c });
+        b.setName('scan892-tab-' + id); chrome.add(b);
+      });
+      root.bringToTop(chrome); root.bringToTop(body);
+    }
+    function row(y, icon, titleTxt, desc, btnLabel, onBtn, disabled, btnName){
+      const btnW = btnLabel ? (land ? 154 : 108) : 0;
+      const textX = px + 96, textW = Math.max(150, pw - 96 - btnW - 34);
+      const tt = scene.add.text(textX, y + 7, titleTxt,
+        { fontFamily:FONT_BODY, fontSize:'14px', fontStyle:'bold',
+          color:'#f0d9a0', wordWrap:{ width:textW } })
+        .setName('scan892-row-title');
+      const dd = scene.add.text(textX, y + 29, desc,
+        { fontFamily:FONT_BODY, fontSize:'12px', color:'#d8d0f0',
+          lineSpacing:2, wordWrap:{ width:textW } })
+        .setName('scan892-row-desc');
+      const rh = Math.max(68, dd.y + dd.height - y + 12,
+        tt.y + tt.height - y + 34);
+      const bg = scene.add.graphics();
+      bg.fillStyle(0x1d1830, 0.92); bg.lineStyle(1, 0x8a6d3b, 0.55);
+      bg.fillRoundedRect(px + 22, y, pw - 44, rh, 10);
+      bg.strokeRoundedRect(px + 22, y, pw - 44, rh, 10);
+      body.add(bg); body.add([tt, dd]);
+      if (icon){
+        const addIcon = () => {
+          if (!body.active || !scene.textures.exists(icon)) return;
+          const im = scene.add.image(px + 58, y + rh / 2, icon)
+            .setName('scan892-row-icon');
+          im.setScale(54 / Math.max(im.width, im.height)); body.add(im);
+        };
+        if (scene.textures.exists(icon)) addIcon();
+        else if (typeof queueIcon860 === 'function')
+          queueIcon860(scene, icon, addIcon);
+      }
+      if (btnLabel){
+        const b = uiButton(scene, px + pw - 22 - btnW / 2, y + rh / 2,
+          btnW, 42, btnLabel, onBtn,
+          { fontSize:12.5, disabled:!!disabled });
+        b.setName(btnName || 'scan892-row-btn'); body.add(b);
+      }
+      return rh + 6;
+    }
+    function render(){
+      body.removeAll(true);
+      body.y = 0;
+      const t = st892();
+      let y = py + 96;
+      if (tab === 'smart'){
+        y += row(y, ICON892.smart,
+          L('Formasi Disarankan lawan elemen: ', 'Suggested formation vs element: ')
+            + enemyEl,
+          L('Saran dari hero yang kamu miliki saja — elemen lawan, peran Healer/Guardian, CP. Saran, bukan kunci: tetap bisa diubah manual.',
+            'Picks from heroes you own only — counter element, Healer/Guardian roles, CP. A suggestion, not a lock: edit freely after.'),
+          L('Ganti Elemen', 'Change Element'),
+          () => { const els = ['fire', 'water', 'wind', 'earth', 'light', 'shadow'];
+            enemyEl = els[(els.indexOf(enemyEl) + 1) % els.length];
+            render(); }, false, 'scan892-smart-element');
+        for (const r of smartSuggest892(enemyEl))
+          y += row(y, ICON892.smart,
+            heroName(r.id) + ' · ' + (heroDef(r.id) || {}).element
+              + ' · ' + r.cls,
+            r.reasons.join(' · '), null, null);
+        y += row(y, ICON892.smart,
+          L('Pakai Formasi Ini', 'Use This Formation'),
+          L('Satu ketuk memasang 4 hero saran ke formasi permanen.',
+            'One tap sets the 4 suggested heroes as your formation.'),
+          L('Pakai', 'Use'),
+          () => { const r = applySmart892(enemyEl);
+            uiToast(scene, r.ok
+              ? L('Formasi dipasang: ', 'Formation set: ')
+                + r.team.map(heroName).join(', ')
+              : L('Belum punya hero.', 'No heroes owned yet.'));
+            render(); }, false, 'scan892-smart-apply');
+      } else if (tab === 'criteria'){
+        const team = (HC.save.party || []).filter(id => HC.save.owned[id]);
+        y += row(y, ICON892.criteria,
+          L('Tantangan Kriteria Pilihan Sendiri', 'Choose-Your-Own Criteria Challenge'),
+          L('Pilih kriteria, menang lawan miniboss tanpa energy. Tiap kriteria pertama kali selesai: plakat kosmetik + diamond sekali. Formasi sekarang: ',
+            'Pick criteria, beat a miniboss with no energy cost. First clear of each: cosmetic plaque + one-time Diamonds. Current formation: ')
+            + team.map(heroName).join(', '),
+          L('Mulai Tantangan', 'Start Challenge'),
+          () => startCriteria892(scene),
+          !t.criteria.selected.length, 'scan892-criteria-start');
+        for (const c of CRIT892){
+          const sel = t.criteria.selected.includes(c.id);
+          const plaque = !!t.criteria.plaques[c.id];
+          y += row(y, ICON892.criteria,
+            (sel ? '✓ ' : '') + (ID() ? c.name_id : c.name_en)
+              + (plaque ? L(' · PLAKAT DIMILIKI', ' · PLAQUE OWNED') : ''),
+            (ID() ? c.desc_id : c.desc_en) + ' · +' + c.gems
+              + L(' Diamond sekali', ' Diamonds once'),
+            sel ? L('Batalkan', 'Deselect') : L('Pilih', 'Select'),
+            () => { t.criteria.selected = sel
+                ? t.criteria.selected.filter(x => x !== c.id)
+                : [...t.criteria.selected, c.id];
+              persist(); render(); },
+            false, 'scan892-criteria-' + c.id);
+        }
+        const ownedPlaques = CRIT892.filter(c => t.criteria.plaques[c.id]);
+        y += row(y, ICON892.criteria,
+          L('Plakatku: ', 'My plaques: ') + ownedPlaques.length + '/4',
+          ownedPlaques.length
+            ? ownedPlaques.map(c => ID() ? c.name_id : c.name_en).join(' · ')
+            : L('Belum ada plakat. Selesaikan kriteria pertamamu.',
+                'No plaques yet. Clear your first criterion.'),
+          null, null);
+      } else if (tab === 'emote'){
+        const hero = (HC.save.party || []).find(id => HC.save.owned[id])
+          || Object.keys(HC.save.owned || {})[0];
+        y += row(y, ICON892.emote,
+          L('Emote Hero Lobby + Papan Guild', 'Lobby Hero Emotes + Guild Board'),
+          L('Ketuk emote: hero lobby bereaksi (animasi figur + teks), dan emote ditempel ke papan pesan guild. Tanpa emoji. Set dasar gratis, set faksi 80 Diamond.',
+            'Tap an emote: the lobby hero reacts (figure animation + text) and it posts to the guild board. No emoji. Base set free, faction sets 80 Diamonds.'),
+          null, null);
+        for (const set of EMOTE892){
+          const ownedSet = !!t.emote.owned[set.id];
+          set.acts.forEach((act, i) => {
+            y += row(y, ICON892.emote,
+              (ID() ? set.name_id : set.name_en) + ' · '
+                + (ID() ? act[0] : act[1]),
+              ownedSet
+                ? L('Dimiliki. Ketuk untuk memainkan + tempel ke papan guild.',
+                    'Owned. Tap to play + post to the guild board.')
+                : L('Terkunci: ', 'Locked: ') + set.cost + ' Diamond.',
+              ownedSet ? L('Mainkan', 'Play')
+                       : L('Beli ', 'Buy ') + set.cost,
+              () => {
+                if (!ownedSet){
+                  const r = buyEmote892(set.id);
+                  uiToast(scene, r.ok
+                    ? L('Set emote dibeli.', 'Emote set bought.')
+                    : L('Diamond kurang.', 'Not enough Diamonds.'));
+                  render(); return;
+                }
+                postEmote892(set.id, i);
+                uiToast(scene, (hero ? heroName(hero) + ' · ' : '')
+                  + (ID() ? act[0] : act[1])
+                  + L(' — tertempel di papan guild.',
+                      ' — posted to the guild board.'));
+                render();
+              }, false, 'scan892-emote-' + set.id + '-' + i);
+          });
+        }
+        y += row(y, ICON892.emote,
+          L('Papan Pesan Guild', 'Guild Message Board'),
+          t.emote.board.length
+            ? t.emote.board.slice(0, 5).map(b => {
+                const def = EMOTE892.find(e => e.id === b.set);
+                const act = def && def.acts[b.act];
+                return b.who + ': ' + (act ? (ID() ? act[0] : act[1]) : b.set);
+              }).join('\n')
+            : L('Papan kosong. Tempel emote pertamamu.',
+                'Board is empty. Post your first emote.'),
+          null, null);
+      } else if (tab === 'furniture'){
+        const msg = heroMessage892();
+        for (const f of FURN892){
+          const ownedF = !!t.furniture.owned[f.id];
+          const placed = t.furniture.placed === f.id;
+          y += row(y, ICON892.furniture,
+            (ID() ? f.name_id : f.name_en)
+              + (placed ? L(' · TERPASANG', ' · PLACED') : ''),
+            ownedF ? (ID() ? f.react_id : f.react_en)
+                   : L('Perabot interaktif lobby: ', 'Interactive lobby furniture: ')
+                     + f.cost + ' Diamond.',
+            ownedF ? L('Ketuk / Interaksi', 'Tap / Interact')
+                   : L('Beli ', 'Buy ') + f.cost,
+            () => {
+              if (!ownedF){
+                const r = buyFurniture892(f.id);
+                uiToast(scene, r.ok
+                  ? L('Perabot dibeli + terpasang.', 'Furniture bought + placed.')
+                  : L('Diamond kurang.', 'Not enough Diamonds.'));
+              } else {
+                const r = interactFurniture892(f.id);
+                uiToast(scene, (ID() ? f.react_id : f.react_en)
+                  + (r.gold ? ' +' + r.gold + ' gold' : ''));
+              }
+              render();
+            }, false, 'scan892-furniture-' + f.id);
+        }
+        y += row(y, ICON892.furniture,
+          L('Pesan Khusus Hero', 'Hero Special Message'),
+          !msg ? L('Belum punya hero.', 'No hero owned yet.')
+            : msg.locked
+              ? L('Terkunci: tamatkan 3 stage cerita dulu (sekarang ',
+                  'Locked: clear 3 story stages first (now ')
+                + msg.cleared + '/3).'
+              : msg.text,
+          null, null);
+      } else if (tab === 'bounty'){
+        const { week, areas } = bountyAreas892();
+        const today = dayKey();
+        const used = t.bounty.day === today ? (t.bounty.count || 0) : 0;
+        y += row(y, ICON892.bounty,
+          L('Buronan Mahkota ', 'Crown Bounty ') + week
+            + ' · ' + used + '/3 ' + L('hari ini', 'today'),
+          L('Area berotasi mingguan. Hero faksi area itu dapat ATK +8% di battle buronan — buff kecil, stage tetap bisa ditamatkan tanpa faksi itu. Hadiah gold + material.',
+            'Areas rotate weekly. Heroes of that area faction gain +8% ATK in bounty battles — a small buff, clearable without that faction. Rewards gold + materials.'),
+          null, null);
+        for (const a of areas)
+          y += row(y, ICON892.bounty,
+            (ID() ? a.name_id : a.name_en) + ' · ' + a.faction
+              + ' ATK +8%',
+            L('Hadiah ', 'Reward ') + fmt(a.gold) + ' gold + '
+              + a.mat + ' x2 · '
+              + L('menang total ', 'total wins ')
+              + (t.bounty.wins[a.id] || 0),
+            L('Berburu', 'Hunt'),
+            () => startBounty892(scene, a.id),
+            used >= 3, 'scan892-bounty-' + a.id);
+      }
+      const maxY = py + ph - 16;
+      const maskG = scene.make.graphics({ x:0, y:0 }, false);
+      maskG.fillStyle(0xffffff, 1);
+      maskG.fillRect(px + 14, py + 92, pw - 28, ph - 106);
+      body.setMask(maskG.createGeometryMask());
+      const cull = () => {
+        for (const o of body.list || []){
+          if (o.type === 'Graphics') continue;
+          const oy = (o.y || 0) + body.y;
+          o.visible = oy > py + 48 && oy < py + ph + 40;
+        }
+      };
+      const oldZone = root.getByName('scan892-scroll-zone');
+      if (oldZone) oldZone.destroy();
+      if (y > maxY){
+        let dy = 0, lastY = null;
+        const zone = scene.add.zone(px + pw / 2, (py + 96 + maxY) / 2,
+          pw - 30, maxY - py - 96).setInteractive()
+          .setName('scan892-scroll-zone');
+        root.add(zone);
+        root.moveBelow(zone, body);
+        root.bringToTop(body);
+        const chrome = root.getByName('scan892-chrome');
+        if (chrome) root.bringToTop(chrome);
+        zone.on('pointerdown', p => { lastY = p.y; });
+        zone.on('pointermove', p => {
+          if (lastY == null || !p.isDown) return;
+          dy = clamp(dy + (p.y - lastY), -(y - maxY), 0);
+          lastY = p.y; body.y = dy; cull();
+        });
+        const release = () => { lastY = null; };
+        zone.on('pointerup', release);
+        zone.on('pointerupoutside', release);
+        scene.input.on('pointerup', release);
+        scene.input.on('pointercancel', release);
+        const onWheel = (pointer, objs, dx, dyy) => {
+          if (!root.active) return;
+          dy = clamp(dy - Math.sign(dyy) * 48, -(y - maxY), 0);
+          body.y = dy; cull();
+        };
+        scene.input.off('wheel', scene._scan892Wheel);
+        scene._scan892Wheel = onWheel;
+        scene.input.on('wheel', onWheel);
+        root.once('destroy', () => {
+          scene.input.off('wheel', onWheel);
+          scene.input.off('pointerup', release);
+          scene.input.off('pointercancel', release);
+        });
+      }
+      cull();
+      window.__hc892Open = () => tab;
+    }
+    renderChrome();
+    render();
+    return root;
+  }
+
+  /* ---------- battle hooks ---------- */
+  function resolveBattle892(scene, win, fled){
+    const t = st892();
+    const stageId = (scene.stage || {}).id || '';
+    if (stageId === 'CRIT892' && t.criteria.pending){
+      const pend = t.criteria.pending;
+      t.criteria.pending = null;
+      let line;
+      if (win){
+        const rounds = scene.round || 0;
+        const earned = pend.ids.filter(id =>
+          id !== 'fast5' || rounds <= 5);
+        let gems = 0; const newPlaques = [];
+        for (const id of earned){
+          if (!t.criteria.plaques[id]){
+            t.criteria.plaques[id] = true;
+            newPlaques.push(id);
+            gems += (CRIT892.find(c => c.id === id) || {}).gems || 0;
+          }
+        }
+        HC.save.gems = (HC.save.gems || 0) + gems;
+        line = L('Kriteria selesai: ', 'Criteria cleared: ')
+          + earned.join(', ')
+          + (newPlaques.length
+            ? L(' · plakat baru ', ' · new plaques ')
+              + newPlaques.join(', ') + ' +' + gems + ' Diamond'
+            : L(' · plakat sudah dimiliki', ' · plaques already owned'))
+          + (pend.ids.includes('fast5') && rounds > 5
+            ? L(' · fast5 gagal ronde ', ' · fast5 missed at round ')
+              + rounds : '');
+      } else {
+        line = L('Tantangan kriteria belum selesai. Plakat lama tetap aman.',
+                 'Criteria challenge not cleared. Old plaques stay safe.');
+      }
+      t.criteria.lastResult = { win:!!win, fled:!!fled, line, at:Date.now() };
+      persist();
+      uiToast(scene, line);
+      window.__hc892OpenTab = 'criteria';
+      return true;
+    }
+    if (stageId.startsWith('BOUNTY892-') && t.bounty.pending){
+      const area = BOUNTY892.find(a => a.id === t.bounty.pending.area);
+      t.bounty.pending = null;
+      let line;
+      if (win && area){
+        t.bounty.wins[area.id] = (t.bounty.wins[area.id] || 0) + 1;
+        HC.save.gold = (HC.save.gold || 0) + area.gold;
+        if (typeof grantItemV49 === 'function')
+          grantItemV49(area.mat, 2);
+        line = L('Buronan tumbang: +', 'Bounty down: +')
+          + fmt(area.gold) + ' gold + ' + area.mat + ' x2';
+      } else {
+        line = L('Buronan lolos kali ini. Percobaan hari ini tetap terhitung.',
+                 'The bounty escaped this time. Today attempt still counts.');
+      }
+      t.bounty.lastResult = { win:!!win, fled:!!fled, line, at:Date.now() };
+      persist();
+      uiToast(scene, line);
+      window.__hc892OpenTab = 'bounty';
+      return true;
+    }
+    return false;
+  }
+  const _battleCreate892 = BattleScene.prototype.create;
+  BattleScene.prototype.create = function(data){
+    const r = _battleCreate892.apply(this, arguments);
+    try {
+      const stageId = (this.stage || {}).id || '';
+      if (stageId.startsWith('BOUNTY892-')){
+        const t = st892();
+        const area = BOUNTY892.find(a =>
+          t.bounty.pending && a.id === t.bounty.pending.area);
+        if (area) for (const h of this.heroes || []){
+          if (factionOf(h.id) === area.faction){
+            h.atk = Math.round(h.atk * 1.08);
+            h._scan892BountyBuff = true;
+          }
+        }
+        if (typeof this.render === 'function') this.render();
+      }
+    } catch(e){ console.warn('scan892 battle create', e); }
+    return r;
+  };
+  const _victory892 = BattleScene.prototype.victory;
+  BattleScene.prototype.victory = function(...a){
+    const r = _victory892.apply(this, a);
+    try { resolveBattle892(this, true, false); }
+    catch(e){ console.warn('scan892 victory', e); }
+    return r;
+  };
+  const _defeat892 = BattleScene.prototype.defeat;
+  BattleScene.prototype.defeat = function(...a){
+    const r = _defeat892.apply(this, a);
+    try { resolveBattle892(this, false, false); }
+    catch(e){ console.warn('scan892 defeat', e); }
+    return r;
+  };
+  const _flee891 = window.__hc891BattleFlee;
+  window.__hc891BattleFlee = function(scene){
+    try { if (resolveBattle892(scene, false, true)) return true; }
+    catch(e){ console.warn('scan892 flee', e); }
+    return _flee891 ? _flee891(scene) : false;
+  };
+
+  /* ---------- pintu masuk ---------- */
+  function maybeOpen892(scene){
+    if (window.__hc892OpenTab){
+      const tab = window.__hc892OpenTab;
+      window.__hc892OpenTab = null;
+      scene.time.delayedCall(80, () => open892(scene, tab));
+    }
+  }
+  function entryBtn(scene, x, y, w, label, tab, name){
+    const b = uiButton(scene, x, y, w, 34, label,
+      () => open892(scene, tab), { fontSize:12 });
+    b.setName(name); b.setDepth(40);
+    return b;
+  }
+  const _hub892 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hub892.apply(this, a);
+    try {
+      const t = st892();
+      const plaques = Object.keys(t.criteria.plaques).length;
+      if (plaques && LAND(this)){
+        const txt = this.add.text(12, 128,
+          L('Plakat Kriteria ', 'Criteria Plaques ') + plaques + '/4',
+          { fontFamily:FONT_BODY, fontSize:'12px', fontStyle:'bold',
+            color:'#ffe9a8', backgroundColor:'rgba(10,8,18,0.72)',
+            padding:{ x:8, y:3 } }).setDepth(61)
+          .setName('scan892-plaque-title');
+        txt.setShadow(0, 2, '#000', 5, true, true);
+      }
+      entryBtn(this, SW(this) - 105, SH(this) - 92, 190,
+        L('Istana Hidup', 'Living Palace'), 'emote', 'scan892-hub-btn');
+      maybeOpen892(this);
+    } catch(e){ console.warn('scan892 hub', e); }
+    return r;
+  };
+  const _formation892 = FormationScene.prototype.create;
+  FormationScene.prototype.create = function(...a){
+    const r = _formation892.apply(this, a);
+    try {
+      entryBtn(this, SW(this) - 105, 66, 190,
+        L('Formasi Cerdas', 'Smart Picks'), 'smart',
+        'scan892-formation-btn');
+      maybeOpen892(this);
+    } catch(e){ console.warn('scan892 formation', e); }
+    return r;
+  };
+  const _arena892 = ArenaScene.prototype.create;
+  ArenaScene.prototype.create = function(...a){
+    const r = _arena892.apply(this, a);
+    try {
+      entryBtn(this, SW(this) - 105, 66, 190,
+        L('Kriteria+Plakat', 'Criteria+Plaques'), 'criteria',
+        'scan892-arena-btn');
+      maybeOpen892(this);
+    } catch(e){ console.warn('scan892 arena', e); }
+    return r;
+  };
+  const _guild892 = GuildScene.prototype.create;
+  GuildScene.prototype.create = function(...a){
+    const r = _guild892.apply(this, a);
+    try {
+      entryBtn(this, 105, SH(this) - 38, 190,
+        L('Emote + Papan Guild', 'Emotes + Guild Board'), 'emote',
+        'scan892-guild-btn');
+      maybeOpen892(this);
+    } catch(e){ console.warn('scan892 guild', e); }
+    return r;
+  };
+  const _hunt892 = HuntScene.prototype.create;
+  HuntScene.prototype.create = function(...a){
+    const r = _hunt892.apply(this, a);
+    try {
+      entryBtn(this, SW(this) - 105, 66, 190,
+        L('Buronan Mahkota', 'Crown Bounty'), 'bounty',
+        'scan892-hunt-btn');
+      maybeOpen892(this);
+    } catch(e){ console.warn('scan892 hunt', e); }
+    return r;
+  };
+
+  window.__hcScan892 = true;
+  window.__hc892 = { st892, open892, smartSuggest892, applySmart892,
+    CRIT892, critValidate892, startCriteria892, EMOTE892, buyEmote892,
+    postEmote892, FURN892, buyFurniture892, interactFurniture892,
+    heroMessage892, BOUNTY892, bountyAreas892, startBounty892,
+    factionOf };
+})();
+
+
+
+/* ===== scan893 (19 Des 2026, audit menyeluruh + kritik figur battle) =====
+   Perbaikan: zona klik panel kanan hub (tengah mati), Background lobby
+   tertutup tombol Living Palace, target musuh manual (zona tap figur),
+   Escape menutup overlay, summon result tidak kosong, teks hub kepotong.
+   Ukuran figur battle dikecilkan di layoutArena (inti). */
+(function scan893(){
+  const zoneTap = (scene, x, y, w, h, name, cb, depth) => {
+    const z = scene.add.zone(x, y, w, h).setDepth(depth == null ? 80 : depth)
+      .setInteractive({ useHandCursor: true }).setName(name);
+    let down = null;
+    z.on('pointerdown', (ptr) => { const q = hcPtr(ptr); down = { x: q.x, y: q.y, t: Date.now() }; });
+    z.on('pointerup', (ptr) => { if (!down) return; const q = hcPtr(ptr);
+      const clean = Math.hypot(q.x - down.x, q.y - down.y) <= HC_TAP_MAX_MOVE
+        && Date.now() - down.t <= 2500;
+      down = null; if (clean) cb(); });
+    return z;
+  };
+
+  /* --- Hub: panel kanan + Background + teks --- */
+  const _hub893 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hub893.apply(this, a);
+    try {
+      const W = SW(this), H = SH(this), land = LAND(this);
+      // Panel kanan: hit area container bergeser (klik tengah mati,
+      // tepi kiri jalan — audit890-A). Zona eksplisit persis visual.
+      const scenes = { Summon:'Summon', Arena:'Arena', Guild:'Guild',
+        Roster:'Roster', Formation:'Formation', Mode860:null,
+        Archive2051:null, Spec1851:null };
+      for (const [key, dest] of Object.entries(scenes)){
+        const p = this._panelBtns && this._panelBtns[key];
+        if (!p) continue;
+        zoneTap(this, p.x, p.y, p.w, p.h, 'scan893-panel-' + key, () => {
+          AudioMan.sfx(this, 'sfx-click');
+          if (dest) this.scene.start(dest, { _from: 'Hub' });
+          else if (key === 'Mode860' && this._openDrawer860) this._openDrawer860('mode');
+          else if (key === 'Archive2051' && typeof s2051_showArchive === 'function') s2051_showArchive(this, 'home');
+          else if (key === 'Spec1851' && typeof s1851_showSpec === 'function') s1851_showSpec(this);
+          else if (p.c) p.c.emit('pointerup', { x: p.x, y: p.y });
+        }, 33);
+      }
+      // Background arrow: pindah ke kiri tombol Living Palace supaya
+      // tidak tertutup, zona klik eksplisit di tengah visual.
+      const ab = this.children.getByName('lobby-background-arrow');
+      if (ab && land){
+        ab.setPosition(W - 178, H - 128); ab.setDepth(76);
+        zoneTap(this, W - 178, H - 128, 64, 64, 'scan893-background-zone', () => {
+          AudioMan.sfx(this, 'sfx-click');
+          if (this._lobbySecondary) this._lobbySecondary.openBgPicker();
+        }, 77);
+        window.__hcBgArrow872 = { x: W - 178, y: H - 128 };
+      }
+      // Teks Weekend/Weekly kepotong tombol: geser + kecilkan + latar.
+      for (const o of this.children.list){
+        if (o && o.type === 'Text' && o.text && /Weekend ACTIVE|Akhir Pekan AKTIF/.test(o.text)){
+          o.setPosition(Math.min(o.x, W - 430), H - 104);
+          o.setFontSize(11); o.setName('scan893-weekend-text');
+          o.setShadow(0, 1, '#000', 4, true, true);
+        }
+        if (o && o.type === 'Text' && o.text && /^Weekly:/.test(o.text)){
+          o.setFontSize(10.5); o.setName('scan893-weekly-text');
+        }
+      }
+      // Announce: pastikan bounds nyata (audit 0x0)
+      const ann = this.children.getByName('lobby-announce-btn');
+      if (ann && (!ann.width || ann.width < 10)) ann.setSize(44, 44);
+      // Escape menutup overlay teratas hub
+      if (this.input && this.input.keyboard && !this._esc893){
+        this._esc893 = true;
+        const _esc893 = () => {
+          if (this._bgPicker){ this._bgPicker.destroy(); this._bgPicker = null; return; }
+          if (this._announce){ this._announce.destroy(); this._announce = null; return; }
+          if (this._heroPicker){ this._heroPicker.destroy(); this._heroPicker = null; return; }
+          if (this._diamondShop){ this._diamondShop.destroy(); this._diamondShop = null; return; }
+          const dr = this.children.getByName('drawer-click-blocker');
+          if (dr && dr.parentContainer && dr.parentContainer.y < H) dr.parentContainer.setY(H + 40);
+        };
+        this.input.keyboard.on('keydown-ESC', _esc893);
+        if (!window.__hcEsc893){ window.__hcEsc893 = true;
+          window.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const sc = window.__HC && window.__HC.game.scene.getScenes(true)
+              .find(x => x.scene.key === 'Hub');
+            if (sc && sc._esc893fn) sc._esc893fn();
+          }); }
+        this._esc893fn = _esc893;
+      }
+    } catch(e){ console.warn('scan893 hub', e); }
+    return r;
+  };
+
+  /* --- Battle: zona tap target manual persis figur --- */
+  const _layout893 = BattleScene.prototype.layoutArena;
+  BattleScene.prototype.layoutArena = function(...a){
+    const r = _layout893.apply(this, a);
+    try {
+      if (this._targetZones893) for (const z of this._targetZones893) if (z && z.active) z.destroy();
+      this._targetZones893 = [];
+      for (const u of this.units){
+        const v = this.views[u.uid]; if (!v || !v.c) continue;
+        const w = Math.max(64, (v.dispH || 120) * 0.78);
+        const h = Math.max(84, (v.dispH || 120) * 1.15);
+        const z = this.add.zone(v.c.x, v.c.y, w, h).setDepth(25)
+          .setInteractive({ useHandCursor: true })
+          .setName('scan893-target-' + u.uid);
+        z.on('pointerdown', () => this.onUnitTap(u));
+        this._targetZones893.push(z);
+      }
+      window.__hcBattleFig893 = this.units.map(u => {
+        const v = this.views[u.uid];
+        return { uid: u.uid, side: u.side, x: Math.round(v.c.x),
+          groundY: Math.round(v.groundY || 0), dispH: Math.round(v.dispH || 0),
+          imgH: Math.round((v.img.height || 0) * (v.baseScale || 1)) };
+      });
+    } catch(e){ console.warn('scan893 battle zones', e); }
+    return r;
+  };
+  // Target highlight lebih jelas: nama target menyala + prompt tetap.
+  const _hl893 = BattleScene.prototype.highlightTargets;
+  BattleScene.prototype.highlightTargets = function(units){
+    const r = _hl893.call(this, units);
+    try { for (const u of units){ const v = this.views[u.uid];
+      if (v && v.name) v.name.setColor('#ffe9a8'); } } catch(e){}
+    return r;
+  };
+  const _clear893 = BattleScene.prototype.clearHighlight;
+  BattleScene.prototype.clearHighlight = function(){
+    try { if (this.highlighted) for (const u of this.highlighted){
+      const v = this.views[u.uid]; if (v && v.name) v.name.setColor(COLORS.text); } } catch(e){}
+    return _clear893.call(this);
+  };
+
+  /* --- Summon: hasil tidak boleh kosong --- */
+  const _show893 = SummonScene.prototype.showResults;
+  SummonScene.prototype.showResults = function(results, idx){
+    const r = _show893.call(this, results, idx);
+    try {
+      const c = this.children.getByName('summon-result-card');
+      if (c){ c.setAlpha(1); c.setVisible(true); c.setDepth(820); }
+      window.__hcSummonResult893 = { idx, total: results.length,
+        hero: results[idx] && results[idx].hero && results[idx].hero.id,
+        card: !!c };
+    } catch(e){ console.warn('scan893 summon', e); }
+    return r;
+  };
+  const _show49_893 = SummonScene.prototype.showResultsV49;
+  SummonScene.prototype.showResultsV49 = function(results, idx){
+    const r = _show49_893.call(this, results, idx);
+    try {
+      const c = this.children.getByName('summon-result-card');
+      if (c){ c.setAlpha(1); c.setVisible(true); c.setDepth(820); }
+      window.__hcSummonResult893 = { idx, total: results.length, card: !!c };
+    } catch(e){}
+    return r;
+  };
+  // Teks season summon tertutup angel: naikkan depth + latar gelap tipis
+  const _summon893 = SummonScene.prototype.create;
+  SummonScene.prototype.create = function(...a){
+    const r = _summon893.apply(this, a);
+    try {
+      for (const o of this.children.list){
+        if (o && o.type === 'Text' && o.text && /Season|Musim|Phase/.test(o.text) && o.y < 90){
+          o.setDepth(90); o.setFontSize(12);
+          o.setShadow(0, 1, '#000', 5, true, true);
+          o.setName('scan893-summon-season');
+        }
+        if (o && o.type === 'Text' && /^(ACTIVE|EVENT)$/.test(o.text || ''))
+          o.setColor('#ffe9a8');
+      }
+    } catch(e){}
+    return r;
+  };
+
+  // Popup reward DOM tidak bocor ke scene berikutnya
+  const _battleCreate893 = BattleScene.prototype.create;
+  BattleScene.prototype.create = function(...a){
+    const r = _battleCreate893.apply(this, a);
+    this.events.once('shutdown', () => {
+      const el = document.getElementById('hc-reward-popup867');
+      if (el) el.remove();
+    });
+    return r;
+  };
+  window.__hcScan893 = true;
+})();
+
+
+/* ===== scan894 (19 Des 2026 21:00, gas Zulfan: 5 usulan scan 20:51) =====
+   Konsultasi Mendalam, Item Favorit+Pesan Suara, Banner Kenangan
+   Pilihan Sendiri, Buku Stempel+Dapur Faksi, Kampanye Double Mingguan.
+   Basis scan893 (bug audit+figur battle). State save.scan894 lazy-init.
+   Ikon gambar asli existing, emoji 0, scroll bukan slide, tap saja.
+   Gerbang 372-375: panel bisa dibuka ulang kapan pun (372), teks kunci
+   disorot + ikon pendamping (373), state kosong/kurang tampil jujur per
+   baris bukan error total (374), stempel/save tampil tujuan terakhir (375).
+   Odds/pity banner kenangan tampil sebelum summon (368), tanpa persen. */
+(function scan894(){
+  const ID = () => HC.lang === 'id';
+  const L = (id, en) => ID() ? id : en;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const heroName = (id) => (heroDef(id) || {}).name || id;
+  const dayKey = () => new Date().toISOString().slice(0, 10);
+  function st894(){
+    const s = HC.save;
+    if (!s.scan894 || typeof s.scan894 !== 'object') s.scan894 = {};
+    const t = s.scan894;
+    if (!t.consult || typeof t.consult !== 'object') t.consult = {};
+    if (!t.fav || typeof t.fav !== 'object') t.fav = {};
+    if (!t.fav.owned || typeof t.fav.owned !== 'object') t.fav.owned = {};
+    if (!Array.isArray(t.fav.messages)) t.fav.messages = [];
+    if (!t.recollect || typeof t.recollect !== 'object') t.recollect = {};
+    if (!t.stamp || typeof t.stamp !== 'object') t.stamp = {};
+    if (!t.stamp.stamps || typeof t.stamp.stamps !== 'object') t.stamp.stamps = {};
+    if (!t.stamp.votes || typeof t.stamp.votes !== 'object') t.stamp.votes = {};
+    if (!t.double || typeof t.double !== 'object') t.double = {};
+    return t;
+  }
+  const ownedHeroes = () => Object.keys(HC.save.owned || {})
+    .filter(id => heroDef(id))
+    .sort((a, b) => heroCP(b) - heroCP(a));
+
+  /* ---------- 1: Konsultasi Mendalam Istana ---------- */
+  const CONSULT_CAP = 10;
+  const consultCost = (rank) => ({ gold: 2000 * (rank + 1),
+    mat: 'dawn-ore', qty: 2 * (rank + 1) });
+  function consultRank(id){ return st894().consult[id] || 0; }
+  function consultEligible(id){
+    const o = HC.save.owned[id];
+    return !!o && (o.lvl || 1) >= MAX_LEVEL;
+  }
+  function doConsult(id){
+    const t = st894(), rank = consultRank(id);
+    if (!consultEligible(id)) return { ok:false, reason:'level' };
+    if (rank >= CONSULT_CAP) return { ok:false, reason:'cap' };
+    const c = consultCost(rank);
+    if ((HC.save.gold || 0) < c.gold
+        || materialCount(c.mat) < c.qty)
+      return { ok:false, reason:'cost', cost:c };
+    HC.save.gold -= c.gold;
+    HC.save.materials[c.mat] = materialCount(c.mat) - c.qty;
+    t.consult[id] = rank + 1;
+    persist();
+    return { ok:true, rank:rank + 1, cost:c };
+  }
+
+  /* ---------- 2: Item Favorit Hero + Pesan Suara ---------- */
+  const FAV_BY_CLASS = {
+    Healer:['Cangkir Teh Retak', 'Cracked Teacup'],
+    Cleric:['Lonceng Doa Kecil', 'Small Prayer Bell'],
+    Guardian:['Perisai Mainan Kayu', 'Wooden Toy Shield'],
+    Knight:['Sarung Tangan Latihan', 'Worn Training Glove'],
+    Mage:['Buku Catatan Terbakar Tepi', 'Scorched-edge Notebook'],
+    Archer:['Bulu Panah Pertama', 'First Arrow Feather'],
+    Assassin:['Koin Tanpa Wajah', 'Faceless Coin'],
+    Warrior:['Tali Kulit Pedang Pertama', 'First Sword Leather Strap'],
+  };
+  const favItemName = (id) => {
+    const d = heroDef(id) || {};
+    const pair = FAV_BY_CLASS[d.class]
+      || ['Jimat Faksi Kecil', 'Small Faction Charm'];
+    return ID() ? pair[0] : pair[1];
+  };
+  function claimFav(id){
+    const t = st894();
+    if (!HC.save.owned[id] || t.fav.owned[id]) return { ok:false };
+    const cleared = Object.keys(HC.save.cleared || {}).length;
+    let cost = 0;
+    if (cleared < 3){
+      cost = 120;
+      if ((HC.save.gems || 0) < cost) return { ok:false, reason:'gems' };
+      HC.save.gems -= cost;
+    }
+    t.fav.owned[id] = { at:Date.now(), cost };
+    const msg = { hero:id, at:Date.now(),
+      text:L(heroName(id) + ' menatap ' + favItemName(id)
+          + '. "Kau benar-benar mengingatnya. Terima kasih — aku akan menjaga istana ini bersamamu."',
+        heroName(id) + ' looks at the ' + favItemName(id)
+          + '. "You truly remembered. Thank you — I will guard this palace with you."') };
+    t.fav.messages.unshift(msg);
+    t.fav.messages = t.fav.messages.slice(0, 30);
+    persist();
+    return { ok:true, cost, msg };
+  }
+  function playFavVoice(scene, id){
+    // Suara Kokoro existing per hero bila file ada; teks tetap tampil.
+    const vk = 'voice-fav894-' + id;
+    const src = 'assets/audio/voice-' + id + '.ogg?v=894';
+    try {
+      if (scene.cache.audio.exists(vk)){
+        scene.sound.stopByKey(vk);
+        scene.sound.play(vk, { volume:0.95 });
+        return true;
+      }
+      scene.load.audio(vk, src);
+      scene.load.once('complete', () => {
+        try { scene.sound.play(vk, { volume:0.95 }); } catch(e){}
+      });
+      scene.load.once('loaderror', () => {});
+      scene.load.start();
+    } catch(e){}
+    return false;
+  }
+
+  /* ---------- 3: Banner Kenangan Pilihan Sendiri ---------- */
+  function recollectPool(){
+    return (HC.heroes || []).filter(h => !h.noSummon
+      && (h.rarity === 'SSR' || h.rarity === 'UR'))
+      .slice(0, 40);
+  }
+  function recollectChoices(){
+    // 5 hero limited lama: UR/SSR teratas pool, stabil per musim.
+    const pool = recollectPool()
+      .sort((a, b) => (a.rarity === b.rarity ? 0
+        : a.rarity === 'UR' ? -1 : 1));
+    return pool.slice(0, 5);
+  }
+  function recollectState(){
+    const t = st894(), choices = recollectChoices();
+    if (!t.recollect.target
+        || !choices.some(h => h.id === t.recollect.target))
+      t.recollect.target = choices.length ? choices[0].id : null;
+    if (typeof t.recollect.pity !== 'number') t.recollect.pity = 0;
+    if (typeof t.recollect.fate !== 'number') t.recollect.fate = 0;
+    return t.recollect;
+  }
+  function doRecollect(){
+    const t = st894(), st = recollectState();
+    const cost = (HC.tuning.summon && HC.tuning.summon.cost_single_gems) || 300;
+    if (!st.target) return { ok:false, reason:'pool' };
+    if ((HC.save.gems || 0) < cost) return { ok:false, reason:'gems', cost };
+    HC.save.gems -= cost;
+    st.pity += 1;
+    let hero;
+    if (st.pity >= PITY_SSR || st.fate >= 1){
+      hero = heroDef(st.target); st.pity = 0; st.fate = 0;
+    } else {
+      hero = summonRoll('collab');
+      if ((hero.rarity === 'SSR' || hero.rarity === 'UR')
+          && hero.id !== st.target){
+        if (Math.random() < 0.5){ hero = heroDef(st.target); st.pity = 0; }
+        else st.fate = 1;
+      } else if (hero.id === st.target){ st.pity = 0; st.fate = 0; }
+    }
+    const res = grantSummonHero(hero);
+    HC.save.stats.summons = (HC.save.stats.summons || 0) + 1;
+    t.recollect.last = { hero:hero.id, at:Date.now() };
+    persist();
+    return { ok:true, hero:hero.id, res, cost, pity:st.pity };
+  }
+
+  /* ---------- 4: Buku Stempel + Rivalitas Dapur Faksi ---------- */
+  const STAMP894 = [
+    { id:'winter894', name_id:'Stempel Musim Dingin', name_en:'Winter Stamp' },
+    { id:'kitchen894', name_id:'Stempel Dapur Faksi', name_en:'Faction Kitchen Stamp' },
+    { id:'palace894', name_id:'Stempel Istana Hidup', name_en:'Living Palace Stamp' },
+    { id:'bounty894', name_id:'Stempel Buronan Mahkota', name_en:'Crown Bounty Stamp' },
+  ];
+  const DISH894 = [
+    { id:'dawn-soup', faction:'Guild of Dawn',
+      name_id:'Sup Fajar Kapuas', name_en:'Dawn Kapuas Soup' },
+    { id:'thorn-pie', faction:'Thorn Court',
+      name_id:'Pai Duri Hitam', name_en:'Black Thorn Pie' },
+    { id:'archive-cake', faction:'Dawn Archive',
+      name_id:'Kue Arsip Beku', name_en:'Frost Archive Cake' },
+  ];
+  function stampEligible(id){
+    const cleared = Object.keys(HC.save.cleared || {}).length;
+    if (id === 'winter894') return cleared >= 1;
+    if (id === 'kitchen894')
+      return Object.keys(st894().stamp.votes).length >= 1;
+    if (id === 'palace894')
+      return !!(HC.save.scan892 && HC.save.scan892.emote
+        && (HC.save.scan892.emote.board || []).length);
+    if (id === 'bounty894'){
+      const w = HC.save.scan892 && HC.save.scan892.bounty
+        && HC.save.scan892.bounty.wins;
+      return !!(w && Object.values(w).some(n => n > 0));
+    }
+    return false;
+  }
+  function claimStamp(id){
+    const t = st894();
+    if (t.stamp.stamps[id]) return { ok:false, reason:'owned' };
+    if (!stampEligible(id)) return { ok:false, reason:'locked' };
+    t.stamp.stamps[id] = Date.now();
+    HC.save.gems = (HC.save.gems || 0) + 30;
+    persist();
+    return { ok:true, gems:30 };
+  }
+  function voteDish(id){
+    const t = st894(), today = dayKey();
+    if (t.stamp.voteDay === today) return { ok:false, reason:'today' };
+    t.stamp.voteDay = today;
+    t.stamp.votes[id] = (t.stamp.votes[id] || 0) + 1;
+    HC.save.gold = (HC.save.gold || 0) + 500;
+    persist();
+    return { ok:true, gold:500 };
+  }
+  function startKitchenBattle(scene){
+    const t = st894();
+    t.stamp.pending = { at:Date.now() };
+    persist();
+    scene.scene.start('Battle', {
+      crownStage:{ id:'KITCHEN894', enemies:['scout', 'ember'],
+        miniboss:true, gold_reward:0, gems_reward:0, xp_reward:0,
+        drop_tier:'early',
+        crownTitle:L('Rivalitas Dapur Faksi', 'Faction Kitchen Rivalry') } });
+    return { ok:true };
+  }
+
+  /* ---------- 5: Kampanye Double Berganti Mingguan ---------- */
+  const DOUBLE894 = [
+    { id:'mat', name_id:'Double Material Awakening',
+      name_en:'Double Awakening Materials' },
+    { id:'gold', name_id:'Double Gold', name_en:'Double Gold' },
+    { id:'gear', name_id:'Double Drop Gear', name_en:'Double Gear Drops' },
+    { id:'xp', name_id:'Double EXP Hero', name_en:'Double Hero EXP' },
+  ];
+  function doubleWeekIndex(date){
+    const d = date || new Date();
+    const epoch = Date.UTC(2026, 11, 21); // Senin 21 Des 2026
+    const wk = Math.floor((d.getTime() - epoch) / (7 * 864e5));
+    return ((wk % 4) + 4) % 4;
+  }
+  function doubleSchedule(){
+    const cur = doubleWeekIndex();
+    return DOUBLE894.map((w, i) => ({ ...w, current:i === cur,
+      startsInWeeks:((i - cur) + 4) % 4 }));
+  }
+  function claimDoubleDaily(){
+    const t = st894(), today = dayKey();
+    if (t.double.day === today) return { ok:false, reason:'today' };
+    const cur = DOUBLE894[doubleWeekIndex()];
+    t.double.day = today;
+    let line = '';
+    if (cur.id === 'gold'){
+      HC.save.gold = (HC.save.gold || 0) + 3000; line = '+3.000 gold';
+    } else if (cur.id === 'mat'){
+      HC.save.materials['dawn-ore'] = materialCount('dawn-ore') + 6;
+      line = '+6 dawn-ore';
+    } else if (cur.id === 'gear'){
+      HC.save.materials['frost-crystal'] =
+        materialCount('frost-crystal') + 4;
+      line = '+4 frost-crystal';
+    } else {
+      const hero = ownedHeroes()[0];
+      if (hero && typeof grantXp === 'function') grantXp(hero, 500);
+      line = '+500 EXP ' + (hero ? heroName(hero) : '');
+    }
+    persist();
+    return { ok:true, line, week:cur.id };
+  }
+
+  /* ---------- panel ---------- */
+  const ICON894 = { consult:'crown-mode-arena864',
+    fav:'crown-mode-wardrobe', recollect:'emoji-hunt',
+    stamp:'crown-mode-gate', double:'icon2-formation' };
+  function open894(scene, startTab){
+    st894();
+    const land = LAND(scene), W = SW(scene), H = SH(scene);
+    const pw = land ? Math.min(880, W - 70) : W - 24;
+    const ph = land ? Math.min(524, H - 16) : H - 90;
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    const root = scene.add.container(0, 0).setDepth(96)
+      .setName('scan894-root');
+    root.add(scene.add.rectangle(0, 0, W, H, 0x05030c, 0.72)
+      .setOrigin(0, 0).setInteractive());
+    const panel = uiPanel(scene, px, py, pw, ph, 0x14101f, 0.97);
+    panel.setName('scan894-panel'); root.add(panel);
+    let tab = startTab || 'consult';
+    const body = scene.add.container(0, 0); root.add(body);
+    const close = () => root.destroy();
+    function renderChrome(){
+      const old = root.getByName('scan894-chrome');
+      if (old) old.destroy();
+      const chrome = scene.add.container(0, 0).setName('scan894-chrome');
+      root.add(chrome);
+      chrome.add(scene.add.text(px + 22, py + 12,
+        L('MUSIM MAHKOTA', 'CROWN SEASON'),
+        { fontFamily:FONT_DISPLAY, fontSize:'21px', fontStyle:'bold',
+          color:'#f0d9a0' }).setName('scan894-title'));
+      const cb = uiButton(scene, px + pw - 30, py + 26, 40, 34, '✕',
+        close, { fontSize:15 });
+      cb.setName('scan894-close'); chrome.add(cb);
+      const tabs = [
+        ['consult', L('Konsultasi', 'Consult')],
+        ['fav', L('Item Favorit', 'Favorite Item')],
+        ['recollect', L('Kenangan', 'Recollect')],
+        ['stamp', L('Stempel+Dapur', 'Stamps+Kitchen')],
+        ['double', L('Double Mingguan', 'Weekly Double')],
+      ];
+      const tabW = (pw - 44) / tabs.length;
+      tabs.forEach(([id, label], i) => {
+        const b = uiButton(scene, px + 22 + tabW * i + tabW / 2, py + 66,
+          tabW - 10, 36, label, () => { tab = id; renderChrome(); render(); },
+          { fontSize:12, fill:tab === id ? 0x2a2f3a : 0x12151c });
+        b.setName('scan894-tab-' + id); chrome.add(b);
+      });
+      root.bringToTop(chrome); root.bringToTop(body);
+    }
+    function row(y, icon, titleTxt, desc, btnLabel, onBtn, disabled, btnName){
+      const btnW = btnLabel ? (land ? 154 : 108) : 0;
+      const textX = px + 96, textW = Math.max(150, pw - 96 - btnW - 34);
+      const tt = scene.add.text(textX, y + 7, titleTxt,
+        { fontFamily:FONT_BODY, fontSize:'14px', fontStyle:'bold',
+          color:'#f0d9a0', wordWrap:{ width:textW } })
+        .setName('scan894-row-title');
+      const dd = scene.add.text(textX, y + 29, desc,
+        { fontFamily:FONT_BODY, fontSize:'12px', color:'#d8d0f0',
+          lineSpacing:2, wordWrap:{ width:textW } })
+        .setName('scan894-row-desc');
+      const rh = Math.max(68, dd.y + dd.height - y + 12,
+        tt.y + tt.height - y + 34);
+      const bg = scene.add.graphics();
+      bg.fillStyle(0x1d1830, 0.92); bg.lineStyle(1, 0x8a6d3b, 0.55);
+      bg.fillRoundedRect(px + 22, y, pw - 44, rh, 10);
+      bg.strokeRoundedRect(px + 22, y, pw - 44, rh, 10);
+      body.add(bg); body.add([tt, dd]);
+      if (icon){
+        const addIcon = () => {
+          if (!body.active || !scene.textures.exists(icon)) return;
+          const im = scene.add.image(px + 58, y + rh / 2, icon)
+            .setName('scan894-row-icon');
+          im.setScale(54 / Math.max(im.width, im.height)); body.add(im);
+        };
+        if (scene.textures.exists(icon)) addIcon();
+        else if (typeof queueIcon860 === 'function')
+          queueIcon860(scene, icon, addIcon);
+      }
+      if (btnLabel){
+        const b = uiButton(scene, px + pw - 22 - btnW / 2, y + rh / 2,
+          btnW, 42, btnLabel, onBtn,
+          { fontSize:12.5, disabled:!!disabled });
+        b.setName(btnName || 'scan894-row-btn'); body.add(b);
+      }
+      return rh + 6;
+    }
+    function render(){
+      body.removeAll(true); body.y = 0;
+      const t = st894();
+      let y = py + 96;
+      if (tab === 'consult'){
+        y += row(y, ICON894.consult,
+          L('KONSULTASI MENDALAM ISTANA', 'DEEP PALACE CONSULTATION'),
+          L('Hero level maks tumbuh lebih jauh: tiap peringkat +0,4% HP/ATK di battle, cap keras 10 peringkat (+4%). Biaya gold + dawn-ore naik tiap peringkat. Gold: ',
+            'Max-level heroes grow further: each rank +0.4% HP/ATK in battle, hard cap 10 ranks (+4%). Cost gold + dawn-ore rises per rank. Gold: ')
+            + fmt(HC.save.gold || 0) + ' · dawn-ore '
+            + materialCount('dawn-ore'),
+          null, null);
+        for (const id of ownedHeroes().slice(0, 8)){
+          const rank = consultRank(id), elig = consultEligible(id);
+          const c = consultCost(rank);
+          y += row(y, ICON894.consult,
+            heroName(id) + ' · Lv' + ((HC.save.owned[id] || {}).lvl || 1)
+              + ' · ' + L('Peringkat ', 'Rank ') + rank + '/' + CONSULT_CAP,
+            !elig
+              ? L('Terkunci: capai level maks dulu.', 'Locked: reach max level first.')
+              : rank >= CONSULT_CAP
+                ? L('Cap tercapai. Bonus penuh +4% HP/ATK.', 'Cap reached. Full +4% HP/ATK bonus.')
+                : L('Biaya berikutnya: ', 'Next cost: ') + fmt(c.gold)
+                  + ' gold + ' + c.qty + ' dawn-ore · '
+                  + L('bonus sekarang +', 'current bonus +')
+                  + (rank * 0.4).toFixed(1) + '%',
+            elig && rank < CONSULT_CAP
+              ? L('Konsultasi', 'Consult') : null,
+            () => { const r = doConsult(id);
+              uiToast(scene, r.ok
+                ? heroName(id) + ' ' + L('peringkat ', 'rank ') + r.rank
+                : L('Gold/material kurang.', 'Not enough gold/materials.'));
+              render(); },
+            false, 'scan894-consult-' + id);
+        }
+      } else if (tab === 'fav'){
+        const cleared = Object.keys(HC.save.cleared || {}).length;
+        y += row(y, ICON894.fav,
+          L('ITEM FAVORIT + PESAN SUARA', 'FAVORITE ITEM + VOICE MESSAGE'),
+          cleared >= 3
+            ? L('Gratis dari quest hero (3 stage tamat). Memasang item membuka pesan suara + dialog hero, tersimpan di bawah.',
+                'Free from hero quest (3 stages cleared). Equipping unlocks a voice message + hero dialogue, saved below.')
+            : L('Tamatkan 3 stage untuk gratis (' + cleared + '/3), atau beli 120 Diamond.',
+                'Clear 3 stages to get it free (' + cleared + '/3), or buy for 120 Diamonds.'),
+          null, null);
+        for (const id of ownedHeroes().slice(0, 6)){
+          const ownedFav = !!t.fav.owned[id];
+          y += row(y, ICON894.fav,
+            heroName(id) + ' · ' + favItemName(id)
+              + (ownedFav ? L(' · TERPASANG', ' · EQUIPPED') : ''),
+            ownedFav
+              ? L('Ketuk untuk memutar pesan suara hero (teks tersimpan di koleksi pesan).',
+                  'Tap to play the hero voice message (text saved in the message collection).')
+              : L('Item khas hero ini. Pasang untuk membuka pesan suaranya.',
+                  'This hero signature item. Equip to unlock their voice message.'),
+            ownedFav ? L('Putar Suara', 'Play Voice')
+              : (cleared >= 3 ? L('Klaim Gratis', 'Claim Free')
+                              : L('Beli 120', 'Buy 120')),
+            () => {
+              if (ownedFav){
+                playFavVoice(scene, id);
+                const m = t.fav.messages.find(x => x.hero === id);
+                uiToast(scene, m ? m.text
+                  : L('Pesan suara diputar.', 'Voice message playing.'));
+              } else {
+                const r = claimFav(id);
+                uiToast(scene, r.ok ? r.msg.text
+                  : L('Diamond kurang.', 'Not enough Diamonds.'));
+                if (r.ok) playFavVoice(scene, id);
+              }
+              render(); },
+            false, 'scan894-fav-' + id);
+        }
+        y += row(y, ICON894.fav,
+          L('Koleksi Pesan: ', 'Message Collection: ')
+            + t.fav.messages.length,
+          t.fav.messages.length
+            ? t.fav.messages.slice(0, 3).map(m => m.text).join('\n')
+            : L('Belum ada pesan. Pasang item favorit pertamamu.',
+                'No messages yet. Equip your first favorite item.'),
+          null, null);
+      } else if (tab === 'recollect'){
+        const st = recollectState();
+        const cost = (HC.tuning.summon
+          && HC.tuning.summon.cost_single_gems) || 300;
+        y += row(y, ICON894.recollect,
+          L('BANNER KENANGAN PILIHAN SENDIRI', 'CHOOSE-YOUR-OWN RECOLLECT BANNER'),
+          L('Pilih 1 dari 5 hero limited lama sebagai unggulan. Pity khusus banner ini: ',
+            'Pick 1 of 5 legacy limited heroes as featured. This banner pity: ')
+            + st.pity + '/' + PITY_SSR
+            + L(' — dijamin unggulanmu. Kalah rate-up sekali = berikutnya pasti unggulan. Biaya ',
+                ' — your pick guaranteed. Lose the rate-up once = next is guaranteed your pick. Cost ')
+            + cost + ' Diamond · ' + L('saldo ', 'balance ')
+            + fmt(HC.save.gems || 0),
+          L('Summon Kenangan', 'Recollect Summon'),
+          () => { const r = doRecollect();
+            uiToast(scene, r.ok
+              ? L('Dapat: ', 'Got: ') + heroName(r.hero)
+                + ' · pity ' + r.pity + '/' + PITY_SSR
+              : L('Diamond kurang.', 'Not enough Diamonds.'));
+            render(); },
+          false, 'scan894-recollect-summon');
+        for (const h of recollectChoices()){
+          const sel = st.target === h.id;
+          y += row(y, ICON894.recollect,
+            (sel ? '✓ ' : '') + h.name + ' · ' + h.rarity + ' · '
+              + h.class,
+            sel ? L('Unggulan pilihanmu di banner kenangan ini.',
+                    'Your chosen featured hero on this recollect banner.')
+                : L('Ketuk untuk menjadikannya unggulan. Pity tidak hangus saat ganti pilihan.',
+                    'Tap to make them featured. Pity is kept when switching picks.'),
+            sel ? null : L('Pilih', 'Pick'),
+            () => { st.target = h.id; persist(); render(); },
+            false, 'scan894-recollect-' + h.id);
+        }
+        if (t.recollect.last)
+          y += row(y, ICON894.recollect,
+            L('Hasil kenangan terakhir: ', 'Last recollect result: ')
+              + heroName(t.recollect.last.hero),
+            L('Tujuan berikutnya: pity ', 'Next goal: pity ')
+              + st.pity + '/' + PITY_SSR,
+            null, null);
+      } else if (tab === 'stamp'){
+        const ownedStamps = STAMP894.filter(s => t.stamp.stamps[s.id]);
+        y += row(y, ICON894.stamp,
+          L('BUKU STEMPEL ISTANA ', 'PALACE STAMP BOOK ')
+            + ownedStamps.length + '/' + STAMP894.length,
+          L('Stempel dari partisipasi event musiman, bukan ranking. Tiap stempel pertama +30 Diamond. Yang ketinggalan bisa mengejar di rerun.',
+            'Stamps from seasonal event participation, not ranking. Each first stamp +30 Diamonds. Missed stamps can be caught up on rerun.'),
+          null, null);
+        for (const s of STAMP894){
+          const ownedS = !!t.stamp.stamps[s.id];
+          const elig = stampEligible(s.id);
+          y += row(y, ICON894.stamp,
+            (ID() ? s.name_id : s.name_en)
+              + (ownedS ? L(' · DIMILIKI', ' · OWNED') : ''),
+            ownedS ? L('Sudah tertempel di buku stempelmu.',
+                        'Already stamped in your stamp book.')
+              : elig ? L('Siap diklaim: +30 Diamond.',
+                          'Ready to claim: +30 Diamonds.')
+                     : L('Terkunci: ikut event terkait dulu.',
+                          'Locked: join the related event first.'),
+            !ownedS && elig ? L('Klaim Stempel', 'Claim Stamp') : null,
+            () => { const r = claimStamp(s.id);
+              uiToast(scene, r.ok ? '+30 Diamond'
+                : L('Belum bisa diklaim.', 'Not claimable yet.'));
+              render(); },
+            false, 'scan894-stamp-' + s.id);
+        }
+        y += row(y, ICON894.stamp,
+          L('RIVALITAS DAPUR FAKSI', 'FACTION KITCHEN RIVALRY'),
+          L('Voting masakan harian +500 gold, stage dapur pendek tanpa energy. Hadiah tukar pasti, bukan undi.',
+            'Daily dish voting +500 gold, short kitchen stage with no energy. Guaranteed exchange rewards, no lottery.'),
+          L('Stage Dapur', 'Kitchen Stage'),
+          () => startKitchenBattle(scene),
+          false, 'scan894-kitchen-battle');
+        for (const d of DISH894)
+          y += row(y, ICON894.stamp,
+            (ID() ? d.name_id : d.name_en) + ' · ' + d.faction,
+            L('Suara kamu: ', 'Your votes: ') + (t.stamp.votes[d.id] || 0)
+              + (t.stamp.voteDay === dayKey()
+                ? L(' · sudah voting hari ini', ' · voted today') : ''),
+            L('Voting', 'Vote'),
+            () => { const r = voteDish(d.id);
+              uiToast(scene, r.ok ? '+500 gold'
+                : L('Sudah voting hari ini.', 'Already voted today.'));
+              render(); },
+            t.stamp.voteDay === dayKey(), 'scan894-vote-' + d.id);
+      } else if (tab === 'double'){
+        const sched = doubleSchedule();
+        const cur = sched.find(w => w.current);
+        y += row(y, ICON894.double,
+          L('KAMPANYE DOUBLE 4 MINGGU — JADWAL DI MUKA',
+            '4-WEEK DOUBLE CAMPAIGN — SCHEDULE UPFRONT'),
+          L('Minggu ini: ', 'This week: ')
+            + (ID() ? cur.name_id : cur.name_en)
+            + L('. Jadwal penuh tampil sejak hari pertama, energy tetap 150, tanpa kejutan FOMO. Bonus harian kampanye di bawah.',
+                '. Full schedule shown from day one, energy stays 150, no FOMO surprises. Daily campaign bonus below.'),
+          t.double.day === dayKey() ? null
+            : L('Klaim Bonus Hari Ini', 'Claim Today Bonus'),
+          () => { const r = claimDoubleDaily();
+            uiToast(scene, r.ok ? r.line
+              : L('Sudah diklaim hari ini.', 'Already claimed today.'));
+            render(); },
+          false, 'scan894-double-claim');
+        for (const w of sched)
+          y += row(y, ICON894.double,
+            (w.current ? '✓ ' : '') + (ID() ? w.name_id : w.name_en),
+            w.current ? L('SEDANG BERJALAN minggu ini.',
+                          'RUNNING this week.')
+              : L('Mulai ', 'Starts in ') + w.startsInWeeks
+                + L(' minggu lagi.', ' week(s).'),
+            null, null);
+      }
+      const maxY = py + ph - 16;
+      const maskG = scene.make.graphics({ x:0, y:0 }, false);
+      maskG.fillStyle(0xffffff, 1);
+      maskG.fillRect(px + 14, py + 92, pw - 28, ph - 106);
+      body.setMask(maskG.createGeometryMask());
+      const cull = () => {
+        for (const o of body.list || []){
+          if (o.type === 'Graphics') continue;
+          const oy = (o.y || 0) + body.y;
+          o.visible = oy > py + 48 && oy < py + ph + 40;
+        }
+      };
+      const oldZone = root.getByName('scan894-scroll-zone');
+      if (oldZone) oldZone.destroy();
+      if (y > maxY){
+        let dy = 0, lastY = null;
+        const zone = scene.add.zone(px + pw / 2, (py + 96 + maxY) / 2,
+          pw - 30, maxY - py - 96).setInteractive()
+          .setName('scan894-scroll-zone');
+        root.add(zone);
+        root.moveBelow(zone, body);
+        root.bringToTop(body);
+        const chrome = root.getByName('scan894-chrome');
+        if (chrome) root.bringToTop(chrome);
+        zone.on('pointerdown', p => { lastY = p.y; });
+        zone.on('pointermove', p => {
+          if (lastY == null || !p.isDown) return;
+          dy = clamp(dy + (p.y - lastY), -(y - maxY), 0);
+          lastY = p.y; body.y = dy; cull();
+        });
+        const release = () => { lastY = null; };
+        zone.on('pointerup', release);
+        zone.on('pointerupoutside', release);
+        scene.input.on('pointerup', release);
+        scene.input.on('pointercancel', release);
+        const onWheel = (pointer, objs, dx, dyy) => {
+          if (!root.active) return;
+          dy = clamp(dy - Math.sign(dyy) * 48, -(y - maxY), 0);
+          body.y = dy; cull();
+        };
+        scene.input.off('wheel', scene._scan894Wheel);
+        scene._scan894Wheel = onWheel;
+        scene.input.on('wheel', onWheel);
+        root.once('destroy', () => {
+          scene.input.off('wheel', onWheel);
+          scene.input.off('pointerup', release);
+          scene.input.off('pointercancel', release);
+        });
+      }
+      cull();
+      window.__hc894Open = () => tab;
+    }
+    renderChrome();
+    render();
+    return root;
+  }
+
+  /* ---------- battle hooks ---------- */
+  const _battleCreate894 = BattleScene.prototype.create;
+  BattleScene.prototype.create = function(data){
+    const r = _battleCreate894.apply(this, arguments);
+    try {
+      for (const h of this.heroes || []){
+        const rank = consultRank(h.id);
+        if (rank > 0){
+          const pct = 1 + rank * 0.004;
+          h.maxHp = Math.round(h.maxHp * pct);
+          h.hp = Math.round(h.hp * pct);
+          h.atk = Math.round(h.atk * pct);
+          h._scan894Consult = rank;
+        }
+      }
+    } catch(e){ console.warn('scan894 battle create', e); }
+    return r;
+  };
+  function resolveKitchen894(scene, win){
+    const t = st894();
+    const stageId = (scene.stage || {}).id || '';
+    if (stageId !== 'KITCHEN894' || !t.stamp.pending) return false;
+    t.stamp.pending = null;
+    let line;
+    if (win){
+      HC.save.gold = (HC.save.gold || 0) + 1500;
+      if (!t.stamp.stamps.kitchen894){
+        t.stamp.stamps.kitchen894 = Date.now();
+        HC.save.gems = (HC.save.gems || 0) + 30;
+        line = L('Dapur faksi menang: +1.500 gold + stempel dapur +30 Diamond',
+                 'Kitchen rivalry won: +1,500 gold + kitchen stamp +30 Diamonds');
+      } else {
+        line = L('Dapur faksi menang: +1.500 gold',
+                 'Kitchen rivalry won: +1,500 gold');
+      }
+    } else {
+      line = L('Dapur faksi belum menang. Stempel lama tetap aman.',
+               'Kitchen rivalry not won yet. Old stamps stay safe.');
+    }
+    t.stamp.lastResult = { win:!!win, line, at:Date.now() };
+    persist();
+    uiToast(scene, line);
+    window.__hc894OpenTab = 'stamp';
+    return true;
+  }
+  const _victory894 = BattleScene.prototype.victory;
+  BattleScene.prototype.victory = function(...a){
+    const r = _victory894.apply(this, a);
+    try { resolveKitchen894(this, true); }
+    catch(e){ console.warn('scan894 victory', e); }
+    return r;
+  };
+  const _defeat894 = BattleScene.prototype.defeat;
+  BattleScene.prototype.defeat = function(...a){
+    const r = _defeat894.apply(this, a);
+    try { resolveKitchen894(this, false); }
+    catch(e){ console.warn('scan894 defeat', e); }
+    return r;
+  };
+
+  /* ---------- pintu masuk ---------- */
+  function maybeOpen894(scene){
+    if (window.__hc894OpenTab){
+      const tab = window.__hc894OpenTab;
+      window.__hc894OpenTab = null;
+      scene.time.delayedCall(80, () => open894(scene, tab));
+    }
+  }
+  function entryBtn(scene, x, y, w, label, tab, name){
+    const b = uiButton(scene, x, y, w, 34, label,
+      () => open894(scene, tab), { fontSize:12 });
+    b.setName(name); b.setDepth(40);
+    return b;
+  }
+  const _hub894 = HubScene.prototype.create;
+  HubScene.prototype.create = function(...a){
+    const r = _hub894.apply(this, a);
+    try {
+      entryBtn(this, SW(this) - 105, SH(this) - 130, 190,
+        L('Musim Mahkota', 'Crown Season'), 'consult', 'scan894-hub-btn');
+      maybeOpen894(this);
+    } catch(e){ console.warn('scan894 hub', e); }
+    return r;
+  };
+  const _summon894 = SummonScene.prototype.create;
+  SummonScene.prototype.create = function(...a){
+    const r = _summon894.apply(this, a);
+    try {
+      entryBtn(this, SW(this) - 105, 66, 190,
+        L('Banner Kenangan', 'Recollect Banner'), 'recollect',
+        'scan894-summon-btn');
+      maybeOpen894(this);
+    } catch(e){ console.warn('scan894 summon', e); }
+    return r;
+  };
+
+  window.__hcScan894 = true;
+  window.__hc894 = { st894, open894, consultRank, consultEligible,
+    consultCost, doConsult, CONSULT_CAP, favItemName, claimFav,
+    recollectChoices, recollectState, doRecollect, STAMP894,
+    stampEligible, claimStamp, DISH894, voteDish, startKitchenBattle,
+    DOUBLE894, doubleWeekIndex, doubleSchedule, claimDoubleDaily };
+})();
