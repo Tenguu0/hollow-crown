@@ -53659,17 +53659,22 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
     if (clip.loop) tt = ((t % clip.dur) + clip.dur) % clip.dur;
     else tt = Math.min(t, clip.dur);
     const ang = new Array(NB897).fill(0);
+    // scan902 kritik Zulfan 12:01 figur penceng: amplitudo clip lama
+    // (chest/head/arm idle 2-4,5deg + bobot lebar) bikin badan miring/
+    // melengkung terus. Skala pose tegak: idle sangat kecil, aksi
+    // tetap terbaca tapi tidak penceng. Berlaku semua figur/mode.
+    const poseScale902 = ({idle:0.3,walk:0.55,atk:0.55,skill:0.55,cast:0.6,ult:0.6,hit:0.6,death:0.8})[name] || 0.55;
     for (const bn in clip.tracks){
       const idx = BONE_IDX897[bn]; if (idx == null) continue;
       let v = sampleTrack897(clip.tracks[bn], tt);
       // rotasi lengan/dada/kepala mengikuti arah hadap art (tekstur)
       if (bn==='chest' || bn==='head' || bn.indexOf('Arm')>0 || bn.indexOf('forearm')===0) v *= facing;
-      ang[idx] = v;
+      ang[idx] = v * poseScale902;
     }
     let root = [0,0];
     if (clip.root){
-      root = [sampleTrack897(clip.root.map(k=>[k[0],k[1]]), tt) * facing,
-              sampleTrack897(clip.root.map(k=>[k[0],k[2]]), tt)];
+      root = [sampleTrack897(clip.root.map(k=>[k[0],k[1]]), tt) * facing * poseScale902,
+              sampleTrack897(clip.root.map(k=>[k[0],k[2]]), tt) * poseScale902];
     }
     return { ang, root, done: !clip.loop && t >= clip.dur, hold: !!clip.hold };
   }
@@ -53834,6 +53839,28 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
     const sk = ensureSkin897(this, u, v);
     if (!sk) return; // fallback figur statis + dash container lama
     const now = performance.now()/1000;
+    // scan902 berat HP: tiap filter = 1 pass render target/unit.
+    // Mode ringan: filter skeletal hanya unit beraksi + giliran kini
+    // (maks ~2 pass), unit idle lain figur utuh tegak statis + dash
+    // container. Resolusi TIDAK diturunkan. Non-lite semua unit.
+    if (window.__hcLite){
+      const acting902 = sk.clip !== 'idle' || (this.current && this.current.uid === u.uid);
+      if (!acting902){
+        if (sk._on902 !== false){
+          sk._on902 = false;
+          try { if (v.img.filters && v.img.filters.internal.remove) v.img.filters.internal.remove(sk.ctl); } catch(e){}
+          window.__hcSkin902Off = (window.__hcSkin902Off||0)+1;
+        }
+        return;
+      }
+      if (sk._on902 === false){
+        sk._on902 = true;
+        try { v.img.filters.internal.add(sk.ctl); } catch(e){}
+      }
+      // throttle update uniform: aksi 30Hz cukup di cap FPS lite 30
+      if (sk._last902 && now - sk._last902 < 0.03) return;
+      sk._last902 = now;
+    }
     // tekstur bisa berganti sekali (settle/bake): bbox ikut
     const key = v.img.texture && v.img.texture.key;
     if (key && sk.key !== key){
@@ -53886,7 +53913,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
     return r;
   };
 
-  window.__hcScan897 = true;
+  window.__hcScan897 = true; window.__hcScan902 = true;
   window.__hcSkin897 = { bones: BONES897.map(b=>b[0]), clips: Object.keys(CLIPS897),
     slicedRig:false, singleMesh:true, play:(scene,u,kind)=>playClip897(scene,u,kind) };
 })();
