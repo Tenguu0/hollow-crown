@@ -1079,9 +1079,54 @@ function dedupeRelicEquipped(s){
   }
   return changed;
 }
+/* scan914 save aman: backup rotasi 2 kunci + pulih dari backup.
+   Aditif saja — kunci save utama & format lama tidak berubah,
+   save lama (versi berapa pun yang terbaca loadSave) tetap jalan. */
+function hcSaveValidRaw914(raw){
+  try { const o = JSON.parse(raw);
+    return !!(o && o.v === 1 && o.owned && typeof o.owned === 'object'
+      && !Array.isArray(o.owned)); } catch(e){ return false; }
+}
+function hcBackupRaw914(){
+  try { for (const suf of ['-backup1', '-backup2']){
+    const raw = localStorage.getItem(saveKey() + suf);
+    if (raw && hcSaveValidRaw914(raw)) return raw; } } catch(e){}
+  return null;
+}
+function hcBackupInfo914(){
+  const raw = hcBackupRaw914(); if (!raw) return null;
+  try { const o = JSON.parse(raw);
+    return { heroes: Object.keys(o.owned || {}).length,
+      gems: o.gems || 0,
+      savedAt: (o.saveMeta914 && o.saveMeta914.savedAt) || 0,
+      schema: (o.saveMeta914 && o.saveMeta914.schema) || o.version || 0 };
+  } catch(e){ return null; }
+}
+let _hcBackupAt914 = 0;
+function hcRotateBackup914(force){
+  try { const key = saveKey(); const prev = localStorage.getItem(key);
+    if (!prev || !hcSaveValidRaw914(prev)) return false;
+    const now = Date.now();
+    if (!force && now - _hcBackupAt914 < 60000) return false;
+    const b1 = localStorage.getItem(key + '-backup1');
+    if (b1 && b1 !== prev && hcSaveValidRaw914(b1))
+      localStorage.setItem(key + '-backup2', b1);
+    if (b1 !== prev) localStorage.setItem(key + '-backup1', prev);
+    _hcBackupAt914 = now; return true; } catch(e){ return false; }
+}
 function loadSave(){
-  const _raw891 = (() => { try { return localStorage.getItem(saveKey()); }
+  let _raw891 = (() => { try { return localStorage.getItem(saveKey()); }
     catch(e){ return null; } })();
+  // scan914: save utama hilang/rusak tapi backup rotasi valid ->
+  // pulihkan backup (bukan mulai baru diam-diam).
+  if (!_raw891 || !hcSaveValidRaw914(_raw891)){
+    const _bk914 = hcBackupRaw914();
+    if (_bk914){ try { localStorage.setItem(saveKey(), _bk914); } catch(e){}
+      _raw891 = _bk914;
+      HC._saveCorruptNotice = HC.lang === 'id'
+        ? 'Save utama tidak terbaca — dipulihkan dari backup lokal terakhir.'
+        : 'Main save was unreadable — restored from the latest local backup.'; }
+  }
   const _corrupt891 = () => {
     try {
       if (_raw891 && !localStorage.getItem(saveKey() + '-corrupt-backup'))
@@ -1293,8 +1338,183 @@ function loadSave(){
   } catch(e){ return _corrupt891(); }
 }
 function persist(){
-  try { localStorage.setItem(saveKey(), JSON.stringify(HC.save)); } catch(e){}
+  try { if (!HC.save) return;
+    HC.save.saveMeta914 = { schema: 7, build: 914, savedAt: Date.now() };
+    hcRotateBackup914(false);
+    localStorage.setItem(saveKey(), JSON.stringify(HC.save)); } catch(e){}
 }
+/* scan914: autosave saat tab disembunyikan/ditutup + minta storage
+   persisten (best-effort, gagal diam). Sekali pasang. */
+if (typeof window !== 'undefined' && !window.__hc914Init){
+  window.__hc914Init = true;
+  const _hcAuto914 = () => { try { if (HC.save) persist(); } catch(e){} };
+  window.addEventListener('pagehide', _hcAuto914);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) _hcAuto914(); });
+  try { if (navigator.storage && navigator.storage.persist)
+    navigator.storage.persist().catch(() => {}); } catch(e){}
+}
+/* scan914 preset formasi bernama: 3 slot simpan/muat susunan 5 hero,
+   terpisah dari tim per mode (modeTeams846 tetap). Aditif di save. */
+function hcFormationPresets914(){
+  if (!Array.isArray(HC.save.formationPresets914))
+    HC.save.formationPresets914 = [null, null, null];
+  while (HC.save.formationPresets914.length < 3)
+    HC.save.formationPresets914.push(null);
+  return HC.save.formationPresets914;
+}
+function hcSavePreset914(i){
+  const slots = formationSlots().slice(0, 5);
+  hcFormationPresets914()[i] = { name: 'Preset ' + (i + 1), slots,
+    mode: HC.save.formationMode846 || 'story', at: Date.now() };
+  persist(); return hcFormationPresets914()[i];
+}
+function hcLoadPreset914(i){
+  const pr = hcFormationPresets914()[i]; if (!pr) return false;
+  const slots = (pr.slots || []).slice(0, 5)
+    .map(id => (id && HC.save.owned[id]) ? id : null);
+  while (slots.length < 5) slots.push(null);
+  HC.save.formation = slots;
+  HC.save.party = slots.filter(Boolean);
+  const m = HC.save.formationMode846 || 'story';
+  if (!HC.save.modeTeams846) HC.save.modeTeams846 = {};
+  HC.save.modeTeams846[m] = [...slots];
+  persist(); return true;
+}
+/* scan914 summon transparan: rincian banner tertulis — counter pity,
+   ambang jaminan, aturan featured, mileage. Tanpa teks persen
+   (aturan Zulfan gerbang QC 83/237: hitungan pull yang tampil). */
+function hcBannerDetails914(banner, mode){
+  const id = HC.lang === 'id'; const L = [];
+  const bd = BANNERS_V49[banner] || {};
+  L.push((id ? 'Banner: ' : 'Banner: ')
+    + (id ? (bd.name_id || banner) : (bd.name_en || banner))
+    + (banner === 'hero' ? ' · ' + (mode || 'premium') : ''));
+  if (bd.cost) L.push((id ? 'Biaya: ' : 'Cost: ') + bd.cost
+    + (id ? ' diamond / summon' : ' diamonds / summon'));
+  L.push(id ? 'Urutan kelangkaan: UR > SSR > SR > R > N'
+            : 'Rarity order: UR > SSR > SR > R > N');
+  if (banner === 'hero' && mode === 'normal'){
+    L.push(id ? 'Banner Normal: tanpa counter jaminan (pity).'
+              : 'Normal banner: no guarantee counter (pity).');
+  } else if (banner === 'event847'){
+    const p = event847Pity(event847Banner().id);
+    L.push('SSR ' + p.ssr + '/' + EVENT847_PITY_SSR + ' · UR '
+      + p.ur + '/' + EVENT847_PITY_UR);
+    L.push(id ? 'Jaminan: SSR paling lambat summon ke-' + EVENT847_PITY_SSR
+      + ', UR featured paling lambat summon ke-' + EVENT847_PITY_UR + '.'
+      : 'Guarantee: SSR by summon ' + EVENT847_PITY_SSR
+      + ' at the latest, featured UR by summon ' + EVENT847_PITY_UR + '.');
+  } else {
+    const p = banner === 'hero' ? pityState() : bannerPityState(banner);
+    L.push('SSR ' + p.ssr + '/' + PITY_SSR + ' · UR ' + p.ur + '/' + PITY_UR);
+    L.push(id ? 'Jaminan: SSR paling lambat summon ke-' + PITY_SSR
+      + ', UR paling lambat summon ke-' + PITY_UR + '.'
+      : 'Guarantee: SSR by summon ' + PITY_SSR
+      + ' at the latest, UR by summon ' + PITY_UR + '.');
+    L.push(banner === 'hero'
+      ? (id ? 'Counter hero dibagi banner Premium + Diamond, tersimpan antar sesi.'
+            : 'Hero counter is shared by Premium + Diamond banners and saved between sessions.')
+      : (id ? 'Counter banner ini terpisah dari banner lain, tersimpan antar sesi.'
+            : 'This banner counter is separate from other banners and saved between sessions.'));
+  }
+  if (banner === 'hero' && mode === 'arsip')
+    L.push(id ? 'Arsip Faksi: kalah rate-up sekali = SSR/UR berikutnya pasti hero target. Ganti target/faksi menghanguskan jaminan (diperingatkan di banner).'
+              : 'Faction Archive: lose the rate-up once = next SSR/UR is guaranteed the target hero. Changing target/faction voids it (warned on the banner).');
+  if (typeof s0051_state === 'function'){
+    try { L.push((id ? 'Segel Mileage: ' : 'Mileage Seals: ')
+      + s0051_state().seals + '/150 · '
+      + (id ? 'tidak hangus antar banner' : 'never expires between banners')); }
+    catch(e){}
+  }
+  L.push(id ? 'Duplikat hero menjadi fragmen/imprint, tidak hilang.'
+            : 'Duplicate heroes become fragments/imprint, never lost.');
+  return L;
+}
+function hcModal914(scene, title, lines, name){
+  const W = SW(scene), H = SH(scene), id = HC.lang === 'id';
+  const c = scene.add.container(0, 0).setDepth(960).setName(name || 'hc-modal914');
+  const dim = scene.add.rectangle(0, 0, W, H, 0x000000, 0.62)
+    .setOrigin(0, 0).setInteractive();
+  c.add(dim);
+  const pw = Math.min(W - 64, 640), ph = Math.min(H - 40, 440);
+  const px = (W - pw) / 2, py = (H - ph) / 2;
+  const panel = uiPanelFancy(scene, px, py, pw, ph); c.add(panel);
+  const t = uiText(scene, W / 2, py + 28, title, 19, COLORS.goldLight,
+    { origin: 0.5, fontStyle: 'bold', display: true }); c.add(t);
+  const body = uiText(scene, px + 30, py + 54,
+    lines.join('\n').replace(/ · /g, '  —  '), 15,
+    COLORS.text, { origin: 0, wordWrap: { width: pw - 60 }, lineSpacing: 11 });
+  body.setName('hc-modal914-body'); c.add(body);
+  const close = uiButton(scene, W / 2, py + ph - 32, 180, 42,
+    id ? 'Tutup' : 'Close', () => c.destroy(), { fontSize: 15 });
+  close.setName('hc-modal914-close'); c.add(close);
+  return c;
+}
+function hcPresetPanel914(scene){
+  const W = SW(scene), H = SH(scene), id = HC.lang === 'id';
+  const c = scene.add.container(0, 0).setDepth(960).setName('formation-presets914');
+  const dim = scene.add.rectangle(0, 0, W, H, 0x000000, 0.62)
+    .setOrigin(0, 0).setInteractive(); c.add(dim);
+  const pw = Math.min(W - 64, 680), ph = Math.min(H - 56, 420);
+  const px = (W - pw) / 2, py = (H - ph) / 2;
+  c.add(uiPanelFancy(scene, px, py, pw, ph));
+  c.add(uiText(scene, W / 2, py + 30,
+    id ? 'Preset Formasi' : 'Formation Presets', 19, COLORS.goldLight,
+    { origin: 0.5, fontStyle: 'bold', display: true }));
+  const presets = hcFormationPresets914();
+  presets.forEach((pr, i) => {
+    const ry = py + 84 + i * 86;
+    const names = pr ? pr.slots.filter(Boolean).map(hid => {
+      const d = heroDef(hid); return d ? d.name + ' ' + d.rarity : hid;
+    }).join(' · ') : (id ? '(kosong)' : '(empty)');
+    c.add(uiText(scene, px + 28, ry - 16,
+      'Preset ' + (i + 1) + (pr ? ' · ' + pr.mode : ''), 15,
+      COLORS.goldLight, { origin: 0, fontStyle: 'bold' }));
+    const nt = uiText(scene, px + 28, ry + 8, names, 13, COLORS.text,
+      { origin: 0, wordWrap: { width: pw - 280 } });
+    nt.setName('preset914-names-' + i); c.add(nt);
+    const saveB = uiButton(scene, px + pw - 196, ry, 104, 40,
+      id ? 'Simpan' : 'Save', () => {
+        const doSave = () => { hcSavePreset914(i); c.destroy();
+          hcPresetPanel914(scene);
+          uiToast(scene, (id ? 'Preset ' : 'Preset ') + (i + 1)
+            + (id ? ' tersimpan' : ' saved')); };
+        if (pr) uiConfirm(scene, id
+          ? 'Timpa Preset ' + (i + 1) + ' dengan formasi sekarang?'
+          : 'Overwrite Preset ' + (i + 1) + ' with the current formation?',
+          doSave);
+        else doSave();
+      }, { fontSize: 14 });
+    saveB.setName('preset914-save-' + i); c.add(saveB);
+    const loadB = uiButton(scene, px + pw - 76, ry, 104, 40,
+      id ? 'Muat' : 'Load', () => {
+        if (!pr){ uiToast(scene, id ? 'Preset kosong — Simpan dulu.'
+          : 'Preset is empty — Save first.'); return; }
+        hcLoadPreset914(i); c.destroy();
+        uiToast(scene, (id ? 'Preset ' : 'Preset ') + (i + 1)
+          + (id ? ' dimuat' : ' loaded'));
+        scene.time.delayedCall(350, () => scene.scene.restart({}));
+      }, { fontSize: 14, fill: pr ? undefined : 0x232833 });
+    loadB.setName('preset914-load-' + i); c.add(loadB);
+  });
+  c.add(uiText(scene, px + 28, py + ph - 74, id
+    ? 'Hero yang sama boleh dipakai di beberapa preset & tim mode.'
+    : 'The same hero may serve in several presets & mode teams.',
+    12.5, COLORS.textDim, { origin: 0 }));
+  const close = uiButton(scene, W / 2, py + ph - 32, 180, 42,
+    id ? 'Tutup' : 'Close', () => c.destroy(), { fontSize: 15 });
+  close.setName('preset914-close'); c.add(close);
+  return c;
+}
+if (typeof window !== 'undefined') window.__hc914 = {
+  backupInfo: () => hcBackupInfo914(),
+  forceBackup: () => { const r = hcRotateBackup914(true); persist(); return r; },
+  presets: () => JSON.parse(JSON.stringify(hcFormationPresets914())),
+  savePreset: (i) => hcSavePreset914(i),
+  loadPreset: (i) => hcLoadPreset914(i),
+  bannerDetails: (b, m) => hcBannerDetails914(b || 'hero', m || 'premium'),
+};
 /* Formasi: grid 2x2 + orang ke-5 SUPPORT di kanan formasi
    (Zulfan 18 Des 01:25) — slot 0/1 DEPAN, slot 2/3 BELAKANG,
    slot 4 SUPPORT (tengah-kanan, ATK/DEF +5%, ikut battle).
@@ -11355,6 +11575,22 @@ class HubScene extends Phaser.Scene {
         rowDefs.push({ label: id ? 'Kode Pemulihan / Pindah Save' : 'Recovery Code / Transfer Save',
           value: '', name: 'settings-save-transfer-btn',
           cb: () => { c.destroy(); showSaveTransfer(this); } });
+        { const _bk914 = hcBackupInfo914();
+          rowDefs.push({ label: id ? 'Backup Save Lokal' : 'Local Save Backup',
+            name: 'settings-save-backup-btn',
+            value: _bk914 ? (_bk914.heroes + (id ? ' hero · skema ' : ' heroes · schema ') + _bk914.schema)
+                          : (id ? 'Belum ada' : 'None yet'),
+            cb: () => { const info = hcBackupInfo914();
+              if (!info){ hcRotateBackup914(true); persist();
+                uiToast(this, id ? 'Backup save dibuat.' : 'Save backup created.');
+                c.destroy(); showSettings(cat); return; }
+              uiConfirm(this, id
+                ? 'Pulihkan backup lokal (' + info.heroes + ' hero)? Save sekarang diganti backup itu. Ekspor kode dulu bila ragu.'
+                : 'Restore the local backup (' + info.heroes + ' heroes)? Current save will be replaced by that backup. Export a code first if unsure.',
+                () => { const raw = hcBackupRaw914(); if (!raw) return;
+                  try { localStorage.setItem(saveKey(), raw); } catch(e){}
+                  HC.save = loadSave() || HC.save; persist();
+                  c.destroy(); this.scene.start('Hub'); }); } }); }
         rowDefs.push({ label: id ? 'Ubah Nama' : 'Edit Name',
           value: '\uD83D\uDD12 \u25C6 500', name: 'settings-rename-btn',
           cb: () => { c.destroy(); showProfileForm({ rename: true }); } });
@@ -13880,6 +14116,9 @@ class FormationScene extends Phaser.Scene {
         uiToast(this, (HC.lang === 'id' ? 'Formasi mode ' : 'Formation saved for ')
           + m + (HC.lang === 'id' ? ' tersimpan' : ' mode')); },
       { fontSize:12.5 }).setName('formation-save-btn').setDepth(30);
+    uiButton(this, land ? 640 : W/2, land ? 126 : 196, land ? 116 : 180, 34,
+      'Presets', () => hcPresetPanel914(this),
+      { fontSize:12.5 }).setName('formation-presets-btn').setDepth(30);
     uiButton(this, land ? 852 : W/2 + 72, land ? 86 : 112, land ? 84 : 136, 36,
       HC.lang === 'id' ? 'Build Tim' : 'Team Build',
       () => s2251_buildPanel(this),
@@ -14756,6 +14995,14 @@ class SummonScene extends Phaser.Scene {
             wordWrap: { width: landS ? 172 : 92 }, lineSpacing: 2 }).setDepth(4);
         _mt.setName('summon-muatan854'); _mt.setShadow(0,2,'#000',7,true,true);
       }
+      // scan914: rincian banner transparan (pity/jaminan/mileage)
+      { const _db914 = uiButton(this, landS ? 86 : 86, landS ? 520 : 700,
+          152, 30, idLang ? 'Rincian Banner' : 'Banner Details',
+          () => hcModal914(this, idLang ? 'Rincian Banner' : 'Banner Details',
+            hcBannerDetails914(this.banner, this.summonMode),
+            'summon-details914'),
+          { fontSize: 12 });
+        _db914.setName('summon-details-btn').setDepth(6); }
       // v844 bar Trial Hero + Rates & Pity dihapus, pity tetap jalan
       if (landS && this.banner === 'hero' && this.summonMode !== 'diamond' && this.summonMode !== 'arsip'){
         const src = uiText(this, 10, 488, idLang ? 'Sumber voucher: peti quest\nharian terakhir, mingguan,\nachievement'
@@ -20185,6 +20432,25 @@ class BattleScene extends Phaser.Scene {
       const shadow = this.add.ellipse(0, 0, 90, 18, 0x070a1c, 0.42); // bayangan kontak inti
       const shadowSoft = this.add.ellipse(0, 0, 120, 24, 0x070a1c, 0.20); // sebaran lembut
       img.setOrigin(0.5, 1); // origin di KAKI: napas/pose tidak mengangkat kaki dari lantai
+      // scan914: musuh chapter-mob hanya punya art v57; bila belum tiba
+      // saat buildArena, sprite jatuh ke __MISSING hijau dan tidak
+      // pernah diganti. Antre paksa + pasang saat tiba, tanpa restart.
+      if (u.side === 'enemy' && !u.arenaHero
+          && !(this.stage && this.stage.training)){
+        const _v57k914 = 'enemyv57-' + (u.id === 'wisp' ? 'shadowwisp' : u.id);
+        if (!this.textures.exists(_v57k914)
+            && !(typeof ENEMY_V57_BROKEN !== 'undefined'
+                 && ENEMY_V57_BROKEN.has(u.id))){
+          if (HC._imgQueued) HC._imgQueued.delete(_v57k914);
+          const _apply914 = () => { try {
+            if (img.active && this.textures.exists(_v57k914)){
+              img.setTexture(_v57k914); this.layoutArena(); } } catch(e){} };
+          this.load.once('filecomplete-image-' + _v57k914, _apply914);
+          if (queueImageOnce(this, _v57k914,
+              'assets/enemies-v57/' + (u.id === 'wisp' ? 'shadowwisp' : u.id)
+              + '.webp?v=807') && !this.load.isLoading()) this.load.start();
+        }
+      }
       // nama panjang (musuh Ch2/3, mis. "Serigala Bukit Pasir") dipotong agar
       // tidak keluar layar di tepi arena — nama lengkap tetap di log/state.
       // Pair Affinity: hero yang pasangannya aktif di party ini mendapat 
