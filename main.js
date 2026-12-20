@@ -142,7 +142,7 @@ function addClassIcon873(scene,parent,x,y,heroOrClass,size){
     const im=scene.add.image(x,y,key); im.setScale(size/Math.max(im.width,im.height));
     im.setName('class-icon-'+slug); if(parent) parent.add(im); return im; };
   if (scene.textures.exists(key)) return draw();
-  if (typeof queueImageOnce==='function' && queueImageOnce(scene,key,'assets/class-icons/'+slug+'.webp?v=873')){
+  if (typeof queueImageOnce==='function' && queueImageOnce(scene,key,'assets/class-icons/'+slug+'.webp?v=896')){
     scene.load.once('complete',()=>{ if(parent && parent.active) draw(); });
     if(!scene.load.isLoading()) scene.load.start();
   }
@@ -195,7 +195,7 @@ function makeHeroCard(scene, x, y, w, h, hero, opts){
       fontStyle: 'bold', color: rarityColor(rar), align: 'right' }).setOrigin(1, 0.5);
   sub.setShadow(0, 1, '#000', 4, true, true); sub.setStroke('#14081f', 2.5);
   c.add(sub);
-  addClassIcon873(scene,c,w/2-14,h/2-(o.compact?40:48),hero,Math.max(22,Math.min(34,w*0.24)));
+  addClassIcon873(scene,c,w/2-16,h/2-(o.compact?42:50),hero,Math.max(26,Math.min(38,w*0.28)));
   if (owned && !o.locked){
     const lvT = scene.add.text(w/2 - 10, -h/2 + 12, 'Lv' + owned.lvl,
       { fontFamily: FONT_BODY, fontSize: Math.max(11, Math.min(15, w * 0.1)) + 'px',
@@ -709,11 +709,13 @@ const HC_LITE = (() => { try {
   const dm = navigator.deviceMemory || 0, hc = navigator.hardwareConcurrency || 8;
   const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
   const small = Math.min(screen.width || 9999, screen.height || 9999) <= 820;
-  return dm > 0 && dm <= 4 || hc <= 2 || (touch && small && dm > 0 && dm <= 6);
+  const conn = navigator.connection || {};
+  return dm > 0 && dm <= 4 || hc <= 2 || (touch && small && dm > 0 && dm <= 6)
+    || conn.saveData === true || /2g|3g/.test(conn.effectiveType || '');
 } catch(e){ return false; } })();
 window.__hcLite = HC_LITE;
 const _hcQ = (HC.prefs && HC.prefs.gfx && HC.prefs.gfx.quality != null) ? HC.prefs.gfx.quality : 1;
-const HC_RENDER_SCALE = (HC_LITE && _hcQ < 2) ? 1 : ([1.25, 1.5, 2][_hcQ] || 1.5);
+const HC_RENDER_SCALE = (HC_LITE && _hcQ < 2) ? 0.85 : ([1.25, 1.5, 2][_hcQ] || 1.5); // scan896 cap resolusi HP lemah
 window.__hcRenderScale = HC_RENDER_SCALE;
 
 function newSave(){
@@ -889,8 +891,9 @@ function migrateSave(s){
   if (!s.bagSort) s.bagSort = 'all';
   // CP+Energy (v3): save lama tanpa field energy → energy penuh saat pertama
   // kali dimuat, timestamp = sekarang (tanpa regen retroaktif raksasa).
-  if (s.energy == null) s.energy = 100;
+  if (s.energy == null) s.energy = 150; // scan896 cap 150
   if (!s.energyUpdatedAt) s.energyUpdatedAt = Date.now();
+  if (s.energy > 150) s.energy = 150; // scan896 energy cap 150
   // Crafting (v3): save lama tanpa material → 0 (sparse: kunci tak ada = 0),
   // tanpa kehilangan progres lain.
   if (!s.materials || typeof s.materials !== 'object') s.materials = {};
@@ -6130,12 +6133,12 @@ const AudioMan = {
     return this.LOBBY_TRACKS[i][0];
   },
   chapterKey(ch){ return 'music-chapter-' + (((Math.max(1, ch || 1) - 1) % 3) + 1); },
-  volume(){ const v = HC.save && HC.save.musicVolume; return v == null ? 0.75 : Math.min(1, Math.max(0, v)); },
+  volume(){ const v = HC.save && HC.save.musicVolume; return v == null ? 0.85 : Math.min(1, Math.max(0, v)); },
   setVolume(v){
     if (HC.save){ HC.save.musicVolume = Math.min(1, Math.max(0, v)); persist(); }
     const em = window.__hcEarlyMusic;
     if (em) em.setVolume(this.volume());
-    else if (HC.musicObj) try { HC.musicObj.setVolume(0.6 * this.volume()); } catch(e){}
+    else if (HC.musicObj) try { HC.musicObj.setVolume(0.95 * this.volume()); } catch(e){}
   },
   ensureMusic(scene, key){
     // v7.9.5 (Zulfan 16 Des 12:00): musik hidup dari awal loading.
@@ -6151,7 +6154,7 @@ const AudioMan = {
     if (em){
       HC.musicKey = key;
       HC.musicObj = { get isPlaying(){ return em.state().playing; },
-        stop: () => em.pause(), setVolume: (v) => em.setVolume(v / 0.6) };
+        stop: () => em.pause(), setVolume: (v) => em.setVolume(v / 0.95) };
       em.play(key, this.volume());
       return;
     }
@@ -6160,7 +6163,7 @@ const AudioMan = {
     if (!scene || !scene.cache.audio.exists(key)) return;
     try {
       if (HC.musicObj) HC.musicObj.stop();
-      HC.musicObj = scene.sound.add(key, { loop: true, volume: 0.6 * this.volume() });
+      HC.musicObj = scene.sound.add(key, { loop: true, volume: 0.95 * this.volume() });
       HC.musicObj.play();
       HC.musicKey = key;
     } catch(e){}
@@ -6180,16 +6183,16 @@ const AudioMan = {
     'sfx-ult-cast': 0.5, 'sfx-ult-impact': 0.85, 'sfx-victory': 0.9,
     'sfx-defeat': 0.85, 'sfx-summon': 0.6, 'sfx-title-kling': 0.8 },
   sfx(scene, key, vol){
-    // v7.9.6 (Zulfan 13:03): SFX lain DIHILANGKAN. Hanya voice ultimate,
-    // hit/slash/magic/ultimate battle, victory, defeat yang bunyi.
-    // Klik UI, coin, heal, skill, summon mati total.
+    // scan896: SFX UI/coin/heal/skill/summon hidup lagi, gain kecil
+    // di bawah musik (loudnorm mix akhir di qc-scan896/AUDIO-QC.md).
     if (!['sfx-hit1','sfx-hit2','sfx-hit3','sfx-hit-crit','sfx-slash',
-      'sfx-magic','sfx-ult-cast','sfx-ult-impact','sfx-victory','sfx-defeat','sfx-title-kling']
+      'sfx-magic','sfx-ult-cast','sfx-ult-impact','sfx-victory','sfx-defeat','sfx-title-kling',
+      'sfx-click','sfx-coin','sfx-heal','sfx-skill','sfx-summon']
       .includes(key)) return;
     if (HC.muted) return;
     if (!scene || !scene.cache.audio.exists(key)) return;
     const g = vol != null ? vol : (this.SFX_GAIN[key] != null ? this.SFX_GAIN[key] : 0.55);
-    try { scene.sound.play(key, { volume: g * (0.45 + 0.55 * this.volume()) }); } catch(e){}
+    try { scene.sound.play(key, { volume: g * (0.30 + 0.40 * this.volume()) }); } catch(e){}
   },
   _hitAlt: 0,
   hit(scene, crit){
@@ -6205,7 +6208,7 @@ const AudioMan = {
     if (HC.muted || !this.VOICE_HEROES.includes(heroId)) return false;
     const key = 'voice-ult-' + heroId;
     if (!scene.cache.audio.exists(key)) return false;
-    try { scene.sound.play(key, { volume: 0.95 }); } catch(e){ return false; }
+    try { scene.sound.play(key, { volume: 0.72 }); } catch(e){ return false; } // scan896 voice < musik
     return true;
   },
   duckMusic(scene, ms){
@@ -7023,14 +7026,16 @@ function hcDragGuard(scene){
   if (!scene || scene._hcDragGuard || !scene.input) return;
   scene._hcDragGuard = true;
   let down = null;
-  scene.input.on('pointerdown', (ptr) => { const q = hcPtr(ptr);
-    down = { x: q.x, y: q.y, t: Date.now(), moved: 0 }; scene._hcMoved = 0; });
-  scene.input.on('pointermove', (ptr) => { if (!down || !ptr.isDown) return;
+  scene.input.on('pointerdown', (ptr) => { if (down) return; // double touch: jari kedua tidak merebut
+    const q = hcPtr(ptr);
+    down = { x: q.x, y: q.y, t: Date.now(), moved: 0, id: ptr.id }; scene._hcMoved = 0; });
+  scene.input.on('pointermove', (ptr) => { if (!down || !ptr.isDown || ptr.id !== down.id) return;
     const q = hcPtr(ptr);
     down.moved = Math.max(down.moved, Math.hypot(q.x - down.x, q.y - down.y));
     scene._hcMoved = down.moved;
     scene._vscrollMoved = Math.max(scene._vscrollMoved || 0, down.moved); });
-  const up = () => { if (down && down.moved > HC_TAP_MAX_MOVE)
+  const up = (ptr) => { if (down && ptr && ptr.id !== down.id) return;
+    if (down && down.moved > HC_TAP_MAX_MOVE)
       scene._hcSuppressClickUntil = Date.now() + 400; down = null; };
   scene.input.on('pointerup', up);
   scene.input.on('pointerupoutside', up);
@@ -7051,7 +7056,10 @@ function hcTap(obj, cb, onDown){
   obj.on('pointerdown', (ptr) => { const q = hcPtr(ptr);
     down = { x: q.x, y: q.y, t: Date.now() }; if (onDown) onDown(ptr); });
   obj.on('pointerup', (ptr) => { const d = down; down = null;
-    if (hcTapClean(obj.scene, d, ptr)) cb(ptr); });
+    if (!hcTapClean(obj.scene, d, ptr)) return;
+    const now = Date.now(); // double touch/tap dobel tidak memicu dua kali
+    if (now - (obj._hcLastTap896 || 0) < 280) return;
+    obj._hcLastTap896 = now; cb(ptr); });
   obj.on('pointerout', () => { down = null; });
   return obj;
 }
@@ -7121,6 +7129,7 @@ function uiButton(s, x, y, w, h, label, cb, opts){
   if (plate) c.addAt(plate, 1); // list[2]=teks; pemanggil lama pakai getByName
   c.setSize(w, h);
   c.setData('state861', o.disabled ? 'disabled' : o.selected ? 'selected' : 'default'); // v861 QC226
+  c.setData('hcCb896', cb); c.setData('hcLabel896', label);
   if (!o.disabled){
     // hit area eksplisit: Phaser 4 menambahkan displayOrigin ke titik lokal
     // saat hit-test, jadi koordinat hitArea dihitung dari POJOK KIRI-ATAS
@@ -7397,11 +7406,16 @@ function uiTopBar(s, opts){
       ? (_sd._fromData || {}) : (o.backData || {});
     const _goBack = () => {
       AudioMan.sfx(s, 'sfx-click');
+      // scan896: layer/modal teratas ditutup dulu, balik layer bawahnya.
+      if (hcCloseTopLayer(s)) return;
       if (o.onBack) { o.onBack(); return; }
       // v873 Back berurutan navigation stack pemanggil, bukan lobby.
       const stack = HC._navStack873 || [];
-      while (stack.length && stack[stack.length-1].to !== s.scene.key) stack.pop();
-      const top = stack.pop();
+      let _idx = -1;
+      for (let i = stack.length - 1; i >= 0; i--)
+        if (stack[i].to === s.scene.key){ _idx = i; break; }
+      const top = _idx >= 0 ? stack[_idx] : null;
+      if (_idx >= 0) stack.length = _idx;
       if (top && top.from && top.from !== s.scene.key)
         s.scene.start(top.from, Object.assign({}, top.fromData || {}, { _back873:true }));
       else s.scene.start(_dest, Object.assign({}, _destData, { _back873:true }));
@@ -7436,7 +7450,11 @@ function battleFigureKey(id){ return 'battle-fig-' + id; }
 /* v857 audit 201 figur: 4 profil kiri itu tepat+lengkap; tambah
    kaida (cutlass utama terulur kiri) + delia (tongkat kiri, syal
    trailing kanan) supaya senjata utama menghadap musuh. */
-const FACE_LEFT_HEROES = new Set(['kazimir','pip','silas','ibb','kaida','delia']);
+const FACE_LEFT_HEROES = new Set(['kazimir','pip','silas','ibb','kaida','delia',
+  // scan896 audit arah figur 201 hero (face-audit-1..4): hadap kiri di art
+  'sella','sable','fen','vesper','petra','ulric','ada','daphne','hana','owen',
+  'rhea','uma','isolde','isolte','vesna','cato','marco','leon','sisterwren',
+  'dusk','umbra','ashen']);
 /* Fix B audit visual 17 Des: lobby hero NON-utama hadap pemain.
    Rig/battle-figure non-utama mayoritas profil/3-4 hadap kanan
    (stance battle), sedangkan heroes-cut (portrait-*) 193/195
@@ -7551,6 +7569,94 @@ function gridTitleX(W){ return W * 0.28; }
 /* v7.8 scroll untuk semua elemen (Zulfan 01:13): daftar lama yang
    pagination diubah jadi satu scroll vertikal. Anak scene di bawah
    header dipindah ke container bermasker + drag/wheel. */
+
+/* ===== scan896 (kritik Zulfan 22:08-22:10): SATU layer scroll aktif,
+   sentuh tidak tembus layer belakang, scrollbar tidak dobel,
+   close layer atas balik layer di bawahnya (bukan lobby).
+   Semua makeVScroll/scrollifyList terdaftar di arbiter ini; panel
+   modal (depth>=85) di atas layer scroll memblokir drag/wheel layer
+   bawah + menyembunyikan scrollbar-nya. Drag dimiliki pointerId
+   pertama saja (double touch tidak merebut scroll). */
+let _hcScrollSeq = 0;
+function hcEffDepth(o){ let d = 0, cur = o;
+  while (cur){ d += (cur.depth || 0); cur = cur.parentContainer || null; } return d; }
+function hcIsDescendant(o, anc){ let cur = o;
+  while (cur){ if (cur === anc) return true; cur = cur.parentContainer || null; } return false; }
+function hcModalRoots(scene){
+  if (!scene || !scene.children) return [];
+  return scene.children.list.filter(o => o && o.active && o.visible !== false
+    && o.type === 'Container' && (o.depth || 0) >= 85
+    && !/toast|reward|download|gesture|balloon/i.test(o.name || ''));
+}
+function hcTopModal(scene){
+  const ms = hcModalRoots(scene);
+  if (!ms.length) return null;
+  return ms.reduce((a, b) => ((b.depth || 0) >= (a.depth || 0) ? b : a));
+}
+function hcIsTopModal(scene, root){
+  if (!root || !root.active) return false;
+  const top = hcTopModal(scene);
+  return !top || top === root || hcIsDescendant(root, top);
+}
+function hcCloseTopLayer(scene){
+  /* Close/back: tutup HANYA layer teratas, layer di bawahnya tetap
+     tampil (Pass layer1 -> layer2, bukan lobby). */
+  const top = hcTopModal(scene);
+  if (!top) return false;
+  try { top.destroy(); } catch(e){}
+  hcRefreshScrollBars(scene);
+  return true;
+}
+function hcScrollLayers(scene){
+  scene._hcScrollLayers = (scene._hcScrollLayers || [])
+    .filter(l => l.c && l.c.active);
+  return scene._hcScrollLayers;
+}
+function hcRegisterScroll(scene, layer){
+  layer.seq = ++_hcScrollSeq;
+  hcScrollLayers(scene).push(layer);
+  if (layer.c && layer.c.once) layer.c.once('destroy', () => {
+    scene._hcScrollLayers = (scene._hcScrollLayers || []).filter(l => l !== layer);
+    hcRefreshScrollBars(scene);
+  });
+  hcRefreshScrollBars(scene);
+  return layer;
+}
+function hcLayerDepth(l){ return hcEffDepth(l.c); }
+function hcRefreshScrollBars(scene){
+  if (!scene || !scene.children) return;
+  const layers = hcScrollLayers(scene);
+  const modal = hcTopModal(scene);
+  const modalDepth = modal ? (modal.depth || 0) : -1;
+  const topLayer = layers.slice().sort((a, b) =>
+    (hcLayerDepth(b) - hcLayerDepth(a)) || (b.seq - a.seq))[0] || null;
+  for (const l of layers){
+    if (!l.bar || !l.bar.active) continue;
+    /* scrollbar hanya milik layer teratas yang tidak tertutup modal;
+       layer bawah modal / layer scroll lain = sembunyi (tidak dobel) */
+    const covered = modal && !hcIsDescendant(l.c, modal)
+      && hcLayerDepth(l) < modalDepth;
+    const show = !covered && l === topLayer;
+    if (l.bar.visible !== show) l.bar.setVisible(show);
+  }
+  scene._hcVisibleScrollBars = layers
+    .filter(l => l.bar && l.bar.active && l.bar.visible).length;
+}
+function hcScrollOwner(scene, q){
+  /* Layer scroll yang berhak atas sentuhan di titik q: kandidat
+     teratas (depth lalu urutan daftar) yang tidak tertutup modal
+     lain. Modal tanpa scroll di atasnya = tidak ada pemilik. */
+  const layers = hcScrollLayers(scene)
+    .filter(l => q.x >= l.x && q.x <= l.x + l.w && q.y >= l.y && q.y <= l.y + l.h)
+    .sort((a, b) => (hcLayerDepth(b) - hcLayerDepth(a)) || (b.seq - a.seq));
+  if (!layers.length) return null;
+  const top = layers[0];
+  const modal = hcTopModal(scene);
+  if (modal && !hcIsDescendant(top.c, modal)
+      && hcLayerDepth(top) < (modal.depth || 0)) return null;
+  return top;
+}
+
 function scrollifyList(scene, topY){
   // fix-1942 guard HARUS per-create: instance scene Phaser dipakai ulang
   // antar kunjungan, flag _listScrollDone lama nempel selamanya sehingga
@@ -7579,6 +7685,8 @@ function scrollifyList(scene, topY){
   if (contentH <= viewH) return;
   const c = scene.add.container(0, 0).setDepth(5).setName('list-scroll');
   scene._scrollRegions862 = 1; // v862 QC232 satu wilayah scroll utama
+  const _layer896 = hcRegisterScroll(scene,
+    { c, x: 0, y: topY, w: W, h: viewH, bar: null, name: 'list-scroll' });
   if (HC.save && !HC.save.gestureHint862){ // ghost hint konteks pertama
     const gh = uiText(scene, W/2, H - 26,
       HC.lang === 'id' ? '↕ Seret untuk scroll daftar' : '↕ Drag to scroll the list',
@@ -7598,6 +7706,7 @@ function scrollifyList(scene, topY){
     max: contentH - viewH };
   scene._listScroll = state;
   const bar = scene.add.graphics().setDepth(60).setName('list-scroll-bar');
+  _layer896.bar = bar; hcRefreshScrollBars(scene);
   const drawBar = () => {
     bar.clear();
     const bh = Math.max(36, viewH * viewH / contentH);
@@ -7637,14 +7746,15 @@ function scrollifyList(scene, topY){
   hcDragGuard(scene);
   let drag = null;
   const _pd = (ptr) => {
-    if (!c.active) return;
-    scene._listPointerDown862 = Date.now(); // v862 QC233 jari di daftar
+    if (!c.active || drag) return;
     const q = hcPtr(ptr);
+    if (hcScrollOwner(scene, q) !== _layer896) return; // layer bawah modal tidak ikut scroll
+    scene._listPointerDown862 = Date.now(); // v862 QC233 jari di daftar
     scene._vscrollMoved = 0;
-    if (q.y >= topY) drag = { y0: q.y, s0: state.scroll, barDrag: q.x >= W - 24 };
+    if (q.y >= topY) drag = { y0: q.y, s0: state.scroll, id: ptr.id, barDrag: q.x >= W - 24 };
   };
   const _pm = (ptr) => {
-    if (!drag || !ptr.isDown || !c.active) return;
+    if (!drag || !ptr.isDown || !c.active || ptr.id !== drag.id) return;
     const q = hcPtr(ptr);
     const dy = drag.y0 - q.y;
     scene._vscrollMoved = Math.abs(dy);
@@ -7654,9 +7764,11 @@ function scrollifyList(scene, topY){
     } else if (Math.abs(dy) > HC_SCROLL_START)
       setScroll(drag.s0 + dy - Math.sign(dy) * HC_SCROLL_START);
   };
-  const _pu = () => { drag = null; scene._listPointerDown862 = 0; };
+  const _pu = (ptr) => { if (drag && ptr && ptr.id !== drag.id) return;
+    drag = null; scene._listPointerDown862 = 0; };
   const _wh = (ptr, objs, dx, dy) => {
-    if (c.active && hcPtr(ptr).y >= topY) setScroll(state.scroll + dy * 0.7);
+    if (c.active && hcScrollOwner(scene, hcPtr(ptr)) === _layer896)
+      setScroll(state.scroll + dy * 0.7);
   };
   scene.input.on('pointerdown', _pd);
   scene.input.on('pointermove', _pm);
@@ -7746,17 +7858,20 @@ function makeVScroll(scene, x, y, w, h, contentH, name, onScroll){
     bar._thumbH = barThumbH;
   }
   hcDragGuard(scene);
+  const _layer896 = hcRegisterScroll(scene,
+    { c, x, y, w, h, bar, name: name || 'vscroll' });
   let drag = null;
   const _pd = (ptr) => {
-    if (!c.active) return;
+    if (!c.active || drag) return;
     const q = hcPtr(ptr);
+    if (hcScrollOwner(scene, q) !== _layer896) return;
     if (q.x >= x && q.x <= x + w && q.y >= y && q.y <= y + h)
-      drag = { y0: q.y, s0: state.scroll, barDrag: q.x >= x + w - 22 };
+      drag = { y0: q.y, s0: state.scroll, id: ptr.id, barDrag: q.x >= x + w - 22 };
     state.moved = 0; scene._vscrollMoved = 0;
   };
   scene.input.on('pointerdown', _pd);
   const _pm = (ptr) => {
-    if (!drag || !ptr.isDown || !c.active) return;
+    if (!drag || !ptr.isDown || !c.active || ptr.id !== drag.id) return;
     const q = hcPtr(ptr);
     const dy = drag.y0 - q.y;
     state.moved = Math.abs(dy); scene._vscrollMoved = state.moved;
@@ -7764,10 +7879,10 @@ function makeVScroll(scene, x, y, w, h, contentH, name, onScroll){
     else if (state.moved > HC_SCROLL_START)
       setScroll(drag.s0 + dy - Math.sign(dy) * HC_SCROLL_START);
   };
-  const _pu = () => { drag = null; };
+  const _pu = (ptr) => { if (drag && ptr && ptr.id !== drag.id) return; drag = null; };
   const _wh = (ptr, objs, dx, dy) => {
     const q = hcPtr(ptr);
-    if (c.active && q.x >= x && q.x <= x + w && q.y >= y && q.y <= y + h)
+    if (c.active && hcScrollOwner(scene, q) === _layer896)
       setScroll(state.scroll + dy * 0.6);
   };
   scene.input.on('pointermove', _pm);
@@ -7826,10 +7941,11 @@ function dlLabel(){
   return HC.lang === 'id' ? 'Mengunduh aset\u2026 ' : 'Downloading assets\u2026 ';
 }
 function downloadBar(scene){
-  if (HC._dlBarShown) return null; // sekali per sesi, tidak muncul ulang
+  if (scene.children.getByName('download-progress')) return null;
   HC._dlBarShown = true;
   const W = SW(scene), H = SH(scene), land = W > H;
-  const bw = 196, bx = W - bw - 10, by = land ? 62 : 116;
+  // scan896: bar download di atas sebelah profil lobby (kiri atas)
+  const bw = 210, bx = land ? 268 : 16, by = land ? 14 : 116;
   const c = scene.add.container(bx, by).setDepth(950);
   c.setName('download-progress');
   const g = scene.add.graphics();
@@ -7838,7 +7954,7 @@ function downloadBar(scene){
   txt.setName('download-progress-text');
   c.add([g, txt]);
   const draw = () => {
-    const pct = HC.assetsReady ? 100 : Math.round(HC.dl.pct || 0);
+    const pct = HC.assetsReady ? 100 : Math.max(1, Math.min(99, Math.round(HC.dl.pct || 0)));
     g.clear();
     g.fillStyle(0x0a0614, 0.82); g.fillRoundedRect(0, 0, bw, 34, 10);
     g.lineStyle(1.2, 0xc9a24d, 0.75); g.strokeRoundedRect(0, 0, bw, 34, 10);
@@ -8407,7 +8523,20 @@ class TitleScene extends Phaser.Scene {
       this._fading = true;
       const fade = this.add.rectangle(0, 0, W, H, 0x000000, 0).setOrigin(0, 0).setDepth(500);
       this.tweens.add({ targets: fade, alpha: 1, duration: 650, ease: 'Sine.easeIn',
-        onComplete: () => { HC._fromTitleFade = true; this.scene.start('Hub'); } });
+        onComplete: () => { HC._fromTitleFade = true;
+        // scan895 urutan wajib: cutscene sebelum lobby. Pemain tutorial
+        // ber-nama langsung ke langkahnya; tanpa nama tetap Hub (form nama
+        // ada di Hub), pemain lama tetap Hub — save/gameplay tidak berubah.
+        if (tutorial860Active()){
+          const step = HC.save.tutorial860.step;
+          // scan896 urutan wajib: logo->loading->cutscene hook dulu,
+          // form nama di akhir cutscene (bukan Hub form dulu).
+          if (step === 'name' || step === 'prologue' || !HC.save.playerName){
+            this.scene.start('Prologue', { intro: true, tutorial860: true }); return; }
+          if (step === 'summon'){ this.scene.start('Summon', { banner: 'hero', mode: 'diamond', tutorial860: true }); return; }
+          if (step === 'battle'){ this.scene.start('Battle', { stageId: 'P', tutorial860: true }); return; }
+        }
+        this.scene.start('Hub'); } });
     };
     // v4.9 login/loading: poster hero SATU LAYAR PENUH berganti tiap
     // 5 detik + quote lore overlay, tanpa kotak panel.
@@ -9069,7 +9198,7 @@ function bakeLobbyFig(scene, id){
   if (!scene.textures.exists(srcKey)) return srcKey;
   try {
     const src = scene.textures.get(srcKey).getSourceImage();
-    const cropH = Math.round(src.height * 0.934);
+    const cropH = src.height; // scan896 full figur, tidak kepotong kotak/kaki
     const cv = scene.textures.createCanvas(key, src.width, cropH);
     cv.getContext().drawImage(src, 0, 0, src.width, cropH, 0, 0, src.width, cropH);
     cv.refresh(); return key;
@@ -9200,8 +9329,10 @@ class HubScene extends Phaser.Scene {
     HC.scene = this;
     ensureSave();
     // v860: tutorial wajib tidak bisa dibypass lewat lobby.
-    if (tutorial860Active() && HC.save.playerName){
+    if (tutorial860Active()){
       const step = HC.save.tutorial860.step;
+      if (step === 'name' || !HC.save.playerName){
+        this.scene.start('Prologue', { intro: true, tutorial860: true }); return; }
       if (step === 'prologue'){
         this.scene.start('Prologue', { intro: true, tutorial860: true }); return;
       }
@@ -9559,11 +9690,11 @@ class HubScene extends Phaser.Scene {
         }
       } catch(e){}
     }
-    if (lobbyHasHero887 && ['kael','lyra','mira','ryn','elara','fenna','katya','ember-guest'].includes(lobbyId)) // fix-v820 voice lobby
-      for (const i of [1, 2])
+    if (lobbyHasHero887) // scan896 voice lobby semua 201 hero (Kokoro)
+      for (const i of (['kael','lyra','mira','ryn','elara','fenna','katya','ember-guest'].includes(lobbyId) ? [1, 2] : [1]))
         if (!this.cache.audio.exists('voice-lobby-' + lobbyId + '-' + i)){
           this.load.audio('voice-lobby-' + lobbyId + '-' + i,
-            'assets/audio/voice/lobby-' + lobbyId + '-' + i + '.ogg?v=860');
+            'assets/audio/voice/lobby-' + lobbyId + '-' + i + '.ogg?v=896');
           this.load.start();
         }
     if (!this._lobbyFigBase) this._lobbyFigBase = { heroH, heroFeet, heroX }; // v864 jangan timpa base uniform
@@ -9825,58 +9956,106 @@ class HubScene extends Phaser.Scene {
     // v7.9 satu sistem navigasi (Zulfan: tombol numpuk/duplikat):
     // panel kanan = Summon/Arena/Guild/Party, CTA bawah = Adventure,
     // dock bawah = Shop/Quests/Menu. Tidak ada fungsi dua jalur.
+    // scan896 kategori umum lobby: Play/Heroes/Summon/Guild/Events/Shop
+    // menu kanan <=16% W, grid satu kolom rapi, pusat bersih.
+    const openCategory896 = (title, items) => {
+      const root = this.add.container(0, 0).setDepth(900).setName('lobby-category-896');
+      const dim = this.add.rectangle(0, 0, W, H, 0x05070f, 0.72).setOrigin(0, 0)
+        .setInteractive().setName('lobby-category-dim');
+      root.add(dim);
+      const pw = Math.min(430, W - 80), ph = Math.min(H - 64, 92 + items.length * 52);
+      const px = (W - pw) / 2, py = (H - ph) / 2;
+      const pg = this.add.graphics();
+      pg.fillStyle(0x100d16, 0.98); pg.fillRoundedRect(px, py, pw, ph, 14);
+      pg.lineStyle(1.5, 0xc9a24d, 0.9); pg.strokeRoundedRect(px, py, pw, ph, 14);
+      root.add(pg);
+      root.add(this.add.text(px + 18, py + 16, title,
+        { fontFamily: FONT_DISPLAY, fontSize: '20px', fontStyle: 'bold', color: COLORS.goldLight }));
+      const closeB = uiButton(this, px + pw - 52, py + 26, 84, 32,
+        HC.lang === 'id' ? 'Tutup' : 'Close',
+        () => { root.destroy(); hcRefreshScrollBars(this); }, { fontSize: 12 });
+      closeB.setName('lobby-category-close'); root.add(closeB);
+      const sc = makeVScroll(this, px + 14, py + 58, pw - 28, ph - 74,
+        items.length * 52 + 6, 'lobby-category-scroll');
+      sc.c.setDepth(901); root.add(sc.c);
+      items.forEach((it, i) => {
+        const b = uiButton(this, (pw - 28) / 2, i * 52 + 26, pw - 64, 44, it.label,
+          () => { root.destroy(); it.cb(); }, { fontSize: 14 });
+        b.setName('lobby-category-' + it.label.replace(/[^A-Za-z0-9]+/g, '-'));
+        sc.c.add(b);
+      });
+      hcRefreshScrollBars(this);
+    };
+    const goScene896 = (scene, data) => () =>
+      this.scene.start(scene, Object.assign({}, data || {}, { _from: 'Hub' }));
+    const wrapperItems896 = () => ['scan881-hub-btn','scan883-hub-btn','scan884-hub-btn',
+      'scan886-hub-btn','scan889-hub-btn','scan890-hub-btn','scan892-hub-btn','scan894-hub-btn']
+      .map(n => this.children.getByName(n)).filter(Boolean)
+      .map(b => ({ label: String(b.getData('hcLabel896') || b.name),
+                   cb: () => { const f = b.getData('hcCb896'); if (f) f(); } }));
     const panelItems = [
-      { label: T('summon'), sub: 'UR · SSR', icon: 'icon2-summon', scene: 'Summon', wide: true },
-      { label: 'Arena', sub: 'PvP', icon: 'item2-arena-ticket', scene: 'Arena' },
+      { label: 'Play', sub: HC.lang === 'id' ? 'Stage · Mode' : 'Stage · Modes', icon: 'icon872-game-modes',
+        cb: () => openCategory896('Play', [
+          { label: 'Stage / Chapters', cb: goScene896('Chapters') },
+          { label: 'Arena PvP', cb: goScene896('Arena') },
+          { label: 'Spire', cb: goScene896('Spire') },
+          { label: 'Hunt', cb: goScene896('Hunt') },
+          { label: 'Expedition', cb: goScene896('Expedition') },
+          { label: 'Labyrinth', cb: goScene896('Labyrinth') },
+          { label: HC.lang === 'id' ? 'Mode Permainan' : 'Game Modes',
+            cb: () => { if (this._openDrawer860) this._openDrawer860('mode'); } },
+        ]) },
+      { label: 'Heroes', sub: HC.lang === 'id' ? 'Roster · Formasi' : 'Roster · Formation', icon: 'icon2-hero',
+        cb: () => openCategory896('Heroes', [
+          { label: 'Roster', cb: goScene896('Roster') },
+          { label: 'Formation', cb: goScene896('Formation') },
+          { label: 'Equipment', cb: goScene896('Equipment') },
+          { label: 'Talent', cb: goScene896('Talent') },
+          { label: 'Spirit', cb: goScene896('Spirit872') },
+          { label: HC.lang === 'id' ? 'Spesialisasi' : 'Specialty', cb: () => s1851_showSpec(this) },
+        ]) },
+      { label: T('summon'), sub: 'UR · SSR', icon: 'icon2-summon', scene: 'Summon' },
       { label: 'Guild', sub: 'Hall', icon: 'icon2-guild', scene: 'Guild' },
-      { label: 'Hero', sub: 'Heroes', icon: 'icon2-hero', scene: 'Roster' },
-      { label: 'Formation', sub: 'Arrange Party', icon: 'icon2-formation', scene: 'Formation' },
-      { label: HC.lang === 'id' ? 'Mode Permainan' : 'Game Modes',
-        sub: HC.lang === 'id' ? 'Spire · Hunt · Dungeon · Crown' : 'Spire · Hunt · Dungeon · Crown',
-        icon: 'icon872-game-modes', scene: 'Mode860', wide: true,
-        cb: () => { if (this._openDrawer860) this._openDrawer860('mode'); } },
-      { label: HC.lang === 'id' ? 'Arsip Permainan' : 'Game Archive', sub: HC.lang === 'id' ? 'Kartu · Dadu · Lore' : 'Cards · Dice · Lore',
-        icon: 'item2-exclusive-card', scene: 'Archive2051', fs: 12.5,
-        cb: () => s2051_showArchive(this, 'home') },
-      { label: HC.lang === 'id' ? 'Spesialisasi' : 'Specialty', sub: crownSeason(),
-        icon: 'item2-awaken-stone', scene: 'Spec1851', fs: 14,
-        cb: () => s1851_showSpec(this) },
+      { label: 'Events', sub: HC.lang === 'id' ? 'Event · Pass · Quest' : 'Event · Pass · Quests',
+        icon: 'icon872-event-festival',
+        cb: () => openCategory896('Events', [
+          { label: 'Event', cb: goScene896('LiveOps', { tab: 'event' }) },
+          { label: 'Pass', cb: goScene896('LiveOps', { tab: 'pass' }) },
+          { label: T('quests'), cb: goScene896('Quests') },
+          { label: 'Season Chronicle', cb: () => { if (window.__hc898) window.__hc898.open('All'); } },
+          ...wrapperItems896(),
+        ]) },
+      { label: T('shop') || 'Shop', sub: HC.lang === 'id' ? 'Toko' : 'Store',
+        icon: 'icon872-shop-stall', scene: 'Shop' },
     ];
     {
-      const px = land ? W * 0.545 : W * 0.52;
-      const pw = land ? Math.min(W * 0.315, 380) : W * 0.42;
-      let py = land ? H * 0.145 : H * 0.16;
-      const ph = land ? 44 : 52;
-      // v7.9 baris eksplisit: Summon | Arena+Guild | Party (logika
-      // i%2 lama menimpa Arena/Guild dengan Party sesudah dedupe).
-      const panelRows = [[0], [1, 2], [3, 4], [5], [6, 7]]; // v874 Hero sebelah Formation, Game Modes satu bar penuh
+      const pw = land ? Math.min(W * 0.155, 196) : W * 0.42;
+      const px = land ? W - pw - 12 : W * 0.52;
+      const ph = land ? 46 : 52;
       panelItems.forEach((it, i) => {
-        const row = panelRows.findIndex(r => r.includes(i));
-        const col = panelRows[row].indexOf(i);
-        const w2 = (it.wide || !land) ? pw : (pw - 8) / 2;
-        const x2 = (it.wide || !land) ? px : px + col * ((pw + 8) / 2);
-        py = (land ? H * 0.145 : H * 0.16) + row * (ph + 7);
-        const c = this.add.container(x2, py).setDepth(32);
+        const py = (land ? 92 : H * 0.16) + i * (ph + 7);
+        const c = this.add.container(px, py).setDepth(32);
         const g = this.add.graphics();
-        g.fillStyle(0x14102a, 0.78); g.fillRoundedRect(0, 0, w2, ph, 10);
-        g.lineStyle(1.5, 0xc9a24d, 0.65); g.strokeRoundedRect(0, 0, w2, ph, 10);
+        g.fillStyle(0x14102a, 0.78); g.fillRoundedRect(0, 0, pw, ph, 10);
+        g.lineStyle(1.5, 0xc9a24d, 0.65); g.strokeRoundedRect(0, 0, pw, ph, 10);
         g.fillGradientStyle(0xffffff, 0xffffff, 0x000000, 0x000000, 0.10, 0.02, 0, 0.18);
-        g.fillRoundedRect(0, 0, w2, ph, 10);
+        g.fillRoundedRect(0, 0, pw, ph, 10);
         c.add(g);
         if (this.textures.exists(it.icon)){
-          const ic = this.add.image(30, ph / 2, it.icon); ic.setScale(40 / ic.width); c.add(ic);
+          const ic = this.add.image(26, ph / 2, it.icon); ic.setScale(38 / Math.max(ic.width, ic.height)); c.add(ic);
         } else queueIcon860(this, it.icon, () => { if (!c.active) return;
-          const ic = this.add.image(30, ph / 2, it.icon);
-          ic.setScale(40 / ic.width); c.addAt(ic, 1); });
-        c.add(this.add.text(56, ph / 2 - 15, it.label, { fontFamily: FONT_DISPLAY,
-          fontSize: (it.fs || (land ? 17 : 14)) + 'px', fontStyle: 'bold', color: '#fff3d6' }));
-        c.add(this.add.text(56, ph / 2 + 7, it.sub, { fontFamily: FONT_BODY,
-          fontSize: '11px', color: COLORS.goldLight }));
-        c.setSize(w2, ph);
-        c.setInteractive(new Phaser.Geom.Rectangle(0, 0, w2, ph), Phaser.Geom.Rectangle.Contains); // v872 hit persis visual bar
+          const ic = this.add.image(26, ph / 2, it.icon);
+          ic.setScale(38 / Math.max(ic.width, ic.height)); c.addAt(ic, 1); });
+        c.add(this.add.text(50, ph / 2 - 15, it.label, { fontFamily: FONT_DISPLAY,
+          fontSize: '16px', fontStyle: 'bold', color: '#fff3d6' }));
+        c.add(this.add.text(50, ph / 2 + 7, it.sub, { fontFamily: FONT_BODY,
+          fontSize: '10.5px', color: COLORS.goldLight }));
+        c.setSize(pw, ph);
+        c.setInteractive(new Phaser.Geom.Rectangle(0, 0, pw, ph), Phaser.Geom.Rectangle.Contains);
         c.input.cursor = 'pointer';
-        c.setName('lobby-panel-' + it.scene);
-        (this._panelBtns = this._panelBtns || {})[it.scene] = { c, x: x2 + w2/2, y: py + ph/2, w: w2, h: ph };
+        c.setName('lobby-category-btn-' + it.label);
+        (this._panelBtns = this._panelBtns || {})[it.scene || it.label] =
+          { c, x: px + pw/2, y: py + ph/2, w: pw, h: ph };
         let fired = false, downP = null;
         c.on('pointerdown', (ptr) => { const q = hcPtr(ptr); downP = { x: q.x, y: q.y, t: Date.now() }; });
         c.on('pointerup', (ptr) => { if (fired || !downP) return;
@@ -9884,6 +10063,15 @@ class HubScene extends Phaser.Scene {
           if (Math.hypot(q.x - downP.x, q.y - downP.y) > HC_TAP_MAX_MOVE) return;
           if (Date.now() - downP.t > 2500 || this._vscrollMoved > HC_TAP_MAX_MOVE) return;
           fired = true; if (it.cb) it.cb(); else this.scene.start(it.scene, { _from:'Hub' }); });
+      });
+      // bar wrapper lama disembunyikan: aksesnya lewat kategori Events
+      this.time.delayedCall(60, () => {
+        for (const n of ['scan881-hub-btn','scan883-hub-btn','scan884-hub-btn',
+          'scan886-hub-btn','scan889-hub-btn','scan890-hub-btn',
+          'scan892-hub-btn','scan894-hub-btn']){
+          const b = this.children.getByName(n);
+          if (b){ b.setVisible(false); if (b.disableInteractive) b.disableInteractive(); }
+        }
       });
     }
     const openHeroPicker = () => {
@@ -11105,14 +11293,9 @@ class HubScene extends Phaser.Scene {
     } });
 
     // --- dock ikon kecil kiri bawah (Stage/Summon/Shop/Party/Quests/Menu)
-    const dockItems = [ // v860 dock diperbanyak rapi, ikon besar terbaca
-      { label: T('shop') || 'Shop', icon: 'icon872-shop-stall', scene: 'Shop' },
-      { label: T('quests'), icon: 'item2-skill-book', scene: 'Quests', badge: badges.quests },
+    const dockItems = [ // scan896 dock ringkas, kategori di panel kanan
       { label: HC.lang === 'id' ? 'Tas' : 'Bag', icon: 'item2-chest', scene: 'Bag' },
-      { label: 'Equipment', icon: 'icon2-equipment', scene: 'Equipment' },
       { label: HC.lang === 'id' ? 'Tempa' : 'Craft', icon: 'item2-gear-stone', scene: 'Craft' },
-      { label: 'Pass', icon: 'crown-seal-crown', scene: 'LiveOps', data: { tab: 'pass' } },
-      { label: 'Event', icon: 'icon872-event-festival', scene: 'LiveOps', data: { tab: 'event' } },
       { label: 'Menu', icon: 'icon872-menu-scroll', drawer: true, badge: badges.idle },
     ];
     dockItems.forEach((it, i) => {
@@ -13372,6 +13555,15 @@ class FormationScene extends Phaser.Scene {
       HC.lang === 'id' ? 'Susun Party' : 'Arrange Party',
       () => this.scene.restart({ selected:0, arrange873:true }),
       { fontSize:12.5 }).setName('formation-arrange-party').setDepth(30);
+    uiButton(this, land ? 640 : W/2, land ? 86 : 150, land ? 116 : 180, 36,
+      HC.lang === 'id' ? 'Simpan Formasi' : 'Save Formation',
+      () => { const m = HC.save.formationMode846 || 'story';
+        if (!HC.save.modeTeams846) HC.save.modeTeams846 = {};
+        HC.save.modeTeams846[m] = [...formationSlots()]; persist();
+        AudioMan.sfx(this, 'sfx-coin');
+        uiToast(this, (HC.lang === 'id' ? 'Formasi mode ' : 'Formation saved for ')
+          + m + (HC.lang === 'id' ? ' tersimpan' : ' mode')); },
+      { fontSize:12.5 }).setName('formation-save-btn').setDepth(30);
     uiButton(this, land ? 852 : W/2 + 72, land ? 86 : 112, land ? 84 : 136, 36,
       HC.lang === 'id' ? 'Build Tim' : 'Team Build',
       () => s2251_buildPanel(this),
@@ -13524,7 +13716,7 @@ class FormationScene extends Phaser.Scene {
           this.time.addEvent({ delay: 700, repeat: 60, callback: tryFormRig });
         }
         c.add(addStarRow(this, 0, 55, hid, 11));
-        addClassIcon873(this,c,-50,64,h,24);
+        addClassIcon873(this,c,-54,18,h,34); // scan896 icon class samping figur, terbaca
         const _nb880 = this.add.graphics();
         _nb880.fillStyle(0x100d16, 0.72); _nb880.fillRoundedRect(-62, 50, 124, 48, 10);
         c.add(_nb880); // fix880 alas label hero formasi
@@ -13888,6 +14080,7 @@ class FormationScene extends Phaser.Scene {
             const im = this.add.image(-(pw2 - 24)/2 + 30, 24, thumbKey).setOrigin(0.5, 1);
             im.setScale(52 / im.height); row.add(im);
           }
+          addClassIcon873(this, row, (pw2 - 24)/2 - 26, 0, h, 34); // scan896 kotak kanan formasi
           row.add(this.add.text(-(pw2 - 24)/2 + 58, -11, h.name, { fontFamily: FONT_BODY, fontSize:'13.5px',
             fontStyle:'bold', color: COLORS.text }));
           row.add(this.add.text(-(pw2 - 24)/2 + 58, 8, h.rarity + ' · Lv' + (HC.save.owned[h.id].lvl || 1)
@@ -14001,9 +14194,24 @@ class FormationScene extends Phaser.Scene {
         ['hunt','Hunt'],['spire','Spire'],['expedition','Expedition'],['draft','Draft'],
         ['daily','Daily'],['guild','Guild'],['raid','Raid'],['trial','Trial']];
       const _active846 = HC.save.formationMode846 || 'story';
+      // scan896: tiap mode formasi sendiri. Mode belum pernah diedit
+      // di-seed susunan BERBEDA (rotasi hero dimiliki), bukan salinan
+      // formasi story. Save lama: mode aktif = formasi tersimpan.
+      if (!HC.save.modeTeams896seeded){
+        HC.save.modeTeams896seeded = true;
+        const _owned896 = Object.keys(HC.save.owned || {});
+        _modes846.forEach(([mid], mi) => {
+          if (HC.save.modeTeams846[mid] && HC.save.modeTeams846[mid].filter(Boolean).length) return;
+          if (mid === _active846){ HC.save.modeTeams846[mid] = [...formationSlots()]; return; }
+          const pool = _owned896.length ? _owned896 : formationSlots().filter(Boolean);
+          const rot = pool.length ? (mi * 2) % pool.length : 0;
+          const team = pool.slice(rot).concat(pool.slice(0, rot)).slice(0, 5);
+          while (team.length < 5) team.push(null);
+          HC.save.modeTeams846[mid] = team;
+        });
+      }
       HC.save.modeTeams846[_active846] = [...formationSlots()];
-      if (_active846 === 'arena' && typeof arenaEnsure === 'function')
-        arenaEnsure().attack = formationSlots().filter(Boolean);
+      // scan896: lineup Arena terpisah, tidak disinkron dari Formation
       persist();
       const _bar = this.add.graphics().setDepth(39).setName('formation-mode-team-bar');
       _bar.fillStyle(0x1a2036, 0.97); _bar.fillRoundedRect(land ? 150 : 16, land ? 442 : H - 172, land ? 492 : W - 32, 44, 10); // fix880 bar tab utuh
@@ -14026,8 +14234,8 @@ class FormationScene extends Phaser.Scene {
           _btnW846, 34, label, () => {
             if (Math.abs(_drag846.moved) > 8) return;
             HC.save.modeTeams846[_active846] = [...formationSlots()];
-            if (!HC.save.modeTeams846[mid] || !HC.save.modeTeams846[mid].filter(Boolean).length)
-              HC.save.modeTeams846[mid] = [...formationSlots()];
+            if (!HC.save.modeTeams846[mid])
+              HC.save.modeTeams846[mid] = [null, null, null, null, null]; // scan896 tidak menyalin mode lain
             HC.save.formationMode846 = mid;
             HC.save.formation = [...HC.save.modeTeams846[mid]];
             HC.save.party = formationSlots().filter(Boolean);
@@ -16237,6 +16445,7 @@ class ChaptersScene extends Phaser.Scene {
     const hard = hardModeOn();
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
+    hcModeFormationButton896(this, 'story', 'Story / Boss'); // scan896 formasi mode sendiri
     AudioMan.ensureMusic(this, 'music-chapter-1');
     const landH = LAND(this);
     uiText(this, W/2, landH?108:112, T('chapters').toUpperCase(), 27, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold', fontFamily: FONT_DISPLAY });
@@ -17193,6 +17402,7 @@ class SpireScene extends Phaser.Scene {
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
+    hcModeFormationButton896(this, 'spire', 'Spire'); // scan896 formasi mode sendiri
     AudioMan.ensureMusic(this, 'music-chapter-1');
     // CP + Energy (pola ChaptersScene): strip di antara top bar dan judul.
     this._energyUI = energyBarUI(this, W/2, 62, 160, 'center',
@@ -17314,6 +17524,7 @@ class HuntScene extends Phaser.Scene {
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
+    hcModeFormationButton896(this, 'hunt', 'Hunt'); // scan896 formasi mode sendiri
     AudioMan.ensureMusic(this, 'music-hunt');
     // CP + Energy (pola SpireScene): strip di antara top bar dan judul.
     this._energyUI = energyBarUI(this, W/2, 62, 160, 'center',
@@ -17447,6 +17658,7 @@ class LabyrinthScene extends Phaser.Scene {
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
+    hcModeFormationButton896(this, 'labyrinth', 'Labyrinth'); // scan896 formasi mode sendiri
     AudioMan.ensureMusic(this, 'music-labyrinth');
     // CP + Energy (pola SpireScene/HuntScene): strip di antara top bar dan judul.
     this._energyUI = energyBarUI(this, W/2, 62, 160, 'center', () => this.scene.restart());
@@ -17493,6 +17705,9 @@ class LabyrinthScene extends Phaser.Scene {
       this._renderOptions(W, H, land, optTop);
       this._renderEndRun(W, H, land);
     }
+    // scan896 draft roguelike: tiap lantai/node selesai wajib pilih 1 dari 3 buff/hero
+    if (run && run.step >= 1 && run.step < 9 && run.draftStep896 !== run.step)
+      this.time.delayedCall(60, () => this._labDraft896(W, H));
     uiText(this, W/2, H - 16, HC.lang === 'id'
       ? 'HP bertahan antar battle · Hadiah tetap dibawa pulang bila kalah · Maks 3 run/hari'
       : 'HP carries over between battles · Rewards stay with you if you fall · Max 3 runs/day',
@@ -17523,7 +17738,24 @@ class LabyrinthScene extends Phaser.Scene {
     const collY = top + 44 + Math.ceil(hpT.height) + 10;
     uiText(this, W/2, collY, T('labyrinthCollected') + ': ' + (coll || '—'), 12, COLORS.goldLight,
       { origin: 0.5, wordWrap: { width: W - 32 }, align: 'center' });
-    return collY;
+    // scan896 progres run roguelike: bar 9 node + buff terkumpul
+    const bw = Math.min(W - 120, 560), bx = (W - bw) / 2, by = collY + 16;
+    const bg = this.add.graphics().setName('lab-progress-896');
+    bg.fillStyle(0x1a1426, 0.9); bg.fillRoundedRect(bx, by, bw, 10, 5);
+    bg.fillStyle(0xc9a86a, 1); bg.fillRoundedRect(bx, by, Math.max(10, bw * Math.min(9, step) / 9), 10, 5);
+    for (let i = 0; i <= 9; i++){ bg.fillStyle(i <= step ? 0xffe9b0 : 0x4a3f63, 1);
+      bg.fillCircle(bx + bw * i / 9, by + 5, 4); }
+    const bf = run.buffs896 || {};
+    const parts = [];
+    if (bf.atk) parts.push('ATK +' + Math.round(bf.atk * 100) + '%');
+    if (bf.def) parts.push('DEF +' + Math.round(bf.def * 100) + '%');
+    if (bf.spd) parts.push('SPD +' + Math.round(bf.spd * 100) + '%');
+    if (bf.crit) parts.push('CRIT +' + Math.round(bf.crit * 100) + '%');
+    if (bf.focus) for (const hid of Object.keys(bf.focus)){
+      const hd = heroDef(hid); parts.push((hd ? hd.name : hid) + ' ATK +' + Math.round(bf.focus[hid] * 100) + '%'); }
+    uiText(this, W/2, by + 22, (HC.lang === 'id' ? 'Buff run: ' : 'Run buffs: ') + (parts.join(' · ') || '—'),
+      12, COLORS.goldLight, { origin: 0.5, wordWrap: { width: W - 32 }, align: 'center' }).setName('lab-buffs-896');
+    return by + 34;
   }
   _renderNoRun(W, H, land, top0){
     const entry = labEntryCfg();
@@ -17779,6 +18011,56 @@ class LabyrinthScene extends Phaser.Scene {
     c.add(contB);
     this._testButtons.event.continue = { x: W/2, y: py + ph - 40 };
   }
+  _labDraft896(W, H){
+    const run = labRun(); if (!run) return;
+    const id = HC.lang === 'id';
+    const partyIds = (HC.save.modeTeams846 && HC.save.modeTeams846.labyrinth || HC.save.party)
+      .filter(x => x && HC.save.owned[x]);
+    const focusId = partyIds[run.step % Math.max(1, partyIds.length)] || 'kael';
+    const focusName = (heroDef(focusId) || {}).name || focusId;
+    const pool = [
+      { k:'atk', t:id?'Serangan Naik':'Sharpened Blades', d:id?'Semua hero ATK +8% run ini':'All heroes ATK +8% this run' },
+      { k:'def', t:id?'Perisai Tebal':'Thick Aegis', d:id?'Semua hero DEF +10% run ini':'All heroes DEF +10% this run' },
+      { k:'heal', t:id?'Mata Air':'Spring of Dawn', d:id?'Pulihkan 25% HP party sekarang':'Restore 25% party HP now' },
+      { k:'spd', t:id?'Angin Langkah':'Tailwind', d:id?'Semua hero SPD +8% run ini':'All heroes SPD +8% this run' },
+      { k:'focus', t:focusName + (id?' Bangkit':' Ascendant'), d:focusName + (id?' ATK +15% run ini':' ATK +15% this run') },
+      { k:'crit', t:id?'Mata Elang':'Eagle Eye', d:id?'Semua hero CRIT +5% run ini':'All heroes CRIT +5% this run' },
+    ];
+    const picks = [0,1,2].map(i => pool[(run.step * 2 + i * 2) % pool.length]);
+    const root = this.add.container(0,0).setDepth(900).setName('lab-draft-896');
+    root.add(this.add.rectangle(0,0,W,H,0x05030c,0.82).setOrigin(0,0).setInteractive());
+    root.add(uiText(this, W/2, 54, id ? 'Pilih 1 Buff — Lantai ' + labFloorOf(run.step) : 'Choose 1 Buff — Floor ' + labFloorOf(run.step),
+      24, COLORS.goldLight, { origin:0.5, fontStyle:'bold' }));
+    root.add(uiText(this, W/2, 86, id ? 'Node ' + run.step + '/9 selesai. Buff berlaku sampai run berakhir.'
+      : 'Node ' + run.step + '/9 cleared. Buffs last until the run ends.', 13, COLORS.textDim, { origin:0.5 }));
+    const cw = Math.min(300, (W - 64) / 3), ch = 210, y0 = 120;
+    picks.forEach((pk, i) => {
+      const x = W/2 + (i - 1) * (cw + 16);
+      const card = uiPanel(this, x - cw/2, y0, cw, ch, 0x171126, 0.97);
+      root.add(card);
+      if (pk.k === 'focus' && this.textures.exists(battleFigureKey(focusId)))
+        root.add(this.add.image(x, y0 + 62, battleFigureKey(focusId)).setDisplaySize(84, 104));
+      else if (this.textures.exists('classicon-attacker'))
+        root.add(this.add.image(x, y0 + 52, 'classicon-attacker').setDisplaySize(56, 56));
+      root.add(uiText(this, x, y0 + 122, pk.t, 17, COLORS.goldLight,
+        { origin:0.5, fontStyle:'bold', wordWrap:{ width: cw - 24 }, align:'center' }));
+      root.add(uiText(this, x, y0 + 150, pk.d, 12.5, COLORS.text,
+        { origin:0.5, wordWrap:{ width: cw - 24 }, align:'center' }));
+      const b = uiButton(this, x, y0 + ch - 28, cw - 36, 40, id ? 'Pilih' : 'Choose', () => {
+        run.buffs896 = run.buffs896 || {};
+        if (pk.k === 'heal'){ run.hp = run.hp || {};
+          for (const hid of partyIds){ const mx = reforgeStats(hid).hp;
+            run.hp[hid] = Math.min(mx, Math.round((run.hp[hid] != null ? run.hp[hid] : mx) + mx * 0.25)); } }
+        else if (pk.k === 'focus'){ run.buffs896.focus = run.buffs896.focus || {};
+          run.buffs896.focus[focusId] = (run.buffs896.focus[focusId] || 0) + 0.15; }
+        else run.buffs896[pk.k] = (run.buffs896[pk.k] || 0) + (pk.k === 'def' ? 0.10 : pk.k === 'crit' ? 0.05 : 0.08);
+        run.draftStep896 = run.step; persist();
+        AudioMan.sfx('coin'); root.destroy(); this.scene.restart();
+      }, { fontSize: 15 });
+      b.setName('lab-draft-pick-' + i); root.add(b);
+    });
+    this._labDraftPicks896 = picks.map(p => p.k);
+  }
   _renderBossCard(W, H, land, top){
     const entry = labEntryCfg();
     const boss = labBossDef();
@@ -17845,6 +18127,7 @@ class ExpeditionScene extends Phaser.Scene {
     const land = LAND(this);
     uiSceneBg(this);
     uiTopBar(this, { back: 'Hub' });
+    hcModeFormationButton896(this, 'expedition', 'Expedition'); // scan896 formasi mode sendiri
     AudioMan.ensureMusic(this, 'music-expedition');
     uiText(this, W/2, 104, T('expeditionTitle'), 21, COLORS.goldLight, { origin: 0.5, fontStyle: 'bold' });
     const hintTxt = HC.expedition ? T('expeditionHint') : T('expeditionNoData');
@@ -19190,7 +19473,7 @@ class BattleScene extends Phaser.Scene {
       const c = this.add.container(0, 0).setDepth(130).setName('boss-intro');
       const dim = this.add.rectangle(0, 0, W, H, 0x05030c, 0.48).setOrigin(0, 0).setInteractive().setName('boss-intro-dim');
       const bossName = enemyName(enemyDef(this.stage.enemies[0]));
-      const cy = H * 0.32, cx = W * 0.55; // geser kanan: label party kiri tidak tertumpuk
+      const cy = H * 0.24, cx = W * 0.55; // scan896 tipografi di atas figur, tidak menimpa badan/wajah
       const title = this.add.text(cx, cy, bossName.toUpperCase(),
         { fontFamily: "'Cinzel Decorative', Cinzel, serif", fontSize: '40px',
           fontStyle: 'bold', color: '#f0d9a0', align: 'center',
@@ -19334,10 +19617,17 @@ class BattleScene extends Phaser.Scene {
     this._comp846 = { spirit:0, max:10 }; // v860 Spirit saja
     this._comp846Casting = false;
     const _cd = this._crownData || {};
+    const _mode896 = _cd.mode896 || (this.stage.labyrinth ? 'labyrinth'
+      : _cd.huntId ? 'hunt' : _cd.spireFloor ? 'spire'
+      : _cd.crownStage ? 'event' : this.stage.arena ? null : 'story');
+    this._battleMode896 = _mode896;
+    const _modeTeam896 = _mode896 && HC.save.modeTeams846 && HC.save.modeTeams846[_mode896];
     let party = _cd.partyOverride ? _cd.partyOverride.slice(0,5)
       : (this.stage.arena
       ? arenaEnsure().attack.filter(id => HC.save.owned[id])
-      : HC.save.party.filter(id => HC.save.owned[id]));
+      : (Array.isArray(_modeTeam896) && _modeTeam896.some(id => id && HC.save.owned[id])
+        ? _modeTeam896.filter(id => id && HC.save.owned[id])
+        : HC.save.party.filter(id => HC.save.owned[id])));
     if (!party.length) party = ['kael'];
     // v850 Cadangan Pengisi: opt-in saja, slot kosong/terkunci diisi berlabel
     if (!_cd.partyOverride && !this.stage.arena && typeof cadangan850Fill === 'function'){
@@ -19385,6 +19675,14 @@ class BattleScene extends Phaser.Scene {
     // di battle sebelumnya sudah dicatat 30% HP maks saat victory().
     if (this.stage.labyrinth){
       const run = labRun();
+      const bf = (run && run.buffs896) || {};
+      for (const u of this.heroes){
+        if (bf.atk) u.atk = Math.round(u.atk * (1 + bf.atk));
+        if (bf.def) u.def = Math.round(u.def * (1 + bf.def));
+        if (bf.spd) u.spd = Math.round(u.spd * (1 + bf.spd));
+        if (bf.crit) u.crit = Math.min(0.9, (u.crit || 0) + bf.crit);
+        if (bf.focus && bf.focus[u.id]) u.atk = Math.round(u.atk * (1 + bf.focus[u.id]));
+      }
       if (run && run.hp){
         for (const u of this.heroes){
           const sv = run.hp[u.id];
@@ -19658,7 +19956,7 @@ class BattleScene extends Phaser.Scene {
           // layout ulang baru saja menulis koordinat lokal ke objek ini;
           // barG digambar dengan koordinat lokal di dalam Graphics-nya,
           // offset posisinya selalu 0 (jangan dobel container).
-          v._labelOff[k] = k === 'barG' ? [0, 0, o.visible] : [o.x, o.y, o.visible];
+          v._labelOff[k] = [o.x, o.y, o.visible]; // scan896 bar HP di atas kepala, bukan pinggang
         }
         o.setPosition(v.c.x + v._labelOff[k][0], v.c.y + v._labelOff[k][1]);
       }
@@ -20594,7 +20892,8 @@ class BattleScene extends Phaser.Scene {
       const lab = uiText(this, 0, -r-15.5, kind.toUpperCase(), 11,
         kind === 'spirit' ? '#e2d4ff' : '#ffb38a', { origin:0.5, fontStyle:'bold' });
       lab.setShadow(0,2,'#000',4,true,true); lab.setName('battle-spirit-label'); c.add(lab);
-      const num = uiText(this, 0, r+13, full ? 'READY' : stack + '/' + this._comp846.max, full ? 11 : 10.5,
+      const num = uiText(this, 0, r+13, !info ? (HC.lang === 'id' ? 'belum ada' : 'none yet')
+        : full ? 'READY' : stack + '/' + this._comp846.max, full ? 11 : 10.5,
         full ? '#ffe9a8' : COLORS.text, { origin:0.5, fontStyle:'bold' });
       num.setShadow(0,2,'#000',4,true,true); c.add(num);
       const zone = this.add.zone(0, 0, (r+9)*2, (r+9)*2).setInteractive({ useHandCursor:true });
@@ -23717,7 +24016,13 @@ class BattleScene extends Phaser.Scene {
           () => this.showEndOverlay(true, endInfo));
       else this.showEndOverlay(true, endInfo);
     };
-    if (st.post_dialogue && st.post_dialogue.length && firstClear && !st.hard){
+    const _finalCh896 = (st.id === 'F-B')
+      ? chapterList().find(c => c.id === 'final') : null;
+    if (_finalCh896 && _finalCh896.outro_dialogue && _finalCh896.outro_dialogue.length && firstClear){
+      showDialogLines(this, { title: HC.lang === 'id' ? 'Epilog · Fajar Kembali' : 'Epilogue · Dawn Returns',
+        bg: stageBgKey(st) || 'bg/lobby', lines: _finalCh896.outro_dialogue, skip: true,
+        onDone: _showEnd865 });
+    } else if (st.post_dialogue && st.post_dialogue.length && firstClear && !st.hard){
       showDialogLines(this, { title: '' + (st.story_title || st.id),
         bg: stageBgKey(st) || 'bg/lobby', lines: st.post_dialogue, skip: true,
         onDone: _showEnd865 });
@@ -24102,9 +24407,16 @@ function showDialogLines(s, opts){
   let _typeTimer = null, _typeFull = '', _typing = false;
   const _showFig = (who) => {
     const isBoss = who === 'hollowking';
+    // scan896 cutscene: figur full blend transparan, bukan kartu kotak
     const key = isBoss ? (s.textures.exists('enemy-hollow-king') ? 'enemy-hollow-king' : null)
-      : (s.textures.exists('cardthumb-' + who) ? 'cardthumb-' + who
+      : (s.textures.exists(battleFigureKey(who)) ? bakeLobbyFig(s, who)
         : s.textures.exists(portraitKey(who)) ? portraitKey(who) : null);
+    if (!isBoss && who !== 'narr' && !s.textures.exists(battleFigureKey(who))
+        && typeof forceBattleFig === 'function'){
+      forceBattleFig(s, who);
+      s.load.once('complete', () => { if (fig.active) _showFig(who); });
+      if (!s.load.isLoading()) s.load.start();
+    }
     const fig = isBoss ? _figR : _figL, other = isBoss ? _figL : _figR;
     s.tweens.add({ targets: other, alpha: 0.25, duration: 350 });
     if (!key || who === 'narr'){ s.tweens.add({ targets: fig, alpha: 0, duration: 350 }); return; }
@@ -24133,8 +24445,8 @@ function showDialogLines(s, opts){
     whoTxt.setText(speakerName(ln.who));
     whoTxt.setColor(narr ? '#f0c75e' : COLORS.goldLight);
     _typeFull = HC.lang === 'id' ? ln.id : ln.en;
-    _typing = true; bodyTxt.setText('');
-    let _ci = 0;
+    _typing = true; bodyTxt.setText(_typeFull.slice(0, 28));
+    let _ci = 28;
     if (_typeTimer) _typeTimer.remove(false);
     _typeTimer = s.time.addEvent({ delay: 16, repeat: _typeFull.length, callback: () => {
       _ci += 2; bodyTxt.setText(_typeFull.slice(0, _ci));
@@ -24205,6 +24517,44 @@ function showDialogLines(s, opts){
 }
 
 /* ============================ PrologueScene ============================= */
+
+/* scan896: form nama sesudah cutscene hook (di dalam alur tutorial),
+   bukan form Hub sebelum cerita. */
+function hcNameForm896(scene, onDone){
+  if (document.getElementById('hc-profile-form')) return;
+  const id = HC.lang === 'id';
+  const wrap = document.createElement('div');
+  wrap.id = 'hc-profile-form';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,5,3,.72);font-family:Georgia,serif';
+  wrap.innerHTML = '<div style="width:min(92vw,380px);background:linear-gradient(180deg,#241812,#17100b);border:2px solid #d4af37;border-radius:18px;padding:26px 24px;color:#f5e9c8;box-shadow:0 18px 50px rgba(0,0,0,.7)">'
+    + '<div style="font-size:24px;font-weight:bold;color:#f0c75e;text-align:center;letter-spacing:1px">'
+    + (id ? 'Siapa namamu, pewaris fajar?' : 'What is your name, heir of dawn?') + '</div>'
+    + '<div style="text-align:center;opacity:.9;margin:8px 0 18px;font-size:14px">'
+    + (id ? 'Elara menunggu. Pilih nama ID untuk Eldoria. Nama pertama gratis.'
+          : 'Elara is waiting. Choose your player ID name for Eldoria. Your first name is free.') + '</div>'
+    + '<label style="font-size:13px;color:#f0c75e">' + (id ? 'Nama ID' : 'Player ID Name') + '</label>'
+    + '<input id="hc-profile-name" maxlength="16" placeholder="Tenguu0" autocomplete="off" enterkeyhint="done" style="width:100%;box-sizing:border-box;margin:6px 0 4px;padding:13px 14px;border-radius:10px;border:1px solid #d4af37;background:#0f0a07;color:#fff;font-size:17px;outline:none">'
+    + '<div id="hc-profile-err" style="min-height:20px;color:#ff9a8a;font-size:13px"></div>'
+    + '<button id="hc-profile-save" style="width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(180deg,#58b368,#2e7d46);color:#fff;font-size:17px;font-weight:bold;cursor:pointer">'
+    + (id ? 'Simpan & Lanjut' : 'Save & Continue') + '</button></div>';
+  document.body.appendChild(wrap);
+  const input = wrap.querySelector('#hc-profile-name');
+  const err = wrap.querySelector('#hc-profile-err');
+  setTimeout(() => input.focus(), 60);
+  const save = () => {
+    const name = input.value.trim().replace(/\s+/g, ' ');
+    if (!/^[A-Za-z0-9_ ]{3,16}$/.test(name)){
+      err.textContent = id ? 'Nama 3-16 karakter: huruf, angka, spasi, atau _.'
+        : 'Name must be 3-16 characters: letters, numbers, spaces, or _.';
+      return;
+    }
+    HC.save.playerName = name; persist(); wrap.remove();
+    if (onDone) onDone(name);
+  };
+  wrap.querySelector('#hc-profile-save').onclick = save;
+  input.onkeydown = (e) => { if (e.key === 'Enter') save(); };
+}
+
 class PrologueScene extends Phaser.Scene {
   constructor(){ super('Prologue'); }
   create(data){
@@ -24243,9 +24593,12 @@ class PrologueScene extends Phaser.Scene {
     ensureSave();
     if (!this._storyOnly){ HC.save.prologueSeen = true; HC.save.introSeen = true; }
     if (this._tutorial860 && tutorial860Active()){
-      HC.save.tutorial860.step = 'summon'; persist();
-      this.scene.start('Summon', { banner: 'hero', mode: 'diamond', tutorial860: true });
-      return;
+      const goSummon = () => {
+        HC.save.tutorial860.step = 'summon'; persist();
+        this.scene.start('Summon', { banner: 'hero', mode: 'diamond', tutorial860: true });
+      };
+      if (!HC.save.playerName){ hcNameForm896(this, goSummon); return; }
+      goSummon(); return;
     }
     persist();
     if (this._nextScene){
@@ -24936,6 +25289,122 @@ function arenaAvatar(scene, x, y, heroId, r){
   c.add(ring);
   return c;
 }
+
+/* scan896 (kritik 22:28): formasi tiap mode di dalam mode itu
+   sendiri (Arena Attack/Defense terpisah), tombol Save tiap mode,
+   close/back balik mode itu, tidak bocor ke lobby/mode lain. */
+function hcModeTeam896(mode){
+  if (!HC.save.modeTeams846) HC.save.modeTeams846 = {};
+  if (!Array.isArray(HC.save.modeTeams846[mode])
+      || !HC.save.modeTeams846[mode].filter(Boolean).length){
+    const owned = Object.keys(HC.save.owned || {});
+    const seed = mode === 'story' ? formationSlots().slice()
+      : owned.slice(0, 5);
+    while (seed.length < 5) seed.push(null);
+    HC.save.modeTeams846[mode] = seed.slice(0, 5);
+  }
+  return HC.save.modeTeams846[mode];
+}
+function hcOpenModeFormation896(scene, mode, label){
+  const id = HC.lang === 'id';
+  const W = SW(scene), H = SH(scene);
+  const ids = hcModeTeam896(mode).slice();
+  let slot = 0;
+  const root = scene.add.container(0, 0).setDepth(900)
+    .setName('mode-formation-' + mode);
+  const dim = scene.add.rectangle(0, 0, W, H, 0x05070f, 0.78).setOrigin(0, 0)
+    .setInteractive().setName('mode-formation-dim');
+  root.add(dim);
+  const pw = Math.min(600, W - 64), ph = Math.min(452, H - 48);
+  const px = (W - pw) / 2, py = (H - ph) / 2;
+  const pg = scene.add.graphics();
+  pg.fillStyle(0x100d16, 0.98); pg.fillRoundedRect(px, py, pw, ph, 14);
+  pg.lineStyle(1.5, 0xc9a24d, 0.9); pg.strokeRoundedRect(px, py, pw, ph, 14);
+  root.add(pg);
+  root.add(scene.add.text(px + 18, py + 14,
+    (id ? 'Formasi ' : 'Formation · ') + label,
+    { fontFamily: FONT_DISPLAY, fontSize: '19px', fontStyle: 'bold', color: COLORS.goldLight }));
+  root.add(scene.add.text(px + 18, py + 42,
+    id ? 'Khusus mode ini. Save tidak mengubah lobby/mode lain.'
+       : 'This mode only. Saving never changes lobby or other modes.',
+    { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }));
+  const close = () => { root.destroy(); hcRefreshScrollBars(scene); };
+  const closeB = uiButton(scene, px + pw - 52, py + 24, 84, 32, id ? 'Tutup' : 'Close',
+    close, { fontSize: 12 });
+  closeB.setName('mode-formation-close-' + mode); root.add(closeB);
+  const saveB = uiButton(scene, px + pw - 152, py + 24, 104, 32,
+    id ? 'Simpan' : 'Save', () => {
+      HC.save.modeTeams846[mode] = ids.slice(); persist();
+      AudioMan.sfx(scene, 'sfx-coin');
+      uiToast(scene, (id ? 'Formasi ' : 'Formation saved · ') + label
+        + (id ? ' tersimpan' : ''));
+    }, { fontSize: 12.5, fill: 0x2a2f3a, borderColor: 0xc9a24d });
+  saveB.setName('mode-formation-save-' + mode); root.add(saveB);
+  const slotBtns = [];
+  const drawSlots = () => {
+    slotBtns.forEach(b => b.destroy()); slotBtns.length = 0;
+    ids.forEach((hid, i) => {
+      const b = uiButton(scene, px + 62 + i * 104, py + 82, 98, 36,
+        (i + 1) + '. ' + ((heroDef(hid) || {}).name || '—'),
+        () => { slot = i; drawSlots(); },
+        { fontSize: 11.5, fill: slot === i ? 0x2f5a7c : 0x12151c,
+          borderColor: slot === i ? 0xe8c97a : 0xc9a24d });
+      b.setName('mode-formation-slot-' + mode + '-' + i);
+      root.add(b); slotBtns.push(b);
+    });
+  };
+  drawSlots();
+  const ownedList = rosterSortedHeroes(HC.heroes.filter(h => HC.save.owned[h.id]));
+  const rowH = 52;
+  const sc = makeVScroll(scene, px + 14, py + 112, pw - 28, ph - 128,
+    ownedList.length * rowH + 6, 'mode-formation-scroll-' + mode);
+  sc.c.setDepth(901); root.add(sc.c);
+  ownedList.forEach((h, i) => {
+    const y = i * rowH + rowH / 2;
+    const row = scene.add.container((pw - 28) / 2, y);
+    const rg = scene.add.graphics();
+    const inTeam = ids.includes(h.id);
+    rg.fillStyle(inTeam ? 0x3a2a12 : 0x17121f, 0.95);
+    rg.fillRoundedRect(-(pw - 52) / 2, -rowH / 2 + 3, pw - 52, rowH - 6, 10);
+    row.add(rg);
+    const tk = scene.textures.exists(battleFigureKey(h.id)) ? battleFigureKey(h.id) : portraitKey(h.id);
+    if (scene.textures.exists(tk)){
+      const im = scene.add.image(-(pw - 52) / 2 + 28, 22, tk).setOrigin(0.5, 1);
+      im.setScale(48 / im.height); row.add(im);
+    }
+    addClassIcon873(scene, row, (pw - 52) / 2 - 26, 0, h, 32);
+    row.add(scene.add.text(-(pw - 52) / 2 + 56, -10, h.name,
+      { fontFamily: FONT_BODY, fontSize: '13.5px', fontStyle: 'bold', color: COLORS.text }));
+    row.add(scene.add.text(-(pw - 52) / 2 + 56, 8,
+      h.rarity + ' · ' + h.class + ' · Lv' + (HC.save.owned[h.id].lvl || 1)
+      + ' · CP ' + fmt(heroCP(h.id)) + (inTeam ? ' · ' + (id ? 'di tim' : 'in team') : ''),
+      { fontFamily: FONT_BODY, fontSize: '11.5px', color: rarityColor(h.rarity) }));
+    row.setSize(pw - 52, rowH - 6);
+    row.setInteractive(new Phaser.Geom.Rectangle(0, 0, pw - 52, rowH - 6),
+      Phaser.Geom.Rectangle.Contains);
+    row.input.cursor = 'pointer';
+    row.setName('mode-formation-hero-' + mode + '-' + h.id);
+    row.on('pointerup', () => {
+      if (scene._vscrollMoved > HC_TAP_MAX_MOVE) return;
+      const cur = ids.indexOf(h.id);
+      if (cur >= 0 && cur !== slot) ids[cur] = ids[slot];
+      ids[slot] = h.id;
+      AudioMan.sfx(scene, 'sfx-skill'); drawSlots();
+    });
+    sc.c.add(row);
+  });
+  hcRefreshScrollBars(scene);
+  return root;
+}
+function hcModeFormationButton896(scene, mode, label){
+  const W = SW(scene);
+  const b = uiButton(scene, W - 86, 86, 148, 36,
+    HC.lang === 'id' ? 'Formasi' : 'Formation',
+    () => hcOpenModeFormation896(scene, mode, label), { fontSize: 12.5 });
+  b.setDepth(60).setName('mode-formation-btn-' + mode);
+  return b;
+}
+
 class ArenaScene extends Phaser.Scene {
   constructor(){ super('Arena'); }
   preload(){
@@ -24993,50 +25462,111 @@ class ArenaScene extends Phaser.Scene {
         av.setName('arena-' + kind + '-' + i);
         uiText(this, cx, y + 72, (heroDef(hid) || {}).name || hid, 10.5, COLORS.text,
           { origin:0.5, fontStyle:'bold' });
-        const hit = this.add.rectangle(cx, y + 40, 60, 80, 0xffffff, 0).setInteractive();
-        hit.setName('arena-' + kind + '-slot-' + i);
-        hit.on('pointerup', () => {
-          if (this._vscrollMoved > HC_TAP_MAX_MOVE) return;
-          const ownedIds = HC.heroes.filter(h => HC.save.owned[h.id]).map(h => h.id);
-          let idx = ownedIds.indexOf(ids[i]);
-          for (let k = 0; k < ownedIds.length; k++){
-            idx = (idx + 1) % ownedIds.length;
-            if (!ids.includes(ownedIds[idx])) break;
-          }
-          ids[i] = ownedIds[idx];
-          persist(); AudioMan.sfx(this, 'sfx-click');
-          this.scene.restart({ tab });
-        });
+        // scan896: tap slot TIDAK mengganti hero acak; edit lewat
+        // editor Attack/Defense di dalam Arena.
       });
-      uiText(this, lx + 16, y + 86, id ? 'Ketuk slot untuk ganti hero' : 'Tap a slot to swap hero',
+      uiText(this, lx + 16, y + 86, id ? 'Atur lewat tombol Attack/Defense di bawah' : 'Edit via Attack/Defense below',
         10.5, COLORS.textDim);
     };
+
+    // scan896 editor formasi Arena khusus: Attack/Defense saja,
+    // tetap di Arena (bukan bar Formation luar), close balik Arena.
+    const openArenaEditor896 = (kind) => {
+      const ids = kind === 'attack' ? a.attack : a.defense;
+      let slot = 0;
+      const root = this.add.container(0, 0).setDepth(900).setName('arena-editor-896');
+      const dim = this.add.rectangle(0, 0, W, H, 0x05070f, 0.78).setOrigin(0, 0)
+        .setInteractive().setName('arena-editor-dim');
+      root.add(dim);
+      const pw = Math.min(560, W - 80), ph = Math.min(430, H - 60);
+      const px = (W - pw) / 2, py = (H - ph) / 2;
+      const pg = this.add.graphics();
+      pg.fillStyle(0x100d16, 0.98); pg.fillRoundedRect(px, py, pw, ph, 14);
+      pg.lineStyle(1.5, 0xc9a24d, 0.9); pg.strokeRoundedRect(px, py, pw, ph, 14);
+      root.add(pg);
+      root.add(this.add.text(px + 18, py + 14,
+        (kind === 'attack' ? (id ? 'Formasi Attack Arena' : 'Arena Attack Formation')
+                           : (id ? 'Formasi Defense Arena' : 'Arena Defense Formation')),
+        { fontFamily: FONT_DISPLAY, fontSize: '19px', fontStyle: 'bold', color: COLORS.goldLight }));
+      root.add(this.add.text(px + 18, py + 42,
+        id ? 'Pilih slot, lalu pilih hero. Formasi ini khusus Arena.'
+           : 'Pick a slot, then pick a hero. This formation is Arena-only.',
+        { fontFamily: FONT_BODY, fontSize: '12px', color: COLORS.textDim }));
+      const closeB = uiButton(this, px + pw - 52, py + 24, 84, 32, id ? 'Tutup' : 'Close',
+        () => { root.destroy(); this.scene.restart({ tab }); }, { fontSize: 12 });
+      closeB.setName('arena-editor-close'); root.add(closeB);
+      const slotBtns = [];
+      const drawSlots = () => {
+        slotBtns.forEach(b => b.destroy()); slotBtns.length = 0;
+        ids.forEach((hid, i) => {
+          const b = uiButton(this, px + 70 + i * 122, py + 82, 114, 36,
+            (i + 1) + '. ' + ((heroDef(hid) || {}).name || hid),
+            () => { slot = i; drawSlots(); },
+            { fontSize: 12, fill: slot === i ? 0x2f5a7c : 0x12151c,
+              borderColor: slot === i ? 0xe8c97a : 0xc9a24d });
+          b.setName('arena-editor-slot-' + i); root.add(b); slotBtns.push(b);
+        });
+      };
+      drawSlots();
+      const ownedList = rosterSortedHeroes(HC.heroes.filter(h => HC.save.owned[h.id]));
+      const rowH = 52;
+      const sc = makeVScroll(this, px + 14, py + 112, pw - 28, ph - 128,
+        ownedList.length * rowH + 6, 'arena-editor-scroll');
+      sc.c.setDepth(901); root.add(sc.c);
+      ownedList.forEach((h, i) => {
+        const y = i * rowH + rowH / 2;
+        const row = this.add.container((pw - 28) / 2, y);
+        const rg = this.add.graphics();
+        const inTeam = ids.includes(h.id);
+        rg.fillStyle(inTeam ? 0x3a2a12 : 0x17121f, 0.95);
+        rg.fillRoundedRect(-(pw - 52) / 2, -rowH / 2 + 3, pw - 52, rowH - 6, 10);
+        row.add(rg);
+        const tk = this.textures.exists(battleFigureKey(h.id)) ? battleFigureKey(h.id) : portraitKey(h.id);
+        if (this.textures.exists(tk)){
+          const im = this.add.image(-(pw - 52) / 2 + 28, 22, tk).setOrigin(0.5, 1);
+          im.setScale(48 / im.height); row.add(im);
+        }
+        addClassIcon873(this, row, (pw - 52) / 2 - 26, 0, h, 32);
+        row.add(this.add.text(-(pw - 52) / 2 + 56, -10, h.name,
+          { fontFamily: FONT_BODY, fontSize: '13.5px', fontStyle: 'bold', color: COLORS.text }));
+        row.add(this.add.text(-(pw - 52) / 2 + 56, 8,
+          h.rarity + ' · ' + h.class + ' · Lv' + (HC.save.owned[h.id].lvl || 1)
+          + ' · CP ' + fmt(heroCP(h.id)) + (inTeam ? ' · ' + (id ? 'di tim' : 'in team') : ''),
+          { fontFamily: FONT_BODY, fontSize: '11.5px', color: rarityColor(h.rarity) }));
+        row.setSize(pw - 52, rowH - 6);
+        row.setInteractive(new Phaser.Geom.Rectangle(0, 0, pw - 52, rowH - 6),
+          Phaser.Geom.Rectangle.Contains);
+        row.input.cursor = 'pointer';
+        row.setName('arena-editor-hero-' + h.id);
+        row.on('pointerup', () => {
+          if (this._vscrollMoved > HC_TAP_MAX_MOVE) return;
+          const cur = ids.indexOf(h.id);
+          if (cur >= 0 && cur !== slot) ids[cur] = ids[slot];
+          ids[slot] = h.id;
+          persist(); AudioMan.sfx(this, 'sfx-skill');
+          uiToast(this, h.name + (id ? ' masuk slot ' : ' joined slot ') + (slot + 1)
+            + ' ' + kind.toUpperCase());
+          drawSlots();
+        });
+        sc.c.add(row);
+      });
+      hcRefreshScrollBars(this);
+      return root;
+    };
+
     lineupRow(id ? 'LINEUP SERANG' : 'ATTACK LINEUP', a.attack, ly + 6, 'attack'); // scan893 jarak baris lineup
     lineupRow(id ? 'LINEUP PERTAHANAN' : 'DEFENSE LINEUP', a.defense, ly + 104, 'defense');
-    // Bar Formation sendiri di Arena (Zulfan 18 Des): terpisah dari bar hero,
-    // preset Story/Arena/Boss bisa diklik langsung di arena.
+    // scan896 bar Arena: Attack/Defense saja (bukan Story/Arena/Boss)
     {
       const fy = ly + 202;
       const fg = this.add.graphics().setDepth(20).setName('arena-formation-bar');
       fg.fillStyle(0x17121f, 0.98); fg.fillRoundedRect(lx + 8, fy, lw - 16, 76, 10);
       fg.lineStyle(1.5, 0xc9a24d, 0.9); fg.strokeRoundedRect(lx + 8, fy, lw - 16, 76, 10);
-      uiText(this, lx + 16, fy + 8, 'FORMATION', 12, COLORS.goldLight, { fontStyle:'bold' }).setDepth(21);
-      uiButton(this, lx + lw - 62, fy + 16, 96, 28, id ? 'Atur' : 'Edit',
-        () => this.scene.start('Formation', { _from:'Arena' }), { fontSize:11 }).setDepth(21).setName('arena-formation-edit');
-      EQUIP_PRESETS.forEach((name, i) => {
-        uiButton(this, lx + 56 + i * 94, fy + 52, 88, 32, name, () => {
-          let applied = 0;
-          for (const hid of a.attack.filter(Boolean))
-            if (applyEquipPreset(hid, name)) applied++;
-          { const _sup = formationSlots()[4] || null;
-            HC.save.formation = [...a.attack, _sup && !a.attack.includes(_sup) ? _sup : null];
-            HC.save.party = HC.save.formation.filter(Boolean); }
-          persist();
-          uiToast(this, applied
-            ? 'Preset ' + name + ' · ' + applied + ' hero'
-            : (id ? 'Belum ada preset ' + name + ' — simpan di Equipment' : 'No ' + name + ' preset yet — save in Equipment'));
-        }, { fontSize:11 }).setDepth(21).setName('arena-formation-preset-' + name);
-      });
+      uiText(this, lx + 16, fy + 8, id ? 'FORMASI ARENA' : 'ARENA FORMATION', 12, COLORS.goldLight, { fontStyle:'bold' }).setDepth(21);
+      uiButton(this, lx + 76, fy + 48, 132, 34, 'Attack',
+        () => openArenaEditor896('attack'), { fontSize:13 }).setDepth(21).setName('arena-formation-attack');
+      uiButton(this, lx + 224, fy + 48, 132, 34, 'Defense',
+        () => openArenaEditor896('defense'), { fontSize:13 }).setDepth(21).setName('arena-formation-defense');
     }
     // hadiah rank -> mailbox
     const rw = arenaRewards(a.rating);
@@ -25273,6 +25803,7 @@ class GuildScene extends Phaser.Scene {
     uiSceneBg(this);
     if (this.textures.exists('bg/hub')){ const sb = uiCover(this, 'bg/hub'); sb.setAlpha(0.4); uiDim(this, 0.18); } // fix880 guild
     uiTopBar(this, { back: 'Hub' });
+    hcModeFormationButton896(this, 'guild', 'Guild'); // scan896 formasi mode sendiri
     AudioMan.ensureMusic(this, AudioMan.lobbyKey());
     if (this.textures.exists('icon2-guild')){
       const ic = this.add.image(W / 2 - 170, 70, 'icon2-guild');
@@ -25957,6 +26488,7 @@ class LiveOpsScene extends Phaser.Scene {
     const W = SW(this), H = SH(this), land = LAND(this);
     const tab = (data && data.tab) || 'pass';
     uiSceneBg(this); uiTopBar(this, { back: 'Hub' });
+    hcModeFormationButton896(this, 'event', 'Event'); // scan896 formasi mode sendiri
     if (!HC.save.liveops) HC.save.liveops = { passPremium:false, passClaimed:{}, eventClaimed:{},
       loginDay:0, loginLast:'', endgameWeek:'', endgameClaimed:false };
     const lo = HC.save.liveops;
@@ -26250,7 +26782,8 @@ class LiveOpsScene extends Phaser.Scene {
 
 function hcVirtualWidth(){
   const a = window.innerWidth / Math.max(1, window.innerHeight);
-  return Math.round(Math.min(1260, Math.max(960, 540 * a)));
+  // scan896: rasio HP lebar (21:9+) canvas edge-to-edge tanpa bar gelap
+  return Math.round(Math.min(1440, Math.max(960, 540 * a)));
 }
 /* ===== v7.9.4 fitur referensi 2-5 (keputusan Zulfan 16 Des 10:20) =====
    2 Utusan Kerajaan, 3 Kebangkitan Mahkota, 4 Thorn Court,
@@ -33962,6 +34495,7 @@ function s1851_scroll(scene, ov, x, y, w, h, contentH, name){
   sc.c.setDepth(961);
   const bar = scene.children.getByName(name + '-bar');
   if (bar) bar.setDepth(962);
+  hcRefreshScrollBars(scene);
   ov.c.once('destroy', () => { sc.c.destroy(); if (bar && bar.active) bar.destroy(); });
   return sc;
 }
@@ -36115,8 +36649,8 @@ const config = {
     SummonScene, ShopScene, EquipmentScene, QuestsScene, ChaptersScene, HeroChaptersScene, BattleScene, FormationScene,
     LiveOpsScene, PrologueScene, BondScene, BagScene, Spirit872Scene, Story874Scene, CraftScene, SpireScene, HuntScene, ExpeditionScene, TalentScene, LabyrinthScene, ArenaScene, GuildScene, CourtScene, CrownScene],
   audio: { disableWebAudio: false },
-  fps: { target: 60 },
-  render: { antialias: true, roundPixels: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false },
+  fps: { target: HC_LITE ? 30 : 60, forceSetTimeOut: HC_LITE }, // scan896 cap FPS HP lemah
+  render: { antialias: !HC_LITE, roundPixels: true, powerPreference: HC_LITE ? 'low-power' : 'default', failIfMajorPerformanceCaveat: false },
   banner: false,
 };
 (function startGame(){
@@ -36126,16 +36660,24 @@ const config = {
   game.scene.scenes.forEach(sc => {
     const plugin = sc.scene; if (!plugin || plugin._nav873) return;
     plugin._nav873 = true; const origStart = plugin.start.bind(plugin);
-    plugin.start = (key, data) => {
+    const origRestart = plugin.restart.bind(plugin);
+    const _record896 = (key, data) => {
       const from = sc.scene.key;
-      if (key && key !== from && !['Boot','Title'].includes(from) && !(data && data._back873)){
-        const fromData = Object.assign({}, (sc.sys && sc.sys.settings && sc.sys.settings.data) || {});
-        delete fromData._back873;
+      const fromData = Object.assign({}, sc._hcCurData896
+        || (sc.sys && sc.sys.settings && sc.sys.settings.data) || {});
+      delete fromData._back873;
+      if (key === 'Hub' && !(data && data._back873)) HC._navStack873.length = 0;
+      else if (!['Boot','Title'].includes(from) && !(data && data._back873)
+          && (key !== from || (data && (data.mode || data.tab)
+              && (data.mode !== fromData.mode || data.tab !== fromData.tab)))){
         HC._navStack873.push({ from, fromData, to:key });
         if (HC._navStack873.length > 40) HC._navStack873.shift();
       }
-      return origStart(key, data);
+      const dest = game.scene.getScene(key);
+      if (dest) dest._hcCurData896 = Object.assign({}, data || {});
     };
+    plugin.start = (key, data) => { _record896(key, data); return origStart(key, data); };
+    plugin.restart = (data) => { _record896(sc.scene.key, data); return origRestart(data); };
   });
   try { const cv = game.canvas;
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault();
@@ -36221,12 +36763,18 @@ const config = {
       history.pushState({ hc: 1 }, '');
       const sc = HC.scene;
       if (!sc || !sc.children) return;
-      const modals = sc.children.list.filter(o => o && o.active && o.visible !== false
-        && (o.depth || 0) >= 900 && o.type === 'Container');
-      if (modals.length){ modals[modals.length - 1].destroy(); return; }
+      // scan896: Back Android tutup layer teratas dulu (Pass -> layer bawah)
+      if (hcCloseTopLayer(sc)) return;
       const key = sc.scene.key;
-      // v860: Back Android = tombol Back layar (stack pemanggil persis)
       if (sc._back860 && HC._back860 && HC._back860.scene === key){ sc._back860(); return; }
+      const stack = HC._navStack873 || [];
+      for (let i = stack.length - 1; i >= 0; i--){
+        if (stack[i].to === key){
+          const top = stack[i]; stack.length = i;
+          sc.scene.start(top.from, Object.assign({}, top.fromData || {}, { _back873:true }));
+          return;
+        }
+      }
       if (key !== 'Hub' && key !== 'Title' && key !== 'Boot') sc.scene.start('Hub');
     });
   } catch(e){}
@@ -40637,12 +41185,25 @@ const ANNOUNCER851 = [
   { id:'crier', price:180, name_id:'Penyiar Arena', name_en:'Arena Crier',
     line_id:'Arena bergemuruh! Siapa yang tumbang lebih dulu malam ini?', line_en:'The arena roars! Who falls first tonight?' },
 ];
+window.__hcAnnouncer896 = function(scene, pack, a){
+  if (HC.lang === 'id') return false; // file EN; ID pakai TTS perangkat berlabel
+  try {
+    const el = new Audio('assets/audio/voice/announcer-' + pack.id + '-en.ogg?v=896');
+    el.volume = Math.max(0, Math.min(0.72, ((a && a.vol) || 70) / 100 * 0.72));
+    if (window.AudioMan && AudioMan.duckMusic) AudioMan.duckMusic(2600);
+    const pr = el.play();
+    if (pr && pr.catch) pr.catch(() => {});
+    return true;
+  } catch(e){ return false; }
+};
 function announcer851Speak(scene, pack){
   const v = s851_state(), a = v.announcer;
   const line = s851_t(pack.line_id, pack.line_en);
   if (scene && scene.setLog) scene.setLog('[Penyiar] ' + line);
   try {
-    if (!HC.muted && window.speechSynthesis){
+    if (!HC.muted && window.__hcAnnouncer896 && window.__hcAnnouncer896(scene, pack, a)){
+      /* scan896 announcer file Kokoro */ }
+    else if (!HC.muted && window.speechSynthesis){
       const u = new SpeechSynthesisUtterance(line);
       u.volume = Math.max(0, Math.min(1, (a.vol || 70) / 100));
       u.lang = HC.lang === 'id' ? 'id-ID' : 'en-US';
@@ -40653,8 +41214,8 @@ function announcer851Speak(scene, pack){
 }
 CrownScene.prototype.mode_announcer851 = function(W, H){
   const v = s851_state(), a = v.announcer;
-  this.note(s851_t('Penyiar Istana: paket suara penyiar battle/arena/summon, kosmetik harga pasti diamond (bukan gacha, bukan power). Pratinjau dengar + SUBTITLE tiap kalimat tampil sebelum dibuka. Volume penyiar terpisah dan tidak menimpa suara ultimate hero; penyiar bawaan tetap ada; bisa dimatikan per mode. Suara memakai TTS perangkatmu, bukan rekaman aktor.',
-    'Palace Announcer: battle/arena/summon announcer voice packs, fixed-price gem cosmetics (not gacha, not power). Listen preview + SUBTITLE for every line shown before unlocking. Announcer volume is separate and never covers hero ultimate voices; the default announcer stays; can be turned off per mode. Voices use your device TTS, not actor recordings.'));
+  this.note(s851_t('Penyiar Istana: paket suara penyiar battle/arena/summon, kosmetik harga pasti diamond (bukan gacha, bukan power). Pratinjau dengar + SUBTITLE tiap kalimat tampil sebelum dibuka. Volume penyiar terpisah dan tidak menimpa suara ultimate hero; penyiar bawaan tetap ada; bisa dimatikan per mode. Suara Inggris file Kokoro-82M; bahasa Indonesia memakai TTS perangkat.',
+    'Palace Announcer: battle/arena/summon announcer voice packs, fixed-price gem cosmetics (not gacha, not power). Listen preview + SUBTITLE for every line shown before unlocking. Announcer volume is separate and never covers hero ultimate voices; the default announcer stays; can be turned off per mode. English voices are Kokoro-82M files; Indonesian uses device TTS.'));
   for (const p of ANNOUNCER851){
     const owned = !!a.owned[p.id], active = a.active === p.id;
     this.row(s851_t(p.name_id, p.name_en) + (active ? s851_t(' · AKTIF',' · ACTIVE') : ''),
@@ -45481,11 +46042,15 @@ window.__hcEventTokenFn872={earn:earnEventToken872,bal:()=>eventToken872().bal};
           lastY = p.y; body.y = dy; cull883();
         });
         zone.on('pointerup', () => { lastY = null; });
-        scene.input.on('wheel', (p, o, dx, dyy) => {
-          if (!root.active) return;
+        const _wheel883 = (p, o, dx, dyy) => {
+          if (!root.active || !hcIsTopModal(scene, root)) return;
           dy = Math.max(-(y - maxY), Math.min(0, dy - Math.sign(dyy) * 48));
           body.y = dy; cull883();
-        });
+        };
+        scene.input.off('wheel', scene._scan883Wheel);
+        scene._scan883Wheel = _wheel883;
+        scene.input.on('wheel', _wheel883);
+        root.once('destroy', () => scene.input.off('wheel', _wheel883));
       } else body.y = 0;
     }
     render();
@@ -45994,11 +46559,15 @@ window.__hcEventTokenFn872={earn:earnEventToken872,bal:()=>eventToken872().bal};
           lastY = p.y; body.y = dy; cull884();
         });
         zone.on('pointerup', () => { lastY = null; });
-        scene.input.on('wheel', (p, o, dx, dyy) => {
-          if (!root.active) return;
+        const _wheel884 = (p, o, dx, dyy) => {
+          if (!root.active || !hcIsTopModal(scene, root)) return;
           dy = Math.max(-(y - maxY), Math.min(0, dy - Math.sign(dyy) * 48));
           body.y = dy; cull884();
-        });
+        };
+        scene.input.off('wheel', scene._scan884Wheel);
+        scene._scan884Wheel = _wheel884;
+        scene.input.on('wheel', _wheel884);
+        root.once('destroy', () => scene.input.off('wheel', _wheel884));
       }
     }
     render();
@@ -46609,7 +47178,7 @@ window.__hcEventTokenFn872={earn:earnEventToken872,bal:()=>eventToken872().bal};
         });
         zone.on('pointerup', () => { lastY = null; });
         const onWheel = (pointer, objs, dx, dyy) => {
-          if (!root.active) return;
+          if (!root.active || !hcIsTopModal(scene, root)) return;
           dy = Math.max(-(y - maxY), Math.min(0, dy - Math.sign(dyy) * 48));
           body.y = dy; cull885();
         };
@@ -47199,7 +47768,7 @@ window.__hcEventTokenFn872={earn:earnEventToken872,bal:()=>eventToken872().bal};
         });
         zone.on('pointerup', () => { lastY = null; });
         const onWheel = (pointer, objs, dx, dyy) => {
-          if (!root.active) return;
+          if (!root.active || !hcIsTopModal(scene, root)) return;
           dy = Math.max(-(y - maxY), Math.min(0, dy - Math.sign(dyy) * 48));
           body.y = dy; cull886();
         };
@@ -47357,11 +47926,11 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
             if (config && typeof config === 'object'){
               config = Object.assign({}, config);
               if (config.quantity != null)
-                config.quantity = Math.max(1, Math.ceil(config.quantity / 2));
+                config.quantity = Math.max(1, Math.ceil(config.quantity / 4));
               if (config.maxParticles != null)
-                config.maxParticles = Math.ceil(config.maxParticles / 2);
+                config.maxParticles = Math.ceil(config.maxParticles / 4);
               if (config.frequency != null && config.frequency > 0)
-                config.frequency = config.frequency * 2;
+                config.frequency = config.frequency * 3;
             }
           } catch(e){}
           return orig.call(this, x, y, texture, config);
@@ -48146,7 +48715,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
         window.addEventListener('blur', onBlur889);
         document.addEventListener('visibilitychange', onVis889);
         const onWheel = (pointer, objs, dx, dyy) => {
-          if (!root.active) return;
+          if (!root.active || !hcIsTopModal(scene, root)) return;
           dy = Math.max(-(y - maxY),
             Math.min(0, dy - Math.sign(dyy) * 48));
           body.y = dy; cull889();
@@ -49193,7 +49762,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
         scene.input.on('pointerup', release890);
         scene.input.on('pointercancel', release890);
         const onWheel = (pointer, objs, dx, dyy) => {
-          if (!root.active) return;
+          if (!root.active || !hcIsTopModal(scene, root)) return;
           dy = Math.max(-(y - maxY),
             Math.min(0, dy - Math.sign(dyy) * 48));
           body.y = dy; cull890();
@@ -50334,8 +50903,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
     const close891 = () => {
       if (_guildInput891)
         _guildInput891.style.display = _guildInputDisplay891 || '';
-      root.destroy();
-      if (o.closeToHub) scene.scene.start('Hub');
+      root.destroy(); // scan896: close Pass balik layer di bawahnya, bukan lobby
     };
     const renderChrome = () => {
       const t = st891(), left = t.access.leftHand;
@@ -50881,7 +51449,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
         scene.input.on('pointerup', release);
         scene.input.on('pointercancel', release);
         const onWheel = (pointer, objs, dx, dyy) => {
-          if (!root.active) return;
+          if (!root.active || !hcIsTopModal(scene, root)) return;
           dy = clamp(dy - Math.sign(dyy) * 48, -(y - maxY), 0);
           body.y = dy; cull891();
         };
@@ -51167,7 +51735,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
       const tab = (data && data.tab) || 'pass';
       if (tab === 'pass'){
         this.time.delayedCall(40, () =>
-          open891(this, 'pass', { closeToHub:true }));
+          open891(this, 'pass'));
       } else {
         const b = uiButton(this, SW(this) - 105, 132, 190, 30,
           L('Ujian Regu + Skin Gratis', 'Squad Trial + Free Skin'),
@@ -51836,7 +52404,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
         scene.input.on('pointerup', release);
         scene.input.on('pointercancel', release);
         const onWheel = (pointer, objs, dx, dyy) => {
-          if (!root.active) return;
+          if (!root.active || !hcIsTopModal(scene, root)) return;
           dy = clamp(dy - Math.sign(dyy) * 48, -(y - maxY), 0);
           body.y = dy; cull();
         };
@@ -52818,7 +53386,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
         scene.input.on('pointerup', release);
         scene.input.on('pointercancel', release);
         const onWheel = (pointer, objs, dx, dyy) => {
-          if (!root.active) return;
+          if (!root.active || !hcIsTopModal(scene, root)) return;
           dy = clamp(dy - Math.sign(dyy) * 48, -(y - maxY), 0);
           body.y = dy; cull();
         };
@@ -52918,7 +53486,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
     const r = _hub894.apply(this, a);
     try {
       entryBtn(this, SW(this) - 105, SH(this) - 130, 190,
-        L('Musim Mahkota', 'Crown Season'), 'consult', 'scan894-hub-btn');
+        L('Konsultasi & Stempel', 'Consult & Stamps'), 'consult', 'scan894-hub-btn');
       maybeOpen894(this);
     } catch(e){ console.warn('scan894 hub', e); }
     return r;
@@ -52941,4 +53509,382 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
     recollectChoices, recollectState, doRecollect, STAMP894,
     stampEligible, claimStamp, DISH894, voteDish, startKitchenBattle,
     DOUBLE894, doubleWeekIndex, doubleSchedule, claimDoubleDaily };
+})();
+
+/* ===== scan897 Skeletal sungguhan SATU MESH UTUH (Zulfan 19 Des 23:41) =====
+   PERINTAH: "Perbaiki animasi battlenya" + "Skeletal sungguhan, bukan
+   potong-potong gambar/slice rig. Dilarang keras."
+   Riset tool (19 Des 2026):
+   - Spine: runtime wajib lisensi editor; mesh/IK butuh Professional
+     $379 (Essential $69 tanpa mesh) -> tidak dipakai tanpa izin beli.
+   - DragonBonesJS: runtime MIT, editor LoongBones, mesh FFD/skinning
+     ada, tapi aset harus di-author per hero di editor eksternal
+     (201 hero + enemy) dan runtime Phaser-nya generasi lama.
+   - Rigby2D: MIT/Apache, runtime Phaser sudah terpasang, TAPI aset
+     rigby-hero-v80 yang ada adalah region potongan (arm_l/arm_r/head/
+     torso di atlas) -> tangan kepotong 198/201, DILARANG Zulfan,
+     tetap mati di battle. Tidak dihidupkan.
+   - Phaser 4.1 terpasang belum punya Mesh2D (baru 4.2); custom
+     Filter Controller+RenderNode BaseFilterShader tersedia (contoh
+     resmi Phaser 4.1 custom-filter).
+   SOLUSI scan897: skeleton hierarki 11 tulang (hip>chest>head,
+   chest>upperArm>forearm x2, hip>thigh>shin x2) + forward kinematics
+   + clip keyframe (idle/walk/atk/skill/cast/ult/hit/death) +
+   inverse linear-blend skinning SATU PASS shader di tekstur figur
+   UTUH: tiap piksel dibobot halus (jarak ke segmen tulang bind pose,
+   ternormalisasi) ke tulang, dipetakan balik rotasi tulang dunia.
+   Satu tekstur kontinu, tanpa slice/region/potongan, tanpa celah.
+   Menggantikan 6x Displacement bertumpuk v870 + bend v865 (dimatikan
+   di lite karena FPS) -> 1 pass/unit, jalan juga di mode ringan.
+   Gerak container dash/lunge GSAP lama tetap (posisi badan), pose
+   squash/texture-swap setPose lama dimatikan. TIDAK deploy. */
+(function(){
+  'use strict';
+  // ---- definisi tulang bind pose (x,y fraksi bbox figur, y ke bawah)
+  const BONES897 = [
+    // name, parent, joint[x,y], segmentEnd[x,y], sigma
+    ['hip',       -1, [0.50,0.54], [0.50,0.34], 0.17],
+    ['chest',      0, [0.50,0.34], [0.50,0.24], 0.17],
+    ['head',       1, [0.50,0.24], [0.50,0.02], 0.115],
+    ['upperArmL',  1, [0.36,0.30], [0.24,0.48], 0.092],
+    ['forearmL',   3, [0.24,0.48], [0.20,0.66], 0.082],
+    ['upperArmR',  1, [0.64,0.30], [0.76,0.48], 0.092],
+    ['forearmR',   5, [0.76,0.48], [0.80,0.66], 0.082],
+    ['thighL',     0, [0.43,0.56], [0.40,0.78], 0.135],
+    ['shinL',      7, [0.40,0.78], [0.40,0.99], 0.115],
+    ['thighR',     0, [0.57,0.56], [0.60,0.78], 0.135],
+    ['shinR',      9, [0.60,0.78], [0.60,0.99], 0.115],
+  ];
+  const BONE_IDX897 = {}; BONES897.forEach((b,i)=>{ BONE_IDX897[b[0]] = i; });
+  const NB897 = BONES897.length;
+  const D2R897 = Math.PI/180;
+
+  // ---- clip keyframe: track tulang -> [[tDetik, derajat],...], root [[t,dx,dy]]
+  function sineTrack897(amp, dur, cycles, phase){
+    const keys = [], n = 16;
+    for (let i=0;i<=n;i++){
+      const t = dur*i/n;
+      keys.push([t, amp*Math.sin((phase||0) + 2*Math.PI*(cycles||1)*i/n)]);
+    }
+    return keys;
+  }
+  const CLIPS897 = {
+    idle: { dur:2.4, loop:true, tracks:{
+      chest: sineTrack897(2.2,2.4,1,0), head: sineTrack897(3.2,2.4,1,0.7),
+      upperArmL: sineTrack897(4.5,2.4,1,1.2), upperArmR: sineTrack897(4.5,2.4,1,1.2+Math.PI),
+      forearmL: sineTrack897(3,2.4,1,1.6), forearmR: sineTrack897(3,2.4,1,1.6+Math.PI),
+      thighL: sineTrack897(1.2,2.4,1,0.3), thighR: sineTrack897(1.2,2.4,1,0.3+Math.PI) },
+      root:[[0,0,0],[1.2,0,0.006],[2.4,0,0]] },
+    walk: { dur:0.72, loop:true, tracks:{
+      thighL:[[0,26],[0.18,0],[0.36,-26],[0.54,0],[0.72,26]],
+      thighR:[[0,-26],[0.18,0],[0.36,26],[0.54,0],[0.72,-26]],
+      shinL:[[0,8],[0.18,30],[0.36,6],[0.54,14],[0.72,8]],
+      shinR:[[0,6],[0.18,14],[0.36,8],[0.54,30],[0.72,6]],
+      upperArmL:[[0,-20],[0.36,20],[0.72,-20]],
+      upperArmR:[[0,20],[0.36,-20],[0.72,20]],
+      forearmL:[[0,-8],[0.36,-18],[0.72,-8]],
+      forearmR:[[0,-18],[0.36,-8],[0.72,-18]],
+      chest:[[0,4],[0.36,-4],[0.72,4]], head:[[0,-2],[0.36,2],[0.72,-2]] },
+      root:[[0,0,0],[0.18,0,-0.012],[0.36,0,0],[0.54,0,-0.012],[0.72,0,0]] },
+    atk: { dur:0.78, loop:false, tracks:{
+      upperArmR:[[0,0],[0.16,-78],[0.34,96],[0.5,38],[0.78,0]],
+      forearmR:[[0,0],[0.16,-34],[0.34,42],[0.5,10],[0.78,0]],
+      upperArmL:[[0,0],[0.16,26],[0.34,-38],[0.78,0]],
+      chest:[[0,0],[0.16,-15],[0.34,23],[0.5,8],[0.78,0]],
+      head:[[0,0],[0.16,-6],[0.34,11],[0.78,0]],
+      thighR:[[0,0],[0.16,-8],[0.34,17],[0.78,0]],
+      thighL:[[0,0],[0.34,-13],[0.78,0]], shinL:[[0,0],[0.34,16],[0.78,0]] },
+      root:[[0,0,0],[0.16,-0.012,0.008],[0.34,0.02,-0.004],[0.78,0,0]] },
+    skill: { dur:0.95, loop:false, tracks:{
+      upperArmR:[[0,0],[0.22,-104],[0.44,118],[0.62,44],[0.95,0]],
+      forearmR:[[0,0],[0.22,-48],[0.44,55],[0.95,0]],
+      upperArmL:[[0,0],[0.22,-88],[0.44,86],[0.95,0]],
+      forearmL:[[0,0],[0.22,-40],[0.44,38],[0.95,0]],
+      chest:[[0,0],[0.22,-19],[0.44,27],[0.95,0]],
+      head:[[0,0],[0.22,-9],[0.44,13],[0.95,0]],
+      thighR:[[0,0],[0.44,20],[0.95,0]], thighL:[[0,0],[0.44,-16],[0.95,0]] },
+      root:[[0,0,0],[0.22,0,0.014],[0.44,0.024,-0.01],[0.95,0,0]] },
+    cast: { dur:1.0, loop:false, tracks:{
+      upperArmR:[[0,0],[0.3,-122],[0.55,-96],[0.75,-118],[1.0,0]],
+      upperArmL:[[0,0],[0.3,-122],[0.55,-96],[0.75,-118],[1.0,0]],
+      forearmR:[[0,0],[0.3,-26],[0.55,18],[1.0,0]],
+      forearmL:[[0,0],[0.3,26],[0.55,-18],[1.0,0]],
+      chest:[[0,0],[0.3,-10],[0.55,6],[1.0,0]],
+      head:[[0,0],[0.3,-12],[0.55,-4],[1.0,0]] },
+      root:[[0,0,0],[0.3,0,-0.016],[0.75,0,-0.01],[1.0,0,0]] },
+    ult: { dur:1.15, loop:false, tracks:{
+      upperArmR:[[0,0],[0.26,-138],[0.52,132],[0.72,52],[1.15,0]],
+      forearmR:[[0,0],[0.26,-58],[0.52,64],[1.15,0]],
+      upperArmL:[[0,0],[0.26,-124],[0.52,104],[1.15,0]],
+      forearmL:[[0,0],[0.26,-50],[0.52,48],[1.15,0]],
+      chest:[[0,0],[0.26,-24],[0.52,32],[1.15,0]],
+      head:[[0,0],[0.26,-14],[0.52,16],[1.15,0]],
+      thighR:[[0,0],[0.26,-12],[0.52,24],[1.15,0]],
+      thighL:[[0,0],[0.52,-19],[1.15,0]], shinL:[[0,0],[0.52,20],[1.15,0]] },
+      root:[[0,0,0],[0.26,0,0.02],[0.52,0.03,-0.02],[1.15,0,0]] },
+    hit: { dur:0.55, loop:false, tracks:{
+      chest:[[0,0],[0.1,-21],[0.3,-7],[0.55,0]],
+      head:[[0,0],[0.1,-17],[0.55,0]],
+      upperArmR:[[0,0],[0.1,34],[0.55,0]],
+      upperArmL:[[0,0],[0.1,-34],[0.55,0]],
+      forearmR:[[0,0],[0.1,22],[0.55,0]], forearmL:[[0,0],[0.1,-22],[0.55,0]] },
+      root:[[0,0,0],[0.1,-0.02,0.006],[0.55,0,0]] },
+    death: { dur:0.9, loop:false, hold:true, tracks:{
+      chest:[[0,0],[0.45,26],[0.9,34]], head:[[0,0],[0.9,30]],
+      upperArmR:[[0,0],[0.9,42]], upperArmL:[[0,0],[0.9,-42]],
+      forearmR:[[0,0],[0.9,26]], forearmL:[[0,0],[0.9,-26]],
+      thighR:[[0,0],[0.9,14]], thighL:[[0,0],[0.9,-10]] },
+      root:[[0,0,0],[0.9,0,0.05]] },
+  };
+
+  function sampleTrack897(keys, t){
+    if (!keys || !keys.length) return 0;
+    if (t <= keys[0][0]) return keys[0][1];
+    for (let i=1;i<keys.length;i++){
+      if (t <= keys[i][0]){
+        const t0=keys[i-1][0], v0=keys[i-1][1], t1=keys[i][0], v1=keys[i][1];
+        let f = t1>t0 ? (t-t0)/(t1-t0) : 1;
+        f = f*f*(3-2*f); // smoothstep antar keyframe
+        return v0 + (v1-v0)*f;
+      }
+    }
+    return keys[keys.length-1][1];
+  }
+  // pose = {ang:[deg per bone], root:[dx,dy]}
+  function sampleClip897(name, t, facing){
+    const clip = CLIPS897[name] || CLIPS897.idle;
+    let tt = t;
+    if (clip.loop) tt = ((t % clip.dur) + clip.dur) % clip.dur;
+    else tt = Math.min(t, clip.dur);
+    const ang = new Array(NB897).fill(0);
+    for (const bn in clip.tracks){
+      const idx = BONE_IDX897[bn]; if (idx == null) continue;
+      let v = sampleTrack897(clip.tracks[bn], tt);
+      // rotasi lengan/dada/kepala mengikuti arah hadap art (tekstur)
+      if (bn==='chest' || bn==='head' || bn.indexOf('Arm')>0 || bn.indexOf('forearm')===0) v *= facing;
+      ang[idx] = v;
+    }
+    let root = [0,0];
+    if (clip.root){
+      root = [sampleTrack897(clip.root.map(k=>[k[0],k[1]]), tt) * facing,
+              sampleTrack897(clip.root.map(k=>[k[0],k[2]]), tt)];
+    }
+    return { ang, root, done: !clip.loop && t >= clip.dur, hold: !!clip.hold };
+  }
+  function blendPose897(a, b, f){
+    const ang = a.ang.map((v,i)=> v + (b.ang[i]-v)*f);
+    return { ang, root:[a.root[0]+(b.root[0]-a.root[0])*f, a.root[1]+(b.root[1]-a.root[1])*f] };
+  }
+  // FK: joint posed + sudut dunia per tulang (ruang figur, x*aspect)
+  function fk897(pose, aspect){
+    const joints = [], world = [];
+    for (let i=0;i<NB897;i++){
+      const b = BONES897[i], parent = b[1];
+      const local = pose.ang[i] * D2R897;
+      if (parent < 0){
+        world[i] = local;
+        joints[i] = [b[2][0]*aspect + pose.root[0], b[2][1] + pose.root[1]];
+      } else {
+        world[i] = world[parent] + local;
+        const dx = (b[2][0]-BONES897[parent][2][0])*aspect;
+        const dy = (b[2][1]-BONES897[parent][2][1]);
+        const c = Math.cos(world[parent]), s = Math.sin(world[parent]);
+        joints[i] = [joints[parent][0] + dx*c - dy*s,
+                     joints[parent][1] + dx*s + dy*c];
+      }
+    }
+    return { joints, world };
+  }
+
+  // ---- shader skinning satu pass, bind pose literal dari BONES897
+  function frag897(){
+    let body = '';
+    for (let i=0;i<NB897;i++){
+      const b = BONES897[i];
+      body += '  { vec2 bj = vec2(' + b[2][0].toFixed(3) + '*uAspect, ' + b[2][1].toFixed(3) + ');'
+        + ' vec2 be = vec2(' + b[3][0].toFixed(3) + '*uAspect, ' + b[3][1].toFixed(3) + ');'
+        + ' float d = segDist(p, bj, be);'
+        + ' float q = d / ' + b[4].toFixed(3) + ';'
+        + ' float w = 1.0 / (1.0 + q*q*q*q)' + (i===0 ? ' + 0.03' : '') + ';'
+        + ' float ca = cos(-uP' + i + '.z), sa = sin(-uP' + i + '.z);'
+        + ' vec2 rel = p - uP' + i + '.xy;'
+        + ' vec2 src = bj + vec2(rel.x*ca - rel.y*sa, rel.x*sa + rel.y*ca);'
+        + ' acc += src * w; wsum += w; }\n';
+    }
+    let uniforms = '';
+    for (let i=0;i<NB897;i++) uniforms += 'uniform vec4 uP' + i + ';\n';
+    return [
+      '// SKIN897_FS single-mesh skeletal skinning, no slices',
+      '#pragma phaserTemplate(shaderName)',
+      'precision mediump float;',
+      'uniform sampler2D uMainSampler;',
+      'uniform vec4 uBBox;',      // x0,y0,w,h fraksi tekstur
+      'uniform float uAspect;',   // lebar/tinggi bbox figur (satuan tinggi)
+      uniforms,
+      'varying vec2 outTexCoord;',
+      'float segDist(vec2 p, vec2 a, vec2 b){',
+      '  vec2 pa = p-a, ba = b-a;',
+      '  float h = clamp(dot(pa,ba)/max(dot(ba,ba),1e-5), 0.0, 1.0);',
+      '  return length(pa - ba*h); }',
+      'void main(){',
+      '  vec2 uv = outTexCoord;',
+      '  vec2 p = vec2((uv.x-uBBox.x)/uBBox.z*uAspect, (uv.y-uBBox.y)/uBBox.w);',
+      '  vec2 acc = vec2(0.0); float wsum = 0.0;',
+      body,
+      '  vec2 sp = acc / max(wsum, 1e-5);',
+      '  vec2 suv = vec2(uBBox.x + sp.x/uAspect*uBBox.z, uBBox.y + sp.y*uBBox.w);',
+      '  if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0){ gl_FragColor = vec4(0.0); return; }',
+      '  gl_FragColor = texture2D(uMainSampler, suv);',
+      '}'
+    ].join('\n');
+  }
+
+  let SkinController897 = null, SkinNode897 = null;
+  function defineFilter897(){
+    if (SkinController897 || typeof Phaser === 'undefined' || !Phaser.Filters) return !!SkinController897;
+    try {
+      SkinController897 = class extends Phaser.Filters.Controller {
+        constructor(camera){
+          super(camera, 'FilterSkin897');
+          this.bbox = [0,0,1,1]; this.aspect = 0.6;
+          this.posed = []; for (let i=0;i<NB897;i++) this.posed.push([0,0,0,0]);
+          if (this.setPaddingOverride) this.setPaddingOverride(null);
+        }
+      };
+      SkinNode897 = class extends Phaser.Renderer.WebGL.RenderNodes.BaseFilterShader {
+        constructor(manager){ super('FilterSkin897', manager, null, frag897()); }
+        setupUniforms(controller){
+          const pm = this.programManager;
+          pm.setUniform('uBBox', controller.bbox);
+          pm.setUniform('uAspect', controller.aspect);
+          for (let i=0;i<NB897;i++) pm.setUniform('uP'+i, controller.posed[i]);
+        }
+      };
+      return true;
+    } catch(e){ window.__hcSkin897Err = String(e && e.message || e); return false; }
+  }
+
+  // bbox alpha tekstur (cache per key), downscale readback sekali
+  const bboxCache897 = {};
+  function figBBox897(scene, key){
+    if (bboxCache897[key]) return bboxCache897[key];
+    let bb = [0.08, 0.02, 0.84, 0.96];
+    try {
+      const src = scene.textures.get(key).getSourceImage();
+      const W = 96, H = Math.max(8, Math.round(96 * src.height / src.width));
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const cx = cv.getContext('2d', { willReadFrequently:true });
+      cx.drawImage(src, 0, 0, W, H);
+      const d = cx.getImageData(0,0,W,H).data;
+      let x0=W, x1=-1, y0=H, y1=-1;
+      for (let y=0;y<H;y++) for (let x=0;x<W;x++){
+        if (d[(y*W+x)*4+3] > 16){
+          if (x<x0)x0=x; if (x>x1)x1=x; if (y<y0)y0=y; if (y>y1)y1=y;
+        }
+      }
+      if (x1>x0 && y1>y0) bb = [x0/W, y0/H, (x1-x0+1)/W, (y1-y0+1)/H];
+      bb._texAspect = src.width/src.height;
+    } catch(e){}
+    bboxCache897[key] = bb;
+    return bb;
+  }
+
+  function facing897(u){
+    if (u.side === 'hero' || u.arenaHero)
+      return (typeof FACE_LEFT_HEROES !== 'undefined' && FACE_LEFT_HEROES.has(u.id)) ? -1 : 1;
+    return -1; // art musuh umumnya hadap kiri (ke hero)
+  }
+
+  function ensureSkin897(scene, u, v){
+    if (v.skin897) return v.skin897;
+    if (!defineFilter897()) return null;
+    try {
+      if (!scene.renderer || !scene.renderer.renderNodes) return null;
+      if (!scene.renderer.renderNodes.hasNode('FilterSkin897'))
+        scene.renderer.renderNodes.addNodeConstructor('FilterSkin897', SkinNode897);
+      v.img.enableFilters();
+      if (!v.img.filters) return null;
+      const ctl = v.img.filters.internal.add(new SkinController897(v.img.filterCamera));
+      const hash = (u.id||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+      v.skin897 = { ctl, key:null, clip:'idle', clipStart:performance.now()/1000,
+        phase:(hash % 240)/100, facing:facing897(u),
+        prevPose:null, blendStart:0, lastPose:null };
+      window.__hcSkin897Units = (window.__hcSkin897Units||0)+1;
+      return v.skin897;
+    } catch(e){ window.__hcSkin897Err = String(e && e.message || e); return null; }
+  }
+
+  function playClip897(scene, u, kind){
+    const v = scene.views && scene.views[u.uid]; if (!v) return;
+    const sk = ensureSkin897(scene, u, v); if (!sk) return;
+    if (!CLIPS897[kind]) kind = 'atk';
+    if (sk.clip === kind && CLIPS897[kind].loop) return;
+    sk.prevPose = sk.lastPose;
+    sk.blendStart = performance.now()/1000;
+    sk.clip = kind; sk.clipStart = sk.blendStart;
+    window.__hcSkin897Clips = (window.__hcSkin897Clips||0)+1;
+    window.__hcSkin897LastClip = kind;
+  }
+
+  // update per frame: sampler clip + FK -> uniform tulang
+  BattleScene.prototype.updateWarp864 = function(u, time){
+    const v = this.views[u.uid]; if (!v || !v.img || !v.img.active) return;
+    const sk = ensureSkin897(this, u, v);
+    if (!sk) return; // fallback figur statis + dash container lama
+    const now = performance.now()/1000;
+    // tekstur bisa berganti sekali (settle/bake): bbox ikut
+    const key = v.img.texture && v.img.texture.key;
+    if (key && sk.key !== key){
+      sk.key = key;
+      const bb = figBBox897(this, key);
+      sk.ctl.bbox = [bb[0], bb[1], bb[2], bb[3]];
+      sk.aspect = Math.max(0.25, Math.min(1.4, (bb[2]*(bb._texAspect||0.8))/Math.max(bb[3],0.01)));
+      sk.ctl.aspect = sk.aspect;
+    }
+    let pose = sampleClip897(sk.clip, now - sk.clipStart + (CLIPS897[sk.clip].loop ? sk.phase : 0), sk.facing);
+    if (pose.done && !pose.hold && sk.clip !== 'idle'){
+      sk.prevPose = pose; sk.blendStart = now; sk.clip = 'idle'; sk.clipStart = now;
+      pose = sampleClip897('idle', sk.phase, sk.facing);
+    }
+    // idle bernapas selalu di bawah clip aksi (badan tidak membeku)
+    if (sk.clip !== 'idle' && sk.clip !== 'walk'){
+      const idle = sampleClip897('idle', now + sk.phase, sk.facing);
+      pose = blendPose897(idle, pose, 0.88);
+    }
+    if (sk.prevPose){
+      const f = Math.min(1, (now - sk.blendStart)/0.13);
+      if (f >= 1) sk.prevPose = null;
+      else pose = blendPose897(sk.prevPose, pose, f*f*(3-2*f));
+    }
+    sk.lastPose = pose;
+    const fk = fk897(pose, sk.aspect || 0.6);
+    for (let i=0;i<NB897;i++)
+      sk.ctl.posed[i] = [fk.joints[i][0], fk.joints[i][1], fk.world[i], 0];
+    window.__hcSkin897Frames = (window.__hcSkin897Frames||0)+1;
+  };
+
+  // pose trigger lama -> clip skeletal (tanpa squash/texture-swap)
+  pose869 = function(scene, u, kind){ playClip897(scene, u, kind); };
+  const _setPose897orig = BattleScene.prototype.setPose;
+  BattleScene.prototype.setPose = function(u, pose, ms){
+    const v = this.views && this.views[u.uid];
+    if (v && v.rigbyFig) return _setPose897orig.call(this, u, pose, ms);
+    playClip897(this, u, pose);
+    if (v) v.poseUntil = Date.now() + (ms || 650);
+  };
+  // kematian: clip death (enemy fade lama di update tetap jalan)
+  const _update897 = BattleScene.prototype.update;
+  BattleScene.prototype.update = function(time, delta){
+    const r = _update897.call(this, time, delta);
+    if (this.units) for (const u of this.units){
+      const v = this.views && this.views[u.uid];
+      if (v && u.hp <= 0 && !v._deathClip897){ v._deathClip897 = true; playClip897(this, u, 'death'); }
+      if (v && u.hp > 0 && v._deathClip897){ v._deathClip897 = false; playClip897(this, u, 'idle'); }
+    }
+    return r;
+  };
+
+  window.__hcScan897 = true;
+  window.__hcSkin897 = { bones: BONES897.map(b=>b[0]), clips: Object.keys(CLIPS897),
+    slicedRig:false, singleMesh:true, play:(scene,u,kind)=>playClip897(scene,u,kind) };
 })();
