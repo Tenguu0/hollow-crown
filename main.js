@@ -10480,15 +10480,15 @@ class HubScene extends Phaser.Scene {
           HC.prefs.lobbyPos = null; HC.prefs.lobbyScale = 1; HC.prefs.lobbySizeVal = 50; savePrefs();
           const fig = this._lobbyFigObj, base = this._lobbyFigBase;
           if (fig && base){ this.tweens.killTweensOf(fig);
-            base.heroX = land ? W * 0.27 : W * 0.34;
-            base.heroFeet = land ? H - 36 : H * 0.94; // fix-1150D samakan heroFeet
+            base.heroX = land ? W * 0.30 : W * 0.36; // scan905 samakan create
+            base.heroFeet = land ? H - 98 : H * 0.94; // scan905 samakan create
             base.heroH = land ? H * 0.94 : H * 0.78; base.curH = base.heroH;
             const _rs = base.heroH / fig.height;
             fig.setScale(_rs);
             fig.x = base.heroX;
             fig.y = base.heroFeet - (fig.localBounds ? (fig.localBounds.y + fig.localBounds.height) * _rs : 0);
             fig.angle = 0; }
-          applyLive(toVal(1));
+          applyLive(50); // scan905 toVal tak terdefinisi = crash Reset
         }, { fontSize: 13 });
       resetB.setName('lobby-size-reset'); c.add(resetB);
       const closeB = uiButton(this, px + pw / 2 + 82, py + ph2 - 28, 156, 38,
