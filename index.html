@@ -13,7 +13,7 @@
 <link rel="preload" as="audio" type="audio/ogg" fetchpriority="high" href="assets/audio/music-summon.ogg">
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
-<link rel="preload" as="script" href="main.js?v=898">
+<link rel="preload" as="script" href="main.js?v=900">
 <link rel="preload" as="image" href="assets/bg/logo-lockup-v792.webp?v=792">
 <style>
   @font-face{
@@ -111,7 +111,7 @@
   .hc-enter{display:inline-block;padding:7px 16px;border-radius:999px;
     background:rgba(10,6,22,.62);border:1px solid rgba(212,175,55,.55);
     font-size:11px;letter-spacing:.18em;white-space:nowrap;text-transform:uppercase;color:#f0c75e;
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+    /* scan900 backdrop-filter mati (berat GPU HP) */}
   .hc-crown{font-size:36px;line-height:1;color:#f0c75e;
     text-shadow:0 0 18px rgba(240,199,94,.85),0 2px 6px rgba(0,0,0,.8);
     animation:hc-glow 2.6s ease-in-out infinite;}
@@ -181,7 +181,7 @@
   #hc-rotate .hc-phone{display:inline-block;margin-top:26px;font-size:64px;animation:hc-rot 1.8s ease-in-out infinite;}
   @keyframes hc-rot{0%,100%{transform:rotate(0deg);}50%{transform:rotate(90deg);}}
   @media (orientation:portrait){#hc-rotate{display:block;}}
-    #hc-dither{position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.018;
+    #hc-dither{display:none;position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.018; /* scan900 dither full-screen mati: compositing tiap frame membebani HP lemah */
       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");}
 
   /* scan895 (skill game-build-order 19 Des 21:46): urutan logo -> loading
@@ -618,7 +618,7 @@
       loadPlain('assets/lib/rigby-phaser.js?v=72', function(){
       // GSAP 3.12.5 (greensock/GSAP, gratis) — tool gerak kedua selain Rigby2D
       loadPlain('assets/lib/gsap.min.js?v=3125', function(){}, function(){});
-      loadPlain('main.js?v=898',
+      loadPlain('main.js?v=900',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…');
           ['scan898-core.js','scan898-part-a.js','scan898-part-b.js','scan898-part-c.js'].forEach(function(f){
             loadPlain(f+'?v=898', function(){}, function(){}); }); },

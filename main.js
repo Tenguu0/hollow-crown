@@ -715,7 +715,7 @@ const HC_LITE = (() => { try {
 } catch(e){ return false; } })();
 window.__hcLite = HC_LITE;
 const _hcQ = (HC.prefs && HC.prefs.gfx && HC.prefs.gfx.quality != null) ? HC.prefs.gfx.quality : 1;
-const HC_RENDER_SCALE = (HC_LITE && _hcQ < 2) ? 0.85 : ([1.25, 1.5, 2][_hcQ] || 1.5); // scan896 cap resolusi HP lemah
+const HC_RENDER_SCALE = (HC_LITE && _hcQ < 2) ? 1.2 : ([1.2, 1.35, 1.6][_hcQ] || 1.35); // scan900 kritik Zulfan 20 Des 11:52 lobby pecah+berat: skala 0.85 bikin canvas di-upscale 1,57x di HP (pecah); 1.2 mendekati piksel fisik, beban dipotong di tempat lain (canvas opaque, dither mati, partikel lite, prestep throttle), bukan resolusi
 window.__hcRenderScale = HC_RENDER_SCALE;
 
 function newSave(){
@@ -6534,7 +6534,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
   // ulang scene sekali saat tiba — bar tidak boleh kosong/kepotong.
   if (bgKey && !s.textures.exists(bgKey) && s.load){
     const m = /^stagebg-ch(\d+)$/.exec(bgKey);
-    const path = m ? 'assets/stagebg/ch' + m[1] + '.webp?v=59'
+    const path = m ? 'assets/stagebg/ch' + m[1] + '.webp?v=899'
       : bgKey.indexOf('spire-bg-') === 0 ? 'assets/spire-bg/' + bgKey.slice(9) + '.webp?v=796' : null;
     s._barTexQueue = s._barTexQueue || new Set();
     if (path && !s._barTexQueue.has(bgKey)){
@@ -16654,7 +16654,7 @@ class ChaptersScene extends Phaser.Scene {
         if (!ranges[ch]) continue;
         if (this.textures.exists('stagebg-ch' + ch)) addSeg(ch);
         else if (queueImageOnce(this, 'stagebg-ch' + ch,
-          'assets/stagebg/ch' + ch + '.webp?v=59')) queued = true;
+          'assets/stagebg/ch' + ch + '.webp?v=899')) queued = true;
         else queued = true; // sudah diantre loader lain: complete/poll di bawah
       }
       if (queued){
@@ -19250,7 +19250,7 @@ class BattleScene extends Phaser.Scene {
       if(_bg==='crown-theater-bg' && !this.textures.exists(_bg))
         this.load.image(_bg,'assets/crown-bg/theater.webp?v=798');
       else if(_bg && _bg.startsWith('stagebg-ch') && !this.textures.exists(_bg))
-        this.load.image(_bg,'assets/stagebg/ch'+_bg.slice(10)+'.webp?v=59');
+        this.load.image(_bg,'assets/stagebg/ch'+_bg.slice(10)+'.webp?v=899');
       if(!this.textures.exists('bg/battle'))
         this.load.image('bg/battle','assets/sprites-v40/battle-bg-v46.webp');
       // 22:47 Zulfan: background battle diganti lantai datar perspektif
@@ -36629,7 +36629,7 @@ const config = {
         mapping: 'rigby' }] }
     : undefined,
   parent: 'game',
-  transparent: true, // v3.7 two-canvas: Three.js di belakang, Phaser UI di atas
+  transparent: false, // scan900 canvas opaque: compositing transparan full-screen membebani GPU HP lemah; background scene menutup layar
   backgroundColor: '#0d0718',
   scale: {
     // v7.9 rebalance semua layar (Zulfan 16 Des 07:57 "numpuknya masih
@@ -36650,7 +36650,7 @@ const config = {
     LiveOpsScene, PrologueScene, BondScene, BagScene, Spirit872Scene, Story874Scene, CraftScene, SpireScene, HuntScene, ExpeditionScene, TalentScene, LabyrinthScene, ArenaScene, GuildScene, CourtScene, CrownScene],
   audio: { disableWebAudio: false },
   fps: { target: HC_LITE ? 30 : 60, forceSetTimeOut: HC_LITE }, // scan896 cap FPS HP lemah
-  render: { antialias: !HC_LITE, roundPixels: true, powerPreference: HC_LITE ? 'low-power' : 'default', failIfMajorPerformanceCaveat: false },
+  render: { antialias: true, roundPixels: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: HC_LITE ? 'low-power' : 'default', failIfMajorPerformanceCaveat: false }, // scan900 antialias selalu + roundPixels mati (biang pecah/jagged di lite), mipmap tekstur besar di-downscale halus
   banner: false,
 };
 (function startGame(){
@@ -36703,7 +36703,9 @@ const config = {
     sc.sys.events.on('start', () => hcApplyCamera(sc));
     sc.sys.events.on('wake', () => hcApplyCamera(sc));
   });
+  let _prestep900 = 0;
   game.events.on('prestep', () => {
+    if ((++_prestep900 % 20) !== 0) return; // scan900 throttle: cek reward/zoom 3x/dtk cukup, bukan tiap frame
     if (HC._pendingReward866 && !HC._pendingReward866._shown866){
       const sc = game.scene.getScenes(true).filter(x => x.scene.key !== 'Boot')[0];
       if (sc && !(sc._rewardPopup864 && sc._rewardPopup864.active && sc._rewardPopup864.list && sc._rewardPopup864.list.length)){
@@ -48070,7 +48072,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
       LOBBY_BGS.push({ id, name: nm + ' (Chapter)', price: 0,
         land: 'lobby-bg-' + id, port: 'lobby-bg-' + id,
         tint: 0xffffff, glow: 0xd4af37, shade: 0.30,
-        file: 'assets/stagebg/ch' + ch + '.webp?v=889',
+        file: 'assets/stagebg/ch' + ch + '.webp?v=899',
         chapter889: ch });
     }
   }
@@ -49127,10 +49129,10 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
   const BANNERS890 = [
     { id:'banner-thornwood', kind:'event', costCoins:30,
       name_en:'Thornwood Royal Banner', name_id:'Banner Kerajaan Thornwood',
-      file:'assets/stagebg/ch1.webp?v=890' },
+      file:'assets/stagebg/ch1.webp?v=899' },
     { id:'banner-frostmere', kind:'event', costCoins:30,
       name_en:'Frostmere Royal Banner', name_id:'Banner Kerajaan Frostmere',
-      file:'assets/stagebg/ch3.webp?v=890' },
+      file:'assets/stagebg/ch3.webp?v=899' },
     { id:'banner-hollow-throne', kind:'premium', costGems:180,
       name_en:'Hollow Throne Banner', name_id:'Banner Takhta Hampa',
       file:'assets/scene-bg-v74/cathedral.webp?v=890' },
