@@ -10099,11 +10099,11 @@ class HubScene extends Phaser.Scene {
         icon: 'icon872-shop-stall', scene: 'Shop' },
     ];
     {
-      const pw = land ? Math.min(W * 0.155, 196) : W * 0.42;
+      const pw = land ? Math.min(W * 0.20, 240) : W * 0.42; // scan908 bar kanan lebih memenuhi layar
       const px = land ? W - pw - 12 : W * 0.52;
-      const ph = land ? 46 : 52;
+      const ph = land ? 54 : 52; // scan908
       panelItems.forEach((it, i) => {
-        const py = (land ? 92 : H * 0.16) + i * (ph + 7);
+        const py = (land ? 82 : H * 0.16) + i * (ph + 6); // scan908
         const c = this.add.container(px, py).setDepth(32);
         const g = this.add.graphics();
         g.fillStyle(0x14102a, 0.78); g.fillRoundedRect(0, 0, pw, ph, 10);
@@ -10112,14 +10112,14 @@ class HubScene extends Phaser.Scene {
         g.fillRoundedRect(0, 0, pw, ph, 10);
         c.add(g);
         if (this.textures.exists(it.icon)){
-          const ic = this.add.image(26, ph / 2, it.icon); ic.setScale(38 / Math.max(ic.width, ic.height)); c.add(ic);
+          const ic = this.add.image(26, ph / 2, it.icon); ic.setScale(42 / Math.max(ic.width, ic.height)); c.add(ic);
         } else queueIcon860(this, it.icon, () => { if (!c.active) return;
           const ic = this.add.image(26, ph / 2, it.icon);
-          ic.setScale(38 / Math.max(ic.width, ic.height)); c.addAt(ic, 1); });
-        c.add(this.add.text(50, ph / 2 - 15, it.label, { fontFamily: FONT_DISPLAY,
-          fontSize: '16px', fontStyle: 'bold', color: '#fff3d6' }));
-        c.add(this.add.text(50, ph / 2 + 7, it.sub, { fontFamily: FONT_BODY,
-          fontSize: '10.5px', color: COLORS.goldLight }));
+          ic.setScale(42 / Math.max(ic.width, ic.height)); c.addAt(ic, 1); });
+        c.add(this.add.text(54, ph / 2 - 16, it.label, { fontFamily: FONT_DISPLAY,
+          fontSize: '17px', fontStyle: 'bold', color: '#fff3d6' }));
+        c.add(this.add.text(54, ph / 2 + 7, it.sub, { fontFamily: FONT_BODY,
+          fontSize: '11px', color: COLORS.goldLight }));
         c.setSize(pw, ph);
         c.setInteractive(new Phaser.Geom.Rectangle(pw/2, ph/2, pw, ph), Phaser.Geom.Rectangle.Contains); // scan906 hit sejajar visual (container pojok kiri-atas, origin tengah)
         c.input.cursor = 'pointer';
@@ -10143,6 +10143,89 @@ class HubScene extends Phaser.Scene {
           if (b){ b.setVisible(false); if (b.disableInteractive) b.disableInteractive(); }
         }
       });
+    }
+    // scan908 (Zulfan 20 Des 20:20): panel misi harian + event di tengah
+    // kosong lobby (tanpa figur hero, gerbang 488), data nyata quest hari
+    // ini + double reward, klik menuju Quests/LiveOps, daftar scroll 1 layer.
+    if (land){
+      try {
+        questResetIfNeeded();
+        const _defs908 = todayQuestDefs();
+        const _pts908 = questPtsTotal();
+        const _px = 232, _py = 96, _pw = Math.min(520, W - _px - 212), _ph = 252;
+        const _root = this.add.container(0, 0).setDepth(30).setName('lobby-mission-event-panel');
+        const _g = this.add.graphics();
+        _g.fillStyle(0x100d16, 0.84); _g.fillRoundedRect(_px, _py, _pw, _ph, 14);
+        _g.lineStyle(1.5, 0xc9a24d, 0.75); _g.strokeRoundedRect(_px, _py, _pw, _ph, 14);
+        _g.fillGradientStyle(0xffffff, 0xffffff, 0x000000, 0x000000, 0.08, 0.02, 0, 0.16);
+        _g.fillRoundedRect(_px, _py, _pw, _ph, 14);
+        _root.add(_g);
+        if (this.textures.exists('icon872-event-festival')){
+          const _ic = this.add.image(_px + 30, _py + 26, 'icon872-event-festival');
+          _ic.setScale(40 / Math.max(_ic.width, _ic.height)); _root.add(_ic);
+        }
+        _root.add(this.add.text(_px + 56, _py + 12,
+          HC.lang === 'id' ? 'MISI HARIAN' : 'DAILY MISSIONS',
+          { fontFamily: FONT_DISPLAY, fontSize: '18px', fontStyle: 'bold', color: '#fff3d6' })
+          .setName('lobby-mission-title'));
+        _root.add(this.add.text(_px + _pw - 16, _py + 14, _pts908 + ' / 100 pts',
+          { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold', color: COLORS.goldLight })
+          .setOrigin(1, 0).setName('lobby-mission-pts'));
+        const _goQuests = () => this.scene.start('Quests', { tab: 'quests', _from: 'Hub' });
+        const _headZone = this.add.rectangle(_px + _pw / 2, _py + 26, _pw - 8, 48, 0xffffff, 0)
+          .setInteractive({ useHandCursor: true }).setName('lobby-mission-open');
+        let _hd = null;
+        _headZone.on('pointerdown', (ptr) => { const q = hcPtr(ptr); _hd = { x: q.x, y: q.y, t: Date.now() }; });
+        _headZone.on('pointerup', (ptr) => { if (!_hd) return; const q = hcPtr(ptr);
+          if (Math.hypot(q.x - _hd.x, q.y - _hd.y) <= HC_TAP_MAX_MOVE && Date.now() - _hd.t <= HC_TAP_MAX_MS) _goQuests(); _hd = null; });
+        _root.add(_headZone);
+        const _listY = _py + 54, _listH = 140, _rowH = 36;
+        const _sc = makeVScroll(this, _px + 12, _listY, _pw - 24, _listH,
+          _defs908.length * _rowH + 4, 'lobby-mission-scroll');
+        _sc.c.setDepth(31);
+        _defs908.forEach((d, i) => {
+          const y = i * _rowH + 2, done = questDone(d);
+          const rg = this.add.graphics();
+          rg.fillStyle(done ? 0x1e3320 : 0x17121f, 0.92);
+          rg.fillRoundedRect(2, y, _pw - 52, _rowH - 6, 9);
+          rg.lineStyle(1, done ? 0x5a9a5e : 0xc9a24d, 0.45);
+          rg.strokeRoundedRect(2, y, _pw - 52, _rowH - 6, 9);
+          _sc.c.add(rg);
+          _sc.c.add(this.add.text(14, y + 7, (done ? '\u2713 ' : '\u00b7 ') + questName(d.key),
+            { fontFamily: FONT_BODY, fontSize: '13.5px', fontStyle: 'bold',
+              color: done ? '#7ee081' : '#fff3d6', wordWrap: { width: _pw - 150 } })
+            .setName('lobby-mission-row-' + d.id));
+          _sc.c.add(this.add.text(_pw - 62, y + 7,
+            questProgressText(d) + '  +' + d.pts,
+            { fontFamily: FONT_BODY, fontSize: '13px', fontStyle: 'bold', color: COLORS.goldLight })
+            .setOrigin(1, 0));
+          const zone = this.add.rectangle((_pw - 24) / 2, y + (_rowH - 6) / 2,
+            _pw - 52, _rowH - 6, 0xffffff, 0).setInteractive({ useHandCursor: true })
+            .setName('lobby-mission-row-btn-' + d.id);
+          let zd = null;
+          zone.on('pointerdown', (ptr) => { const q = hcPtr(ptr); zd = { x: q.x, y: q.y, t: Date.now() }; });
+          zone.on('pointerup', (ptr) => { if (!zd) return; const q = hcPtr(ptr);
+            if (Math.hypot(q.x - zd.x, q.y - zd.y) <= HC_TAP_MAX_MOVE
+              && Date.now() - zd.t <= HC_TAP_MAX_MS
+              && !(this._vscrollMoved > HC_TAP_MAX_MOVE)) _goQuests(); zd = null; });
+          _sc.c.add(zone);
+        });
+        const _evY = _py + _ph - 50;
+        const _ev = uiButton(this, _px + _pw / 2, _evY + 21, _pw - 24, 42,
+          (HC.lang === 'id' ? 'EVENT · ' : 'EVENT · ')
+            + doubleRewardLabel(doubleRewardFor())
+            + (HC.lang === 'id' ? ' hari ini' : ' today'),
+          () => this.scene.start('LiveOps', { tab: 'event', _from: 'Hub' }),
+          { fontSize: 14, fill: 0x2a2f3a, borderColor: 0xc9a24d });
+        _ev.setDepth(31).setName('lobby-event-open');
+        const _evZone = this.add.rectangle(_px + _pw / 2, _evY + 21, _pw - 24, 42, 0xffffff, 0)
+          .setDepth(32).setInteractive({ useHandCursor: true }).setName('lobby-event-zone');
+        let _ed = null;
+        _evZone.on('pointerdown', (ptr) => { const q = hcPtr(ptr); _ed = { x: q.x, y: q.y, t: Date.now() }; });
+        _evZone.on('pointerup', (ptr) => { if (!_ed) return; const q = hcPtr(ptr);
+          if (Math.hypot(q.x - _ed.x, q.y - _ed.y) <= HC_TAP_MAX_MOVE && Date.now() - _ed.t <= HC_TAP_MAX_MS)
+            this.scene.start('LiveOps', { tab: 'event', _from: 'Hub' }); _ed = null; });
+      } catch(e){ console.warn('scan908 mission panel', e); }
     }
     const openHeroPicker = () => {
       if (this._heroPicker) return;
@@ -10545,7 +10628,7 @@ class HubScene extends Phaser.Scene {
     const maxLvl = Math.max(1, ...Object.values(HC.save.owned || {}).map(v => v.lvl || 1));
     const prof = this.add.container(12, 12).setDepth(45);
     const profG = this.add.graphics();
-    profG.fillStyle(0x100d16, 0.78); profG.fillRoundedRect(0, 0, land ? 196 : 168, 54, 14);
+    profG.fillStyle(0x100d16, 0.78); profG.fillRoundedRect(0, 0, land ? 232 : 168, land ? 64 : 54, 14); // scan908 bar atas besar
     prof.add(profG);
     // v7.9.3 avatar chibi lingkaran berbingkai (bukan kotak poster).
     // 4 hero utama gratis; hero summon membuka avatarnya.
@@ -10555,27 +10638,27 @@ class HubScene extends Phaser.Scene {
       ? 'avatar-chibi-' + avatarId
       : (this.textures.exists(battleFigureKey(avatarId)) ? bakeHalfBodyFig(this, battleFigureKey(avatarId), avatarId) : portraitKey(avatarId));
     if (this.textures.exists(avKey)){
-      const av = this.add.image(29, 27, avKey); av.setScale(46 / Math.max(av.width, av.height));
+      const av = this.add.image(33, land ? 32 : 27, avKey); av.setScale((land ? 54 : 46) / Math.max(av.width, av.height));
       av.setName('profile-avatar-chibi'); prof.add(av);
       const ring = this.add.graphics();
-      ring.lineStyle(2.5, 0x8a6cff, 0.95); ring.strokeCircle(29, 27, 24);
-      ring.lineStyle(1, 0x8a6cff, 0.8); ring.strokeCircle(29, 27, 26.5);
+      ring.lineStyle(2.5, 0x8a6cff, 0.95); ring.strokeCircle(33, land ? 32 : 27, land ? 28 : 24);
+      ring.lineStyle(1, 0x8a6cff, 0.8); ring.strokeCircle(33, land ? 32 : 27, land ? 30.5 : 26.5);
       prof.add(ring);
     }
     if (!HC.save.playerId) HC.save.playerId = 'HC-' + Math.random().toString(36).slice(2,8).toUpperCase();
-    prof.add(this.add.text(58, 5, HC.save.playerName || (HC.lang === 'id' ? 'Buat Profil' : 'Create Profile'),
-      { fontFamily: FONT_BODY, fontSize: '13.5px', fontStyle: 'bold', color: COLORS.text }));
-    prof.add(this.add.text(58, 30, 'Lv' + maxLvl + ' · CP ' + fmt(partyCP()),
-      { fontFamily: FONT_BODY, fontSize: '11px', fontStyle: 'bold', color: COLORS.goldLight }));
-    prof.setSize(land ? 196 : 168, 54);
+    prof.add(this.add.text(68, land ? 8 : 5, HC.save.playerName || (HC.lang === 'id' ? 'Buat Profil' : 'Create Profile'),
+      { fontFamily: FONT_BODY, fontSize: land ? '15px' : '13.5px', fontStyle: 'bold', color: COLORS.text }));
+    prof.add(this.add.text(68, land ? 36 : 30, 'Lv' + maxLvl + ' · CP ' + fmt(partyCP()),
+      { fontFamily: FONT_BODY, fontSize: land ? '12.5px' : '11px', fontStyle: 'bold', color: COLORS.goldLight }));
+    prof.setSize(land ? 232 : 168, land ? 64 : 54);
     prof.setName('lobby-profile');
     // v7.9.5 (Zulfan 16 Des 12:04 "profil kiri atas di loby gabisa
     // di buka"): hit-area container lama bergeser displayOrigin
     // Phaser (separuh kanan panel mati, tap nama tidak membuka).
     // Zona klik eksplisit menutupi SELURUH panel profil, depth di
     // atas glow/figur, tap bersih saja (drag tidak salah klik).
-    const profZone = this.add.rectangle(12 + (land ? 196 : 168) / 2, 12 + 27,
-      land ? 196 : 168, 54, 0xffffff, 0).setDepth(46)
+    const profZone = this.add.rectangle(12 + (land ? 232 : 168) / 2, 12 + (land ? 32 : 27),
+      land ? 232 : 168, land ? 64 : 54, 0xffffff, 0).setDepth(46)
       .setInteractive({ useHandCursor: true });
     profZone.setName('lobby-profile-btn');
     let profDownAt = 0, profDownX = 0, profDownY = 0;
@@ -10664,14 +10747,14 @@ class HubScene extends Phaser.Scene {
     const roundBtn = (x, y, iconKey, cb, badge) => {
       const c = this.add.container(x, y).setDepth(45);
       if (this.textures.exists(iconKey)){
-        const ic = this.add.image(0, 0, iconKey); ic.setScale(46 / ic.width); c.add(ic);
+        const ic = this.add.image(0, 0, iconKey); ic.setScale(54 / ic.width); c.add(ic); // scan908
       } else {
         const g = this.add.graphics();
         g.fillStyle(0x100d16, 0.55); g.fillEllipse(0, 14, 36, 12);
         c.add(g);
       }
-      c.setSize(44, 44);
-      c.setInteractive(new Phaser.Geom.Rectangle(0, 0, 44, 44), Phaser.Geom.Rectangle.Contains);
+      c.setSize(52, 52);
+      c.setInteractive(new Phaser.Geom.Rectangle(0, 0, 52, 52), Phaser.Geom.Rectangle.Contains);
       c.input.cursor = 'pointer';
       c.on('pointerdown', () => c.setScale(0.92));
       c.on('pointerout', () => c.setScale(1));
@@ -11325,28 +11408,28 @@ class HubScene extends Phaser.Scene {
       });
       HC.prefs.announceSeen795 = true; savePrefs();
     };
-    roundBtn(W - 34, 36, 'icon2-settings', showSettings).setName('lobby-settings-btn');
+    roundBtn(W - 38, 40, 'icon2-settings', showSettings).setName('lobby-settings-btn');
     { const _hub = this; let _tries = 0; const _offerTick = () => { if (_hub.scene.isActive() && typeof s1751_maybeAccountOffer === 'function') s1751_maybeAccountOffer(_hub); if (++_tries < 10 && !s1751_state().account.offerSeen) setTimeout(_offerTick, 1500); }; setTimeout(_offerTick, 1200); }
-    roundBtn(W - 134, 36, 'item2-tome', showAnnounce, !HC.prefs.announceSeen795).setName('lobby-announce-btn');
-    roundBtn(W - 84, 36, 'icon2-mail', showMailbox, (HC.save.mailbox || []).some(m => !m.claimed)).setName('lobby-mail-btn');
+    roundBtn(W - 154, 40, 'item2-tome', showAnnounce, !HC.prefs.announceSeen795).setName('lobby-announce-btn');
+    roundBtn(W - 96, 40, 'icon2-mail', showMailbox, (HC.save.mailbox || []).some(m => !m.claimed)).setName('lobby-mail-btn');
     applyEnergyRegen();
-    const curY = land ? 36 : 84;
+    const curY = land ? 40 : 84;
     const gemsC = uiCapsule(this, 0, curY, 'icon2-diamond', '', HC.save.gems, COLORS.goldLight);
     const goldC = uiCapsule(this, 0, curY, 'icon2-gold', '', HC.save.gold, '#ffd54f');
     const enC = uiCapsule(this, 0, curY, 'icon2-energy', '', HC.save.energy + '/' + energyCfg().max, '#cfe8d8');
-    [gemsC, goldC, enC].forEach(c => c.setDepth(45));
-    let curX = W - (land ? 172 : 12);
-    [enC, goldC, gemsC].forEach(c => { curX -= c.getData('w'); c.x = curX; curX -= 7; });
+    [gemsC, goldC, enC].forEach(c => { c.setDepth(45); if (land) c.setScale(1.14); }); // scan908 currency besar
+    let curX = W - (land ? 192 : 12);
+    [enC, goldC, gemsC].forEach(c => { curX -= c.getData('w') * (land ? 1.14 : 1); c.x = curX; curX -= 8; });
 
     // v4.3 lobby bersih: tanpa nama hero, tanpa list hero, tanpa dialog.
     // --- CTA Stage kanan bawah (primer, tidak menutupi hero)
-    const ctaW = land ? 232 : 176;
-    const cta = uiButton(this, W - ctaW / 2 - 12, H - 46, ctaW, 58,
+    const ctaW = land ? 280 : 176;
+    const cta = uiButton(this, land ? W / 2 + 42 : W - ctaW / 2 - 12, H - (land ? 42 : 46), ctaW, land ? 66 : 58, // scan908 CTA besar bawah-tengah
       'STAGE ' + nextStageId(),
       () => this.scene.start('Chapters'),
-      { fontSize: land ? 18 : 17, display: true, fill: 0x2a2f3a, borderColor: 0xc9a24d, textColor: '#fff7dd', radius: 15 });
+      { fontSize: land ? 20 : 17, display: true, fill: 0x2a2f3a, borderColor: 0xc9a24d, textColor: '#fff7dd', radius: 15 });
     cta.setDepth(35); cta.setName('lobby-cta-stage');
-    this._ctaBtn = { c: cta, x: W - ctaW/2 - 12, y: H - 46, w: ctaW, h: 58 };
+    this._ctaBtn = { c: cta, x: land ? W / 2 + 42 : W - ctaW/2 - 12, y: H - (land ? 42 : 46), w: ctaW, h: land ? 66 : 58 };
     if (window.gsap && !hcReducedMotion()){
       // scan903: pulse tak hingga mati di mode lite (hemat frame HP lemah);
       // clearProps dihapus (warning console scan902, plugin tidak ada).
@@ -11369,7 +11452,7 @@ class HubScene extends Phaser.Scene {
     ];
     dockItems.forEach((it, i) => {
       const col = i, row = 0;
-      const x = land ? 46 + col * 74 : 44 + (col % 4) * 72, y = land ? H - 52 : H - 150 + Math.floor(i / 4) * 78;
+      const x = land ? 52 + col * 84 : 44 + (col % 4) * 72, y = land ? H - 56 : H - 150 + Math.floor(i / 4) * 78; // scan908 dock besar
       const cell = this.add.container(x, y).setDepth(40);
       // fix880 ikon dock terang terbaca: alas cahaya hangat menyatu
       // (bukan bulet kuning/kotak) di belakang ikon gelap.
@@ -11379,23 +11462,23 @@ class HubScene extends Phaser.Scene {
       dockGlow880.fillStyle(0xffe9c4, 0.13); dockGlow880.fillEllipse(0, -16, 40, 30);
       cell.add(dockGlow880);
       if (it.icon && this.textures.exists(it.icon)){
-        const ic = this.add.image(0, -10, it.icon); ic.setScale(60 / Math.max(ic.width, ic.height)); cell.add(ic);
+        const ic = this.add.image(0, -10, it.icon); ic.setScale(68 / Math.max(ic.width, ic.height)); cell.add(ic);
       } else if (it.icon){ // fix880 ikon dock force on-demand, DI ATAS glow
         queueIcon860(this, it.icon, () => { if (!cell.active) return;
           const ic = this.add.image(0, -10, it.icon);
-          ic.setScale(60 / Math.max(ic.width, ic.height)); cell.add(ic); });
+          ic.setScale(68 / Math.max(ic.width, ic.height)); cell.add(ic); });
       }
       const labBg = this.add.graphics();
-      labBg.fillStyle(0x0a0614, 0.72); labBg.fillRoundedRect(-33, 16, 66, 19, 9);
+      labBg.fillStyle(0x0a0614, 0.72); labBg.fillRoundedRect(-36, 18, 72, 21, 10);
       cell.add(labBg);
-      const lab = this.add.text(0, 25.5, it.label, { fontFamily: FONT_BODY, fontSize: '12.5px',
+      const lab = this.add.text(0, 28.5, it.label, { fontFamily: FONT_BODY, fontSize: '13.5px',
         fontStyle: 'bold', color: COLORS.text }).setOrigin(0.5, 0.5);
       lab.setShadow(0, 1, '#000', 3, true, true);
       cell.add(lab);
-      cell.setSize(68, 82);
+      cell.setSize(76, 90);
       cell.setName('lobby-dock-' + (it.drawer ? 'Menu' : it.label));
-      (this._dockBtns = this._dockBtns || []).push({ scene: it.scene, x, y: y - 4, w: 62, h: 74 });
-      cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, 68, 82), Phaser.Geom.Rectangle.Contains); // Phaser4 hit dari pojok kiri-atas, tidak tumpuk tetangga
+      (this._dockBtns = this._dockBtns || []).push({ scene: it.scene, x, y: y - 4, w: 70, h: 82 });
+      cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, 76, 90), Phaser.Geom.Rectangle.Contains); // Phaser4 hit dari pojok kiri-atas, tidak tumpuk tetangga
       cell.input.cursor = 'pointer';
       cell.on('pointerdown', () => cell.setScale(0.92));
       cell.on('pointerout', () => cell.setScale(1));
@@ -11469,7 +11552,7 @@ class HubScene extends Phaser.Scene {
       { label: HC.lang === 'id' ? 'Anomali Mahkota' : 'Crown Anomaly', icon: 'spirit2-hollow-dragon', scene: 'Crown', data: { mode: 'anomali856' }, name: 'drawer-Anomali856' },
     ];
     { const crown = crownEnsure(); attendanceTouch(); crownSeasonRollover();
-      crownPinLine(this, 16, 96, 300);
+      crownPinLine(this, 12, 86, 216); // scan908 kolom kiri rapi
       crown.keepsakes.slots.forEach((kid, i) => {
         if (!kid || !this.textures.exists('crown-' + kid)) return;
         // fix880 keepsake dulu di x0.42W menimpa ikon dock Equipment/
@@ -11491,8 +11574,8 @@ class HubScene extends Phaser.Scene {
       const dbl = doubleRewardLabel(doubleRewardFor());
       // Revisi 17 Des 10:30: bar Double EXP dipisah dari ikon email/
       // topbar kanan — kolom kiri di bawah pin, tidak numpuk apa pun.
-      uiButton(this, 111, 162, 190, 32, dbl + ' today',
-        () => this.scene.start('Crown', { mode:'calendar', _from:'Hub' }), { fontSize:11.5 }).setDepth(8).setName('hub-double-btn');
+      uiButton(this, 120, 158, 216, 40, dbl + ' today',
+        () => this.scene.start('Crown', { mode:'calendar', _from:'Hub' }), { fontSize:13 }).setDepth(8).setName('hub-double-btn');
     }
     /* v860 gerbang 206: More Menu kategori bar khusus besar.
        Kategori -> isi kategori bar besar scroll. Semua item lama
@@ -45103,7 +45186,7 @@ window.__hcEventTokenFn872={earn:earnEventToken872,bal:()=>eventToken872().bal};
     const r = prevCreate.apply(this,a);
     this.input.topOnly = true; // v872 klik tidak tembus elemen di bawahnya
     { const W = SW(this), H = SH(this); // v874 koordinat logis, bukan backing scaled
-      const ab = this.add.container(W - 42, H - 128).setDepth(75).setName('lobby-background-arrow');
+      const ab = this.add.container(W - 300, H - 72).setDepth(75).setName('lobby-background-arrow'); // scan908 jangan menutupi bar Shop/fullscreen
       const ag = this.add.graphics();
       ag.fillStyle(0x100d16, 0.82); ag.fillCircle(0, 0, 27);
       ag.lineStyle(1.5, 0xc9a24d, 0.9); ag.strokeCircle(0, 0, 27); ab.add(ag);
@@ -45113,7 +45196,7 @@ window.__hcEventTokenFn872={earn:earnEventToken872,bal:()=>eventToken872().bal};
       ab.setInteractive(new Phaser.Geom.Rectangle(0, 0, 58, 58), Phaser.Geom.Rectangle.Contains);
       ab.input.cursor = 'pointer';
       hcTap(ab, () => { AudioMan.sfx(this,'sfx-click'); if (this._lobbySecondary) this._lobbySecondary.openBgPicker(); });
-      window.__hcBgArrow872 = { x: W - 42, y: H - 128 };
+      window.__hcBgArrow872 = { x: W - 300, y: H - 72 };
     }
     const fig = this._lobbyFigObj;
     if(fig && fig.setAlpha) fig.setAlpha(1);
@@ -47272,7 +47355,7 @@ window.__hcEventTokenFn872={earn:earnEventToken872,bal:()=>eventToken872().bal};
   /* ---------- Entry: Hub + Bag + Talent + Roster + Chapters ---------- */
   function addBtn885(scene, x, y, label){
     if (scene.children.getByName('scan885-btn')) return;
-    const b = uiButton(scene, x, y, 190, 40, label, () => open885(scene), { fontSize: 13 });
+    const b = uiButton(scene, x, y, 216, 44, label, () => open885(scene), { fontSize: 14 }); // scan908
     b.setName('scan885-btn'); b.setDepth(30);
   }
   const _hubCreate885 = HubScene.prototype.create;
@@ -47280,10 +47363,10 @@ window.__hcEventTokenFn872={earn:earnEventToken872,bal:()=>eventToken872().bal};
     const r = _hubCreate885.apply(this, a);
     try {
       const W = SW(this), H = SH(this), land = LAND(this);
-      addBtn885(this, land ? 118 : W / 2, land ? 252 : H - 196,
+      addBtn885(this, land ? 120 : W / 2, land ? 214 : H - 196,
         L('Tas & Talent', 'Bag & Talent'));
       const wk = weekly885();
-      const txt = this.add.text(land ? 118 : W / 2, land ? 278 : H - 168,
+      const txt = this.add.text(land ? 120 : W / 2, land ? 242 : H - 168,
         L('Mingguan: Sen siluet · Rab kit · Jum banner',
           'Weekly: Mon silhouette · Wed kit · Fri banner'),
         { fontFamily: FONT_BODY, fontSize: '11px', color: '#d8d0f0',
@@ -52741,12 +52824,12 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
       // tidak tertutup, zona klik eksplisit di tengah visual.
       const ab = this.children.getByName('lobby-background-arrow');
       if (ab && land){
-        ab.setPosition(W - 178, H - 128); ab.setDepth(76);
-        zoneTap(this, W - 178, H - 128, 64, 64, 'scan893-background-zone', () => {
+        ab.setPosition(W - 300, H - 72); ab.setDepth(76); // scan908 jangan tutupi Shop
+        zoneTap(this, W - 300, H - 72, 64, 64, 'scan893-background-zone', () => {
           AudioMan.sfx(this, 'sfx-click');
           if (this._lobbySecondary) this._lobbySecondary.openBgPicker();
         }, 77);
-        window.__hcBgArrow872 = { x: W - 178, y: H - 128 };
+        window.__hcBgArrow872 = { x: W - 300, y: H - 72 };
       }
       // Teks Weekend/Weekly kepotong tombol: geser + kecilkan + latar.
       for (const o of this.children.list){
