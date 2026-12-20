@@ -714,6 +714,38 @@ const HC_LITE = (() => { try {
     || conn.saveData === true || /2g|3g/.test(conn.effectiveType || '');
 } catch(e){ return false; } })();
 window.__hcLite = HC_LITE;
+/* scan903 motion tokens (skill game-dev-sites-ozgur: easings.net;
+   animation-repos-avery: pola GSAP/Motion diterapkan via Phaser tween
+   yang sudah ada + GSAP 3.12.5 yang sudah dibundel, tanpa library baru).
+   Kurva: panel/toast masuk easeOutCubic, keluar easeInCubic, tekan
+   easeOutQuad, lepas easeOutBack ringan. Hormati reduced-motion
+   (pengaturan battle.reduceMotion ATAU prefers-reduced-motion OS)
+   dan mode lite HP lemah (durasi dipendekkan, pulse tak hingga mati). */
+const HC_MOTION = {
+  easeIn: 'Cubic.easeOut', easeOut: 'Cubic.easeIn',
+  easePress: 'Quad.easeOut', easeRelease: 'Back.easeOut',
+  panelMs: 240, toastMs: 260, pressMs: 90, releaseMs: 150, staggerMs: 45,
+};
+function hcReducedMotion(){
+  try { if (HC.prefs && HC.prefs.battle && HC.prefs.battle.reduceMotion) return true; } catch(e){}
+  try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  catch(e){ return false; }
+}
+function hcMotionMs(base){
+  if (hcReducedMotion()) return 1;
+  return Math.max(1, Math.round(base * (HC_LITE ? 0.6 : 1)));
+}
+window.__hcMotion903 = HC_MOTION;
+window.__hcReducedMotion903 = hcReducedMotion;
+/* Panel/modal masuk: fade + naik 10px easeOutCubic (bukan pop kaku).
+   Container target harus sudah di posisi akhir; offset dipulihkan tween. */
+function hcPanelIn903(s, c){
+  if (!s || !c || hcReducedMotion()) return c;
+  const y0 = c.y; c.y = y0 + 10; c.setAlpha(0);
+  s.tweens.add({ targets: c, alpha: 1, y: y0,
+    duration: hcMotionMs(HC_MOTION.panelMs), ease: HC_MOTION.easeIn });
+  return c;
+}
 const _hcQ = (HC.prefs && HC.prefs.gfx && HC.prefs.gfx.quality != null) ? HC.prefs.gfx.quality : 1;
 const HC_RENDER_SCALE = (HC_LITE && _hcQ < 2) ? 1.2 : ([1.2, 1.35, 1.6][_hcQ] || 1.35); // scan900 kritik Zulfan 20 Des 11:52 lobby pecah+berat: skala 0.85 bikin canvas di-upscale 1,57x di HP (pecah); 1.2 mendekati piksel fisik, beban dipotong di tempat lain (canvas opaque, dither mati, partikel lite, prestep throttle), bukan resolusi
 window.__hcRenderScale = HC_RENDER_SCALE;
@@ -1686,9 +1718,9 @@ function crownCallButton(s, x, y, label, sub, cb, opts){
   c.on('pointerout', () => { c._hover = false; c.setScale(1); });
   let downAt = 0, downX = 0, downY = 0;
   hcDragGuard(s);
-  c.on('pointerdown', (ptr) => { draw(true); c.setScale(0.97);
+  c.on('pointerdown', (ptr) => { draw(true); hcScaleTo(0.97, HC_MOTION.pressMs, HC_MOTION.easePress);
     const q = hcPtr(ptr); downAt = Date.now(); downX = q.x; downY = q.y; });
-  c.on('pointerup', (ptr) => { draw(false); c.setScale(1.04);
+  c.on('pointerup', (ptr) => { draw(false); hcScaleTo(1.04, HC_MOTION.releaseMs, HC_MOTION.easeRelease);
     if (!hcTapClean(s, { x: downX, y: downY, t: downAt }, ptr)) return;
     AudioMan.sfx(s, 'sfx-click'); if (cb) cb(); });
   return c;
@@ -7134,10 +7166,20 @@ function uiButton(s, x, y, w, h, label, cb, opts){
     // hit area eksplisit: Phaser 4 menambahkan displayOrigin ke titik lokal
     // saat hit-test, jadi koordinat hitArea dihitung dari POJOK KIRI-ATAS
     // objek (0,0), bukan dari tengah. Rect (0,0,w,h) menutupi seluruh tombol.
-    c.setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h), Phaser.Geom.Rectangle.Contains);
+    // scan903 a11y: target sentuh min 48x48 (gameaccessibilityguidelines)
+    // walau plate visual lebih pendek; hit rect diperluas simetris.
+    const hitW = Math.max(w, 48), hitH = Math.max(h, 48);
+    c.setInteractive(new Phaser.Geom.Rectangle(-(hitW - w) / 2, -(hitH - h) / 2, hitW, hitH),
+      Phaser.Geom.Rectangle.Contains);
+    c.setData('hcHit903', [hitW, hitH]);
     c.input.cursor = 'pointer';
-    c.on('pointerover', () => { if (!o.noHover) c.setScale(1.04); });
-    c.on('pointerout', () => c.setScale(1));
+    const hcScaleTo = (target, ms, ease) => {
+      if (hcReducedMotion() || !s.tweens){ c.setScale(target); return; }
+      s.tweens.add({ targets: c, scale: target,
+        duration: hcMotionMs(ms), ease, overwrite: 'auto' });
+    };
+    c.on('pointerover', () => { if (!o.noHover) hcScaleTo(1.04, HC_MOTION.pressMs, HC_MOTION.easePress); });
+    c.on('pointerout', () => hcScaleTo(1, HC_MOTION.releaseMs, HC_MOTION.easeRelease));
     let downAt = 0, downX = 0, downY = 0;
     hcDragGuard(s);
     c.on('pointerdown', (ptr) => { draw(true); c.setScale(0.97); const q = hcPtr(ptr); downAt = Date.now(); downX = q.x; downY = q.y; });
@@ -7312,7 +7354,9 @@ function uiIconBtn(s, x, y, label, cb, size){
   const t = s.add.text(0, 1, label, { fontFamily: 'Cinzel, Georgia, serif',
     fontSize: Math.round(sz*0.5) + 'px', fontStyle: 'bold', color: COLORS.text }).setOrigin(0.5, 0.5);
   c.add([bg, t]); c.setSize(sz, sz);
-  c.setInteractive(new Phaser.Geom.Rectangle(0, 0, sz, sz), Phaser.Geom.Rectangle.Contains);
+  const hitSz = Math.max(sz, 48); // scan903 target sentuh min 48
+  c.setInteractive(new Phaser.Geom.Rectangle(-(hitSz - sz) / 2, -(hitSz - sz) / 2, hitSz, hitSz),
+    Phaser.Geom.Rectangle.Contains);
   c.input.cursor = 'pointer';
   c.on('pointerdown', () => { c.setScale(0.92); AudioMan.sfx(s, 'sfx-click'); });
   c.on('pointerup', () => { c.setScale(1); if (cb) cb(); });
@@ -7327,9 +7371,17 @@ function uiToast(s, msg){
   const t = uiText(s, 0, 0, msg, 16, COLORS.text,
     { fontFamily: 'Cinzel, Georgia, serif', wordWrap: { width: w - 24 }, align: 'center', origin: 0.5 });
   c.add([g, t]);
-  s.tweens.add({ targets: c, y: SH(s) - 118, duration: 250, ease: 'Back.easeOut' });
-  s.time.delayedCall(2200, () => s.tweens.add({ targets: c, alpha: 0, y: SH(s) - 96, duration: 300,
-    onComplete: () => c.destroy() }));
+  // scan903: toast diumumkan pembaca layar lewat live region DOM.
+  try { const lv = document.getElementById('hc-live');
+    if (lv){ lv.textContent = ''; lv.textContent = String(msg); } } catch(e){}
+  if (hcReducedMotion()){ c.y = SH(s) - 118; }
+  else s.tweens.add({ targets: c, y: SH(s) - 118,
+    duration: hcMotionMs(HC_MOTION.toastMs), ease: HC_MOTION.easeIn });
+  s.time.delayedCall(2400, () => { if (!c.active) return;
+    if (hcReducedMotion()){ c.destroy(); return; }
+    s.tweens.add({ targets: c, alpha: 0, y: SH(s) - 104,
+      duration: hcMotionMs(220), ease: HC_MOTION.easeOut,
+      onComplete: () => c.destroy() }); });
   return c;
 }
 function uiConfirm(s, msg, onYes, onNo){
@@ -7344,6 +7396,7 @@ function uiConfirm(s, msg, onYes, onNo){
   const yesB = uiButton(s, SW(s)/2 - 88, py + h - 44, 150, 48, T('yes'), () => { c.destroy(); if (onYes) onYes(); });
   const noB = uiButton(s, SW(s)/2 + 88, py + h - 44, 150, 48, T('no'), () => { c.destroy(); if (onNo) onNo(); });
   c.add([dim, panel, t, bY, yesB, noB]);
+  hcPanelIn903(s, c); // scan903 panel masuk easeOutCubic
   return c;
 }
 function uiCapsule(s, x, y, iconKey, glyph, value, color){
@@ -11280,10 +11333,12 @@ class HubScene extends Phaser.Scene {
       { fontSize: land ? 18 : 17, display: true, fill: 0x2a2f3a, borderColor: 0xc9a24d, textColor: '#fff7dd', radius: 15 });
     cta.setDepth(35); cta.setName('lobby-cta-stage');
     this._ctaBtn = { c: cta, x: W - ctaW/2 - 12, y: H - 46, w: ctaW, h: 58 };
-    if (window.gsap){
-      window.gsap.to(cta, { scale: 1.025, duration: 0.9, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    if (window.gsap && !hcReducedMotion()){
+      // scan903: pulse tak hingga mati di mode lite (hemat frame HP lemah);
+      // clearProps dihapus (warning console scan902, plugin tidak ada).
+      if (!HC_LITE) window.gsap.to(cta, { scale: 1.025, duration: 0.9, yoyo: true, repeat: -1, ease: 'sine.inOut' });
       window.gsap.from([prof], { alpha: 0, y: '+=14',
-        duration: 0.55, stagger: 0.08, ease: 'power2.out', clearProps: 'alpha' });
+        duration: HC_LITE ? 0.33 : 0.55, stagger: 0.08, ease: 'power2.out' });
     }
     this._energyUI = null;
     this.time.addEvent({ delay: 30000, loop: true, callback: () => {
@@ -53913,7 +53968,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
     return r;
   };
 
-  window.__hcScan897 = true; window.__hcScan902 = true;
+  window.__hcScan897 = true; window.__hcScan902 = true; window.__hcScan903 = true;
   window.__hcSkin897 = { bones: BONES897.map(b=>b[0]), clips: Object.keys(CLIPS897),
     slicedRig:false, singleMesh:true, play:(scene,u,kind)=>playClip897(scene,u,kind) };
 })();
