@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#241812">
 <link rel="icon" type="image/webp" href="assets/crown-seals/seal-crown.webp?v=798">
+<meta property="og:title" content="Hollow Crown">
+<meta property="og:image" content="brand/anime-poster-landscape-1920x1080.png">
+<meta name="twitter:card" content="summary_large_image">
 <title>HOLLOW CROWN — Eldoria's Last Light</title>
 <!-- v7.9.5 (Zulfan 16 Des 12:00): musik hidup dari awal loading.
      Track title/summon diunduh PALING AWAL, sebelum mesin game dan
@@ -13,7 +16,7 @@
 <link rel="preload" as="audio" type="audio/ogg" fetchpriority="high" href="assets/audio/music-summon.ogg">
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
-<link rel="preload" as="script" href="main.js?v=905">
+<link rel="preload" as="script" href="main.js?v=906">
 <link rel="preload" as="image" href="assets/bg/logo-lockup-v792.webp?v=792">
 <style>
   @font-face{
@@ -623,7 +626,7 @@
       loadPlain('assets/lib/rigby-phaser.js?v=72', function(){
       // GSAP 3.12.5 (greensock/GSAP, gratis) — tool gerak kedua selain Rigby2D
       loadPlain('assets/lib/gsap.min.js?v=3125', function(){}, function(){});
-      loadPlain('main.js?v=905',
+      loadPlain('main.js?v=906',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…');
           ['scan898-core.js','scan898-part-a.js','scan898-part-b.js','scan898-part-c.js'].forEach(function(f){
             loadPlain(f+'?v=898', function(){}, function(){}); }); },

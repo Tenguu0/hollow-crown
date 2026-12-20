@@ -6799,7 +6799,7 @@ function stageBarTap(s, x, y, w, h, cb, name){
   let dx = 0, dy = 0, dt = 0;
   zone.on('pointerdown', (ptr) => { dx = ptr.x; dy = ptr.y; dt = s.time.now; });
   zone.on('pointerup', (ptr) => {
-    if (Math.hypot(ptr.x - dx, ptr.y - dy) < 14 && s.time.now - dt < 2500) cb();
+    if (Math.hypot(ptr.x - dx, ptr.y - dy) / HC_RENDER_SCALE <= HC_TAP_MAX_MOVE && s.time.now - dt < 2500) cb(); // scan906
   });
   return zone;
 }
@@ -7061,7 +7061,7 @@ function rigPlay(fig, anim, loop){
    gerak <=16px logis + <=700ms; drag melewati ambang menekan klik
    sampai pointerup + 400ms. Zona baris/kartu wajib hcTap (release),
    bukan pointerdown. */
-const HC_TAP_MAX_MOVE = 16, HC_TAP_MAX_MS = 2500, HC_SCROLL_START = 14; // v874 tap sah di HP lag jangan ditolak
+const HC_TAP_MAX_MOVE = 16, HC_TAP_MAX_MS = 4000, HC_SCROLL_START = 14; // scan906 antre input HP lag jangan tolak tap diam
 function hcPtr(ptr){ return { x: ptr.x / HC_RENDER_SCALE, y: ptr.y / HC_RENDER_SCALE }; }
 function hcDragGuard(scene){
   if (!scene || scene._hcDragGuard || !scene.input) return;
@@ -7069,28 +7069,32 @@ function hcDragGuard(scene){
   let down = null;
   scene.input.on('pointerdown', (ptr) => { if (down) return; // double touch: jari kedua tidak merebut
     const q = hcPtr(ptr);
-    down = { x: q.x, y: q.y, t: Date.now(), moved: 0, id: ptr.id }; scene._hcMoved = 0; });
+    down = { x: q.x, y: q.y, t: Date.now(), moved: 0, id: ptr.id }; scene._hcMoved = 0; scene._vscrollMoved = 0; }); // scan906 _vscrollMoved basi scene lama = klik pertama mati
   scene.input.on('pointermove', (ptr) => { if (!down || !ptr.isDown || ptr.id !== down.id) return;
     const q = hcPtr(ptr);
     down.moved = Math.max(down.moved, Math.hypot(q.x - down.x, q.y - down.y));
     scene._hcMoved = down.moved;
     scene._vscrollMoved = Math.max(scene._vscrollMoved || 0, down.moved); });
   const up = (ptr) => { if (down && ptr && ptr.id !== down.id) return;
-    if (down && down.moved > HC_TAP_MAX_MOVE)
-      scene._hcSuppressClickUntil = Date.now() + 400; down = null; };
+    if (down && down.moved > HC_TAP_MAX_MOVE){ scene._hcSuppressFrom = Date.now();
+      scene._hcSuppressClickUntil = Date.now() + 400; } down = null; };
   scene.input.on('pointerup', up);
   scene.input.on('pointerupoutside', up);
   if (scene.sys && scene.sys.events)
-    scene.sys.events.once('shutdown', () => { scene._hcDragGuard = false; });
+    scene.sys.events.once('shutdown', () => { scene._hcDragGuard = false; scene._vscrollMoved = 0; scene._hcMoved = 0; scene._hcSuppressClickUntil = 0; });
 }
 function hcTapClean(scene, down, ptr){
-  if (!down) return false;
+  const _dbg = (why) => { try { window.__hcTapDebug = { why, scene: scene && scene.scene.key,
+    moved: scene && scene._hcMoved, vscroll: scene && scene._vscrollMoved,
+    suppressUntil: scene && scene._hcSuppressClickUntil, suppressFrom: scene && scene._hcSuppressFrom,
+    downT: down && down.t, now: Date.now() }; } catch(e){} };
+  if (!down){ _dbg('no-down'); return false; }
   const q = hcPtr(ptr);
-  if (Math.hypot(q.x - down.x, q.y - down.y) > HC_TAP_MAX_MOVE) return false;
-  if (Date.now() - down.t > HC_TAP_MAX_MS) return false;
+  if (Math.hypot(q.x - down.x, q.y - down.y) > HC_TAP_MAX_MOVE){ _dbg('moved'); return false; }
+  if (Date.now() - down.t > HC_TAP_MAX_MS){ _dbg('slow'); return false; }
   if (scene && ((scene._hcMoved || 0) > HC_TAP_MAX_MOVE
-      || Date.now() < (scene._hcSuppressClickUntil || 0))) return false;
-  return true;
+      || (down.t <= (scene._hcSuppressFrom || 0) && Date.now() < (scene._hcSuppressClickUntil || 0)))){ _dbg('guard-moved-or-suppress'); return false; } // scan906
+  _dbg('ok'); return true;
 }
 function hcTap(obj, cb, onDown){
   let down = null;
@@ -7281,7 +7285,7 @@ function showItemDetailModal(s, d){
   const closeB=uiButton(s,px+w-78,py+h-38,128,44,T('close'),close,{fontSize:14});
   closeB.setName('item-detail-close');
   c.add([dim,panel,glow,icon,rar,...(qty?[qty]:[]),title,sub,...btns,closeB]);
-  dim.on('pointerup',(ptr)=>{if(Math.hypot(ptr.x-ptr.downX,ptr.y-ptr.downY)<=12)close();});
+  dim.on('pointerup',(ptr)=>{if(Math.hypot(ptr.x-ptr.downX,ptr.y-ptr.downY)/HC_RENDER_SCALE<=HC_TAP_MAX_MOVE)close();}); // scan906
   s._itemDetail={name:d.name,lines:(d.lines||[]).length,desc:d.desc||''};
   return c;
 }
@@ -8015,8 +8019,11 @@ function downloadBar(scene){
     fontStyle: 'bold', color: '#fff3d6' });
   txt.setName('download-progress-text');
   c.add([g, txt]);
+  let _lastPct906 = -1;
   const draw = () => {
     const pct = HC.assetsReady ? 100 : Math.max(1, Math.min(99, Math.round(HC.dl.pct || 0)));
+    if (pct === _lastPct906) return pct; // scan906 jangan redraw graphics+teks tiap poll
+    _lastPct906 = pct;
     g.clear();
     g.fillStyle(0x0a0614, 0.82); g.fillRoundedRect(0, 0, bw, 34, 10);
     g.lineStyle(1.2, 0xc9a24d, 0.75); g.strokeRoundedRect(0, 0, bw, 34, 10);
@@ -9479,7 +9486,7 @@ class HubScene extends Phaser.Scene {
           fontSize: land0 ? '17px' : '14px', fontStyle: 'bold', color: '#fff3d6' }).setOrigin(0, 0.5));
         menuLockOverlay(this, spx + spw/2, spy + sph/2, spw, sph, it.scene);
         c0.setSize(spw, sph);
-        c0.setInteractive(new Phaser.Geom.Rectangle(0, 0, spw, sph), Phaser.Geom.Rectangle.Contains);
+        c0.setInteractive(new Phaser.Geom.Rectangle(spw/2, sph/2, spw, sph), Phaser.Geom.Rectangle.Contains); // scan906 hit sejajar visual (container pojok kiri-atas, origin tengah)
         c0.input.cursor = 'pointer';
         hcTap(c0, () => this.scene.start(it.scene, { _from:'Hub' }));
         spy += sph + 8;
@@ -9757,7 +9764,7 @@ class HubScene extends Phaser.Scene {
       for (const i of (['kael','lyra','mira','ryn','elara','fenna','katya','ember-guest'].includes(lobbyId) ? [1, 2] : [1]))
         if (!this.cache.audio.exists('voice-lobby-' + lobbyId + '-' + i)){
           this.load.audio('voice-lobby-' + lobbyId + '-' + i,
-            'assets/audio/voice/lobby-' + (variantBase847(lobbyId) || lobbyId) + '-' + i + '.ogg?v=896');
+            'assets/audio/voice/lobby-' + (variantBase847(lobbyId) || String(lobbyId).replace(/-ceremony$/, '')) + '-' + i + '.ogg?v=906'); // scan906 skin ceremony pakai voice hero dasar, bukan 404
           this.load.start();
         }
     if (!this._lobbyFigBase) this._lobbyFigBase = { heroH, heroFeet, heroX }; // v864 jangan timpa base uniform
@@ -9971,10 +9978,10 @@ class HubScene extends Phaser.Scene {
             onComplete: () => { if (bc.active) bc.destroy(); } });
         });
         for (let i = 0; i < 10; i++){
-          const sp = this.add.image(pointer.x, pointer.y, 'dot').setDepth(28)
+          const _spq = hcPtr(pointer); const sp = this.add.image(_spq.x, _spq.y, 'dot').setDepth(28) // scan906 logis
             .setTint(0xffe9a8).setAlpha(0.95).setScale(Phaser.Math.FloatBetween(0.35, 0.8));
-          this.tweens.add({ targets: sp, x: pointer.x + Phaser.Math.Between(-46, 46),
-            y: pointer.y + Phaser.Math.Between(-58, -8), alpha: 0,
+          this.tweens.add({ targets: sp, x: _spq.x + Phaser.Math.Between(-46, 46),
+            y: _spq.y + Phaser.Math.Between(-58, -8), alpha: 0,
             duration: Phaser.Math.Between(480, 820), ease: 'Cubic.easeOut',
             onComplete: () => sp.destroy() });
         }
@@ -10114,17 +10121,17 @@ class HubScene extends Phaser.Scene {
         c.add(this.add.text(50, ph / 2 + 7, it.sub, { fontFamily: FONT_BODY,
           fontSize: '10.5px', color: COLORS.goldLight }));
         c.setSize(pw, ph);
-        c.setInteractive(new Phaser.Geom.Rectangle(0, 0, pw, ph), Phaser.Geom.Rectangle.Contains);
+        c.setInteractive(new Phaser.Geom.Rectangle(pw/2, ph/2, pw, ph), Phaser.Geom.Rectangle.Contains); // scan906 hit sejajar visual (container pojok kiri-atas, origin tengah)
         c.input.cursor = 'pointer';
         c.setName('lobby-category-btn-' + it.label);
         (this._panelBtns = this._panelBtns || {})[it.scene || it.label] =
           { c, x: px + pw/2, y: py + ph/2, w: pw, h: ph };
         let fired = false, downP = null;
-        c.on('pointerdown', (ptr) => { const q = hcPtr(ptr); downP = { x: q.x, y: q.y, t: Date.now() }; });
-        c.on('pointerup', (ptr) => { if (fired || !downP) return;
+        c.on('pointerdown', (ptr) => { const q = hcPtr(ptr); downP = { x: q.x, y: q.y, t: Date.now() }; try{window.__hcPanelDebug={ev:'down',label:it.label,x:q.x,y:q.y,now:Date.now()};}catch(e){} });
+        c.on('pointerup', (ptr) => { try{window.__hcPanelDebug={ev:'up',label:it.label,fired,hasDown:!!downP,vscroll:this._vscrollMoved,now:Date.now()};}catch(e){} if (fired || !downP) return;
           const q = hcPtr(ptr);
           if (Math.hypot(q.x - downP.x, q.y - downP.y) > HC_TAP_MAX_MOVE) return;
-          if (Date.now() - downP.t > 2500 || this._vscrollMoved > HC_TAP_MAX_MOVE) return;
+          if (Date.now() - downP.t > HC_TAP_MAX_MS || this._vscrollMoved > HC_TAP_MAX_MOVE){ try{window.__hcTapDebug={why:'panel-vscroll',vscroll:this._vscrollMoved,dt:Date.now()-downP.t,now:Date.now()};}catch(e){} return; }
           fired = true; if (it.cb) it.cb(); else this.scene.start(it.scene, { _from:'Hub' }); });
       });
       // bar wrapper lama disembunyikan: aksesnya lewat kategori Events
@@ -10263,7 +10270,7 @@ class HubScene extends Phaser.Scene {
       let bDown = null;
       b.on('pointerdown', (ptr) => { b.setAlpha(1); bDown = { x: ptr.x, y: ptr.y, t: Date.now() }; });
       b.on('pointerup', (ptr) => { if (!bDown) return;
-        const clean = Math.hypot(ptr.x - bDown.x, ptr.y - bDown.y) <= 12
+        const clean = Math.hypot(ptr.x - bDown.x, ptr.y - bDown.y) / HC_RENDER_SCALE <= HC_TAP_MAX_MOVE // scan906
           && Date.now() - bDown.t <= 2500 && !(this._vscrollMoved > HC_TAP_MAX_MOVE);
         bDown = null; if (clean) cb(); });
       return b;
@@ -10478,6 +10485,7 @@ class HubScene extends Phaser.Scene {
       const resetB = uiButton(this, px + pw / 2 - 82, py + ph2 - 28, 156, 38,
         HC.lang === 'id' ? 'Reset Posisi' : 'Reset Position', () => {
           HC.prefs.lobbyPos = null; HC.prefs.lobbyScale = 1; HC.prefs.lobbySizeVal = 50; savePrefs();
+          if (HC.save){ HC.save.lobbyPos904 = null; HC.save.lobbySizeVal872 = 50; persist(); } // scan906 reset bersihkan save juga, reload tidak balik posisi lama
           const fig = this._lobbyFigObj, base = this._lobbyFigBase;
           if (fig && base){ this.tweens.killTweensOf(fig);
             base.heroX = land ? W * 0.30 : W * 0.36; // scan905 samakan create
@@ -10499,14 +10507,14 @@ class HubScene extends Phaser.Scene {
       let dragFig = null;
       dim.on('pointerdown', (ptr) => {
         const fig = this._lobbyFigObj, base = this._lobbyFigBase;
-        if (fig && base) dragFig = { x0: ptr.x, y0: ptr.y, hx: base.heroX, hy: base.heroFeet };
+        if (fig && base){ const _q = hcPtr(ptr); dragFig = { x0: _q.x, y0: _q.y, hx: base.heroX, hy: base.heroFeet }; } // scan906 logis
       });
       this.input.on('pointermove', (ptr) => {
         if (!dragFig || !ptr.isDown || !this._sizePanel) return;
         const fig = this._lobbyFigObj, base = this._lobbyFigBase;
         if (!fig || !base) return;
-        base.heroX = dragFig.hx + (ptr.x - dragFig.x0);
-        base.heroFeet = dragFig.hy + (ptr.y - dragFig.y0);
+        const _q2 = hcPtr(ptr); base.heroX = dragFig.hx + (_q2.x - dragFig.x0);
+        base.heroFeet = dragFig.hy + (_q2.y - dragFig.y0);
         fig.x = base.heroX;
         fig.y = base.heroFeet + (((base.curH || base.heroH) - base.heroH) * 0.5)
           - (fig.localBounds ? (fig.localBounds.y + fig.localBounds.height) * Math.abs(fig.scaleY) : 0);
@@ -10578,8 +10586,8 @@ class HubScene extends Phaser.Scene {
     profZone.on('pointerout', () => prof.setScale(1));
     profZone.on('pointerup', (ptr) => {
       prof.setScale(1);
-      if (Math.hypot(ptr.x - profDownX, ptr.y - profDownY) > 14) return;
-      if (Date.now() - profDownAt > 600) return;
+      if (Math.hypot(ptr.x - profDownX, ptr.y - profDownY) / HC_RENDER_SCALE > HC_TAP_MAX_MOVE) return; // scan906
+      if (Date.now() - profDownAt > HC_TAP_MAX_MS) return; // scan906 tap HP lag
       AudioMan.sfx(this, 'sfx-click');
       showProfilePage();
     });
@@ -10672,7 +10680,7 @@ class HubScene extends Phaser.Scene {
       let downAt = 0, downX = 0, downY = 0;
       c.on('pointerdown', (ptr) => { downAt = Date.now(); downX = ptr.x; downY = ptr.y; });
       c.on('pointerup', (ptr) => { c.setScale(1);
-        if (Math.hypot(ptr.x - downX, ptr.y - downY) > 14 || Date.now() - downAt > 600) return;
+        if (Math.hypot(ptr.x - downX, ptr.y - downY) / HC_RENDER_SCALE > HC_TAP_MAX_MOVE || Date.now() - downAt > HC_TAP_MAX_MS) return; // scan906
         AudioMan.sfx(this, 'sfx-click'); cb(); });
       if (badge) uiBadge(this, x + 16, y - 16).setDepth(46);
       return c;
@@ -10798,7 +10806,7 @@ class HubScene extends Phaser.Scene {
             let dY = 0;
             zone.on('pointerdown', (ptr) => { dY = ptr.y; });
             zone.on('pointerup', (ptr) => {
-              if (Math.abs(ptr.y - dY) > 14) return;
+              if (Math.abs(ptr.y - dY) / HC_RENDER_SCALE > HC_TAP_MAX_MOVE) return; // scan906
               HC.save.avatarHero = h.id; persist();
               this._avatarPicker = null; c2.destroy();
               if (this._profilePage){ this._profilePage.destroy(); this._profilePage = null; }
@@ -10811,10 +10819,10 @@ class HubScene extends Phaser.Scene {
       renderGrid();
       // scroll daftar avatar (drag vertikal, tanpa tombol slide)
       let dragY = null, dragRow = 0;
-      dim2.on('pointerdown', (ptr) => { dragY = ptr.y; dragRow = startRow; });
+      dim2.on('pointerdown', (ptr) => { dragY = hcPtr(ptr).y; dragRow = startRow; }); // scan906 logis
       dim2.on('pointermove', (ptr) => {
         if (dragY == null || !ptr.isDown) return;
-        const nr = dragRow + Math.round((dragY - ptr.y) / cellH);
+        const nr = dragRow + Math.round((dragY - hcPtr(ptr).y) / cellH);
         if (nr !== startRow){ startRow = nr; renderGrid(); }
       });
       dim2.on('pointerup', () => { dragY = null; });
@@ -11401,7 +11409,7 @@ class HubScene extends Phaser.Scene {
       cell.on('pointerup', (ptr) => {
         cell.setScale(1);
         const q = hcPtr(ptr);
-        if (Math.hypot(q.x - downX, q.y - downY) > HC_TAP_MAX_MOVE || Date.now() - downAt > 2500) return;
+        if (Math.hypot(q.x - downX, q.y - downY) > HC_TAP_MAX_MOVE || Date.now() - downAt > HC_TAP_MAX_MS) return;
         AudioMan.sfx(this, 'sfx-click');
         if (it.drawer) toggleDrawer();
         else if (it.scene) this.scene.start(it.scene, Object.assign({}, it.data || {}, { _from: this.scene.key }));
@@ -13407,10 +13415,14 @@ class RosterScene extends Phaser.Scene {
       return cell;
     };
     const queuedThumbs = new Set();
-    const renderWindow = () => {
+    let _winKey906 = '';
+    const renderWindow = (force906) => {
       const scroll = rosterScroll ? rosterScroll.state.scroll : 0;
       const firstRow = Math.max(0, Math.floor(scroll / ch) - 1);
       const lastRow = Math.min(rowsTotal - 1, Math.ceil((scroll + scrollH) / ch));
+      const _wk = firstRow + ':' + lastRow + ':' + cells.size;
+      if (!force906 && _wk === _winKey906 && cells.size) return; // scan906 scroll dalam jendela sama tidak bangun ulang
+      _winKey906 = _wk;
       const want = new Set();
       for (let r = firstRow; r <= lastRow; r++)
         for (let cIdx = 0; cIdx < cols; cIdx++){
@@ -13439,7 +13451,7 @@ class RosterScene extends Phaser.Scene {
               cell.destroy(); cells.delete(i);
             }
           }
-          renderWindow();
+          _winKey906 = ''; renderWindow(true);
         });
         this.load.start();
       }
@@ -13450,8 +13462,8 @@ class RosterScene extends Phaser.Scene {
       rowsTotal * ch + 8, 'roster-scroll', () => { HC._rosterScrollState = { filter, scroll: rosterScroll.state.scroll }; renderWindow(); });
     rosterScroll.c.setDepth(1);
     this._rosterScroll = rosterScroll;
-    const _savedScroll = (data && data.scrollY != null) ? data.scrollY
-      : (HC._rosterScrollState && HC._rosterScrollState.filter === filter ? HC._rosterScrollState.scroll : 0);
+    const _savedScroll = (data && data.scrollY != null) ? data.scrollY : 0; // scan906 masuk roster dari lobby selalu atas; pulih hanya restart internal (klik kartu/filter)
+    if (!(data && data.scrollY != null)) HC._rosterScrollState = { filter, scroll: 0 };
     if (_savedScroll) rosterScroll.setScroll(_savedScroll); // fix-843 klik kartu tidak balik ke atas
     renderWindow();
     { // panel header premium di atas area kartu (penutup fisik clip)
@@ -13836,7 +13848,7 @@ class FormationScene extends Phaser.Scene {
       c.on('pointerdown', (ptr) => { downAt = { x: ptr.x, y: ptr.y }; c.setDepth(20); });
       c.on('pointerup', (ptr) => {
         c.setDepth(0);
-        if (!downAt || Math.hypot(ptr.x - downAt.x, ptr.y - downAt.y) > 12) return;
+        if (!downAt || Math.hypot(ptr.x - downAt.x, ptr.y - downAt.y) / HC_RENDER_SCALE > HC_TAP_MAX_MOVE) return; // scan906
         AudioMan.sfx(this, 'sfx-click');
         if (selected == null) this.scene.restart({ selected: i });
         else swap(selected, i);
@@ -13868,7 +13880,7 @@ class FormationScene extends Phaser.Scene {
       const from = obj.getData('slot');
       if (from == null) return;
       dragFrom = from;
-      dragOff = { x: obj.x - ptr.x, y: obj.y - ptr.y };
+      { const _q = hcPtr(ptr); dragOff = { x: obj.x - _q.x, y: obj.y - _q.y }; } // scan906 logis
       const hid = slots[from];
       if (hid && this.textures.exists(battleFigureKey(hid))){
         dragGhost = this.add.image(slotPos[from].x, slotPos[from].y + 62, battleFigureKey(hid))
@@ -13882,7 +13894,7 @@ class FormationScene extends Phaser.Scene {
     });
     this.input.on('drag', (ptr, obj, dragX, dragY) => {
       if (obj.getData('slot') == null) return;
-      obj.x = ptr.x + dragOff.x; obj.y = ptr.y + dragOff.y;
+      { const _q = hcPtr(ptr); obj.x = _q.x + dragOff.x; obj.y = _q.y + dragOff.y; }
       drawDragHi(obj);
     });
     this.input.on('dragend', (ptr, obj) => {
@@ -14317,13 +14329,14 @@ class FormationScene extends Phaser.Scene {
       const _drag846 = { down:false, startX:0, startScroll:0, moved:0 };
       this.input.on('pointerdown', (ptr) => {
         const _by846 = land ? 464 : H - 118;
-        if (ptr.x < _viewX846 || ptr.x > _viewX846 + _viewW846
-          || Math.abs(ptr.y - _by846) > 24) return;
-        _drag846.down = true; _drag846.startX = ptr.x;
+        const _q846 = hcPtr(ptr); // scan906 logis
+        if (_q846.x < _viewX846 || _q846.x > _viewX846 + _viewW846
+          || Math.abs(_q846.y - _by846) > 24) return;
+        _drag846.down = true; _drag846.startX = _q846.x;
         _drag846.startScroll = _scrollX846; _drag846.moved = 0; });
       this.input.on('pointermove', (ptr) => {
         if (!_drag846.down) return;
-        _drag846.moved = ptr.x - _drag846.startX;
+        _drag846.moved = hcPtr(ptr).x - _drag846.startX;
         _scrollX846 = Phaser.Math.Clamp(_drag846.startScroll + _drag846.moved,
           -Math.max(0, _contentW846 - _viewW846), 0);
         _scroll846.x = _viewX846 + _scrollX846;
@@ -17336,7 +17349,7 @@ class HeroChaptersScene extends Phaser.Scene {
         // Tap bersih saja: drag scroll tidak membuka hero.
         if (this._vscrollMoved > HC_TAP_MAX_MOVE) return;
         if (Math.hypot(ptr.x - downX, ptr.y - downY) > 12) return;
-        if (Date.now() - downAt > 2500) return;
+        if (Date.now() - downAt > HC_TAP_MAX_MS) return;
         AudioMan.sfx(this,'sfx-click');
         this.scene.restart({heroId:hc.hero});
       });
@@ -25147,7 +25160,7 @@ class BagScene extends Phaser.Scene {
         zone.on('pointerdown',ptr=>{down={x:ptr.x,y:ptr.y,t:Date.now()};});
         zone.on('pointerup',ptr=>{
           if(!down||this._vscrollMoved>12)return;
-          if(Math.hypot(ptr.x-down.x,ptr.y-down.y)>12||Date.now()-down.t>700)return;
+          if(Math.hypot(ptr.x-down.x,ptr.y-down.y)/HC_RENDER_SCALE>HC_TAP_MAX_MOVE||Date.now()-down.t>2500)return; // scan906
           AudioMan.sfx(this,'sfx-click');crown.bagUi.sel=e.key;crown.bagSeen[e.key]=e.qty||1;persist();e.detail();
         });
       }
@@ -26309,7 +26322,7 @@ class GuildScene extends Phaser.Scene {
         let dx = 0, dy = 0;
         zone.on('pointerdown', (ptr) => { dx = ptr.x; dy = ptr.y; });
         zone.on('pointerup', (ptr) => {
-          if (Math.hypot(ptr.x - dx, ptr.y - dy) < 14) t.cb();
+          if (Math.hypot(ptr.x - dx, ptr.y - dy) / HC_RENDER_SCALE <= HC_TAP_MAX_MOVE) t.cb(); // scan906
         });
       });
       const leaveB = uiButton(this, px + pw - 86, py + ph - 24, 132, 36,
@@ -49521,7 +49534,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
         c.on('pointerdown', (ptr) => {
           cancelDrag890('new');
           drag = { matId:chip.matId, fromReserve:chip.fromReserve,
-            moved:false, selected:false, downX:ptr.x, downY:ptr.y,
+            moved:false, selected:false, downX:hcPtr(ptr).x, downY:hcPtr(ptr).y, // scan906 logis
             ghost:null };
           preview.setText(previewText(chip.matId, chip.fromReserve, null));
           window.__hc890Drag = { active:true, matId:chip.matId,
@@ -49531,12 +49544,13 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
       });
       const onMove = (ptr) => {
         if (!drag || !ptr.isDown) return;
-        if (Math.hypot(ptr.x - drag.downX, ptr.y - drag.downY) > 10)
+        const _q890 = hcPtr(ptr);
+        if (Math.hypot(_q890.x - drag.downX, _q890.y - drag.downY) > 10)
           drag.moved = true;
         if (!drag.moved) return;
         if (!drag.ghost){
           const md = materialDef(drag.matId);
-          drag.ghost = scene.add.text(ptr.x, ptr.y,
+          drag.ghost = scene.add.text(_q890.x, _q890.y,
             (md ? materialName(md) : drag.matId) + ' x1',
             { fontFamily:FONT_BODY, fontSize:'13px', fontStyle:'bold',
               color:'#ffffff', backgroundColor:'rgba(20,16,31,0.92)',
@@ -49545,8 +49559,8 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
             .setName('scan890-drag-ghost');
           root.add(drag.ghost);
         }
-        drag.ghost.setPosition(ptr.x, ptr.y - 34);
-        const zone = zoneAt(ptr.x, ptr.y);
+        drag.ghost.setPosition(_q890.x, _q890.y - 34);
+        const zone = zoneAt(_q890.x, _q890.y);
         zoneObjs.forEach(z => z.drawZone(zone && z.id === zone.id));
         if (preview.active) preview.setText(previewText(drag.matId, drag.fromReserve, zone));
         window.__hc890Drag = { active:true, matId:drag.matId,
@@ -49565,7 +49579,7 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
             matId:drag.matId, preview:preview.text };
           return;
         }
-        const zone = zoneAt(ptr.x, ptr.y);
+        const _qu890 = hcPtr(ptr); const zone = zoneAt(_qu890.x, _qu890.y);
         const d = drag;
         if (d.ghost) d.ghost.destroy();
         drag = null;
