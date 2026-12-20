@@ -6271,7 +6271,7 @@ const AudioMan = {
 function SW(s){ return s.scale.width / HC_RENDER_SCALE; }
 function SH(s){ return s.scale.height / HC_RENDER_SCALE; }
 function LAND(s){ return SW(s) > SH(s) * 1.05; }
-const FONT_DISPLAY = 'Cinzel, Georgia, serif';
+const FONT_DISPLAY = 'Marcellus, Cinzel, Georgia, serif'; // scan911 riset UI: Marcellus display terbaca HP + Alegreya Sans body (OFL)
 /* fix-1936 font rarity SEMUA diganti, beda tiap rarity, makin tinggi
    makin mewah: N Kotta One, R Metamorphous, SR MedievalSharp,
    SSR IM Fell English SC, UR Grenze Gotisch. */
@@ -6321,7 +6321,9 @@ function richLabel(s, str, size, style){
 }
 function uiText(s, x, y, str, size, color, opts){
   const o = Object.assign({ fontFamily: ((opts && opts.display) || size >= 20) ? FONT_DISPLAY : FONT_BODY,
-    fontSize: size + 'px', color: color || COLORS.text }, opts || {});
+    fontSize: size + 'px', color: color || COLORS.text,
+    stroke: '#0a0614', strokeThickness: size >= 16 ? 2 : 1,
+    shadow: { offsetX: 0, offsetY: 1, color: '#000000', blur: 2, fill: true } }, opts || {});
   delete o.display;
   if (/[\u2605\u2606\u2713\u2715\u2717]/.test(String(str))){
     const oo = Object.assign({}, o); delete oo.origin; delete oo.wordWrap; delete oo.align;
@@ -6403,9 +6405,7 @@ function uiSceneBg(s){
   const bgName = BG_BY_SCENE[s.scene && s.scene.key] || 'academy';
   // v872 kartu Spirit/Equipment/dll: nuansa dark fantasy saja,
   // tanpa background gambar (bukan gambar bar Summon/scene lain)
-  if (['Spirit872','Equipment','Bag','Roster','Formation','HeroDetail','Talent','Craft'].includes(s.scene && s.scene.key)){
-    sceneEntrance(s); return g;
-  }
+  // scan910: background dark fantasy SEMUA layar, tidak ada layar gradien polos.
   if (s.textures && s.textures.exists('scene-bg-' + bgName)){
     const bgim = s.add.image(W/2, H/2, 'scene-bg-' + bgName);
     bgim.setScale(Math.max(W/bgim.width, H/bgim.height)); bgim.setAlpha(0.92); bgim.setTint(0xe8e4f2); bgim.setName('scene-bg-' + bgName);
@@ -6421,7 +6421,7 @@ function uiSceneBg(s){
       HC._imgQueued = HC._imgQueued || new Set();
       if (s.load && !HC._imgQueued.has(key)){
         HC._imgQueued.add(key);
-        s.load.image(key, 'assets/scene-bg-v74/' + bgName + '.webp?v=74');
+        s.load.image(key, 'assets/scene-bg-v74/' + bgName + '.webp?v=910');
         s.load.once('complete', () => { if (s.scene && s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {}); }); // scan893 KRITIS: bg tiba jangan restart battle
         if (!s.load.isLoading()) s.load.start();
       }
@@ -6574,8 +6574,8 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
   // ulang scene sekali saat tiba — bar tidak boleh kosong/kepotong.
   if (bgKey && !s.textures.exists(bgKey) && s.load){
     const m = /^stagebg-ch(\d+)$/.exec(bgKey);
-    const path = m ? 'assets/stagebg/ch' + m[1] + '.webp?v=899'
-      : bgKey.indexOf('spire-bg-') === 0 ? 'assets/spire-bg/' + bgKey.slice(9) + '.webp?v=796' : null;
+    const path = m ? 'assets/stagebg/ch' + m[1] + '.webp?v=910'
+      : bgKey.indexOf('spire-bg-') === 0 ? 'assets/spire-bg/' + bgKey.slice(9) + '.webp?v=910' : null;
     s._barTexQueue = s._barTexQueue || new Set();
     if (path && !s._barTexQueue.has(bgKey)){
       s._barTexQueue.add(bgKey);
@@ -7164,10 +7164,13 @@ function uiButton(s, x, y, w, h, label, cb, opts){
     plate.setName('ui-button-plate');
     bg.setVisible(false);
   }
-  const _bfs = o.fontSize || Math.min(20, h*0.42);
-  const t = richLabel(s, label, _bfs, { fontFamily: o.display ? FONT_DISPLAY : FONT_BODY,
-    fontSize: _bfs + 'px', fontStyle: 'bold',
+  let _bfs = o.fontSize || Math.min(20, h*0.42);
+  const _mkLabel = (fs) => richLabel(s, label, fs, { fontFamily: o.display ? FONT_DISPLAY : FONT_BODY,
+    fontSize: fs + 'px', fontStyle: 'bold', stroke: '#0a0614', strokeThickness: 1,
+    shadow: { offsetX: 0, offsetY: 1, color: '#000000', blur: 2, fill: true },
     color: o.disabled ? '#8fa0cc' : (o.textColor || (o.tone === 'gold' && !plate ? '#2a1c04' : COLORS.text)) });
+  let t = _mkLabel(_bfs);
+  while (t._richW > w - 26 && _bfs > 10){ t.destroy(); _bfs -= 1; t = _mkLabel(_bfs); } // scan911 teks tombol tidak terpotong
   t.setPosition(-t._richW / 2, 0); t._richCentered = true;
   t.setName('ui-button-label');
   c.add([bg, t]);
@@ -7417,7 +7420,11 @@ function uiCapsule(s, x, y, iconKey, glyph, value, color){
   const label = typeof value === 'string' ? value : fmt(value);
   const w = 34 + label.length * 9.5;
   const g = s.add.graphics();
-  g.fillStyle(0x12151c, 0.72); g.fillRoundedRect(0, -15, w, 30, 15);
+  g.fillStyle(0x000000, 0.4); g.fillRoundedRect(0, -12, w, 30, 15);
+  g.fillGradientStyle(0x2b2344, 0x1c1730, 0x100d1c, 0x0a0814, 0.94);
+  g.fillRoundedRect(0, -15, w, 30, 15);
+  g.lineStyle(1.2, 0xc9a24d, 0.75); g.strokeRoundedRect(0.6, -14.4, w - 1.2, 28.8, 14);
+  g.lineStyle(0.7, 0xe8dcff, 0.30); g.strokeRoundedRect(3, -12, w - 6, 24, 12);
   c.add(g);
   if (iconKey && s.textures.exists(iconKey)){
     const ic = s.add.image(17, 0, iconKey); ic.setScale(27 / ic.width); c.add(ic);
@@ -7434,9 +7441,10 @@ function uiTopBar(s, opts){
   const o = opts || {};
   const c = s.add.container(0, 0).setDepth(90).setName('ui-topbar'); // scan904 nama wajib: bukan modal
   const bar = s.add.graphics();
-  bar.fillGradientStyle(0x0a0614, 0x0a0614, 0x0a0614, 0x0a0614, 0.88, 0.88, 0.55, 0.55);
+  bar.fillGradientStyle(0x241a3d, 0x1a1230, 0x0d0a1a, 0x080614, 0.94, 0.94, 0.82, 0.82);
   bar.fillRect(0, 0, SW(s), 54);
-  bar.lineStyle(1, COLORS.gold, 0.45); bar.lineBetween(0, 54, SW(s), 54);
+  bar.lineStyle(1.6, COLORS.gold, 0.85); bar.lineBetween(0, 53, SW(s), 53);
+  bar.lineStyle(0.7, 0xe8dcff, 0.35); bar.lineBetween(0, 50.5, SW(s), 50.5);
   c.add(bar);
   // avatar + level pemain (level = hero tertinggi yang dimiliki)
   const party0 = (HC.save && HC.save.party && HC.save.party[0]) || 'kael';
@@ -8310,7 +8318,7 @@ class BootScene extends Phaser.Scene {
     // dark fantasy + rembg u2netp, Zulfan 17 Des 01:54: emoji dilarang,
     // semua ikon dari tool, bukan editan sendiri)
     for (const n of ['thornwood','ember-coal','frost-crystal','void-shard','dawn-ore','lock','energy','hunt','labyrinth','potion','ether','feather','gold-coins','chest','compass','horn'])
-      queueImageOnce(this, 'emoji-' + n, 'assets/emoji-icons/' + n + '.webp?v=796'); // scan893 anti Texture key already in use
+      queueImageOnce(this, 'emoji-' + n, 'assets/emoji-icons/' + n + '.webp?v=910'); // scan893 anti Texture key already in use
     for (const n of ['tome','skill-book','gear-stone','relic-shard','spirit-essence','exclusive-shard','potion','elixir','ether','feather','arena-ticket','chest','fragment','awaken-stone','power-charm','exclusive-card'])
       queueImageOnce(this, 'item2-' + n, 'assets/items-v72/' + n + '.webp?v=797'); // scan893 anti duplikat
     // v7.7 voucher premium: gambar voucher premium asli (generate tool)
@@ -8819,12 +8827,16 @@ function lobbyLine(id, tpl){
   return pool[lobbyHash(id + tpl + Math.floor(Date.now() / 7000)) % pool.length];
 }
 const LOBBY_BGS = [
-  { id:'tavern', name:'Thorn Tavern', price:0, land:'lobby-bg-tavern', port:'lobby-bg-tavern', tint:0xffe2c4, glow:0xffc98a, shade:0.30, file:'assets/scene-bg-v74/tavern.webp?v=843' },
-  { id:'academy', name:'Dawn Academy', price:0, land:'lobby-bg-academy', port:'lobby-bg-academy', tint:0xfff0d8, glow:0xffd9a0, shade:0.26, file:'assets/scene-bg-v74/academy.webp?v=843' },
-  { id:'ember', name:'Ember Fields', price:120, land:'lobby-bg-ember', port:'lobby-bg-ember', tint:0xffd2b0, glow:0xff9a5c, shade:0.34, file:'assets/scene-bg-v74/adventure.webp?v=843' },
-  { id:'frost', name:'Frost Court', price:180, land:'lobby-bg-frost', port:'lobby-bg-frost', tint:0xd8ecff, glow:0x9fd4ff, shade:0.30, file:'assets/scene-bg-v74/frost.webp?v=843' },
-  { id:'abyss', name:'Abyss Gate', price:240, land:'lobby-bg-abyss', port:'lobby-bg-abyss', tint:0xd9ccff, glow:0x8f7bff, shade:0.38, file:'assets/scene-bg-v74/cathedral.webp?v=843' },
-  { id:'throne', name:'Hollow Throne', price:300, land:'lobby-bg-throne', port:'lobby-bg-throne', tint:0xe8dcff, glow:0xb388ff, shade:0.36, file:'assets/scene-bg-v74/arena.webp?v=843' },
+  // scan910 Zulfan 20 Des 20:52: dark fantasy semua layar; katalog
+  // background hanya 2 gratis, sisanya terkunci 500 DM (diamond).
+  { id:'tavern', name:'Hollow Throne Hall', price:0, land:'lobby-bg-tavern', port:'lobby-bg-tavern', tint:0xe8dcff, glow:0xb388ff, shade:0.30, file:'assets/dark-bg-v910/hollow-throne-hall.webp?v=910' },
+  { id:'academy', name:'Moonlit Cathedral', price:0, land:'lobby-bg-academy', port:'lobby-bg-academy', tint:0xd9ccff, glow:0x8f7bff, shade:0.28, file:'assets/dark-bg-v910/moonlit-cathedral.webp?v=910' },
+  { id:'bloodmoon', name:'Blood Moon Arena', price:500, land:'lobby-bg-bloodmoon', port:'lobby-bg-bloodmoon', tint:0xffd2c4, glow:0xff7a5c, shade:0.34, file:'assets/dark-bg-v910/blood-moon-arena.webp?v=910' },
+  { id:'thornvalley', name:'Thorn Valley Castle', price:500, land:'lobby-bg-thornvalley', port:'lobby-bg-thornvalley', tint:0xc4ecff, glow:0x5cc8ff, shade:0.30, file:'assets/dark-bg-v910/thorn-valley-castle.webp?v=910' },
+  { id:'ember', name:'Ember Throne', price:500, land:'lobby-bg-ember', port:'lobby-bg-ember', tint:0xffd2b0, glow:0xff9a5c, shade:0.34, file:'assets/dark-bg-v910/ember-throne.webp?v=910' },
+  { id:'frost', name:'Frost Cathedral', price:500, land:'lobby-bg-frost', port:'lobby-bg-frost', tint:0xd8ecff, glow:0x9fd4ff, shade:0.30, file:'assets/dark-bg-v910/frost-cathedral.webp?v=910' },
+  { id:'abyss', name:'Abyss Valley', price:500, land:'lobby-bg-abyss', port:'lobby-bg-abyss', tint:0xd9ccff, glow:0x8f7bff, shade:0.38, file:'assets/dark-bg-v910/abyss-valley.webp?v=910' },
+  { id:'throne', name:'Void Crown Arena', price:500, land:'lobby-bg-throne', port:'lobby-bg-throne', tint:0xe8dcff, glow:0xb388ff, shade:0.36, file:'assets/dark-bg-v910/void-crown-arena.webp?v=910' },
 ];
 function lobbyBgDef(id){ return LOBBY_BGS.find(b => b.id === id) || LOBBY_BGS[0]; }
 /* v7.9: alpha elips dipanggang ke canvas texture (pola turnFig v7.8
@@ -10107,10 +10119,13 @@ class HubScene extends Phaser.Scene {
         const py = (land ? 82 : H * 0.16) + i * (ph + 6); // scan908
         const c = this.add.container(px, py).setDepth(32);
         const g = this.add.graphics();
-        g.fillStyle(0x14102a, 0.78); g.fillRoundedRect(0, 0, pw, ph, 10);
-        g.lineStyle(1.5, 0xc9a24d, 0.65); g.strokeRoundedRect(0, 0, pw, ph, 10);
-        g.fillGradientStyle(0xffffff, 0xffffff, 0x000000, 0x000000, 0.10, 0.02, 0, 0.18);
-        g.fillRoundedRect(0, 0, pw, ph, 10);
+        g.fillStyle(0x000000, 0.45); g.fillRoundedRect(2, 4, pw, ph, 12);
+        g.fillGradientStyle(0x33265a, 0x241a42, 0x14102a, 0x0d0a1c, 0.92);
+        g.fillRoundedRect(0, 0, pw, ph, 12);
+        g.lineStyle(1.6, 0xc9a24d, 0.9); g.strokeRoundedRect(0.8, 0.8, pw - 1.6, ph - 1.6, 11);
+        g.lineStyle(0.7, 0xe8dcff, 0.35); g.strokeRoundedRect(3.5, 3.5, pw - 7, ph - 7, 9);
+        g.fillGradientStyle(0xffffff, 0xffffff, 0x000000, 0x000000, 0.14, 0.03, 0, 0.16);
+        g.fillRoundedRect(2, 2, pw - 4, ph * 0.48, 10);
         c.add(g);
         if (this.textures.exists(it.icon)){
           const ic = this.add.image(26, ph / 2, it.icon); ic.setScale(42 / Math.max(ic.width, ic.height)); c.add(ic);
@@ -10118,9 +10133,10 @@ class HubScene extends Phaser.Scene {
           const ic = this.add.image(26, ph / 2, it.icon);
           ic.setScale(42 / Math.max(ic.width, ic.height)); c.addAt(ic, 1); });
         c.add(this.add.text(54, ph / 2 - 16, it.label, { fontFamily: FONT_DISPLAY,
-          fontSize: '17px', fontStyle: 'bold', color: '#fff3d6' }));
-        c.add(this.add.text(54, ph / 2 + 7, it.sub, { fontFamily: FONT_BODY,
-          fontSize: '11px', color: COLORS.goldLight }));
+          fontSize: '18px', fontStyle: 'bold', color: '#fff3d6', stroke: '#0a0614', strokeThickness: 2,
+          shadow: { offsetX: 0, offsetY: 1, color: '#000', blur: 2, fill: true } }));
+        c.add(this.add.text(54, ph / 2 + 8, it.sub, { fontFamily: FONT_BODY,
+          fontSize: '11.5px', fontStyle: 'bold', color: COLORS.goldLight, stroke: '#0a0614', strokeThickness: 1 }));
         c.setSize(pw, ph);
         c.setInteractive(new Phaser.Geom.Rectangle(pw/2, ph/2, pw, ph), Phaser.Geom.Rectangle.Contains); // scan906 hit sejajar visual (container pojok kiri-atas, origin tengah)
         c.input.cursor = 'pointer';
@@ -10393,7 +10409,7 @@ class HubScene extends Phaser.Scene {
         nameT.setText(bg.name);
         stateT.setText(sel ? (HC.lang==='id'?'Dipakai sekarang':'Currently equipped')
           : owned ? (HC.lang==='id'?'Dimiliki':'Owned')
-          : (HC.lang==='id'?'Harga ':'Price ') + bg.price + ' ◆  ·  ' + fmt(HC.save.gems) + ' ◆');
+          : bg.price === 0 ? (HC.lang==='id'?'Gratis':'Free') : ('Locked · ' + bg.price + ' DM  ·  ' + fmt(HC.save.gems) + ' DM'));
         window.__hcBgPreview872 = bg.id;
       };
       const arrow = (x, glyph, dir, name) => {
@@ -10414,10 +10430,10 @@ class HubScene extends Phaser.Scene {
       const applyB = uiButton(this, W/2, H - 32, 220, 48, 'Apply', () => {
         const bg = LOBBY_BGS[idx], owned = HC.save.lobbyBgOwned.includes(bg.id);
         if (owned){ HC.save.lobbyBg = bg.id; persist(); this._bgPicker = null; this.scene.restart(); }
-        else if (HC.save.gems < bg.price) uiToast(this, (HC.lang==='id'?'Diamond tidak cukup: butuh ':'Not enough diamonds: need ') + bg.price);
-        else uiConfirm(this, (HC.lang==='id'?'Beli background ':'Buy background ') + bg.name + ' ' + bg.price + ' ◆?', () => {
+        else if (HC.save.gems < bg.price) uiToast(this, (HC.lang==='id'?'DM tidak cukup: butuh ':'Not enough DM: need ') + bg.price + ' DM');
+        else uiConfirm(this, (HC.lang==='id'?'Beli background ':'Buy background ') + bg.name + ' ' + bg.price + ' DM?', () => {
           if (HC.save.gems < bg.price){ uiToast(this, T('notEnoughGems')); return; }
-          HC.save.gems -= bg.price; HC.save.lobbyBgOwned.push(bg.id); HC.save.lobbyBg = bg.id;
+          HC.save.gems -= bg.price; if (!HC.save.lobbyBgOwned.includes(bg.id)) HC.save.lobbyBgOwned.push(bg.id); HC.save['bgBought910_' + bg.id] = true; HC.save.lobbyBg = bg.id;
           persist(); this._bgPicker = null; this.scene.restart();
         });
       }, { fontSize: 17 });
@@ -14439,7 +14455,7 @@ class SummonScene extends Phaser.Scene {
   preload(){
     // Angel + latar summon prioritas: tampil di frame pertama.
     if (!this.textures.exists('angel-figure')) this.load.image('angel-figure', 'assets/angel-pray/angel.webp?v=796');
-    if (!this.textures.exists('scene-bg-cathedral')) this.load.image('scene-bg-cathedral', 'assets/scene-bg-v74/cathedral.webp?v=74');
+    if (!this.textures.exists('scene-bg-cathedral')) this.load.image('scene-bg-cathedral', 'assets/scene-bg-v74/cathedral.webp?v=910');
     for (const _bn of EVENT847_BANNERS.filter(x => x.week <= event847Week() + 1))
       for (const _fb of [_bn.ur, ..._bn.ssr])
         if (!this.textures.exists('skin-exclusive-' + _fb))
@@ -16595,7 +16611,7 @@ class BestiaryScene extends Phaser.Scene {
 class ChaptersScene extends Phaser.Scene {
   constructor(){ super('Chapters'); }
   preload(){
-    if (!this.textures.exists('chapters-map-bg')) this.load.image('chapters-map-bg', 'assets/chapters-map/map-bg.webp?v=799');
+    if (!this.textures.exists('chapters-map-bg')) this.load.image('chapters-map-bg', 'assets/chapters-map/map-bg.webp?v=910');
     for (const n of ['seal-normal','seal-mini','seal-boss','seal-locked','chapter-banner'])
       if (!this.textures.exists('chapters-' + n)) this.load.image('chapters-' + n, 'assets/chapters-map/' + n + '.webp?v=799');
   }
@@ -16817,7 +16833,7 @@ class ChaptersScene extends Phaser.Scene {
         if (!ranges[ch]) continue;
         if (this.textures.exists('stagebg-ch' + ch)) addSeg(ch);
         else if (queueImageOnce(this, 'stagebg-ch' + ch,
-          'assets/stagebg/ch' + ch + '.webp?v=899')) queued = true;
+          'assets/stagebg/ch' + ch + '.webp?v=910')) queued = true;
         else queued = true; // sudah diantre loader lain: complete/poll di bawah
       }
       if (queued){
@@ -18549,7 +18565,7 @@ class TalentScene extends Phaser.Scene {
   constructor(){ super('Talent'); }
   preload(){
     for (const n of ['atk-1','atk-2','atk-3','atk-4','def-1','def-2','def-3','def-4','hp-1','hp-2','hp-3','hp-4','spd-1','spd-2','crit-1','crit-2'])
-      if (!this.textures.exists('talent-' + n)) this.load.image('talent-' + n, 'assets/talent-icons/' + n + '.webp?v=796');
+      if (!this.textures.exists('talent-' + n)) this.load.image('talent-' + n, 'assets/talent-icons/' + n + '.webp?v=910');
     if (!this.textures.exists('talent-root-crown'))
       this.load.image('talent-root-crown', 'assets/crown-seals/seal-crown.webp?v=798');
   }
@@ -19411,9 +19427,9 @@ class BattleScene extends Phaser.Scene {
       const _st=_d.crownStage || stageDef(_d.stageId) || null;
       const _bg=_d.crownStage ? 'crown-theater-bg' : stageBgKey(_st);
       if(_bg==='crown-theater-bg' && !this.textures.exists(_bg))
-        this.load.image(_bg,'assets/crown-bg/theater.webp?v=798');
+        this.load.image(_bg,'assets/crown-bg/theater.webp?v=910');
       else if(_bg && _bg.startsWith('stagebg-ch') && !this.textures.exists(_bg))
-        this.load.image(_bg,'assets/stagebg/ch'+_bg.slice(10)+'.webp?v=899');
+        this.load.image(_bg,'assets/stagebg/ch'+_bg.slice(10)+'.webp?v=910');
       if(!this.textures.exists('bg/battle'))
         this.load.image('bg/battle','assets/sprites-v40/battle-bg-v46.webp');
       // 22:47 Zulfan: background battle diganti lantai datar perspektif
@@ -26885,7 +26901,7 @@ class LiveOpsScene extends Phaser.Scene {
       const today = questDayKey();
       uiText(this, W/2, top, 'Login Calendar 14 hari · Hari ke-' + Math.min(14, lo.loginDay+1), 14, COLORS.goldLight, { origin:0.5 });
       const rewards = ['50 api jiwa','100 gold','1 Voucher Normal','10','50 api jiwa','200 gold','1 Voucher Premium',
-        '15','300 gold','2 Voucher Normal','50 api jiwa','20','500 gold','Background Frost Court'];
+        '15','300 gold','2 Voucher Normal','50 api jiwa','20','500 gold','500 DM'];
       rewards.forEach((r,i) => {
         const x = 24 + (i%7)*((W-48)/7), y = top+36+Math.floor(i/7)*86;
         uiPanel(this, x, y, (W-48)/7-8, 76, i < lo.loginDay ? 0x2e4a2e : 0x12151c, 0.94);
@@ -26898,7 +26914,7 @@ class LiveOpsScene extends Phaser.Scene {
         HC.save.energy = Math.min(energyCfg().max, (HC.save.energy||0)+50);
         if (lo.loginDay % 3 === 0) grantItemV49('voucher-normal', 1);
         if (lo.loginDay === 7) grantItemV49('voucher-premium', 1);
-        if (lo.loginDay === 14 && !HC.save.lobbyBgOwned.includes('frost')) HC.save.lobbyBgOwned.push('frost');
+        if (lo.loginDay === 14) HC.save.gems = (HC.save.gems||0) + 500; // scan910 background tetap beli 500 DM
         persist(); this.scene.restart({tab});
       }, { fontSize:14, disabled: lo.loginLast===today });
       uiText(this, W/2, top+272, 'Comeback: absen 7+ hari dapat 100 api jiwa + 1 Voucher Premium (otomatis saat klaim).',
@@ -29118,7 +29134,7 @@ class CrownScene extends Phaser.Scene {
   mode_vault(W,H){
     const c=crownEnsure();
     if(!this.textures.exists('crown-vault-bg')){
-      this.load.image('crown-vault-bg','assets/crown-vault/vault-bg.webp?v=798');
+      this.load.image('crown-vault-bg','assets/crown-vault/vault-bg.webp?v=910');
       this.load.image('emoji-chest','assets/crown-vault/chest.webp?v=798');
       this.load.once('complete',()=>this.scene.restart({mode:'vault'}));
       this.load.start();
@@ -48232,10 +48248,10 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
       const chDef = chapterList().find(c => c.num === ch);
       const nm = ch === 1 ? 'Chapter 1 · Thornwood'
         : chDef ? chapterName(chDef) : 'Chapter ' + ch;
-      LOBBY_BGS.push({ id, name: nm + ' (Chapter)', price: 0,
+      LOBBY_BGS.push({ id, name: nm + ' (Chapter)', price: 500, // scan910: hanya 2 background gratis
         land: 'lobby-bg-' + id, port: 'lobby-bg-' + id,
         tint: 0xffffff, glow: 0xd4af37, shade: 0.30,
-        file: 'assets/stagebg/ch' + ch + '.webp?v=899',
+        file: 'assets/stagebg/ch' + ch + '.webp?v=910',
         chapter889: ch });
     }
   }
@@ -48283,9 +48299,8 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
     if (!Array.isArray(s.lobbyBgOwned)) s.lobbyBgOwned = ['tavern','academy'];
     for (let ch = 1; ch <= 18; ch++){
       const id = 'chbg' + ch;
-      if (chapterDone889(ch)){
-        if (!s.lobbyBgOwned.includes(id)) s.lobbyBgOwned.push(id);
-      } else if (s.lobbyBgOwned.includes(id)){
+      if (false){ // scan910: background chapter tidak gratis otomatis, beli 500 DM di katalog
+      } else if (!chapterDone889(ch) && s.lobbyBgOwned.includes(id) && !s['bgBought910_' + id]){
         // audit panel sejenis: picker background lama tidak boleh
         // memberi background chapter sebelum chapter tamat.
         s.lobbyBgOwned = s.lobbyBgOwned.filter(x => x !== id);
@@ -48448,9 +48463,8 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
   function selectChapterBg889(ch){
     st889();
     const id = 'chbg' + ch;
-    if (!chapterDone889(ch)) return { ok:false, reason:'locked' };
     if (!HC.save.lobbyBgOwned.includes(id))
-      HC.save.lobbyBgOwned.push(id);
+      return { ok:false, reason:'locked', price:500 }; // scan910 beli 500 DM dulu
     HC.save.lobbyBg = id;
     persist();
     return { ok:true, id };
@@ -48768,9 +48782,9 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
         }
       } else if (tab === 'bg'){
         y += row(y, ICON889.bg,
-          L('Background tamat chapter — gratis', 'Chapter-clear backgrounds — free'),
-          L('Kalahkan boss chapter untuk membuka background lobby wilayah itu (versi bersih tanpa figur/UI). Terpisah dari background diamond di toko lobby.',
-              'Defeat a chapter boss to unlock that region\'s lobby background (clean version, no figures/UI). Separate from diamond backgrounds in the lobby shop.'),
+          L('Background chapter — 500 DM', 'Chapter backgrounds — 500 DM'),
+          L('Hanya 2 background gratis. Background chapter terkunci 500 DM, beli di katalog Background lobby.',
+              'Only 2 backgrounds are free. Chapter backgrounds are locked at 500 DM in the lobby Background catalog.'),
           null, null);
         for (let ch = 1; ch <= 18; ch++){
           const def = LOBBY_BGS.find(b => b.id === 'chbg' + ch);
@@ -48779,19 +48793,18 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
           y += row(y, ICON889.bg,
             (def ? def.name : 'Chapter ' + ch)
               + (sel ? ' · ' + L('DIPAKAI', 'IN USE') : ''),
-            done ? L('Chapter tamat — background ini gratis dan bisa dipakai di lobby.',
-                    'Chapter finished — this background is free and usable in the lobby.')
-              : L('Terkunci: kalahkan boss chapter ini dulu.',
-                  'Locked: defeat this chapter\'s boss first.'),
+            (HC.save.lobbyBgOwned||[]).includes('chbg' + ch)
+              ? L('Dimiliki — bisa dipakai di lobby.', 'Owned — usable in the lobby.')
+              : L('Terkunci · 500 DM · saldo ' + fmt(HC.save.gems||0) + ' DM', 'Locked · 500 DM · balance ' + fmt(HC.save.gems||0) + ' DM'),
             sel ? L('Dipakai', 'In Use')
-              : done ? L('Pakai di Lobby', 'Use in Lobby')
-              : L('Terkunci', 'Locked'),
+              : (HC.save.lobbyBgOwned||[]).includes('chbg' + ch) ? L('Pakai di Lobby', 'Use in Lobby')
+              : L('500 DM', '500 DM'),
             () => {
               const r = selectChapterBg889(ch);
               if (r.ok){ root.destroy(); scene.scene.restart(); }
-              else uiToast(scene, L('Chapter belum tamat',
-                'Chapter not finished yet'));
-            }, !done || sel);
+              else uiToast(scene, L('Beli 500 DM di katalog Background lobby',
+                'Buy for 500 DM in the lobby Background catalog'));
+            }, sel);
         }
       } else if (tab === 'monthly'){
         const mo = t.monthly;
@@ -49292,16 +49305,16 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
   const BANNERS890 = [
     { id:'banner-thornwood', kind:'event', costCoins:30,
       name_en:'Thornwood Royal Banner', name_id:'Banner Kerajaan Thornwood',
-      file:'assets/stagebg/ch1.webp?v=899' },
+      file:'assets/stagebg/ch1.webp?v=910' },
     { id:'banner-frostmere', kind:'event', costCoins:30,
       name_en:'Frostmere Royal Banner', name_id:'Banner Kerajaan Frostmere',
-      file:'assets/stagebg/ch3.webp?v=899' },
+      file:'assets/stagebg/ch3.webp?v=910' },
     { id:'banner-hollow-throne', kind:'premium', costGems:180,
       name_en:'Hollow Throne Banner', name_id:'Banner Takhta Hampa',
-      file:'assets/scene-bg-v74/cathedral.webp?v=890' },
+      file:'assets/scene-bg-v74/cathedral.webp?v=910' },
     { id:'banner-arena-crown', kind:'premium', costGems:240,
       name_en:'Arena Crown Banner', name_id:'Banner Mahkota Arena',
-      file:'assets/scene-bg-v74/arena.webp?v=890' },
+      file:'assets/scene-bg-v74/arena.webp?v=910' },
   ];
   function bannerDef890(id){ return BANNERS890.find(b => b.id === id) || null; }
   function buyBanner890(id){
