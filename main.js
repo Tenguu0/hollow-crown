@@ -714,6 +714,17 @@ const HC_LITE = (() => { try {
     || conn.saveData === true || /2g|3g/.test(conn.effectiveType || '');
 } catch(e){ return false; } })();
 window.__hcLite = HC_LITE;
+/* scan912 kritik Zulfan 20 Des 21:16 tab Spirit + tab lain lemot:
+   mode lite gradien Graphics (ratusan panel/kartu/baris, digambar
+   ulang tiap frame) jadi fill datar warna atas; visual panel tetap,
+   beban vertex/overdraw HP lemah turun di SEMUA tab. */
+if (HC_LITE && window.Phaser && Phaser.GameObjects && Phaser.GameObjects.Graphics){
+  const _g912 = Phaser.GameObjects.Graphics.prototype;
+  if (!_g912._hcFlat912){ _g912._hcFlat912 = true;
+    _g912.fillGradientStyle = function(topLeft, topRight, bottomLeft, bottomRight, alphaTopLeft){
+      return this.fillStyle(topLeft, alphaTopLeft == null ? 1 : alphaTopLeft); };
+  }
+}
 /* scan903 motion tokens (skill game-dev-sites-ozgur: easings.net;
    animation-repos-avery: pola GSAP/Motion diterapkan via Phaser tween
    yang sudah ada + GSAP 3.12.5 yang sudah dibundel, tanpa library baru).
@@ -5300,11 +5311,13 @@ function rosterSortedHeroes(list){
   const partyIdx = (id) => { const i = slots.indexOf(id); return i >= 0 ? i : 99; };
   const group = (h) => partyIdx(h.id) < 99 ? 0 : (HC.save.owned[h.id] ? 1 : 2);
   return [...list].sort((a, b) => {
+    // scan912 kritik Zulfan: rarity UR paling atas di semua daftar
+    // hero (Roster/Formation/bench/picker), baru party/owned/level/CP.
+    const ra = RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity);
+    if (ra) return ra;
     const ga = group(a), gb = group(b);
     if (ga !== gb) return ga - gb;
     if (ga === 0) return partyIdx(a.id) - partyIdx(b.id);
-    const ra = RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity);
-    if (ra) return ra;
     if (ga === 1){
       const la = (HC.save.owned[b.id].lvl || 1) - (HC.save.owned[a.id].lvl || 1);
       if (la) return la;
@@ -6323,7 +6336,7 @@ function uiText(s, x, y, str, size, color, opts){
   const o = Object.assign({ fontFamily: ((opts && opts.display) || size >= 20) ? FONT_DISPLAY : FONT_BODY,
     fontSize: size + 'px', color: color || COLORS.text,
     stroke: '#0a0614', strokeThickness: size >= 16 ? 2 : 1,
-    shadow: { offsetX: 0, offsetY: 1, color: '#000000', blur: 2, fill: true } }, opts || {});
+    shadow: HC_LITE ? { offsetX: 0, offsetY: 1, color: '#000000', blur: 0, fill: true } : { offsetX: 0, offsetY: 1, color: '#000000', blur: 2, fill: true } }, opts || {}); // scan912 blur teks mahal di lite
   delete o.display;
   if (/[\u2605\u2606\u2713\u2715\u2717]/.test(String(str))){
     const oo = Object.assign({}, o); delete oo.origin; delete oo.wordWrap; delete oo.align;
@@ -6392,7 +6405,7 @@ function sceneEntrance(s){
 function uiSceneBg(s){
   // v5.7 palet premium dark fantasy: midnight navy/indigo + violet + teal,
   // aksen emas mahkota. Tanpa coklat pastel/muted beige (kritik Zulfan).
-  const W = SW(s), H = SH(s), g = s.add.graphics();
+  const W = SW(s), H = SH(s), g = s.add.graphics().setDepth(-3); // scan912 bg di bawah konten, sisip tanpa restart
   // fix880 kontras: latar lokal terang terbaca SEBELUM scene-bg tiba
   // (dulu nyaris hitam 0x050407 + veil 0.54-0.74 = teks tenggelam).
   g.fillGradientStyle(0x2a3049, 0x232038, 0x14101f, 0x1a1428, 1);
@@ -6408,8 +6421,8 @@ function uiSceneBg(s){
   // scan910: background dark fantasy SEMUA layar, tidak ada layar gradien polos.
   if (s.textures && s.textures.exists('scene-bg-' + bgName)){
     const bgim = s.add.image(W/2, H/2, 'scene-bg-' + bgName);
-    bgim.setScale(Math.max(W/bgim.width, H/bgim.height)); bgim.setAlpha(0.92); bgim.setTint(0xe8e4f2); bgim.setName('scene-bg-' + bgName);
-    const veil = s.add.graphics().setName('scene-bg-veil');
+    bgim.setScale(Math.max(W/bgim.width, H/bgim.height)); bgim.setAlpha(0.92); bgim.setTint(0xe8e4f2); bgim.setName('scene-bg-' + bgName); bgim.setDepth(-2);
+    const veil = s.add.graphics().setName('scene-bg-veil').setDepth(-1);
     veil.fillGradientStyle(0x14101f, 0x14101f, 0x0d0a18, 0x0d0a18, 0.30, 0.30, 0.46, 0.46); // fix880 veil ringan, panel lokal yang menjaga teks
     veil.fillRect(0, 0, W, H);
   } else {
@@ -6422,7 +6435,13 @@ function uiSceneBg(s){
       if (s.load && !HC._imgQueued.has(key)){
         HC._imgQueued.add(key);
         s.load.image(key, 'assets/scene-bg-v74/' + bgName + '.webp?v=910');
-        s.load.once('complete', () => { if (s.scene && s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {}); }); // scan893 KRITIS: bg tiba jangan restart battle
+        s.load.once('filecomplete-image-' + key, () => { // scan912 bg tiba disisip di belakang, TANPA restart scene (dulu tiap tab dibangun 2x = lemot)
+          if (!s.scene || !s.scene.isActive() || !s.textures.exists(key)) return;
+          const im = s.add.image(W/2, H/2, key).setDepth(-2).setName('scene-bg-' + bgName);
+          im.setScale(Math.max(W/im.width, H/im.height)); im.setAlpha(0.92); im.setTint(0xe8e4f2);
+          const veil = s.add.graphics().setName('scene-bg-veil').setDepth(-1);
+          veil.fillGradientStyle(0x14101f, 0x14101f, 0x0d0a18, 0x0d0a18, 0.30, 0.30, 0.46, 0.46);
+          veil.fillRect(0, 0, W, H); });
         if (!s.load.isLoading()) s.load.start();
       }
     } catch(e){}
@@ -7888,8 +7907,8 @@ function makeVScroll(scene, x, y, w, h, contentH, name, onScroll){
   // bounds konten di-cache per anak saat pertama terlihat, sesudah itu
   // hanya toggle visible mengikuti jendela pandang +-180px.
   const _cullKids = () => {
-    if (state.max <= h * 0.5 || !c.list || c.list.length < 40) return;
-    const lo = state.scroll - 180, hi = state.scroll + h + 180;
+    if (state.max <= 0 || !c.list || c.list.length < 20) return; // scan912 ambang turun
+    const lo = state.scroll - 140, hi = state.scroll + h + 140;
     let vis = 0;
     for (const o of c.list){
       if (!o || o.active === false) continue;
@@ -7965,6 +7984,11 @@ function makeVScroll(scene, x, y, w, h, contentH, name, onScroll){
   c.once('destroy', () => { scene.input.off('pointerdown', _pd); scene.input.off('pointermove', _pm);
     scene.input.off('pointerup', _pu); scene.input.off('wheel', _wh); if (bar) bar.destroy(); });
   apply();
+  // scan912 KRITIS: apply() di atas jalan SEBELUM pemanggil menambah
+  // anak, jadi culling tidak pernah jalan sampai scroll pertama dan
+  // semua baris/kartu dirender. Cull ulang sesudah create selesai.
+  try { scene.time.delayedCall(0, () => { if (c.active) _cullKids(); });
+        scene.time.delayedCall(400, () => { if (c.active) _cullKids(); }); } catch(e){}
   return { c, state, setScroll };
 }
 /* fix-1928 virtualisasi baris daftar panjang (Thorn Court picker/awaken:
@@ -10867,7 +10891,7 @@ class HubScene extends Phaser.Scene {
       const list = (HC.heroes || []).slice().sort((a, b) => {
         const ua = MAIN_HEROES.includes(a.id) || HC.save.owned[a.id] ? 0 : 1;
         const ub = MAIN_HEROES.includes(b.id) || HC.save.owned[b.id] ? 0 : 1;
-        return ua - ub;
+        return ua - ub || RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity) || a.name.localeCompare(b.name); // scan912 UR atas
       });
       const cols = 6, cellW = (pw2 - 52) / cols, cellH = 104;
       const rowsVisible = Math.max(1, Math.floor((ph2 - 120) / cellH));
@@ -15894,7 +15918,7 @@ class ShopScene extends Phaser.Scene {
       } else {
         // exclusive harian: 3 hero deterministik dari tanggal UTC
         const daySeed = Math.floor(Date.now() / 86400000);
-        const pool = [...HC.heroes].sort((a,b) => a.id.localeCompare(b.id));
+        const pool = [...HC.heroes].sort((a,b) => RARITY_ORDER.indexOf(b.rarity)-RARITY_ORDER.indexOf(a.rarity) || a.name.localeCompare(b.name)); // scan912 UR atas
         for (let k = 0; k < 3; k++){
           const h = pool[(daySeed * 7 + k * 37) % pool.length];
           const d = exclusiveDef(h.id);
@@ -18460,6 +18484,8 @@ class ExpeditionScene extends Phaser.Scene {
     const need = e.heroes || 1;
     const picked = (data.picked || []).filter(id => HC.save.owned[id]);
     const ownedIds = Object.keys(HC.save.owned).sort((a, b) => {
+      const ra = RARITY_ORDER.indexOf((heroDef(b)||{}).rarity) - RARITY_ORDER.indexOf((heroDef(a)||{}).rarity);
+      if (ra) return ra; // scan912 UR atas
       const pa = HC.save.party.includes(a) ? 1 : 0, pb = HC.save.party.includes(b) ? 1 : 0;
       if (pa !== pb) return pa - pb;
       return (HC.save.owned[b].lvl || 1) - (HC.save.owned[a].lvl || 1);
@@ -25151,6 +25177,7 @@ class BagScene extends Phaser.Scene {
     for(const e of entries){ e.isNew=(e.qty||1)>(crown.bagSeen[e.key]||0) && crown.bagSeen[e.key]!=null;
       if(crown.bagSeen[e.key]==null && !crown.bagUi.seeded) crown.bagSeen[e.key]=e.qty||1; }
     crown.bagUi.seeded=true;
+    entries.sort((a,b)=>RARITY_ORDER.indexOf(b.rarity)-RARITY_ORDER.indexOf(a.rarity)); // scan912 Bag UR paling atas
     const rarityCounts={}; for(const e of entries) rarityCounts[e.rarity]=(rarityCounts[e.rarity]||0)+1;
     const newCount=entries.filter(e=>e.isNew).length;
     const kept=entries.filter(e=>(crown.bagUi.rarity==='All'||e.rarity===crown.bagUi.rarity)&&(!crown.bagUi.newOnly||e.isNew));
@@ -28227,7 +28254,7 @@ function voteCandidates(season,round,votes){
 
 
 function arenaLineupFor(tier){
-  const pool=HC.heroes.filter(h=>h.rarity==='UR'||h.rarity==='SSR').slice().sort((a,b)=>a.id.localeCompare(b.id));
+  const pool=HC.heroes.filter(h=>h.rarity==='UR'||h.rarity==='SSR').slice().sort((a,b)=>RARITY_ORDER.indexOf(b.rarity)-RARITY_ORDER.indexOf(a.rarity)||a.name.localeCompare(b.name)); // scan912 UR atas
   const start=tier==='A'?0:tier==='B'?4:8;
   return {name:'Simulated Tier '+tier+' Guild',rating:tier==='A'?1400:tier==='B'?1200:1000,
     cp:partyCP(),level:tier==='A'?10:tier==='B'?8:6,
@@ -29360,7 +29387,7 @@ class CrownScene extends Phaser.Scene {
   mode_resonance(W, H){
     const c = crownEnsure();
     const owned = HC.heroes.filter(h => HC.save.owned[h.id])
-      .sort((a,b)=>(HC.save.owned[b.id].lvl||1)-(HC.save.owned[a.id].lvl||1));
+      .sort((a,b)=>(RARITY_ORDER.indexOf(b.rarity)-RARITY_ORDER.indexOf(a.rarity))||((HC.save.owned[b.id].lvl||1)-(HC.save.owned[a.id].lvl||1))); // scan912 UR atas
     this.note('Core (5): ' + (c.resonance.core.map(id=>(heroDef(id)||{}).name).join(', ') || 'none') +
       ' · Resonance level: ' + (resonanceLevel() || '—') +
       ' · Slotted heroes copy the lowest core level; gear and bond stay their own.');
@@ -29508,7 +29535,7 @@ class CrownScene extends Phaser.Scene {
     // hero owned + punya art, party duluan.
     const party = HC.save.party || [];
     const ids = EXCLUSIVE_ART.filter(id => HC.save.owned[id])
-      .sort((a,b) => (party.includes(b)?1:0) - (party.includes(a)?1:0));
+      .sort((a,b) => (RARITY_ORDER.indexOf((heroDef(b)||{}).rarity)-RARITY_ORDER.indexOf((heroDef(a)||{}).rarity)) || ((party.includes(b)?1:0) - (party.includes(a)?1:0))); // scan912 UR atas
     const list = (ids.length ? ids : EXCLUSIVE_ART.slice(0,6)).slice(0, 12);
     for (const hid of list){
       const h = heroDef(hid); if (!h) continue;
@@ -36660,12 +36687,18 @@ class Spirit872Scene extends Phaser.Scene {
     uiText(this, W/2, 68, 'Spirit', 24, COLORS.goldLight, { origin:0.5, fontStyle:'bold' }).setName('spirit-title');
     const inv = HC.save.spiritsInv || [];
     const ownedCount = id => inv.filter(x => x.spiritId === id).length;
-    let selected = (data && data.spiritId) || (inv[0] && inv[0].spiritId) || SPIRITS_V49[0].id;
+    // scan912 kritik Zulfan: Spirit UR paling atas, lalu SSR/SR/R/N;
+    // owned lebih banyak dulu dalam rarity sama.
+    const spiritList912 = SPIRITS_V49.slice().sort((a, b) =>
+      RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity)
+      || ownedCount(b.id) - ownedCount(a.id) || spiritName(a).localeCompare(spiritName(b)));
+    window.__hcSpiritOrder912 = spiritList912.map(d => d.id + ':' + d.rarity);
+    let selected = (data && data.spiritId) || spiritList912[0].id;
     const listW = land ? Math.floor(W * 0.56) : W - 32;
     const listX = 16, listY = 96, listH = H - listY - 16;
     const cols = land ? 4 : 3, gap = 10;
     const cw = (listW - gap * (cols - 1)) / cols, ch = cw * 1.28;
-    const rows = Math.ceil(SPIRITS_V49.length / cols);
+    const rows = Math.ceil(spiritList912.length / cols);
     const sc = makeVScroll(this, listX, listY, listW, listH, rows * (ch + gap) + 8, 'spirit-card-scroll');
     const preview = this.add.container(0, 0).setDepth(20); preview.setName('spirit-preview');
     const renderPreview = () => {
@@ -36686,10 +36719,7 @@ class Spirit872Scene extends Phaser.Scene {
         im.setName('spirit-preview-img'); preview.add(im); };
       if (this.textures.exists(key)) drawImg();
       else { forceCriticalImage(this, key, 'assets/items-v72/' + d.id + '.webp?v=797');
-        this.load.once('filecomplete-image-' + key, drawImg);
-        let _t872 = 0; const _p872 = setInterval(() => { // audit875 file bisa diantre loader latar
-          if (!preview.active || ++_t872 > 150){ clearInterval(_p872); return; }
-          if (this.textures.exists(key)){ clearInterval(_p872); drawImg(); } }, 400);
+        this.load.once('filecomplete-image-' + key, drawImg); // scan912 polling 400ms dibuang
         if (!this.load.isLoading()) this.load.start(); }
       const eq = Object.entries(HC.save.spiritEquipped || {}).filter(([,uid]) => {
         const inst = inv.find(x => x.uid === uid); return inst && inst.spiritId === d.id; })
@@ -36703,13 +36733,15 @@ class Spirit872Scene extends Phaser.Scene {
           color: i===0?'#fff3d6':COLORS.goldLight, align:'center', wordWrap:{width:pw-24} }).setOrigin(0.5)); });
       window.__hcSpiritPreview872 = d.id;
     };
-    SPIRITS_V49.forEach((d, i) => {
+    spiritList912.forEach((d, i) => {
       const x = (i % cols) * (cw + gap), y = Math.floor(i / cols) * (ch + gap);
       const cell = this.add.container(x, y); cell.setName('spirit-card-' + d.id);
-      const g = this.add.graphics();
-      g.fillGradientStyle(0x241a33,0x17121f,0x0a0710,0x07050c,0.98,0.98,0.98,0.98); g.fillRoundedRect(0, 0, cw, ch, 12);
-      g.lineStyle(d.id === selected ? 2.5 : 1.2, d.id === selected ? 0xffd76a : 0xc9a24d, d.id === selected ? 1 : 0.55);
-      g.strokeRoundedRect(0, 0, cw, ch, 12); cell.add(g);
+      const g = this.add.graphics(); cell._g912 = g; cell._d912 = d;
+      const paint912 = () => { g.clear();
+        g.fillGradientStyle(0x241a33,0x17121f,0x0a0710,0x07050c,0.98,0.98,0.98,0.98); g.fillRoundedRect(0, 0, cw, ch, 12);
+        g.lineStyle(d.id === selected ? 2.5 : 1.2, d.id === selected ? 0xffd76a : 0xc9a24d, d.id === selected ? 1 : 0.55);
+        g.strokeRoundedRect(0, 0, cw, ch, 12); };
+      cell._paint912 = paint912; paint912(); cell.add(g);
       const key = 'spirit2-' + d.id;
       let _drawn872 = false;
       const drawImg = () => { if (!cell.active || _drawn872 || !this.textures.exists(key)) return; _drawn872 = true; // audit875 redraw after load
@@ -36719,10 +36751,7 @@ class Spirit872Scene extends Phaser.Scene {
         cell.addAt(im, 1); };
       if (this.textures.exists(key)) drawImg();
       else { forceCriticalImage(this, key, 'assets/items-v72/' + d.id + '.webp?v=797');
-        this.load.once('filecomplete-image-' + key, drawImg);
-        let _t872 = 0; const _p872 = setInterval(() => {
-          if (!cell.active || ++_t872 > 150){ clearInterval(_p872); return; }
-          if (this.textures.exists(key)){ clearInterval(_p872); drawImg(); } }, 400); }
+        this.load.once('filecomplete-image-' + key, drawImg); } // scan912 polling dibuang
       cell.add(this.add.text(cw/2, ch - 34, spiritName(d),
         { fontFamily:FONT_BODY, fontSize:'12.5px', fontStyle:'bold', color:'#fff3d6', align:'center',
           wordWrap:{width:cw-10} }).setOrigin(0.5));
@@ -36731,7 +36760,11 @@ class Spirit872Scene extends Phaser.Scene {
       cell.setSize(cw, ch);
       cell.setInteractive(new Phaser.Geom.Rectangle(0, 0, cw, ch), Phaser.Geom.Rectangle.Contains);
       cell.input.cursor = 'pointer';
-      hcTap(cell, () => { selected = d.id; this.scene.restart({ spiritId:selected, _from:(data&&data._from)||'Hub' }); });
+      hcTap(cell, () => { if (selected === d.id) return; selected = d.id;
+        // scan912 tap Spirit TANPA restart scene: cat ulang border +
+        // preview saja (dulu bangun ulang semua kartu = lemot).
+        for (const o of sc.c.list) if (o._paint912) o._paint912();
+        renderPreview(); });
       sc.c.add(cell);
     });
     if (this.load.list.size) this.load.start();
@@ -42251,7 +42284,7 @@ CrownScene.prototype.mode_catatan856=function(W,H){
     'Hero Records + Palace Paradox Simulation. Records: 3 short story chapters per hero (including N/R rarity) opened by level OR bond (ch1 Lv5/bond50, ch2 Lv15/bond200, ch3 Lv30/bond500). Paradox: one-clear puzzle battle for 30 gems once, PRESET TEAM (this hero + fixed supports), NO energy, a per-class enemy rule forcing that hero signature skill. These special conditions are stated before entering (gate 188).'));
   const order={N:0,R:1,SR:2,SSR:3,UR:4};
   const owned=HC.heroes.filter(h=>HC.save.owned[h.id]&&!h.eventVariant)
-    .sort((a,b)=>(order[a.rarity]-order[b.rarity])||a.name.localeCompare(b.name)).slice(0,18);
+    .sort((a,b)=>(order[b.rarity]-order[a.rarity])||a.name.localeCompare(b.name)).slice(0,18); // scan912 UR atas
   if(!owned.length){
     this.row(s856_t('Belum ada hero','No heroes yet'),
       s856_t('Summon atau klaim hero pertamamu, lalu catatannya muncul di sini.','Summon or claim your first hero, then their record appears here.'),
@@ -43497,7 +43530,7 @@ function artefak1351List(){
 CrownScene.prototype.mode_artefak1351 = function(W, H){
   const a = s1351_state().artefak;
   const ownedHeroes = HC.heroes.filter(h => HC.save.owned[h.id])
-    .sort((x, y) => x.name.localeCompare(y.name));
+    .sort((x, y) => RARITY_ORDER.indexOf(y.rarity) - RARITY_ORDER.indexOf(x.rarity) || x.name.localeCompare(y.name)); // scan912 UR atas
   const pick = ownedHeroes[a.pickIdx % Math.max(1, ownedHeroes.length)] || HC.heroes[0];
   const cur = a.byHero[pick.id];
   this.note(s861_t(
