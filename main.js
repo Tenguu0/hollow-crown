@@ -9354,6 +9354,7 @@ class HubScene extends Phaser.Scene {
       // Portrait pose depan diantre di preload Hub supaya ganti hero
       // lobby tidak menunggu antrean deferred Boot yang panjang
       // (QC Fix B: lobby kosong saat portrait belum tiba).
+      if (!this.textures.exists('lobby-chibi-demon-lord')) forceCriticalImage(this, 'lobby-chibi-demon-lord', 'assets/lobby-chibi/chibi-demon-lord-crown.webp?v=909'); // scan909
       if (lid && isLobbyFrontHero(lid)) forceBattleFig(this, lid); // fix-840 figur utuh kaki, bukan bust/aura heroes-cut
       // scan887 (Zulfan 19 Des 16:10 "biarin 1 hero aj di loby" +
       // "Bartender gaush"): lobby hanya 1 hero utama, tanpa bartender/
@@ -10144,88 +10145,93 @@ class HubScene extends Phaser.Scene {
         }
       });
     }
-    // scan908 (Zulfan 20 Des 20:20): panel misi harian + event di tengah
-    // kosong lobby (tanpa figur hero, gerbang 488), data nyata quest hari
-    // ini + double reward, klik menuju Quests/LiveOps, daftar scroll 1 layer.
-    if (land){
+    // scan909 (Zulfan 20 Des 20:43): panel misi/event scan908 DIHAPUS
+    // (jelek). Tengah lobby = chibi demon lord bermahkota TERBANG
+    // melingkar halus (Phaser tween/update ellipse, flip arah, tilt,
+    // sparkle), balon obrolan Inggris pendek berganti fade, tap =
+    // putaran + ganti kalimat. Depth di bawah bar (32+) supaya tidak
+    // menutupi UI; orbit dibatasi area tengah bebas bar kiri/kanan.
+    if (land && this.textures.exists('lobby-chibi-demon-lord')){
       try {
-        questResetIfNeeded();
-        const _defs908 = todayQuestDefs();
-        const _pts908 = questPtsTotal();
-        const _px = 232, _py = 96, _pw = Math.min(520, W - _px - 212), _ph = 252;
-        const _root = this.add.container(0, 0).setDepth(30).setName('lobby-mission-event-panel');
-        const _g = this.add.graphics();
-        _g.fillStyle(0x100d16, 0.84); _g.fillRoundedRect(_px, _py, _pw, _ph, 14);
-        _g.lineStyle(1.5, 0xc9a24d, 0.75); _g.strokeRoundedRect(_px, _py, _pw, _ph, 14);
-        _g.fillGradientStyle(0xffffff, 0xffffff, 0x000000, 0x000000, 0.08, 0.02, 0, 0.16);
-        _g.fillRoundedRect(_px, _py, _pw, _ph, 14);
-        _root.add(_g);
-        if (this.textures.exists('icon872-event-festival')){
-          const _ic = this.add.image(_px + 30, _py + 26, 'icon872-event-festival');
-          _ic.setScale(40 / Math.max(_ic.width, _ic.height)); _root.add(_ic);
+        const cx = W * 0.46, cy = H * 0.52, rx = Math.min(112, W * 0.12), ry = 52;
+        const fig = this.add.image(cx, cy, 'lobby-chibi-demon-lord')
+          .setDepth(28).setName('lobby-chibi-demon-lord');
+        const baseScale = (H * 0.56) / fig.height;
+        fig.setScale(baseScale);
+        fig.setInteractive({ useHandCursor: true });
+        // bayangan kontak lunak mengikuti di bawah orbit
+        const shadow = this.add.ellipse(cx, cy + H * 0.30, 120, 22, 0x000000, 0.30)
+          .setDepth(27).setName('lobby-chibi-shadow');
+        // sparkle emas kecil mengelilingi (partikel graphics, ringan)
+        const sparks = [];
+        for (let i = 0; i < 10; i++){
+          const sp = this.add.circle(cx, cy, 2.2, 0xffd76a, 0.85).setDepth(29);
+          sparks.push({ sp, a: i / 10 * Math.PI * 2, r: 78 + (i % 3) * 16 });
         }
-        _root.add(this.add.text(_px + 56, _py + 12,
-          HC.lang === 'id' ? 'MISI HARIAN' : 'DAILY MISSIONS',
-          { fontFamily: FONT_DISPLAY, fontSize: '18px', fontStyle: 'bold', color: '#fff3d6' })
-          .setName('lobby-mission-title'));
-        _root.add(this.add.text(_px + _pw - 16, _py + 14, _pts908 + ' / 100 pts',
-          { fontFamily: FONT_BODY, fontSize: '14px', fontStyle: 'bold', color: COLORS.goldLight })
-          .setOrigin(1, 0).setName('lobby-mission-pts'));
-        const _goQuests = () => this.scene.start('Quests', { tab: 'quests', _from: 'Hub' });
-        const _headZone = this.add.rectangle(_px + _pw / 2, _py + 26, _pw - 8, 48, 0xffffff, 0)
-          .setInteractive({ useHandCursor: true }).setName('lobby-mission-open');
-        let _hd = null;
-        _headZone.on('pointerdown', (ptr) => { const q = hcPtr(ptr); _hd = { x: q.x, y: q.y, t: Date.now() }; });
-        _headZone.on('pointerup', (ptr) => { if (!_hd) return; const q = hcPtr(ptr);
-          if (Math.hypot(q.x - _hd.x, q.y - _hd.y) <= HC_TAP_MAX_MOVE && Date.now() - _hd.t <= HC_TAP_MAX_MS) _goQuests(); _hd = null; });
-        _root.add(_headZone);
-        const _listY = _py + 54, _listH = 140, _rowH = 36;
-        const _sc = makeVScroll(this, _px + 12, _listY, _pw - 24, _listH,
-          _defs908.length * _rowH + 4, 'lobby-mission-scroll');
-        _sc.c.setDepth(31);
-        _defs908.forEach((d, i) => {
-          const y = i * _rowH + 2, done = questDone(d);
-          const rg = this.add.graphics();
-          rg.fillStyle(done ? 0x1e3320 : 0x17121f, 0.92);
-          rg.fillRoundedRect(2, y, _pw - 52, _rowH - 6, 9);
-          rg.lineStyle(1, done ? 0x5a9a5e : 0xc9a24d, 0.45);
-          rg.strokeRoundedRect(2, y, _pw - 52, _rowH - 6, 9);
-          _sc.c.add(rg);
-          _sc.c.add(this.add.text(14, y + 7, (done ? '\u2713 ' : '\u00b7 ') + questName(d.key),
-            { fontFamily: FONT_BODY, fontSize: '13.5px', fontStyle: 'bold',
-              color: done ? '#7ee081' : '#fff3d6', wordWrap: { width: _pw - 150 } })
-            .setName('lobby-mission-row-' + d.id));
-          _sc.c.add(this.add.text(_pw - 62, y + 7,
-            questProgressText(d) + '  +' + d.pts,
-            { fontFamily: FONT_BODY, fontSize: '13px', fontStyle: 'bold', color: COLORS.goldLight })
-            .setOrigin(1, 0));
-          const zone = this.add.rectangle((_pw - 24) / 2, y + (_rowH - 6) / 2,
-            _pw - 52, _rowH - 6, 0xffffff, 0).setInteractive({ useHandCursor: true })
-            .setName('lobby-mission-row-btn-' + d.id);
-          let zd = null;
-          zone.on('pointerdown', (ptr) => { const q = hcPtr(ptr); zd = { x: q.x, y: q.y, t: Date.now() }; });
-          zone.on('pointerup', (ptr) => { if (!zd) return; const q = hcPtr(ptr);
-            if (Math.hypot(q.x - zd.x, q.y - zd.y) <= HC_TAP_MAX_MOVE
-              && Date.now() - zd.t <= HC_TAP_MAX_MS
-              && !(this._vscrollMoved > HC_TAP_MAX_MOVE)) _goQuests(); zd = null; });
-          _sc.c.add(zone);
+        // balon obrolan: di atas-kanan figur, clamp area tengah,
+        // tidak menutupi muka (offset) maupun bar.
+        const lines = ['Bow before me!', 'My crown sparkles today.',
+          'Ready for adventure?', 'Hmph. Impressive, mortal.',
+          'The throne is mine!', 'Snacks first. Then glory.',
+          'Fly with me!', 'No one naps on my watch!'];
+        let lineIdx = 0;
+        const bubble = this.add.container(cx + 120, cy - 120).setDepth(29)
+          .setName('lobby-chibi-bubble').setAlpha(0);
+        const btxt = this.add.text(0, 0, lines[0], { fontFamily: FONT_BODY,
+          fontSize: '14px', fontStyle: 'bold', color: '#2a1a3a',
+          align: 'center', wordWrap: { width: 150 } }).setOrigin(0.5)
+          .setName('lobby-chibi-bubble-text');
+        const bg9 = this.add.graphics();
+        const drawBubble = () => { bg9.clear();
+          const bw = Math.max(110, btxt.width + 28), bh = btxt.height + 22;
+          bg9.fillStyle(0xfff6e0, 0.96); bg9.fillRoundedRect(-bw/2, -bh/2, bw, bh, 14);
+          bg9.lineStyle(2, 0xc9a24d, 0.9); bg9.strokeRoundedRect(-bw/2, -bh/2, bw, bh, 14);
+          bg9.fillStyle(0xfff6e0, 0.96);
+          bg9.fillTriangle(-bw/2 + 18, bh/2 - 2, -bw/2 + 38, bh/2 - 2, -bw/2 + 8, bh/2 + 16);
+        };
+        drawBubble(); bubble.add([bg9, btxt]);
+        const showLine = (next) => { if (!bubble.active) return;
+          if (next) lineIdx = (lineIdx + 1) % lines.length;
+          btxt.setText(lines[lineIdx]); drawBubble();
+          this.tweens.killTweensOf(bubble);
+          bubble.setAlpha(0); bubble.setScale(0.85);
+          this.tweens.add({ targets: bubble, alpha: 1, scale: 1, duration: 380, ease: 'Back.easeOut' });
+          this.tweens.add({ targets: bubble, alpha: 0, delay: 3400, duration: 600, ease: 'Sine.easeIn' });
+        };
+        this.time.delayedCall(900, () => showLine(false));
+        this.time.addEvent({ delay: 8000, loop: true, callback: () => showLine(true) });
+        let t0 = this.time.now, spinUntil = 0;
+        fig.on('pointerup', () => { spinUntil = this.time.now + 650; showLine(true);
+          this.tweens.add({ targets: fig, angle: '+=360', duration: 650, ease: 'Cubic.easeOut',
+            onComplete: () => { if (fig.active) fig.setAngle(0); } });
+          this.tweens.add({ targets: fig, scaleX: baseScale * 1.12, scaleY: baseScale * 1.12,
+            duration: 160, yoyo: true, ease: 'Sine.easeOut' });
         });
-        const _evY = _py + _ph - 50;
-        const _ev = uiButton(this, _px + _pw / 2, _evY + 21, _pw - 24, 42,
-          (HC.lang === 'id' ? 'EVENT · ' : 'EVENT · ')
-            + doubleRewardLabel(doubleRewardFor())
-            + (HC.lang === 'id' ? ' hari ini' : ' today'),
-          () => this.scene.start('LiveOps', { tab: 'event', _from: 'Hub' }),
-          { fontSize: 14, fill: 0x2a2f3a, borderColor: 0xc9a24d });
-        _ev.setDepth(31).setName('lobby-event-open');
-        const _evZone = this.add.rectangle(_px + _pw / 2, _evY + 21, _pw - 24, 42, 0xffffff, 0)
-          .setDepth(32).setInteractive({ useHandCursor: true }).setName('lobby-event-zone');
-        let _ed = null;
-        _evZone.on('pointerdown', (ptr) => { const q = hcPtr(ptr); _ed = { x: q.x, y: q.y, t: Date.now() }; });
-        _evZone.on('pointerup', (ptr) => { if (!_ed) return; const q = hcPtr(ptr);
-          if (Math.hypot(q.x - _ed.x, q.y - _ed.y) <= HC_TAP_MAX_MOVE && Date.now() - _ed.t <= HC_TAP_MAX_MS)
-            this.scene.start('LiveOps', { tab: 'event', _from: 'Hub' }); _ed = null; });
-      } catch(e){ console.warn('scan908 mission panel', e); }
+        const tick = () => { if (!fig.active) return;
+          const t = (this.time.now - t0) / 1000;
+          const a = t * 0.55; // satu putaran orbit ~11,4 dtk
+          const x = cx + Math.cos(a) * rx;
+          const y = cy + Math.sin(a) * ry + Math.sin(t * 2.4) * 5; // bob napas
+          fig.setPosition(x, y);
+          const dir = -Math.sin(a); // arah gerak horizontal
+          if (Math.abs(dir) > 0.25) fig.setFlipX(dir < 0);
+          if (this.time.now > spinUntil) fig.setAngle(Math.cos(a) * 6);
+          const depthScale = baseScale * (1 + Math.sin(a) * 0.07);
+          if (this.time.now > spinUntil) fig.setScale(depthScale);
+          shadow.setPosition(x, cy + H * 0.30);
+          shadow.setScale(1 - Math.sin(a) * 0.15, 1);
+          shadow.setAlpha(0.24 + Math.sin(a) * 0.06);
+          sparks.forEach((s, i) => { const sa = s.a + t * 1.6;
+            s.sp.setPosition(x + Math.cos(sa) * s.r, y + Math.sin(sa) * s.r * 0.55);
+            s.sp.setAlpha(0.35 + 0.5 * Math.abs(Math.sin(t * 2 + i))); });
+          // balon mengikuti, clamp supaya tidak masuk bar kanan/atas
+          const bx = Phaser.Math.Clamp(x + 128, 300, W - 330);
+          const by = Phaser.Math.Clamp(y - 128, 92, H - 150);
+          bubble.setPosition(bx, by);
+        };
+        this.time.addEvent({ delay: 16, loop: true, callback: tick });
+        window.__hcChibi909 = { fig, bubble, lines, showLine };
+      } catch(e){ console.warn('scan909 chibi', e); }
     }
     const openHeroPicker = () => {
       if (this._heroPicker) return;
