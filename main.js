@@ -5015,8 +5015,17 @@ function skinArtKey(heroId){
   if(sk==='exclusive-'+heroId && EXCLUSIVE_ART.includes(heroId)) return 'skin-exclusive-'+heroId;
   if(sk==='bikini-'+heroId && BIKINI_ART.includes(heroId)) return 'skin-bikini-'+heroId;
   return null; }
+/* scan904 (kritik Zulfan 18:35): art bust skins-v72 SALAH ORANG hampir
+   semua 32 (ikon laki rambut oranye untuk Seraphine perempuan, dst).
+   Ikon/portret/figur varian+skin exclusive WAJIB dari figur skin-full
+   hero itu sendiri: ikon = crop kepala figur (skin-icons-v904),
+   figur/portret = skin-full v868/v864/v865. skins-v72 dilarang tampil. */
+const SKIN_FULL_904={aldric:'v864',aurel:'v864',garrick:'v864',mira:'v864',asha:'v865',isolde:'v865',nyx:'v865'};
+function skinFullPath904(base){ const v=SKIN_FULL_904[base]||'v868';
+  return 'assets/skins-full-'+v+'/'+base+'.webp?v=904'; }
+function skinIconPath904(base){ return 'assets/skin-icons-v904/'+base+'.webp?v=904'; }
 function skinArtPath(key){
-  if(key.startsWith('skin-exclusive-')) return 'assets/skins-v72/'+key.slice(15)+'.webp?v=797';
+  if(key.startsWith('skin-exclusive-')) return skinFullPath904(key.slice(15));
   if(key.startsWith('skin-bikini-')) return 'assets/skins-bikini-v73/'+key.slice(12)+'.webp?v=797';
   return null; }
 
@@ -5049,10 +5058,9 @@ function isVariant847(id){ return !!variantBase847(id); }
 function heroArtPath847(id, kind){
   const base = variantBase847(id);
   if (base){
-    if (kind === 'battle' && ['asha','nyx','isolde'].includes(base)) return 'assets/skins-full-v865/' + base + '.webp?v=865';
-    if (kind === 'battle' && ['aldric','mira','garrick','aurel'].includes(base)) return 'assets/skins-full-v864/' + base + '.webp?v=864';
-    if (kind === 'battle') return 'assets/battle-figures/' + base + '.webp?v=847'; // v864 figur skin sendiri
-    return 'assets/skins-v72/' + base + '.webp?v=847';
+    if (kind === 'battle') return skinFullPath904(base);
+    if (kind === 'thumb') return skinIconPath904(base);
+    return skinFullPath904(base);
   }
   if (kind === 'battle') return 'assets/battle-figures/' + id + '.webp?v=797';
   if (kind === 'thumb') return 'assets/cards-thumb/' + id + '.webp?v=817';
@@ -5110,7 +5118,7 @@ function injectVariantHeroes847(){
     v.backstory_id = featured
       ? 'Elara sesudah Perang Naga: mahkota duri ditukar pedang pembunuh naga, memburu naga Hollow yang membakar Eldoria.'
       : b.name + ' dalam busana Upacara Eksklusif, dipanggil sebagai hero varian event.';
-    v.portrait = 'assets/skins-v72/' + baseId + '.webp';
+    v.portrait = 'assets/skin-icons-v904/' + baseId + '.webp';
     HC.heroes.push(v);
   }
 }
@@ -7006,6 +7014,7 @@ function queueRigBikini(scene, id){
    animasi hero v81 + blink) -> assets/rigby-exclusive-v81. */
 function rigExclusiveKey(id){ return 'rigby-exclusive-' + id; }
 function queueRigExclusive(scene, id){
+  return false; // scan904 rig bust skins-v72 salah orang, dilarang
   if (!EXCLUSIVE_ART.includes(id)) return false;
   return queueRig(scene, rigExclusiveKey(id),
     'assets/rigby-exclusive-v81/', id, 82); // fix-final blink
@@ -7419,7 +7428,7 @@ function uiCapsule(s, x, y, iconKey, glyph, value, color){
 }
 function uiTopBar(s, opts){
   const o = opts || {};
-  const c = s.add.container(0, 0).setDepth(90); // v858 di atas scroll/list, Back tidak ketutup
+  const c = s.add.container(0, 0).setDepth(90).setName('ui-topbar'); // scan904 nama wajib: bukan modal
   const bar = s.add.graphics();
   bar.fillGradientStyle(0x0a0614, 0x0a0614, 0x0a0614, 0x0a0614, 0.88, 0.88, 0.55, 0.55);
   bar.fillRect(0, 0, SW(s), 54);
@@ -7546,7 +7555,7 @@ function poseProfile(u){
 const CUT_EXCLUDE = ['elara'];
 function portraitPath(id){
   const _vb = (typeof variantBase847 === 'function') ? variantBase847(id) : null;
-  if (_vb) return 'assets/skins-v72/' + _vb + '.webp?v=847';
+  if (_vb) return skinFullPath904(_vb);
   return (MAIN_HEROES.includes(id) || CUT_EXCLUDE.includes(id))
     ? 'assets/heroes/' + id + '.webp?v=797'
     : 'assets/heroes-cut/' + id + '.webp?v=804';
@@ -7639,7 +7648,7 @@ function hcModalRoots(scene){
   if (!scene || !scene.children) return [];
   return scene.children.list.filter(o => o && o.active && o.visible !== false
     && o.type === 'Container' && (o.depth || 0) >= 85
-    && !/toast|reward|download|gesture|balloon/i.test(o.name || ''));
+    && !/toast|reward|download|gesture|balloon|ui-topbar/i.test(o.name || '')); // scan904 topbar bukan modal, dulu memblokir SEMUA scroll (Bag mentok)
 }
 function hcTopModal(scene){
   const ms = hcModalRoots(scene);
@@ -8167,7 +8176,7 @@ class BootScene extends Phaser.Scene {
         this.load.image('battle-fig-'+id, heroArtPath847(id,'battle'));
         const _rent=_sv.crown&&_sv.crown.rental&&_sv.crown.rental.active;
         if(_rent&&_rent.heroId===id&&_rent.skinId==='exclusive-'+id)
-          this.load.image('skin-exclusive-'+id,'assets/skins-v72/'+id+'.webp?v=797');
+          this.load.image('skin-exclusive-'+id,skinFullPath904(id));
       }
     }catch(e){}
     this.load.image('bg/title', 'assets/bg/title.webp');
@@ -9551,7 +9560,8 @@ class HubScene extends Phaser.Scene {
     // ===== v7.2 lobby satu hero besar (referensi Behance Subculture RPG,
     // perintah Zulfan 21:17): hero dominan kiri/tengah, panel menu kanan,
     // tombol ganti hero semi-transparan di tepi kanan. Tanpa bartender/NPC.
-    const heroX = (land ? W * 0.30 : W * 0.36) // scan887 satu hero besar tengah-kiri + ((HC.prefs.lobbyPos && HC.prefs.lobbyPos.x) || 0) * W; // fix880 hero utama kiri, formasi+bartender mengisi tengah
+    if(!HC.prefs.lobbyPos && HC.save && HC.save.lobbyPos904) HC.prefs.lobbyPos = HC.save.lobbyPos904; // scan904
+    const heroX = (land ? W * 0.30 : W * 0.36) + ((HC.prefs.lobbyPos && HC.prefs.lobbyPos.x) || 0) * W; // scan904 pos tersimpan wajib dipakai
     // v7.4 grounding: kaki napak di bidang lantai foreground (bukan tepi
     // bawah layar/dock), figur proporsional thd ruangan.
     // fix-1150D: kaki rig bikini menyentuh tepi bawah (H-14) -> H-36,
@@ -9567,7 +9577,7 @@ class HubScene extends Phaser.Scene {
     const lobbyScale = Math.min(2.6, Math.max(0.65, (HC.prefs && HC.prefs.lobbyScale) || 1));
     const lobbySizeVal = lobbySizeValNow();
     this._lobbySizeVal = lobbySizeVal;
-    const heroH = Math.min(lobbySizeHeight(lobbySizeVal, H) * (land ? 1.32 : 1.12), H * 0.94); // scan887 satu hero dominan, kaki di atas dock
+    const heroH = Math.min(lobbySizeHeight(lobbySizeVal, H), Math.max(160, (land ? H - 58 : H * 0.92) - 64)); // scan904 rumus sama persis applyLive, reload tidak membesar
     if (lobbyHasHero887) { // bayangan kontak berlapis tepat di bawah kaki + pantulan cahaya lantai
       const sh = this.add.graphics().setDepth(18);
       sh.fillStyle(_bgDef.glow || 0xffc98a, 0.05); sh.fillEllipse(heroX, lobbyFeet - heroH * 0.48, heroH * 0.95, heroH * 1.02);
@@ -9747,7 +9757,7 @@ class HubScene extends Phaser.Scene {
       for (const i of (['kael','lyra','mira','ryn','elara','fenna','katya','ember-guest'].includes(lobbyId) ? [1, 2] : [1]))
         if (!this.cache.audio.exists('voice-lobby-' + lobbyId + '-' + i)){
           this.load.audio('voice-lobby-' + lobbyId + '-' + i,
-            'assets/audio/voice/lobby-' + lobbyId + '-' + i + '.ogg?v=896');
+            'assets/audio/voice/lobby-' + (variantBase847(lobbyId) || lobbyId) + '-' + i + '.ogg?v=896');
           this.load.start();
         }
     if (!this._lobbyFigBase) this._lobbyFigBase = { heroH, heroFeet, heroX }; // v864 jangan timpa base uniform
@@ -10224,7 +10234,7 @@ class HubScene extends Phaser.Scene {
       c.add(sc2.c);
       const applyB = uiButton(this, px + pw / 2, py + ph2 - 32, 220, 44,
         HC.lang === 'id' ? 'Terapkan' : 'Apply', () => {
-          HC.prefs.lobbyHero = selected; HC.prefs.lobbyPos = null; HC.prefs.lobbyScale = 1; HC.prefs.lobbySizeVal = 50; savePrefs();
+          HC.prefs.lobbyHero = selected; savePrefs(); // scan904 ganti hero tidak reset size/posisi
           this._heroPicker = null; c.destroy();
           this.scene.restart();
         }, { fontSize: 15, fill: 0x2a2f3a, borderColor: 0xc9a24d });
@@ -10501,8 +10511,9 @@ class HubScene extends Phaser.Scene {
         fig.y = base.heroFeet + (((base.curH || base.heroH) - base.heroH) * 0.5)
           - (fig.localBounds ? (fig.localBounds.y + fig.localBounds.height) * Math.abs(fig.scaleY) : 0);
         HC.prefs.lobbyPos = {
-          x: Math.round(((base.heroX - (land ? W * 0.27 : W * 0.34)) / W) * 1000) / 1000,
-          y: Math.round(((base.heroFeet - (land ? H - 36 : H * 0.94)) / H) * 1000) / 1000 };
+          x: Math.round(((base.heroX - (land ? W * 0.30 : W * 0.36)) / W) * 1000) / 1000,
+          y: Math.round(((base.heroFeet - (land ? H - 98 : H * 0.94)) / H) * 1000) / 1000 };
+        if(HC.save){HC.save.lobbyPos904=HC.prefs.lobbyPos;persist();}
         savePrefs();
       });
       this.input.on('pointerup', () => { dragFig = null; });
@@ -14335,7 +14346,7 @@ class SummonScene extends Phaser.Scene {
     for (const _bn of EVENT847_BANNERS.filter(x => x.week <= event847Week() + 1))
       for (const _fb of [_bn.ur, ..._bn.ssr])
         if (!this.textures.exists('skin-exclusive-' + _fb))
-          this.load.image('skin-exclusive-' + _fb, 'assets/skins-v72/' + _fb + '.webp?v=847');
+          this.load.image('skin-exclusive-' + _fb, skinFullPath904(_fb));
     for (const n of ['arena-ticket','spirit-essence','gear-stone','exclusive-card'])
       if (!this.textures.exists('item2-' + n)) queueImageOnce(this, 'item2-' + n, 'assets/items-v72/' + n + '.webp?v=797'); // scan893 anti duplikat
     queueImageOnce(this, 'item2-voucher-premium', 'assets/items-v77/voucher-premium.webp?v=797'); // qc882
@@ -29392,7 +29403,7 @@ class CrownScene extends Phaser.Scene {
       const used = !!(c.rental.usedSeason[crownSeason() + ':' + skinId]);
       const own = ownsSkin(hid, skinId);
       if (!this.textures.exists('skin-exclusive-' + hid)){
-        this.load.image('skin-exclusive-' + hid, 'assets/skins-v72/' + hid + '.webp?v=797');
+        this.load.image('skin-exclusive-' + hid, skinFullPath904(hid));
         this.load.once('complete', () => { if (this.scene.isActive() && this._mode==='rental')
           this.scene.restart({ mode:'rental' }); });
         this.load.start();
@@ -41879,7 +41890,7 @@ CrownScene.prototype.mode_past855=function(W,H){
     if(un) this.row(h.name+s855_t(' jadi figur lobby',' as lobby figure'),
       s855_t('Era lobby: ','Lobby era: ')+(v.past.lobbyEra==='past'?s855_t('Dulu','Past'):s855_t('Sekarang','Now')),
       s855_t('Pasang Lobby','Set Lobby'),()=>{
-        HC.prefs.lobbyHero=h.id; HC.prefs.lobbyPos=null; HC.prefs.lobbyScale=1;
+        HC.prefs.lobbyHero=h.id; // scan904 jangan reset pos/size
         v.past.lobbyEra=v.past.era[h.id]||'now'; savePrefs(); persist();
         uiToast(this,h.name+s855_t(' dipasang di lobby',' set in lobby'));
         this.scene.restart({mode:'past855'});
