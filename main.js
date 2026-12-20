@@ -9541,7 +9541,7 @@ class HubScene extends Phaser.Scene {
     // figur hilang + menu terkunci download). Figur utuh saja.
     let lobbyId = HC.prefs.lobbyHero;
     if (!lobbyId || !HC.save.owned[lobbyId]) lobbyId = lobbyFormation[0] || party[0] || null;
-    const lobbyHasHero887 = !!(lobbyId && HC.save.owned[lobbyId]);
+    const lobbyHasHero887 = false; // scan907 Zulfan 20 Des 20:11: lobby TANPA figur hero (jelek lama-lama); roster/formation/battle tidak disentuh
     if (!lobbyId) lobbyId = 'kael'; // def saja untuk teks; figur tidak dirender hero-less
     const hero = heroDef(lobbyId), owned = HC.save.owned[lobbyId] || { lvl: 1 };
     const badges = hubBadges();
@@ -9603,7 +9603,7 @@ class HubScene extends Phaser.Scene {
     const _rentKey = skinArtKey(lobbyId);
     const _exclusiveEq = equippedSkin(lobbyId) === 'exclusive-' + lobbyId
       && EXCLUSIVE_ART.includes(lobbyId);
-    if (_rentKey && !this.textures.exists(_rentKey)){
+    if (lobbyHasHero887 && _rentKey && !this.textures.exists(_rentKey)){ // scan907
       // fix-1150D: antre sekali global (Boot mungkin sudah mengantre
       // skin-bikini-lyra -> dulu "Texture key already in use"). Bila
       // antrean milik loader lain, polling sampai tekstur tiba.
@@ -9660,7 +9660,7 @@ class HubScene extends Phaser.Scene {
       }, 250);
       this.events.once('shutdown', () => clearInterval(_frontPoll));
     }
-    if (!lobbyPoseKey && !bikiniEq && !(HC._lobbyFigTried || {})[lobbyId]){
+    if (lobbyHasHero887 && !lobbyPoseKey && !bikiniEq && !(HC._lobbyFigTried || {})[lobbyId]){ // scan907
       // hero non-utama: figur utuh dimuat on-demand; interim potret
       // hero tampil langsung (lobby tidak pernah kosong), lalu tekstur
       // diganti di tempat sesudah tiba — TANPA restart scene.
@@ -9735,7 +9735,7 @@ class HubScene extends Phaser.Scene {
     // label, hitbox. Battle/Formation tidak disentuh (formasi tetap penuh).
     this._lobbyFormation880 = [];
     this._lobbyBartender880 = null;
-    if (!lobbyHasHero887){
+    if (false){ // scan907 tanpa figur = tanpa panel hero-less juga, lobby background+UI bersih
       // hero-less rapi: tanpa figur default/placeholder, hanya undangan summon
       const hx887 = land ? W * 0.37 : W * 0.5, hy887 = H * 0.52;
       const g887 = this.add.graphics().setDepth(20);
@@ -11100,13 +11100,8 @@ class HubScene extends Phaser.Scene {
         rowDefs.push({ label: 'Background', value: lobbyBgDef(HC.save.lobbyBg).name,
           name: 'settings-background-btn',
           cb: () => { c.destroy(); this._lobbySecondary.openBgPicker(); } });
-        rowDefs.push({ label: id ? 'Figure Size' : 'Figure Size',
-          value: lobbySizeValNow() + ' / 100',
-          name: 'settings-size-btn',
-          cb: () => { c.destroy(); this._lobbySecondary.openSizePanel(); } });
-        rowDefs.push({ label: id ? 'Ganti Hero Lobby' : 'Change Lobby Hero',
-          value: heroFullName(lobbyId).split(' ')[0], name: 'settings-hero-btn',
-          cb: () => { c.destroy(); this._lobbySecondary.openHeroPicker(); } });
+        // scan907 Figure Size dihapus: lobby tanpa figur hero
+        // scan907 Change Lobby Hero dihapus: lobby tanpa figur hero
       } else {
         rowDefs.push({ label: id ? 'Status Akun' : 'Account Status',
           name: 'settings-account-status',
