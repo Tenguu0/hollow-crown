@@ -677,7 +677,7 @@ const HC = {
   watchdog: { trips: 0, lastTripAt: null, lastProgressAt: null },
 };
 
-HC.prefs = { lobbyHero: null, lobbyScale: 1, lobbySizeVal: 50, lobbyPos: null, demo: false, devUnlocked: false, announceSeen795: false, gfx: { contrast: 100, bright: 100, quality: 1 }, battle: { autoDefault: false, shake: true, dmgNumbers: true, vibrate: true, reduceMotion: false, confirmSweep: true } };
+HC.prefs = { lobbyHero: null, lobbyScale: 1, lobbySizeVal: 50, lobbyPos: null, demo: false, devUnlocked: false, announceSeen795: false, gfx: { contrast: 100, bright: 100, quality: 1, fps: 'auto' }, battle: { autoDefault: false, shake: true, dmgNumbers: true, vibrate: true, reduceMotion: false, confirmSweep: true } };
 function loadPrefs(){
   try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
     if (p.lang) HC.lang = p.lang; if (typeof p.muted === 'boolean') HC.muted = p.muted;
@@ -687,7 +687,7 @@ function loadPrefs(){
     HC._langDefaultEn = !!p.langDefaultEn;
     HC._langMigratePending = !HC._langDefaultEn;
     if (HC._langMigratePending){ HC.lang = 'en'; HC._langDefaultEn = true; }
-    HC.prefs = { lobbyHero: p.lobbyHero || null, lobbyScale: Math.min(2.6, Math.max(0.65, p.lobbyScale || 1)), lobbySizeVal: Math.min(100, Math.max(1, Math.round(p.lobbySizeVal || (Math.round(Math.min(1, Math.max(0, ((p.lobbyScale || 1) - 0.65) / 1.95)) * 99) + 1)))), lobbyPos: (p.lobbyPos && isFinite(p.lobbyPos.x) && isFinite(p.lobbyPos.y)) ? { x: Math.min(0.6, Math.max(-0.6, p.lobbyPos.x)), y: Math.min(0.6, Math.max(-0.6, p.lobbyPos.y)) } : null, demo: !!p.demo, devUnlocked: !!p.devUnlocked, announceSeen795: !!p.announceSeen795, s2051Chapter: Math.max(0, parseInt(p.s2051Chapter||0,10)||0), gfx: { contrast: Math.min(140, Math.max(80, (p.gfx && p.gfx.contrast) || 100)), bright: Math.min(130, Math.max(70, (p.gfx && p.gfx.bright) || 100)), quality: Math.min(2, Math.max(0, (p.gfx && p.gfx.quality != null) ? p.gfx.quality : 1)) }, battle: { autoDefault: !!(p.battle && p.battle.autoDefault), shake: !(p.battle && p.battle.shake === false), dmgNumbers: !(p.battle && p.battle.dmgNumbers === false), vibrate: !(p.battle && p.battle.vibrate === false), reduceMotion: !!(p.battle && p.battle.reduceMotion), confirmSweep: !(p.battle && p.battle.confirmSweep === false) } };
+    HC.prefs = { lobbyHero: p.lobbyHero || null, lobbyScale: Math.min(2.6, Math.max(0.65, p.lobbyScale || 1)), lobbySizeVal: Math.min(100, Math.max(1, Math.round(p.lobbySizeVal || (Math.round(Math.min(1, Math.max(0, ((p.lobbyScale || 1) - 0.65) / 1.95)) * 99) + 1)))), lobbyPos: (p.lobbyPos && isFinite(p.lobbyPos.x) && isFinite(p.lobbyPos.y)) ? { x: Math.min(0.6, Math.max(-0.6, p.lobbyPos.x)), y: Math.min(0.6, Math.max(-0.6, p.lobbyPos.y)) } : null, demo: !!p.demo, devUnlocked: !!p.devUnlocked, announceSeen795: !!p.announceSeen795, s2051Chapter: Math.max(0, parseInt(p.s2051Chapter||0,10)||0), gfx: { contrast: Math.min(140, Math.max(80, (p.gfx && p.gfx.contrast) || 100)), bright: Math.min(130, Math.max(70, (p.gfx && p.gfx.bright) || 100)), quality: Math.min(2, Math.max(0, (p.gfx && p.gfx.quality != null) ? p.gfx.quality : 1)), fps: ([15,30,60].includes(p.gfx && p.gfx.fps) ? p.gfx.fps : 'auto') }, battle: { autoDefault: !!(p.battle && p.battle.autoDefault), shake: !(p.battle && p.battle.shake === false), dmgNumbers: !(p.battle && p.battle.dmgNumbers === false), vibrate: !(p.battle && p.battle.vibrate === false), reduceMotion: !!(p.battle && p.battle.reduceMotion), confirmSweep: !(p.battle && p.battle.confirmSweep === false) } };
   } catch(e){}
 }
 function savePrefs(){
@@ -706,14 +706,40 @@ loadPrefs();
    Kualitas Tinggi (2) pilihan eksplisit tetap dihormati. */
 const HC_LITE = (() => { try {
   if (sessionStorage.getItem('hc-lite') === '1') return true;
+  const q913 = HC.prefs && HC.prefs.gfx && HC.prefs.gfx.quality;
+  if (q913 === 0) return true; // scan913 setting grafis Ringan = lite
+  if (q913 === 2) return false; // Tinggi eksplisit dihormati
   const dm = navigator.deviceMemory || 0, hc = navigator.hardwareConcurrency || 8;
   const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
   const small = Math.min(screen.width || 9999, screen.height || 9999) <= 820;
+  const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
   const conn = navigator.connection || {};
-  return dm > 0 && dm <= 4 || hc <= 2 || (touch && small && dm > 0 && dm <= 6)
+  // scan913 force close realme C53: deviceMemory HP 6GB bisa lapor 8
+  // (cap Chrome) sehingga deteksi lama dm<=6 lolos -> bukan lite,
+  // render 1.35 + FPS 60 + tekstur penuh. HP sentuh layar kecil
+  // sekarang lite agresif; desktop non-sentuh tetap penuh.
+  return dm > 0 && dm <= 4 || hc <= 2 || (touch && small && (mobile || dm === 0 || dm <= 8))
     || conn.saveData === true || /2g|3g/.test(conn.effectiveType || '');
 } catch(e){ return false; } })();
 window.__hcLite = HC_LITE;
+/* scan913 setting FPS (Zulfan 21:37): Auto -> 30 lite / 60 penuh,
+   pilihan 15/30/60 tersimpan di prefs.gfx.fps, berlaku semua layar. */
+function hcFpsTarget913(){
+  const f = HC.prefs && HC.prefs.gfx && HC.prefs.gfx.fps;
+  if ([15,30,60].includes(f)) return f;
+  return HC_LITE ? 30 : 60;
+}
+window.__hcFpsTarget913 = hcFpsTarget913;
+window.__hcApplyFps913 = function(){
+  const t = hcFpsTarget913();
+  try {
+    const loop = HC.game && HC.game.loop;
+    if (loop){ loop.targetFps = t; loop.forceSetTimeOut = t < 60;
+      if (loop._target != null) loop._target = 1000 / t; }
+  } catch(e){}
+  window.__hcFpsApplied913 = t;
+  return t;
+};
 /* scan912 kritik Zulfan 20 Des 21:16 tab Spirit + tab lain lemot:
    mode lite gradien Graphics (ratusan panel/kartu/baris, digambar
    ulang tiap frame) jadi fill datar warna atas; visual panel tetap,
@@ -758,7 +784,7 @@ function hcPanelIn903(s, c){
   return c;
 }
 const _hcQ = (HC.prefs && HC.prefs.gfx && HC.prefs.gfx.quality != null) ? HC.prefs.gfx.quality : 1;
-const HC_RENDER_SCALE = (HC_LITE && _hcQ < 2) ? 1.2 : ([1.2, 1.35, 1.6][_hcQ] || 1.35); // scan900 kritik Zulfan 20 Des 11:52 lobby pecah+berat: skala 0.85 bikin canvas di-upscale 1,57x di HP (pecah); 1.2 mendekati piksel fisik, beban dipotong di tempat lain (canvas opaque, dither mati, partikel lite, prestep throttle), bukan resolusi
+const HC_RENDER_SCALE = (HC_LITE && _hcQ < 2) ? (_hcQ === 0 ? 0.85 : 1.0) : ([1.0, 1.35, 1.6][_hcQ] || 1.35); // scan913 lite 1.2->1.0 (piksel -31%), Ringan 0.85; anti force-close // scan900 kritik Zulfan 20 Des 11:52 lobby pecah+berat: skala 0.85 bikin canvas di-upscale 1,57x di HP (pecah); 1.2 mendekati piksel fisik, beban dipotong di tempat lain (canvas opaque, dither mati, partikel lite, prestep throttle), bukan resolusi
 window.__hcRenderScale = HC_RENDER_SCALE;
 
 function newSave(){
@@ -6419,8 +6445,9 @@ function uiSceneBg(s){
   // v872 kartu Spirit/Equipment/dll: nuansa dark fantasy saja,
   // tanpa background gambar (bukan gambar bar Summon/scene lain)
   // scan910: background dark fantasy SEMUA layar, tidak ada layar gradien polos.
-  if (s.textures && s.textures.exists('scene-bg-' + bgName)){
-    const bgim = s.add.image(W/2, H/2, 'scene-bg-' + bgName);
+  const _bgKey913 = (window.__hcLite ? 'scene-bg-thumb913-' : 'scene-bg-') + bgName; // scan913
+  if (s.textures && s.textures.exists(_bgKey913)){
+    const bgim = s.add.image(W/2, H/2, _bgKey913);
     bgim.setScale(Math.max(W/bgim.width, H/bgim.height)); bgim.setAlpha(0.92); bgim.setTint(0xe8e4f2); bgim.setName('scene-bg-' + bgName); bgim.setDepth(-2);
     const veil = s.add.graphics().setName('scene-bg-veil').setDepth(-1);
     veil.fillGradientStyle(0x14101f, 0x14101f, 0x0d0a18, 0x0d0a18, 0.30, 0.30, 0.46, 0.46); // fix880 veil ringan, panel lokal yang menjaga teks
@@ -6430,11 +6457,12 @@ function uiSceneBg(s){
     // Background scene on-demand (bukan 14 file di unduhan latar):
     // antre sekali, gambar ulang scene ini saat tiba.
     try {
-      const key = 'scene-bg-' + bgName;
+      const key = _bgKey913;
       HC._imgQueued = HC._imgQueued || new Set();
       if (s.load && !HC._imgQueued.has(key)){
         HC._imgQueued.add(key);
-        s.load.image(key, 'assets/scene-bg-v74/' + bgName + '.webp?v=910');
+        s.load.image(key, window.__hcLite ? 'assets/thumb913/scene-' + bgName + '.webp?v=913'
+          : 'assets/scene-bg-v74/' + bgName + '.webp?v=910');
         s.load.once('filecomplete-image-' + key, () => { // scan912 bg tiba disisip di belakang, TANPA restart scene (dulu tiap tab dibangun 2x = lemot)
           if (!s.scene || !s.scene.isActive() || !s.textures.exists(key)) return;
           const im = s.add.image(W/2, H/2, key).setDepth(-2).setName('scene-bg-' + bgName);
@@ -6589,26 +6617,52 @@ function uiPanelFancy(s, x, y, w, h){
    Hunt, Hollow Spire, Expedition. */
 function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
   const o = opts || {}, unlocked = o.unlocked !== false;
+  // scan913: art bar di container sendiri (urutan display sama),
+  // tekstur tiba -> bangun ulang container ini saja, BUKAN restart
+  // scene (dulu tiap tekstur boss/bg tiba scene dibangun ulang =
+  // lemot + lonjakan memori). Bar jauh di bawah viewport (lite)
+  // tidak antre tekstur sampai scroll mendekat.
+  const barC = s.add.container(0, y).setName((o.name || 'stage-bar') + '-art913'); barC.setSize(w, h); // scan913 ikut scroll/cull daftar
+  let _builds913 = 0, _near913 = !(window.__hcLite && y > SH(s) + 260);
+  const build913 = () => {
+    if (!barC.active || ++_builds913 > 6) return;
+    barC.removeAll(true);
+    if (!_near913){
+      let _t913 = 0;
+      const _poll913 = s.time.addEvent({ delay: 700, repeat: 60, callback: () => {
+        if (!barC.active || !s.scene.isActive()){ _poll913.remove(); return; }
+        let by913 = y + (barC.parentContainer ? barC.parentContainer.y : 0);
+        if (by913 < SH(s) + 260){ _poll913.remove(); _near913 = true; build913(); }
+        else if (++_t913 > 60) _poll913.remove();
+      } });
+      return;
+    }
+    const _before913 = new Set(s.children.list);
   // Background bar belum tiba (unduhan latar): antre khusus + gambar
   // ulang scene sekali saat tiba — bar tidak boleh kosong/kepotong.
-  if (bgKey && !s.textures.exists(bgKey) && s.load){
-    const m = /^stagebg-ch(\d+)$/.exec(bgKey);
-    const path = m ? 'assets/stagebg/ch' + m[1] + '.webp?v=910'
+  const _bgKey913 = (window.__hcLite && bgKey && !s.textures.exists(bgKey))
+    ? bgKey + '-thumb913' : bgKey; // scan913 bar lite thumbnail 768
+  if (_bgKey913 && !s.textures.exists(_bgKey913) && s.load){
+    const m = /^stagebg-ch(\d+)/.exec(bgKey);
+    const path = window.__hcLite && _bgKey913 !== bgKey
+      ? (m ? 'assets/thumb913/stagebg-ch' + m[1] + '.webp?v=913'
+        : bgKey.indexOf('spire-bg-') === 0 ? 'assets/thumb913/spire-' + bgKey.slice(9) + '.webp?v=913' : null)
+      : m ? 'assets/stagebg/ch' + m[1] + '.webp?v=910'
       : bgKey.indexOf('spire-bg-') === 0 ? 'assets/spire-bg/' + bgKey.slice(9) + '.webp?v=910' : null;
     s._barTexQueue = s._barTexQueue || new Set();
-    if (path && !s._barTexQueue.has(bgKey)){
-      s._barTexQueue.add(bgKey);
-      s.load.image(bgKey, path);
+    if (path && !s._barTexQueue.has(_bgKey913)){
+      s._barTexQueue.add(_bgKey913);
+      s.load.image(_bgKey913, path);
       s.load.once('complete', () => {
         // scan893: jangan restart Battle (auto battle ke-reset); tekstur dipakai kunjungan berikut
-        if (s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {});
+        if (s.scene.isActive() && barC.active) build913(); // scan913 tanpa restart scene
       });
       if (!s.load.isLoading()) s.load.start();
     }
   }
   const rightPad = o.rightPad == null ? 198 : o.rightPad;
-  if (bgKey && s.textures.exists(bgKey)){
-    const im = s.add.image(x + w / 2, y + h / 2, bgKey);
+  if (_bgKey913 && s.textures.exists(_bgKey913)){
+    const im = s.add.image(x + w / 2, y + h / 2, _bgKey913);
     const bs = Math.max(w / im.width, h / im.height) * 1.02;
     im.setScale(bs);
     im.setCrop(Math.max(0, (im.width - w / bs) / 2),
@@ -6642,7 +6696,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
       const qk = 'enemyv57-' + bossId;
       if (queueImageOnce(s, qk, 'assets/enemies-v57/' + bossId + '.webp?v=807')){
         s.load.once('complete', () => {
-          if (s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {});
+          if (s.scene.isActive() && barC.active) build913(); // scan913 tanpa restart scene
         });
         if (!s.load.isLoading()) s.load.start();
       }
@@ -6658,7 +6712,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
         'boss-giant-frost':'assets/boss-giant-v2/frost-queen.webp?v=804' }[giantKey];
       if (queueImageOnce(s, giantKey, gpath)){
         s.load.once('complete', () => {
-          if (s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {});
+          if (s.scene.isActive() && barC.active) build913(); // scan913 tanpa restart scene
         });
         if (!s.load.isLoading()) s.load.start();
       } else if (!s._barTexPoll){
@@ -6668,7 +6722,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
         const _bp = s.time.addEvent({ delay: 500, repeat: 24, callback: () => {
           if (!s.scene.isActive()){ _bp.remove(); return; }
           if (s.textures.exists(giantKey)){ _bp.remove();
-            if (s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {}); }
+            if (barC.active) build913(); }
           else if (++_bt > 24) _bp.remove();
         } });
       }
@@ -6682,7 +6736,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
       if (queueImageOnce(s, 'boss-hood-bust',
           'assets/boss-giant-v2/hollow-hood-bust.webp?v=811')){
         s.load.once('complete', () => {
-          if (s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {});
+          if (s.scene.isActive() && barC.active) build913(); // scan913 tanpa restart scene
         });
         if (!s.load.isLoading()) s.load.start();
       }
@@ -6693,7 +6747,7 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
       // boss ch4+ v57 rusak: antre figur base cut/sprites pengganti
       if (queueImageOnce(s, key, 'assets/sprites-v40/' + key + '.webp')){
         s.load.once('complete', () => {
-          if (s.scene.isActive() && s.scene.key !== 'Battle') s.scene.restart(s.scene.settings.data || {});
+          if (s.scene.isActive() && barC.active) build913(); // scan913 tanpa restart scene
         });
         if (!s.load.isLoading()) s.load.start();
       }
@@ -6767,8 +6821,13 @@ function addStageBarArt(s, x, y, w, h, bgKey, enemyIds, opts){
       bf.strokeRoundedRect(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 14);
     }
   }
-}
 
+    const _new913 = s.children.list.filter(ob => !_before913.has(ob) && ob !== barC);
+    _new913.forEach(ob => { ob.y -= y; barC.add(ob); if (barC.visible === false) ob.setVisible(false); });
+  };
+  build913();
+  return barC;
+}
 
 /* Panel drop stage (Zulfan 17 Des 01:25-01:26): bar stage hanya nama
    BESAR + info penting; teks bawah yang tidak penting dibuang dari bar
@@ -8321,12 +8380,14 @@ class BootScene extends Phaser.Scene {
     // (hero belakang di belakang meja, hero depan di depan meja).
     if (!this.textures.exists('bg/lobby'))
       this.load.image('bg/lobby', 'assets/sprites-v40/lobby-bar-v70-landscape.webp?v=70');
-    this.load.image('lobby-table-land', 'assets/sprites-v40/lobby-table-v70-landscape.webp?v=70');
-    this.load.image('lobby-bar-counter-land', 'assets/sprites-v40/lobby-bar-counter-v70-landscape.webp?v=70');
-    this.load.image('lobby-mug', 'assets/sprites-v40/mug-v70.webp?v=70');
+    if (!window.__hcLite){ // scan913 lite: meja/bar/kursi lobby lama 1600x900x3 tidak dipakai lobby hero-less
+      this.load.image('lobby-table-land', 'assets/sprites-v40/lobby-table-v70-landscape.webp?v=70');
+      this.load.image('lobby-bar-counter-land', 'assets/sprites-v40/lobby-bar-counter-v70-landscape.webp?v=70');
+      this.load.image('lobby-mug', 'assets/sprites-v40/mug-v70.webp?v=70');
+    }
     // fix880 bg/hub alias dari bg/lobby di Boot.
     // v4.3 aset kursi+meja lukisan anime fantasy (generate + rembg u2netp)
-    this.load.image('lobby-chair-side', 'assets/sprites-v40/lobby-chair-side.webp');
+    if (!window.__hcLite) this.load.image('lobby-chair-side', 'assets/sprites-v40/lobby-chair-side.webp'); // scan913
     // v7.2 ikon premium painted (tool generate gambar, tema dark fantasy)
     for (const n of ['adventure','summon','arena','guild','shop','quest','mail','hero','formation','equipment','background','swap','diamond','gold','energy'])
       this.load.image('icon2-' + n, 'assets/icons-v72/' + n + '.webp?v=797');
@@ -8366,9 +8427,9 @@ class BootScene extends Phaser.Scene {
       const k=skinArtKey(id); if(k) queueImageOnce(this, k, skinArtPath(k));
     }
     // scene-bg per scene on-demand (uiSceneBg), angel di preload Summon.
-    this.load.image('bg/introElaraL', 'assets/sprites-v40/intro-elara-v52-landscape.webp?v=59');
+    if (!window.__hcLite) this.load.image('bg/introElaraL', 'assets/sprites-v40/intro-elara-v52-landscape.webp?v=59'); // scan913
     // Revisi 17 Des: splash UR lain tidak diantre (poster elara cukup).
-    this.load.image('lobby-table', 'assets/sprites-v40/lobby-table.webp');
+    if (!window.__hcLite) this.load.image('lobby-table', 'assets/sprites-v40/lobby-table.webp'); // scan913
     for (const id of MAIN_HEROES)
       this.load.image(portraitKey(id), portraitPath(id));
     // v7.9.3 pose lobby menghadap pemain + avatar chibi 4 hero utama
@@ -10406,15 +10467,12 @@ class HubScene extends Phaser.Scene {
     };
     const openBgPicker = () => {
       if (this._bgPicker) return;
-      const _missing = LOBBY_BGS.filter(b => !this.textures.exists(b.land));
-      if (_missing.length && !this._bgPickerWaited874){
-        let _queued = false;
-        for (const b of _missing) if (queueImageOnce(this, b.land, b.file)) _queued = true;
-        if (_queued){ this._bgPickerWaited874 = true;
-          this.load.once('complete', () => { if (this.scene.isActive()) openBgPicker(); });
-          this.time.delayedCall(3500, () => { if (this.scene.isActive() && !this._bgPicker) openBgPicker(); });
-          this.load.start(); return; }
-      }
+      // scan913 LAZY (kritik Zulfan 21:34 tab Background lemot + force
+      // close): dulu SEMUA 26 LOBBY_BGS diantre sekaligus = 26x3,5MB
+      // = 91MB tekstur sebelum picker tampil. Sekarang picker buka
+      // seketika, hanya background yang DITAMPILKAN dimuat (lite:
+      // thumbnail 768px 1,3MB), tetangga hanya non-lite, tekstur
+      // preview yang ditinggalkan dilepas dari memori.
       // v872 mode Background bersih: hanya background, panah kiri/kanan, Apply
       let idx = Math.max(0, LOBBY_BGS.findIndex(b => b.id === HC.save.lobbyBg));
       const c = this.add.container(0, 0).setDepth(950); this._bgPicker = c;
@@ -10423,18 +10481,67 @@ class HubScene extends Phaser.Scene {
       let img = null;
       const nameT = this.add.text(W/2, H - 92, '', { fontFamily: FONT_DISPLAY, fontSize: '20px', fontStyle:'bold', color:'#fff3d6' }).setOrigin(0.5).setName('background-name');
       const stateT = this.add.text(W/2, H - 66, '', { fontFamily: FONT_BODY, fontSize: '14px', fontStyle:'bold', color: COLORS.goldLight }).setOrigin(0.5).setName('background-state');
+      const _thumb913 = (bg) => {
+        const f = bg.file || '';
+        const m = /stagebg\/ch(\d+)\.webp/.exec(f);
+        if (m) return 'assets/thumb913/stagebg-ch' + m[1] + '.webp?v=913';
+        const d = /dark-bg-v910\/([\w-]+\.webp)/.exec(f);
+        if (d) return 'assets/thumb913/dark-' + d[1] + '?v=913';
+        return f;
+      };
+      const _key913 = (bg) => window.__hcLite && !this.textures.exists(bg.land)
+        ? bg.land + '-thumb913' : bg.land;
+      const _evict913 = (keepId) => {
+        // lepas tekstur katalog yang tidak ditampilkan & bukan terpasang
+        for (const b of LOBBY_BGS){
+          if (b.id === keepId || b.id === HC.save.lobbyBg) continue;
+          for (const k of [b.land, b.land + '-thumb913'])
+            if (this.textures.exists(k)) this.textures.remove(k);
+        }
+      };
       const render = () => {
-        const bg = LOBBY_BGS[idx], key = land ? bg.land : bg.port;
+        const bg = LOBBY_BGS[idx], key = _key913(bg);
+        const ready = this.textures.exists(key);
         if (img) img.destroy();
-        img = this.add.image(W/2, H/2, this.textures.exists(key) ? key : '__DEFAULT');
+        img = this.add.image(W/2, H/2, ready ? key : '__DEFAULT');
         img.setScale(Math.max(W/img.width, H/img.height)); img.setName('background-preview');
+        if (!ready) img.setAlpha(0.15);
         c.addAt(img, 1); c.bringToTop(nameT); c.bringToTop(stateT);
         const owned = HC.save.lobbyBgOwned.includes(bg.id), sel = HC.save.lobbyBg === bg.id;
         nameT.setText(bg.name);
-        stateT.setText(sel ? (HC.lang==='id'?'Dipakai sekarang':'Currently equipped')
+        stateT.setText(!ready ? (HC.lang==='id'?'Memuat…':'Loading…')
+          : sel ? (HC.lang==='id'?'Dipakai sekarang':'Currently equipped')
           : owned ? (HC.lang==='id'?'Dimiliki':'Owned')
           : bg.price === 0 ? (HC.lang==='id'?'Gratis':'Free') : ('Locked · ' + bg.price + ' DM  ·  ' + fmt(HC.save.gems) + ' DM'));
         window.__hcBgPreview872 = bg.id;
+        window.__hcBgLazy913 = { id: bg.id, key, ready,
+          loaded: LOBBY_BGS.filter(b => this.textures.exists(b.land)
+            || this.textures.exists(b.land + '-thumb913')).length };
+        _evict913(bg.id);
+        if (!ready){
+          const wantId = bg.id;
+          if (queueImageOnce(this, key, window.__hcLite ? _thumb913(bg) : bg.file)){
+            this.load.once('filecomplete-image-' + key, () => {
+              if (this._bgPicker === c && LOBBY_BGS[idx].id === wantId) render();
+            });
+            if (!this.load.isLoading()) this.load.start();
+          } else {
+            // sudah diantre loader lain: poll singkat, berhenti saat tutup
+            let tries913 = 0;
+            const poll913 = this.time.addEvent({ delay: 300, repeat: 20, callback: () => {
+              if (this._bgPicker !== c || LOBBY_BGS[idx].id !== wantId){ poll913.remove(); return; }
+              if (this.textures.exists(key)){ poll913.remove(); render(); }
+              else if (++tries913 > 20) poll913.remove();
+            } });
+          }
+        } else if (!window.__hcLite){
+          // tetangga hanya non-lite (aman memori), lite dilarang
+          for (const d of [-1, 1]){
+            const nb = LOBBY_BGS[(idx + d + LOBBY_BGS.length) % LOBBY_BGS.length];
+            if (!this.textures.exists(nb.land) && queueImageOnce(this, nb.land, nb.file)
+                && !this.load.isLoading()) this.load.start();
+          }
+        }
       };
       const arrow = (x, glyph, dir, name) => {
         const b = this.add.container(x, H/2).setName(name);
@@ -10469,7 +10576,7 @@ class HubScene extends Phaser.Scene {
       closeB.setSize(52,52);
       closeB.setInteractive(new Phaser.Geom.Rectangle(0,0,52,52), Phaser.Geom.Rectangle.Contains);
       closeB.input.cursor='pointer';
-      hcTap(closeB, () => { this._bgPicker = null; c.destroy(); });
+      hcTap(closeB, () => { this._bgPicker = null; c.destroy(); _evict913(null); });
       c.add(closeB);
       render();
     };
@@ -11199,9 +11306,16 @@ class HubScene extends Phaser.Scene {
           value: qNames[gfx.quality], name: 'settings-quality-btn',
           cb: () => { gfx.quality = (gfx.quality + 1) % 3;
             savePrefs(); applyGfx(); c.destroy(); showSettings(cat); } });
+        const fpsCur913 = ([15,30,60].includes(gfx.fps) ? gfx.fps : 'auto');
+        rowDefs.push({ label: id ? 'Batas FPS' : 'FPS Limit',
+          value: fpsCur913 === 'auto' ? ('Auto (' + hcFpsTarget913() + ')') : String(fpsCur913),
+          name: 'settings-fps-btn',
+          cb: () => { const order913 = ['auto', 15, 30, 60];
+            gfx.fps = order913[(order913.indexOf(fpsCur913) + 1) % 4];
+            savePrefs(); window.__hcApplyFps913(); c.destroy(); showSettings(cat); } });
         rowDefs.push({ label: id ? 'Reset Grafis' : 'Reset Graphics',
           value: '100%', name: 'settings-gfx-reset-btn',
-          cb: () => { gfx.contrast = 100; gfx.bright = 100; gfx.quality = 1;
+          cb: () => { gfx.contrast = 100; gfx.bright = 100; gfx.quality = 1; gfx.fps = 'auto'; window.__hcApplyFps913();
             savePrefs(); applyGfx(); c.destroy(); showSettings(cat); } });
       } else if (cat === 'battle'){
         const bp = HC.prefs.battle || (HC.prefs.battle = {});
@@ -16635,7 +16749,8 @@ class BestiaryScene extends Phaser.Scene {
 class ChaptersScene extends Phaser.Scene {
   constructor(){ super('Chapters'); }
   preload(){
-    if (!this.textures.exists('chapters-map-bg')) this.load.image('chapters-map-bg', 'assets/chapters-map/map-bg.webp?v=910');
+    if (!this.textures.exists('chapters-map-bg')) this.load.image('chapters-map-bg',
+      window.__hcLite ? 'assets/thumb913/chapters-map.webp?v=913' : 'assets/chapters-map/map-bg.webp?v=910'); // scan913
     for (const n of ['seal-normal','seal-mini','seal-boss','seal-locked','chapter-banner'])
       if (!this.textures.exists('chapters-' + n)) this.load.image('chapters-' + n, 'assets/chapters-map/' + n + '.webp?v=799');
   }
@@ -16760,18 +16875,19 @@ class ChaptersScene extends Phaser.Scene {
       try {
         if (!this.textures.exists('chapters-pano-mirror')){
           const src = this.textures.get('chapters-map-bg').getSourceImage();
-          const cv = this.textures.createCanvas('chapters-pano-mirror', 2048, 438);
+          const _pw913 = window.__hcLite ? 1024 : 2048, _ph913 = window.__hcLite ? 219 : 438; // scan913
+          const cv = this.textures.createCanvas('chapters-pano-mirror', _pw913, _ph913);
           const cx2 = cv.getContext();
-          cx2.drawImage(src, 0, 0, 1024, 438);
-          cx2.save(); cx2.translate(2048, 0); cx2.scale(-1, 1);
-          cx2.drawImage(src, 0, 0, 1024, 438); cx2.restore();
+          cx2.drawImage(src, 0, 0, _pw913 / 2, _ph913);
+          cx2.save(); cx2.translate(_pw913, 0); cx2.scale(-1, 1);
+          cx2.drawImage(src, 0, 0, _pw913 / 2, _ph913); cx2.restore();
           cv.refresh();
         }
         panoKey = 'chapters-pano-mirror';
       } catch(e){}
       const pano = this.add.tileSprite(W / 2, mapH / 2, W, mapH + 60, panoKey);
-      const tsx = panoKey === 'chapters-pano-mirror' ? (tileW * 2) / 2048 : tileW / pano.width;
-      pano.setTileScale(tsx, (mapH + 60) / 438);
+      const tsx = panoKey === 'chapters-pano-mirror' ? (tileW * 2) / (window.__hcLite ? 1024 : 2048) : tileW / pano.width;
+      pano.setTileScale(tsx, (mapH + 60) / (window.__hcLite ? 219 : 438));
       pano.setName('chapters-map-bg-tile');
       pano.setData('seamlessMirror', panoKey === 'chapters-pano-mirror');
       bgC.add(pano);
@@ -16802,7 +16918,8 @@ class ChaptersScene extends Phaser.Scene {
       const tints = [0xffffff,0xffd9b0,0xbfe3ff,0xd8c8ff,0xffc4c4,0xc8ffd8,0xffe9a8,0xb0e8ff,0xffb0d8,
         0xd0ffd0,0xc4d8ff,0xffd0a8,0xe8c8ff,0xb8fff0,0xffc8a8,0xc8c8ff,0xa8ffd8,0xf0d8ff];
       const addSeg = (ch) => {
-        const key = 'stagebg-ch' + ch, rg = ranges[ch];
+        const key = (window.__hcLite && !this.textures.exists('stagebg-ch' + ch))
+          ? 'stagebg-ch' + ch + '-thumb913' : 'stagebg-ch' + ch, rg = ranges[ch]; // scan913
         if (!rg || !this.textures.exists(key)) return;
         if (mapC.getByName && mapC.getByName('chapters-theme-bg-' + ch)) return;
         const segW = rg.x1 - rg.x0, segH = mapH + 40;
@@ -16817,7 +16934,7 @@ class ChaptersScene extends Phaser.Scene {
         try {
           if (!this.textures.exists(bakeKey)){
             const src = this.textures.get(key).getSourceImage();
-            const bw = 1024, bh = Math.max(48, Math.round(bw * segH / segW));
+            const bw = window.__hcLite ? 512 : 1024, bh = Math.max(48, Math.round(bw * segH / segW)); // scan913
             const cv = this.textures.createCanvas(bakeKey, bw, bh);
             const c2 = cv.getContext();
             const sc2 = Math.max(bw / src.width, bh / src.height);
@@ -16852,22 +16969,51 @@ class ChaptersScene extends Phaser.Scene {
         mapC.addAt(segC, 1);
         this._mapCull.push({ o: segC, x: rg.x0 + segW / 2, w: segW });
       };
-      let queued = false;
-      for (let ch = 1; ch <= 18; ch++){
-        if (!ranges[ch]) continue;
-        if (this.textures.exists('stagebg-ch' + ch)) addSeg(ch);
-        else if (queueImageOnce(this, 'stagebg-ch' + ch,
-          'assets/stagebg/ch' + ch + '.webp?v=910')) queued = true;
-        else queued = true; // sudah diantre loader lain: complete/poll di bawah
-      }
-      if (queued){
-        this.load.once('complete', () => {
-          for (let ch = 1; ch <= 18; ch++) addSeg(ch);
-          if (this._applyChapterMap) this._applyChapterMap();
-        });
-        const kick = () => { if (this.load.isLoading()) this.time.delayedCall(400, kick); else this.load.start(); };
-        kick();
-      }
+      // scan913 LAZY segmen chapter: dulu semua chapter terbuka
+      // diantre sekaligus (stagebg penuh + bake 1024 tiap chapter).
+      // Sekarang hanya segmen yang dekat jendela scroll dimuat
+      // (lite thumbnail), scroll mendekat memuat berikutnya, segmen
+      // jauh di lite dibuang + teksturnya dilepas.
+      let _lastLazy913 = -9999;
+      this._chapterLazy913 = (scroll913) => {
+        if (Math.abs(scroll913 - _lastLazy913) < 240) return;
+        _lastLazy913 = scroll913;
+        let queued913 = false;
+        for (let ch = 1; ch <= 18; ch++){
+          const rg913 = ranges[ch]; if (!rg913) continue;
+          const near913 = rg913.x1 > scroll913 - 420 && rg913.x0 < scroll913 + W + 420;
+          const seg913 = mapC.getByName && mapC.getByName('chapters-theme-bg-' + ch);
+          if (near913 && !seg913){
+            const k913 = (window.__hcLite && !this.textures.exists('stagebg-ch' + ch))
+              ? 'stagebg-ch' + ch + '-thumb913' : 'stagebg-ch' + ch;
+            if (this.textures.exists(k913)) addSeg(ch);
+            else if (queueImageOnce(this, k913, window.__hcLite
+                ? 'assets/thumb913/stagebg-ch' + ch + '.webp?v=913'
+                : 'assets/stagebg/ch' + ch + '.webp?v=910')) queued913 = true;
+            else queued913 = true;
+          } else if (!near913 && seg913 && window.__hcLite
+              && (rg913.x1 < scroll913 - W || rg913.x0 > scroll913 + W * 2)){
+            seg913.destroy();
+            this._mapCull = this._mapCull.filter(en913 => en913.o !== seg913);
+            for (const k913 of ['chapters-theme-fade-' + ch + '-' + Math.round(mapH + 40),
+                'stagebg-ch' + ch + '-thumb913'])
+              if (this.textures.exists(k913)) this.textures.remove(k913);
+          }
+        }
+        if (queued913){
+          this.load.once('complete', () => {
+            _lastLazy913 = -9999;
+            if (this.scene.isActive() && this._chapterLazy913)
+              this._chapterLazy913(scroll913);
+            if (this._applyChapterMap) this._applyChapterMap();
+          });
+          if (!this.load.isLoading()) this.load.start();
+        }
+      };
+      { const _cur913 = Math.max(0, stageRows.findIndex(r => r.unlocked && !r.cleared));
+        const _sx913 = nodeX.length
+          ? Phaser.Math.Clamp(nodeX[_cur913] - W * 0.4, 0, Math.max(0, contentW - W)) : 0;
+        this._chapterLazy913(_sx913); }
     }
     // partikel bara/abu melayang di atas peta (engine partikel Phaser)
     try {
@@ -16989,6 +17135,11 @@ class ChaptersScene extends Phaser.Scene {
       const noEnergy = r.unlocked && HC.save.energy < cost;
       detailC = this.add.container(0, 0).setDepth(50).setName('stage-detail');
       const dy = H - (LAND(this) ? 172 : 104); // v844 bar chapter di atas badge Netlify
+      // scan913: strip gelap di belakang bar detail — node/ikon peta
+      // tidak ngintip dari belakang bar stage (kritik Zulfan 21:34)
+      const _strip913 = this.add.rectangle(0, dy - 8, W, H - dy + 8, 0x07050c, 0.72)
+        .setOrigin(0, 0).setName('stage-detail-backdrop913');
+      detailC.add(_strip913);
       const panel = uiPanel(this, 14, dy, W - 28, 92, 0x100d16, 0.97);
       detailC.add(panel);
       const enNames = st.enemies.map(id => { const e = enemyDef(id); return e ? enemyName(e) : id; }).join(', ');
@@ -17201,6 +17352,7 @@ class ChaptersScene extends Phaser.Scene {
     const mapState = { scroll: 0, max: Math.max(0, contentW - W) };
     const applyMap = () => {
       mapC.x = -mapState.scroll;
+      if (this._chapterLazy913) this._chapterLazy913(mapState.scroll); // scan913
       if (this._chapterBgUpdate) this._chapterBgUpdate(mapState.scroll);
       // culling: hanya node/jalur/banner dekat viewport yang digambar
       for (const c of (this._mapCull || []))
@@ -17303,7 +17455,8 @@ function ensureFootprintTexture(scene){
    Potret kotak hanya di kartu hero + summon (aturan 16 Des 01:12). */
 function addBlendFigure(scene, x, y, id, maxW, maxH, opts){
   const o = opts || {};
-  const key = scene.textures.exists('lobby-pose-' + id)
+  const key = o.thumb913 ? 'cardthumb-' + id // scan913 grid lite thumbnail
+    : scene.textures.exists('lobby-pose-' + id)
     ? 'lobby-pose-' + id : battleFigureKey(id);
   const img = scene.add.image(x, y, scene.textures.exists(key) ? key : '__DEFAULT');
   img.setName('blend-fig-' + id);
@@ -17329,7 +17482,7 @@ function addBlendFigure(scene, x, y, id, maxW, maxH, opts){
         let queued = false;
         for (const q of pend)
           if (!scene.textures.exists(q.key)){
-            queueImageOnce(scene, q.key, heroArtPath847(q.id,'battle'));
+            queueImageOnce(scene, q.key, q.key.indexOf('cardthumb-') === 0 ? heroArtPath847(q.id,'thumb') : heroArtPath847(q.id,'battle')); // scan913
             queued = true;
           }
         if (queued){
@@ -17351,9 +17504,15 @@ function blendShadow(scene, x, y, w){
 }
 class HeroChaptersScene extends Phaser.Scene {
   constructor(){ super('HeroChapters'); }
-  preload(){
-    try { for (const hc of heroChapterList()){ queueBattleFig(this, hc.hero);
-      queueImageOnce(this, portraitKey(hc.hero), portraitPath(hc.hero)); } } catch(e){}
+  preload(data){
+    try {
+      if (window.__hcLite){ // scan913: 32 figur+potret penuh = +-90MB, grid pakai thumbnail
+        for (const hc of heroChapterList())
+          queueImageOnce(this, 'cardthumb-' + hc.hero, heroArtPath847(hc.hero,'thumb'));
+        if (data && data.heroId) queueBattleFig(this, data.heroId);
+      } else for (const hc of heroChapterList()){ queueBattleFig(this, hc.hero);
+        queueImageOnce(this, portraitKey(hc.hero), portraitPath(hc.hero)); }
+    } catch(e){}
   }
   create(data){
     HC.scene = this; ensureSave();
@@ -17456,7 +17615,8 @@ class HeroChaptersScene extends Phaser.Scene {
       cell.setName('herochapter-cell-' + hc.hero);
       const sh = blendShadow(this, 0, figH + 3, cw * 0.62);
       const fig = addBlendFigure(this, 0, figH, hc.hero, cw - 10, figH,
-        owned ? {} : { tint: 0xaebadd, alpha: 0.94 });
+        Object.assign(window.__hcLite ? { thumb913: true } : {},
+          owned ? {} : { tint: 0xaebadd, alpha: 0.94 })); // scan913
       const nameT = uiText(this, 0, figH + 8, heroDef(hc.hero).name, 12.5, COLORS.text,
         { origin:[0.5,0], fontStyle:'bold', wordWrap:{width:cw-6}, align:'center' });
       nameT.setShadow(0, 2, '#000', 5, true, true);
@@ -36861,7 +37021,7 @@ const config = {
     SummonScene, ShopScene, EquipmentScene, QuestsScene, ChaptersScene, HeroChaptersScene, BattleScene, FormationScene,
     LiveOpsScene, PrologueScene, BondScene, BagScene, Spirit872Scene, Story874Scene, CraftScene, SpireScene, HuntScene, ExpeditionScene, TalentScene, LabyrinthScene, ArenaScene, GuildScene, CourtScene, CrownScene],
   audio: { disableWebAudio: false },
-  fps: { target: HC_LITE ? 30 : 60, forceSetTimeOut: HC_LITE }, // scan896 cap FPS HP lemah
+  fps: { target: hcFpsTarget913(), forceSetTimeOut: hcFpsTarget913() < 60 }, // scan913 FPS setting Auto/15/30/60
   render: { antialias: true, roundPixels: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: HC_LITE ? 'low-power' : 'default', failIfMajorPerformanceCaveat: false }, // scan900 antialias selalu + roundPixels mati (biang pecah/jagged di lite), mipmap tekstur besar di-downscale halus
   banner: false,
 };
@@ -45241,17 +45401,29 @@ window.__hcEventTokenFn872={earn:earnEventToken872,bal:()=>eventToken872().bal};
     const r = prevCreate.apply(this,a);
     this.input.topOnly = true; // v872 klik tidak tembus elemen di bawahnya
     { const W = SW(this), H = SH(this); // v874 koordinat logis, bukan backing scaled
-      const ab = this.add.container(W - 300, H - 72).setDepth(75).setName('lobby-background-arrow'); // scan908 jangan menutupi bar Shop/fullscreen
+      // scan913 kritik Zulfan 21:34 "di belakang bar Stage ada icon
+      // apa itu": ikon lingkaran panah Background lama nyempil di
+      // belakang/samping bar STAGE, label kecil kepotong bawah.
+      // Sekarang pill berlabel jelas, terpisah penuh dari bar Stage
+      // (kanan CTA, sejajar, jarak >=16px), label di dalam pill.
+      const _bx913 = LAND(this) ? W / 2 + 268 : W - 92;
+      const _by913 = LAND(this) ? H - 42 : H - 124;
+      const ab = this.add.container(_bx913, _by913).setDepth(75).setName('lobby-background-arrow');
       const ag = this.add.graphics();
-      ag.fillStyle(0x100d16, 0.82); ag.fillCircle(0, 0, 27);
-      ag.lineStyle(1.5, 0xc9a24d, 0.9); ag.strokeCircle(0, 0, 27); ab.add(ag);
-      ab.add(this.add.text(0, -3, '›', { fontFamily: FONT_BODY, fontSize:'32px', fontStyle:'bold', color:'#fff3d6' }).setOrigin(0.5));
-      ab.add(this.add.text(0, 36, 'Background', { fontFamily: FONT_BODY, fontSize:'10.5px', fontStyle:'bold', color:'#fff3d6' }).setOrigin(0.5));
-      ab.setSize(58, 58);
-      ab.setInteractive(new Phaser.Geom.Rectangle(0, 0, 58, 58), Phaser.Geom.Rectangle.Contains);
+      ag.fillStyle(0x100d16, 0.88); ag.fillRoundedRect(-70, -26, 140, 52, 14);
+      ag.lineStyle(1.5, 0xc9a24d, 0.9); ag.strokeRoundedRect(-70, -26, 140, 52, 14); ab.add(ag);
+      if (this.textures.exists('icon2-background')){
+        const _ic913 = this.add.image(-48, 0, 'icon2-background');
+        _ic913.setScale(34 / Math.max(_ic913.width, _ic913.height)); ab.add(_ic913);
+      }
+      ab.add(this.add.text(10, 0, 'Background', { fontFamily: FONT_BODY, fontSize:'14px', fontStyle:'bold', color:'#fff3d6' }).setOrigin(0.5));
+      ab.setSize(140, 52);
+      ab.setInteractive(new Phaser.Geom.Rectangle(0, 0, 140, 52), Phaser.Geom.Rectangle.Contains);
       ab.input.cursor = 'pointer';
       hcTap(ab, () => { AudioMan.sfx(this,'sfx-click'); if (this._lobbySecondary) this._lobbySecondary.openBgPicker(); });
-      window.__hcBgArrow872 = { x: W - 300, y: H - 72 };
+      window.__hcBgArrow872 = { x: _bx913, y: _by913 };
+      window.__hcBgBtn913 = { x: _bx913, y: _by913, w: 140, h: 52,
+        stageBarRight: LAND(this) ? W / 2 + 42 + 140 : null };
     }
     const fig = this._lobbyFigObj;
     if(fig && fig.setAlpha) fig.setAlpha(1);
@@ -52876,12 +53048,13 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
       // tidak tertutup, zona klik eksplisit di tengah visual.
       const ab = this.children.getByName('lobby-background-arrow');
       if (ab && land){
-        ab.setPosition(W - 300, H - 72); ab.setDepth(76); // scan908 jangan tutupi Shop
-        zoneTap(this, W - 300, H - 72, 64, 64, 'scan893-background-zone', () => {
+        const _bx913 = W / 2 + 268, _by913 = H - 42; // scan913 pill terpisah bar Stage
+        ab.setPosition(_bx913, _by913); ab.setDepth(76);
+        zoneTap(this, _bx913, _by913, 140, 52, 'scan893-background-zone', () => {
           AudioMan.sfx(this, 'sfx-click');
           if (this._lobbySecondary) this._lobbySecondary.openBgPicker();
         }, 77);
-        window.__hcBgArrow872 = { x: W - 300, y: H - 72 };
+        window.__hcBgArrow872 = { x: _bx913, y: _by913 };
       }
       // Teks Weekend/Weekly kepotong tombol: geser + kecilkan + latar.
       for (const o of this.children.list){
@@ -54126,4 +54299,121 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
   window.__hcScan897 = true; window.__hcScan902 = true; window.__hcScan903 = true;
   window.__hcSkin897 = { bones: BONES897.map(b=>b[0]), clips: Object.keys(CLIPS897),
     slicedRig:false, singleMesh:true, play:(scene,u,kind)=>playClip897(scene,u,kind) };
+})();
+
+/* ===== scan913 (Zulfan 20 Des 21:34-21:37) anti force-close/OOM =====
+   Bukti sebelum: Hub 131 tekstur 105,9MB; buka Background 173
+   tekstur 196,2MB (+91MB katalog); Chapters 257MB; keliling tab
+   364MB tekstur (w*h*4) — realme C53 force close.
+   Perbaikan: Background lazy 1 thumbnail, Chapters segmen lazy,
+   stage bar tanpa restart + bar jauh lazy, scene-bg thumbnail,
+   lite agresif HP sentuh + render scale 1.0 + FPS Auto 30/setting
+   15/30/60, dan evict di bawah: tekstur besar yang tidak dipakai
+   layar aktif dilepas saat ganti tab. Tekstur inti (ikon UI, party,
+   background terpasang, chibi) dijaga. */
+(function scan913Evict(){
+  const KEEP_PREFIX = ['icon2-','ui-','emoji-','item2-','gear-','spirit2-',
+    'relic-','crown-','icon-','icon872-','class-','skill-','normal-',
+    'lobby-chibi','crown-seal-crown'];
+  const HEAVY_PREFIX = ['lobby-bg-','stagebg-','spire-bg-','scene-bg-',
+    'chapters-','portrait-','battle-fig-','cardthumb-','lobby-pose-',
+    'avatar-chibi-','skin-','ult-','enemy','boss-','splash-','bg/',
+    'lobby-table','lobby-bar','lobby-chair','ellipsefig-','turnfig-',
+    'cardbg-','dyn-','front-','sit-','fig-','angel-','shopkeeper',
+    'district-','crown868-','talent-','fxm-','power-card'];
+  function texStats913(){
+    const g = HC.game; if (!g || !g.textures) return { count: 0, mb: 0 };
+    let bytes = 0, count = 0;
+    for (const k of g.textures.getTextureKeys()){
+      if (k === '__DEFAULT' || k === '__MISSING') continue;
+      try { const src = g.textures.get(k).getSourceImage();
+        bytes += (src.width || 0) * (src.height || 0) * 4; count++; } catch(e){}
+    }
+    return { count, mb: +(bytes / 1048576).toFixed(1) };
+  }
+  window.__hcTexStats913 = texStats913;
+  function usedKeys913(){
+    const used = new Set();
+    try {
+      for (const sc of HC.game.scene.getScenes(true)){
+        if (sc.scene.key === 'Boot') continue;
+        const seen913 = new Set();
+        const walk = (list) => { for (const o of list || []){
+          if (!o || seen913.has(o)) continue; seen913.add(o); // scan913 anti siklus/stack
+          if (o.texture && o.texture.key) used.add(o.texture.key);
+          if (o.list) walk(o.list);
+        } };
+        walk(sc.children && sc.children.list);
+      }
+    } catch(e){}
+    // party/formasi + background terpasang selalu dijaga
+    try {
+      const ids = [...(HC.save.party || []), ...formationSlots().filter(Boolean)];
+      for (const id of ids){
+        used.add('portrait-' + id); used.add('battle-fig-' + id);
+        used.add('cardthumb-' + id);
+      }
+      const def = lobbyBgDef(HC.save.lobbyBg);
+      if (def){ used.add(def.land); used.add(def.land + '-thumb913'); }
+      // scan913 tekstur inti gate Hub/Title jangan pernah dievict:
+      // bg/hub hilang = Hub jatuh ke shell terkunci selamanya.
+      for (const k of ['bg/hub','bg/lobby','bg/title','bg/titleBg',
+        'bg/titleL','bg/titleP','lobby-chibi','ui-tab-plate']) used.add(k);
+    } catch(e){}
+    return used;
+  }
+  function evict913(reason){
+    const g = HC.game; if (!g || !g.textures) return null;
+    const before = texStats913();
+    const used = usedKeys913();
+    const queued = new Set(HC._imgQueued || []);
+    try { for (const sc of g.scene.getScenes(false)){
+      const l = sc.load && sc.load.list;
+      if (l && l.entries) for (const f of l.entries) if (f && f.key) queued.add(f.key);
+    } } catch(e){} // scan913 jangan evict yang sedang diantre loader mana pun
+    let removed = 0, freed = 0;
+    for (const k of [...g.textures.getTextureKeys()]){
+      if (k === '__DEFAULT' || k === '__MISSING' || used.has(k)) continue;
+      if (queued.has(k)) continue;
+      let mb = 0, isCanvas913 = false;
+      try { const src = g.textures.get(k).getSourceImage();
+        mb = (src.width || 0) * (src.height || 0) * 4 / 1048576;
+        isCanvas913 = typeof HTMLCanvasElement !== 'undefined'
+          && src instanceof HTMLCanvasElement; } catch(e){}
+      const uuid913 = /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(k);
+      if (uuid913 && !isCanvas913) continue; // render target FX dijaga
+      const heavy = HEAVY_PREFIX.some(p => k.indexOf(p) === 0);
+      const bloat913 = String(reason || '').indexOf('bloat') === 0;
+      if (KEEP_PREFIX.some(p => k.indexOf(p) === 0) && !heavy && mb < 0.35) continue;
+      // scan913: teks canvas bekas tab lain (uuid) dilepas saat bengkak;
+      // ikon kecil tak dipakai juga, muat ulang on-demand.
+      if (!heavy && mb < 0.35 && !(bloat913 && (uuid913 || mb >= 0.05))) continue;
+      try { g.textures.remove(k); removed++; freed += mb; } catch(e){}
+    }
+    const after = texStats913();
+    window.__hcEvict913 = { reason: reason || '', removed,
+      freedMb: +freed.toFixed(1), before, after, at: Date.now() };
+    return window.__hcEvict913;
+  }
+  window.__hcEvictNow913 = evict913;
+  // ganti tab -> evict sesudah scene baru settle; berkala bila bengkak
+  let lastKey913 = '', lastCheck913 = 0;
+  try {
+    HC.game.events.on('prestep', () => {
+      const now = performance.now();
+      if (now - lastCheck913 < 1000) return;
+      lastCheck913 = now;
+      const act = HC.game.scene.getScenes(true)
+        .filter(x => x.scene.key !== 'Boot')[0];
+      const key = act ? act.scene.key : '';
+      if (key && key !== lastKey913){
+        const first913 = !lastKey913;
+        lastKey913 = key;
+        if (!first913) setTimeout(() => evict913('scene:' + key), 900);
+      } else if (window.__hcLite && texStats913().mb > 135){ // scan913
+        evict913('bloat:' + key);
+      }
+    });
+  } catch(e){}
+  window.__hcScan913 = true;
 })();
