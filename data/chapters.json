@@ -774,13 +774,43 @@
    "outro_dialogue": [
     {
      "who": "narr",
+     "en": "The Hollow King kneels. Not defeated — relieved. The crown he carried alone for a century finally touches the ground.",
+     "id": "Raja Hollow berlutut. Bukan kalah — lega. Mahkota yang ia pikul sendiri seabad akhirnya menyentuh tanah."
+    },
+    {
+     "who": "elara",
+     "en": "You offered us the lives we lost. We choose the lives we still have.",
+     "id": "Kau menawarkan hidup yang hilang dari kami. Kami memilih hidup yang masih kami punya."
+    },
+    {
+     "who": "kael",
+     "en": "Nobody pays alone. That was always the whole spell.",
+     "id": "Tidak ada yang membayar sendirian. Itu selalu mantra seutuhnya."
+    },
+    {
+     "who": "lyra",
+     "en": "The throne is empty. Good. Let it stay a chair, not a chain.",
+     "id": "Takhta kosong. Bagus. Biar ia tetap kursi, bukan rantai."
+    },
+    {
+     "who": "mira",
+     "en": "One candle lit. Then another. Then a street full of them.",
+     "id": "Satu lilin menyala. Lalu satu lagi. Lalu jalan penuh lilin."
+    },
+    {
+     "who": "ryn",
+     "en": "Dawn, actual dawn. I forgot it had colors.",
+     "id": "Fajar, fajar sungguhan. Aku lupa ia punya warna."
+    },
+    {
+     "who": "narr",
      "en": "Dawn returns, paid for together, so no single name carries the whole price.",
      "id": "Fajar kembali, dibayar bersama, agar satu nama tidak memikul seluruh harga."
     },
     {
-     "who": "mira",
-     "en": "One candle lit. Keep walking.",
-     "id": "Satu lilin menyala. Terus berjalan."
+     "who": "elara",
+     "en": "Walk with me, heir of dawn. Eldoria is awake — and it remembers your name.",
+     "id": "Berjalanlah bersamaku, pewaris fajar. Eldoria terbangun — dan ia mengingat namamu."
     }
    ],
    "background": "ch18"
