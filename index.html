@@ -16,7 +16,7 @@
 <link rel="preload" as="audio" type="audio/ogg" fetchpriority="high" href="assets/audio/music-summon.ogg">
 <!-- Unduh berkas kritis sejajar sejak awal: mesin game, kode game, dan
      art layar judul (dipakai ulang Phaser dari cache, bukan unduh dua kali). -->
-<link rel="preload" as="script" href="main.js?v=918">
+<link rel="preload" as="script" href="main.js?v=919">
 <link rel="preload" as="image" href="assets/bg/logo-lockup-v792.webp?v=792">
 <style>
   @font-face{
@@ -626,7 +626,7 @@
       loadPlain('assets/lib/rigby-phaser.js?v=72', function(){
       // GSAP 3.12.5 (greensock/GSAP, gratis) — tool gerak kedua selain Rigby2D
       loadPlain('assets/lib/gsap.min.js?v=3125', function(){}, function(){});
-      loadPlain('main.js?v=918',
+      loadPlain('main.js?v=919',
         function(){ window.__hcLoad && window.__hcLoad(68, 'Memuat data Eldoria…');
           ['scan898-core.js','scan898-part-a.js','scan898-part-b.js','scan898-part-c.js'].forEach(function(f){
             loadPlain(f+'?v=898', function(){}, function(){}); }); },

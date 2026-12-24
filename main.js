@@ -55574,3 +55574,472 @@ window.__hc887 = { lobbySingleHero: true, bartender: false };
     openSchedule: openSchedule918,
   };
 })();
+
+/* ================================================================
+   scan919 (gas Zulfan 24 Des 2026 08:59 WIB): SEMUA 5 usulan
+   scan 24 Des 08:51 diterapkan ke build lokal scan918 -> scan919.
+   1 Daftar Hero Terberkati Musiman 16 hero (buff Hunt/Spire saja).
+   2 Tangga Misi Banner + rerun tidak mengulang + nasib hero.
+   3 Voucher diskon skin ditumpuk maks 2 + peti skin pilihan.
+   4 Panel Pengumuman Patch satu layar (berakhir/mulai/kompensasi).
+   5 Live update tanpa maintenance: switch atomik + versi konten
+     + hitung mundur + masa tenggang klaim/tukar 7 hari.
+   Gerbang QC 859-863. Save lama: field scan919 default, progres utuh.
+   Preview dulu, TIDAK deploy sebelum Zulfan approve.
+   ================================================================ */
+(function(){
+  const ID = () => HC.lang === 'id';
+  const DAY = 86400000, SEASON = 14 * DAY;
+  const seasonIdx919 = () => Math.floor(Date.now() / SEASON);
+  const seasonEnd919 = () => (seasonIdx919() + 1) * SEASON;
+  const wib919 = (ts) => new Date(ts).toLocaleString('id-ID',
+    { timeZone:'Asia/Pontianak', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + ' WIB';
+  const CONTENT_VERSION919 = 'scan919.1';
+  function state919(){
+    ensureSave();
+    if (!HC.save.scan919 || typeof HC.save.scan919 !== 'object') HC.save.scan919 = {};
+    const s = HC.save.scan919;
+    if (!s.bannerMissions) s.bannerMissions = {};
+    if (!Array.isArray(s.vouchers)) s.vouchers = null; // null = belum diberi
+    if (!s.chest) s.chest = { granted:false, claimedSkin:null };
+    if (s.patchSeen !== CONTENT_VERSION919 && s.patchSeen !== 'pending') s.patchSeen = s.patchSeen || null;
+    if (s.vouchers === null){
+      // Hadiah login musim: 2 voucher Busana Istana, kedaluwarsa akhir musim.
+      s.vouchers = [
+        { id:'busana-60', amt:60, expires:seasonEnd919() },
+        { id:'busana-40', amt:40, expires:seasonEnd919() },
+      ];
+      s.chest.granted = true; // peti skin pilihan musim ini
+      persist();
+    }
+    return s;
+  }
+  function modal919(scene, title, name){
+    const W = SW(scene), H = SH(scene);
+    const root = scene.add.container(0, 0).setDepth(1450).setName(name);
+    root.add(scene.add.rectangle(0, 0, W, H, 0x05070f, 0.78).setOrigin(0, 0).setInteractive());
+    const pw = Math.min(W - 48, 860), ph = Math.min(H - 40, 460);
+    const px = (W - pw) / 2, py = (H - ph) / 2;
+    root.add(uiPanel(scene, px, py, pw, ph, 0x12151c, 0.98));
+    root.add(uiText(scene, px + 20, py + 14, title, 19, COLORS.goldLight, { fontStyle:'bold' }));
+    const close = uiButton(scene, px + pw - 58, py + 26, 96, 38, ID() ? 'Tutup' : 'Close',
+      () => root.destroy(), { fontSize:13 });
+    close.setName(name + '-close'); root.add(close);
+    return { root, px, py, pw, ph, W, H };
+  }
+
+  /* ---------- 5. Live update atomik + versi konten ---------- */
+  function liveSwitch919(){
+    // Satu paket: banner/event/shop/blessed/voucher berganti di batas
+    // musim yang sama (seasonEnd). Masa tenggang klaim/tukar 7 hari.
+    const end = seasonEnd919();
+    return { version: CONTENT_VERSION919, season: seasonIdx919(),
+      switchAt: end, switchLabel: wib919(end),
+      graceUntil: end + 7 * DAY, graceLabel: wib919(end + 7 * DAY),
+      countdownMs: Math.max(0, end - Date.now()) };
+  }
+  function countdownLabel919(){
+    const ms = liveSwitch919().countdownMs;
+    const d = Math.floor(ms / DAY), h = Math.floor(ms % DAY / 3600000);
+    return ID() ? d + ' hari ' + h + ' jam' : d + 'd ' + h + 'h';
+  }
+
+  /* ---------- 1. Daftar Hero Terberkati Musiman 16 ---------- */
+  function seeded919(seed){
+    let x = (seed * 2654435761) >>> 0;
+    return () => { x ^= x << 13; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+  }
+  const BLESSED_QUOTA919 = { UR:2, SSR:3, SR:4, R:4, N:3 };
+  const BLESSED_BUFF919 = { UR:15, SSR:15, SR:20, R:25, N:25 };
+  function blessedList919(offset){
+    const season = seasonIdx919() + (offset || 0);
+    const rnd = seeded919(season + 919);
+    const byRarity = { UR:[], SSR:[], SR:[], R:[], N:[] };
+    for (const h of Object.values(HC.heroesById || {}))
+      if (h && byRarity[h.rarity]) byRarity[h.rarity].push(h);
+    const out = [];
+    for (const r of ['UR','SSR','SR','R','N']){
+      const pool = byRarity[r].slice().sort((a,b) => a.id < b.id ? -1 : 1);
+      for (let i = pool.length - 1; i > 0; i--){
+        const j = Math.floor(rnd() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+      }
+      for (const h of pool.slice(0, BLESSED_QUOTA919[r]))
+        out.push({ id:h.id, name:h.name, rarity:r, buffPct:BLESSED_BUFF919[r], energyStart:10 });
+    }
+    return out;
+  }
+  function blessedBuff919(heroId, mode){
+    if (mode !== 'hunt' && mode !== 'spire') return null; // gerbang 859
+    return blessedList919(0).find(b => b.id === heroId) || null;
+  }
+  // Buff hanya di battle Hunt/Spire: flag dari data BattleScene.
+  try {
+    const origBattleInit = BattleScene.prototype.init;
+    BattleScene.prototype.init = function(data){
+      HC.__blessedMode919 = (data && data.huntId) ? 'hunt'
+        : (data && data.spireFloor) ? 'spire' : null;
+      return origBattleInit ? origBattleInit.apply(this, arguments) : undefined;
+    };
+    const origHeroStats = heroStats;
+    heroStats = function(heroId){
+      const st = origHeroStats(heroId);
+      try {
+        const b = HC.__blessedMode919 && blessedBuff919(heroId, HC.__blessedMode919);
+        if (b && st) st.atk = Math.round(st.atk * (1 + b.buffPct / 100));
+      } catch(e){}
+      return st;
+    };
+  } catch(e){}
+  function openBlessed919(scene){
+    const list = blessedList919(0), next = blessedList919(1);
+    const { root, px, py, pw, ph } = modal919(scene,
+      ID() ? 'Daftar Terberkati Musiman — Hunt & Spire' : 'Seasonal Blessed List — Hunt & Spire',
+      'scan919-blessed');
+    root.add(uiText(scene, px + 20, py + 44,
+      (ID() ? '16 hero dapat buff ATK HANYA di Hunt/Spire. Hero lain tetap bisa clear. Musim berakhir '
+            : '16 heroes gain ATK buff ONLY in Hunt/Spire. Others can still clear. Season ends ')
+        + wib919(seasonEnd919()) + ' (' + countdownLabel919() + (ID() ? ' lagi).' : ' left.'),
+      12.5, COLORS.textDim, { wordWrap:{ width: pw - 40 } }));
+    const scroll = makeVScroll(scene, px + 14, py + 78, pw - 28, ph - 92,
+      Math.ceil(list.length / 2) * 52 + 64, 'scan919-blessed-scroll');
+    scroll.c.setDepth(1451); root.add(scroll.c);
+    list.forEach((b, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const x = col * ((pw - 28) / 2), y = row * 52, w = (pw - 28) / 2 - 6;
+      const owned = !!(HC.save.owned && HC.save.owned[b.id]);
+      const objs = [uiPanel(scene, x, y, w, 46, owned ? 0x1a2a14 : 0x14102a, 0.95)];
+      objs.push(uiText(scene, x + 12, y + 5,
+        '✦ ' + b.name + ' · ' + b.rarity + (owned ? (ID() ? ' · dimiliki' : ' · owned') : ''),
+        13.5, COLORS.text, { fontStyle:'bold' }));
+      objs.push(uiText(scene, x + 12, y + 25,
+        'ATK +' + b.buffPct + '% · Hunt/Spire', 12, '#9fe8b0'));
+      scroll.c.add(objs);
+    });
+    const ny = Math.ceil(list.length / 2) * 52 + 8;
+    scroll.c.add(uiText(scene, 6, ny,
+      (ID() ? 'Musim depan: ' : 'Next season: ') + next.map(b => b.name).join(', '),
+      11.5, COLORS.textDim, { wordWrap:{ width: pw - 48 } }));
+    return root;
+  }
+
+  /* ---------- 2. Tangga Misi Banner ---------- */
+  const BANNER_FATE919 = {
+    hero:'pool', event:'shop', faction:'pool', spirit:'pool',
+    gear:'pool', exclusive:'shop', friendship:'pool',
+  };
+  function bannerFateLabel919(banner){
+    const fate = BANNER_FATE919[banner] || 'pool';
+    return fate === 'shop'
+      ? (ID() ? 'Sesudah banner tutup: masuk shop tukar.' : 'After banner ends: enters exchange shop.')
+      : (ID() ? 'Sesudah banner tutup: masuk pool umum.' : 'After banner ends: enters general pool.');
+  }
+  function featuredHero919(banner){
+    const list = blessedList919(0).filter(b => b.rarity === 'UR' || b.rarity === 'SSR');
+    const pick = list[(banner.length + seasonIdx919()) % list.length];
+    return pick ? heroDef(pick.id) : null;
+  }
+  function bannerMissionState919(banner){
+    const s = state919();
+    if (!s.bannerMissions[banner])
+      s.bannerMissions[banner] = { summons:0, claimed:{} };
+    return s.bannerMissions[banner];
+  }
+  function bannerMissions919(banner){
+    const st = bannerMissionState919(banner);
+    const feat = featuredHero919(banner);
+    const owned = feat && HC.save.owned && HC.save.owned[feat.id];
+    const lvl = owned ? (owned.lvl || 1) : 0;
+    const steps = [
+      { id:'summon1', need:1, progress:Math.min(1, st.summons), reward:1,
+        label: ID() ? 'Summon 1x di banner ini' : 'Summon once on this banner' },
+      { id:'getfeat', need:1, progress:owned ? 1 : 0, reward:5,
+        label: (ID() ? 'Dapatkan hero unggulan ' : 'Obtain featured hero ') + (feat ? feat.name : '') },
+      { id:'lvl10', need:10, progress:Math.min(10, lvl), reward:5,
+        label: (ID() ? 'Naikkan ' : 'Raise ') + (feat ? feat.name : '') + (ID() ? ' ke level 10' : ' to level 10') },
+      { id:'lvl20', need:20, progress:Math.min(20, lvl), reward:10,
+        label: (ID() ? 'Naikkan ' : 'Raise ') + (feat ? feat.name : '') + (ID() ? ' ke level 20' : ' to level 20') },
+    ];
+    return steps.map(m => Object.assign(m,
+      { done:m.progress >= m.need, claimed:!!st.claimed[m.id] }));
+  }
+  function claimBannerMission919(banner, stepId){
+    const st = bannerMissionState919(banner);
+    const m = bannerMissions919(banner).find(x => x.id === stepId);
+    if (!m || !m.done || m.claimed) return { ok:false };
+    st.claimed[stepId] = 1; // rerun tidak mengulang: state per banner persisten
+    try { grantItemV49('voucher-premium', m.reward); } catch(e){
+      if (!HC.save.items) HC.save.items = {};
+      HC.save.items['voucher-premium'] = (HC.save.items['voucher-premium'] || 0) + m.reward;
+    }
+    persist();
+    return { ok:true, reward:m.reward };
+  }
+  // Hitung summon per banner dari fungsi summon yang ada.
+  try {
+    const origDoSummon = doSummon;
+    doSummon = function(count, mode){
+      const r = origDoSummon.apply(this, arguments);
+      try { bannerMissionState919('hero').summons += count || 1; persist(); } catch(e){}
+      return r;
+    };
+    const origDoSummonBanner = doSummonBanner;
+    doSummonBanner = function(banner, count){
+      const r = origDoSummonBanner.apply(this, arguments);
+      try { bannerMissionState919(banner).summons += count || 1; persist(); } catch(e){}
+      return r;
+    };
+  } catch(e){}
+  function openBannerMissions919(scene, banner){
+    banner = banner || 'hero';
+    const feat = featuredHero919(banner);
+    const { root, px, py, pw, ph } = modal919(scene,
+      (ID() ? 'Tangga Misi Banner — ' : 'Banner Mission Ladder — ') + banner,
+      'scan919-banner-missions');
+    root.add(uiText(scene, px + 20, py + 44,
+      (ID() ? 'Hero unggulan: ' : 'Featured hero: ') + (feat ? feat.name + ' · ' + feat.rarity : '-')
+        + '. ' + bannerFateLabel919(banner) + ' '
+        + (ID() ? 'Rerun meneruskan progres, hadiah selesai tidak diulang. Pergantian hidup '
+                : 'Reruns keep progress; claimed rewards never repeat. Live switch ')
+        + wib919(seasonEnd919()) + ' (' + countdownLabel919() + ').',
+      12.5, COLORS.textDim, { wordWrap:{ width: pw - 40 } }));
+    const missions = bannerMissions919(banner);
+    missions.forEach((m, i) => {
+      const y = py + 92 + i * 62;
+      root.add(uiPanel(scene, px + 14, y, pw - 28, 54, 0x14102a, 0.95));
+      root.add(uiText(scene, px + 28, y + 7,
+        m.label + '  ' + m.progress + '/' + m.need, 13.5,
+        m.done ? '#9fe8b0' : COLORS.text, { fontStyle:'bold' }));
+      root.add(uiText(scene, px + 28, y + 29,
+        (ID() ? 'Hadiah: Tiket Premium x' : 'Reward: Premium Ticket x') + m.reward,
+        12, COLORS.textDim));
+      const b = uiButton(scene, px + pw - 96, y + 27, 140, 38,
+        m.claimed ? T('claimed') : ID() ? 'Klaim' : 'Claim',
+        () => {
+          const r = claimBannerMission919(banner, m.id);
+          uiToast(scene, r.ok ? (ID() ? 'Tiket Premium x' + r.reward + ' diterima.' : 'Premium Ticket x' + r.reward + ' claimed.')
+                               : (ID() ? 'Misi belum selesai.' : 'Mission not finished yet.'));
+          if (r.ok){ root.destroy(); openBannerMissions919(scene, banner); }
+        }, { fontSize:12.5, disabled: !m.done || m.claimed });
+      b.setName('scan919-banner-claim-' + m.id); root.add(b);
+    });
+    return root;
+  }
+
+  /* ---------- 3. Voucher skin ditumpuk + peti pilihan ---------- */
+  function activeVouchers919(){
+    return state919().vouchers.filter(v => v.expires > Date.now());
+  }
+  function skinPriceWithVouchers919(skinId, useCount){
+    const sk = skinDef(skinId);
+    const base = sk ? (sk.gems || 0) : 0;
+    const use = activeVouchers919().slice(0, Math.min(2, useCount == null ? 2 : useCount));
+    const discount = use.reduce((a, v) => a + v.amt, 0);
+    return { base, discount, final:Math.max(0, base - discount), used:use };
+  }
+  function buySkinWithVouchers919(heroId, skinId){
+    if (!HC.save.owned[heroId]) return { ok:false, reason:'not-owned' };
+    if (ownsSkin(heroId, skinId)) return buyOrEquipSkin(heroId, skinId);
+    const price = skinPriceWithVouchers919(skinId, 2);
+    if (HC.save.gems < price.final) return { ok:false, reason:'currency', needGems:price.final };
+    HC.save.gems -= price.final;
+    const s = state919();
+    const usedIds = price.used.map(v => v.id);
+    s.vouchers = s.vouchers.filter(v => !usedIds.includes(v.id));
+    if (!HC.save.skins) HC.save.skins = {};
+    if (!HC.save.skinEquipped) HC.save.skinEquipped = {};
+    HC.save.skins[heroId + '|' + skinId] = 1;
+    HC.save.skinEquipped[heroId] = skinId;
+    persist();
+    return { ok:true, price };
+  }
+  function chestContents919(){
+    // Peti pilihan: skin umum untuk hero dimiliki, tanda sudah dimiliki.
+    const out = [];
+    for (const sk of SKINS)
+      for (const hid of Object.keys(HC.save.owned || {}).slice(0, 40))
+        out.push({ heroId:hid, skinId:sk.id,
+          label:(heroDef(hid) ? heroDef(hid).name : hid) + ' — ' + (ID() ? sk.name_id : sk.name_en),
+          owned:ownsSkin(hid, sk.id) });
+    return out;
+  }
+  function claimChest919(heroId, skinId){
+    const s = state919();
+    if (!s.chest.granted || s.chest.claimedSkin) return { ok:false, reason:'chest' };
+    if (ownsSkin(heroId, skinId)) return { ok:false, reason:'owned' }; // dobel dicegah
+    if (!HC.save.skins) HC.save.skins = {};
+    HC.save.skins[heroId + '|' + skinId] = 1;
+    s.chest.claimedSkin = heroId + '|' + skinId;
+    persist();
+    return { ok:true };
+  }
+  function openVoucherChest919(scene){
+    const s = state919();
+    const { root, px, py, pw, ph } = modal919(scene,
+      ID() ? 'Voucher Busana Istana + Peti Skin Pilihan' : 'Court Attire Vouchers + Skin Choice Chest',
+      'scan919-voucher-chest');
+    const vouchers = activeVouchers919();
+    root.add(uiText(scene, px + 20, py + 44,
+      vouchers.length
+        ? vouchers.map(v => (ID() ? 'Voucher -' : 'Voucher -') + v.amt + ' ◆ · '
+            + (ID() ? 'kedaluwarsa ' : 'expires ') + wib919(v.expires)).join('   ')
+          + (ID() ? '  ·  maks tumpuk 2, harga akhir terlihat sebelum beli.'
+                  : '  ·  stack max 2, final price shown before buying.')
+        : (ID() ? 'Tidak ada voucher aktif.' : 'No active vouchers.'),
+      12.5, COLORS.textDim, { wordWrap:{ width: pw - 40 } }));
+    // Contoh hitungan transparan untuk skin pertama yang belum dimiliki.
+    const sample = chestContents919().find(c => !c.owned);
+    if (sample){
+      const p = skinPriceWithVouchers919(sample.skinId, 2);
+      root.add(uiText(scene, px + 20, py + 76,
+        (ID() ? 'Contoh: ' : 'Example: ') + sample.label + '  ' + p.base + ' ◆'
+          + p.used.map(v => ' - ' + v.amt).join('') + ' = ' + p.final + ' ◆',
+        13, COLORS.text, { fontStyle:'bold' }));
+    }
+    root.add(uiText(scene, px + 20, py + 104,
+      s.chest.claimedSkin
+        ? (ID() ? 'Peti pilihan sudah diambil: ' : 'Choice chest already claimed: ') + s.chest.claimedSkin
+        : (ID() ? 'Peti pilihan: pilih 1 skin. Yang sudah dimiliki ditandai dan tidak bisa dipilih.'
+                : 'Choice chest: pick 1 skin. Owned ones are marked and cannot be picked.'),
+      12.5, COLORS.textDim, { wordWrap:{ width: pw - 40 } }));
+    const contents = chestContents919().slice(0, 24);
+    const scroll = makeVScroll(scene, px + 14, py + 134, pw - 28, ph - 148,
+      Math.ceil(contents.length / 2) * 52 + 6, 'scan919-chest-scroll');
+    scroll.c.setDepth(1451); root.add(scroll.c);
+    contents.forEach((c, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const x = col * ((pw - 28) / 2), y = row * 52, w = (pw - 28) / 2 - 6;
+      const objs = [uiPanel(scene, x, y, w, 46, c.owned ? 0x1a1a22 : 0x14102a, 0.95)];
+      objs.push(uiText(scene, x + 12, y + 5, c.label, 12.5,
+        c.owned ? COLORS.textDim : COLORS.text, { fontStyle:'bold' }));
+      objs.push(uiText(scene, x + 12, y + 25,
+        c.owned ? (ID() ? 'Sudah dimiliki' : 'Already owned')
+                : (ID() ? 'Pilih dari peti' : 'Pick from chest'), 11.5, COLORS.textDim));
+      if (!c.owned && !s.chest.claimedSkin){
+        const b = uiButton(scene, x + w - 56, y + 23, 96, 34, ID() ? 'Pilih' : 'Pick',
+          () => {
+            const r = claimChest919(c.heroId, c.skinId);
+            uiToast(scene, r.ok ? (ID() ? 'Skin dari peti diterima.' : 'Chest skin claimed.')
+                                 : (ID() ? 'Tidak bisa dipilih.' : 'Cannot pick that.'));
+            if (r.ok){ root.destroy(); openVoucherChest919(scene); }
+          }, { fontSize:12 });
+        b.setName('scan919-chest-pick-' + c.heroId + '-' + c.skinId); objs.push(b);
+      }
+      scroll.c.add(objs);
+    });
+    return root;
+  }
+
+  /* ---------- 4. Panel Pengumuman Patch satu layar ---------- */
+  function patchInfo919(){
+    const sw = liveSwitch919();
+    return {
+      version: CONTENT_VERSION919,
+      ending: [
+        (ID() ? 'Banner + Daftar Terberkati musim ini — ' : 'This season banner + Blessed List — ') + sw.switchLabel,
+        (ID() ? 'Voucher Busana Istana — kedaluwarsa ' : 'Court Attire Vouchers — expire ') + sw.switchLabel,
+      ],
+      starting: [
+        ID() ? 'Daftar Terberkati musim depan (diumumkan di panel Hunt/Spire)' : 'Next season Blessed List (announced in Hunt/Spire panel)',
+        ID() ? 'Tangga Misi Banner baru — progres rerun terbawa' : 'New Banner Mission Ladder — rerun progress carried',
+        ID() ? 'Peti Skin Pilihan + voucher musim baru' : 'New Skin Choice Chest + vouchers',
+      ],
+      compensation: ID()
+        ? '2 Voucher Busana Istana (-60◆, -40◆) + 1 Peti Skin Pilihan untuk semua akun yang dibuat sebelum pergantian. Batas klaim/tukar konten lama: ' + sw.graceLabel + '.'
+        : '2 Court Attire Vouchers (-60◆, -40◆) + 1 Skin Choice Chest for all accounts created before the switch. Old-content claim/exchange grace until ' + sw.graceLabel + '.',
+      download: ID() ? 'Tanpa unduh ulang: pergantian hidup, versi konten ' + CONTENT_VERSION919 + '.'
+                    : 'No re-download: live switch, content version ' + CONTENT_VERSION919 + '.',
+    };
+  }
+  function openPatch919(scene){
+    const info = patchInfo919();
+    const { root, px, py, pw, ph } = modal919(scene,
+      (ID() ? 'Pengumuman Istana — ' : 'Court Announcement — ') + info.version,
+      'scan919-patch');
+    const colW = (pw - 56) / 3;
+    const cols = [
+      [ID() ? 'BERAKHIR' : 'ENDING', info.ending],
+      [ID() ? 'MULAI' : 'STARTING', info.starting],
+      [ID() ? 'KOMPENSASI' : 'COMPENSATION', [info.compensation, info.download]],
+    ];
+    cols.forEach(([title, lines], i) => {
+      const x = px + 20 + i * (colW + 8);
+      root.add(uiPanel(scene, x, py + 52, colW, ph - 130, 0x14102a, 0.95));
+      root.add(uiText(scene, x + 12, py + 62, title, 13, COLORS.goldLight, { fontStyle:'bold' }));
+      root.add(uiText(scene, x + 12, py + 88, lines.map(l => '• ' + l).join('\n\n'),
+        11.5, COLORS.text, { wordWrap:{ width: colW - 24 } }));
+    });
+    root.add(uiText(scene, px + 20, py + ph - 62,
+      (ID() ? 'Pergantian hidup berikutnya: ' : 'Next live switch: ')
+        + wib919(seasonEnd919()) + ' (' + countdownLabel919() + (ID() ? ' lagi) · versi konten ' : ' left) · content version ')
+        + CONTENT_VERSION919,
+      12.5, COLORS.textDim));
+    const ok = uiButton(scene, px + pw / 2, py + ph - 28, 220, 40,
+      ID() ? 'Mengerti' : 'Got it',
+      () => { state919().patchSeen = CONTENT_VERSION919; persist(); root.destroy(); },
+      { fontSize:13, tone:'gold' });
+    ok.setName('scan919-patch-ok'); root.add(ok);
+    return root;
+  }
+
+  /* ---------- Tombol masuk tiap layar ---------- */
+  function addBtn919(scene, x, y, w, label, cb, name){
+    const b = uiButton(scene, x, y, w, 44, label, cb, { fontSize:12.5 });
+    b.setDepth(96); b.setName(name); return b;
+  }
+  try { // Formasi + Hunt + Spire: daftar terberkati (gerbang 859)
+    for (const SceneCls of [FormationScene, HuntScene, SpireScene]){
+      const orig = SceneCls.prototype.create;
+      SceneCls.prototype.create = function(...a){
+        const r = orig.apply(this, a);
+        addBtn919(this, SW(this) / 2, SH(this) - 34, 380,
+          (ID() ? '✦ Daftar Terberkati Musiman · ' : '✦ Seasonal Blessed List · ') + countdownLabel919(),
+          () => openBlessed919(this), 'scan919-blessed-btn');
+        return r;
+      };
+    }
+  } catch(e){}
+  try { // Summon: tangga misi banner aktif
+    const orig = SummonScene.prototype.create;
+    SummonScene.prototype.create = function(...a){
+      const r = orig.apply(this, a);
+      addBtn919(this, 196, SH(this) - 34, 340,
+        ID() ? 'Tangga Misi Banner' : 'Banner Mission Ladder',
+        () => openBannerMissions919(this, this.banner || 'hero'), 'scan919-banner-btn');
+      return r;
+    };
+  } catch(e){}
+  try { // Shop: voucher + peti pilihan
+    const orig = ShopScene.prototype.create;
+    ShopScene.prototype.create = function(...a){
+      const r = orig.apply(this, a);
+      addBtn919(this, 196, SH(this) - 34, 340,
+        ID() ? 'Voucher Skin + Peti Pilihan' : 'Skin Vouchers + Choice Chest',
+        () => openVoucherChest919(this), 'scan919-voucher-btn');
+      return r;
+    };
+  } catch(e){}
+  try { // Lobby: pengumuman patch sekali per versi + bisa dibuka lagi
+    const orig = HubScene.prototype.create;
+    HubScene.prototype.create = function(...a){
+      const r = orig.apply(this, a);
+      addBtn919(this, SW(this) - 150, 118, 260,
+        (ID() ? 'Pengumuman · ' : 'Announcement · ') + CONTENT_VERSION919,
+        () => openPatch919(this), 'scan919-patch-btn');
+      const s = state919();
+      if (s.patchSeen !== CONTENT_VERSION919)
+        this.time.delayedCall(600, () => { try { openPatch919(this); } catch(e){} });
+      return r;
+    };
+  } catch(e){}
+
+  window.__hc919 = {
+    version:'scan919', contentVersion:CONTENT_VERSION919, state:state919,
+    blessedList:blessedList919, blessedBuff:blessedBuff919, openBlessed:openBlessed919,
+    bannerMissions:bannerMissions919, claimBannerMission:claimBannerMission919,
+    bannerFate:bannerFateLabel919, openBannerMissions:openBannerMissions919,
+    vouchers:activeVouchers919, skinPrice:skinPriceWithVouchers919,
+    buySkinWithVouchers:buySkinWithVouchers919, chestContents:chestContents919,
+    claimChest:claimChest919, openVoucherChest:openVoucherChest919,
+    patchInfo:patchInfo919, openPatch:openPatch919, liveSwitch:liveSwitch919,
+  };
+})();
